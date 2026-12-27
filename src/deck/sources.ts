@@ -70,7 +70,7 @@ function showChoice(found: number): void {
   for (const button of buttonsOf($('ledhead'))) press(button, button.dataset.by === order);
   const shown = choice.all ? found : Math.min(FEW, found);
   const part = shown < found ? `${shown} of ` : '';
-  $('ledsum').textContent = found ? `${part}${found} link${found === 1 ? '' : 's'}, ${ORDERS[order]}` : '';
+  $('ledsum').textContent = found ? `${part}${found} link${found === 1 ? '' : 's'}, ${ORDERS[order]}` : 'Nothing found';
   $('ledall').hidden = shown === found;
   $('ledall').textContent = `Show all ${found}`;
 }
@@ -80,8 +80,7 @@ function drawRows(): void {
   const search: string[] = searchText(choice.search).split(' ').filter(Boolean);
   const rows = usedLinks.filter((link) => matches(link, search)).sort(LINK_ORDERS[orderNow()]);
   const shown = choice.all ? rows : rows.slice(0, FEW);
-  $('ledger').innerHTML =
-    shown.map(linkRow).join('') || '<p class="none">Nothing found. Try a city, a cable name or a company.</p>';
+  $('ledger').innerHTML = shown.map(linkRow).join('') || '<p class="none">Try a city, a cable name or a company.</p>';
   showChoice(rows.length);
 }
 

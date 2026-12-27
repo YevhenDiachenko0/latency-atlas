@@ -9,6 +9,7 @@ export const aboutIsOpen = (): boolean => box.classList.contains('open');
 
 function show(open: boolean): void {
   box.classList.toggle('open', open);
+  $('about').setAttribute('aria-expanded', String(open));
   keepBehind();
 }
 function openAbout(): void {
@@ -28,6 +29,7 @@ export function aboutInput(): void {
   close.addEventListener('click', closeAbout);
   box.append(close);
   box.tabIndex = -1;
+  box.setAttribute('aria-label', 'About');
   onClick('about', openAbout);
   onTapBeside('#credit', aboutIsOpen, closeAbout);
 }

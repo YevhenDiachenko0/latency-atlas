@@ -1,8 +1,10 @@
-// Checks the ways between the map and the deck: every link, and every address from the time before there were two pages, leads to something.
+// Checks the ways between the map and the deck, and to their files: every link, and every address from the time before there were two pages, leads to something.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { city, isWeather } from '../src/model/routes.ts';
+import { buildSite } from '../tools/build.ts';
 import { expectNone } from '../tools/expect.ts';
 import { readPage } from '../tools/page.ts';
 import { redirects } from '../tools/search.ts';
@@ -71,4 +73,30 @@ test('without scripts, the number behind each statement leads to its sources', (
     notes.filter(([, , row]) => !rows.get(row)).map(([, names]) => names),
     'Give the part a <details class="cites"></details> after its last statement, and check the name in research/.',
   );
+});
+
+test('the public site has every file that its pages ask for', async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-public-'));
+  try {
+    const site = path.join(folder, 'site');
+    await buildSite({ folder: site, offlineFile: path.join(folder, 'offline.html'), site: 'https://example.org' });
+    const asksFor = (page: string): string[] => {
+      const html = fs.readFileSync(path.join(site, page), 'utf8');
+      const [, later] = /window\.NAMES=(\{.*?\})/.exec(html) ?? [];
+      const inPage = [...html.matchAll(/(?:src|href)="([^":#]+\.\w+)"/g)].map(([, file]) => file);
+      return [
+        ...inPage.map((file) => (file.startsWith('/') ? file.slice(1) : path.join(path.dirname(page), file))),
+        ...Object.values(JSON.parse(later) as Record<string, string>),
+      ];
+    };
+    const kept = fs.readFileSync(path.join(site, '_headers'), 'utf8').match(/(?<=^\/).+/gm) ?? [];
+    const files = [...asksFor('index.html'), ...asksFor('how-it-works/index.html'), ...kept];
+    expectNone(
+      files.filter((file) => !fs.existsSync(path.join(site, file))),
+      'Correct the names in usePublicNames or longCaching in tools/build.ts.',
+    );
+    if (kept.length < 4) throw new Error('The test finds no files that browsers keep. Did _headers change?');
+  } finally {
+    fs.rmSync(folder, { recursive: true });
+  }
 });

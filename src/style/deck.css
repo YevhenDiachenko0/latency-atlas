@@ -4046,31 +4046,6 @@ figcaption a,
   color: var(--navy);
   background-size: 12px 2px;
 }
-#picker .say i {
-  font-style: normal;
-  margin-left: 12px;
-  white-space: nowrap;
-}
-#picker .say i::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--c);
-  margin-right: 6px;
-  vertical-align: 1px;
-}
-#picker :is(.c, .usual, .say) i[data-m="hf"]::before {
-  background: none;
-  box-shadow: inset 0 0 0 2px var(--c);
-}
-#picker :is(.c, .usual, .say) i[data-m="fib"]::before {
-  width: 9px;
-  height: 3px;
-  border-radius: 1px;
-  vertical-align: 3px;
-}
 
 /* the ring of the keyboard on light grounds */
 .media :focus-visible {
@@ -4103,20 +4078,18 @@ figcaption a,
   margin: 12px 0 16px;
 }
 
-/* windows with a contrast theme lose all grounds, so what is chosen and what has a length gets its own colors */
+/* Contrast themes take away all grounds. The parts of the deck whose length or color says something keep theirs. */
 @media (forced-colors: active) {
-  button {
-    border: 1px solid ButtonText;
-  }
-  [aria-pressed="true"],
-  [aria-current="step"],
   .row:has(:checked) {
     forced-color-adjust: none;
     background: Highlight !important;
-    color: HighlightText !important;
   }
+  .row:has(:checked),
   .row:has(:checked) * {
     color: HighlightText !important;
+  }
+  #toc a:not([aria-current]) {
+    border-color: Canvas;
   }
   #grid td a,
   .key li,
@@ -4126,9 +4099,7 @@ figcaption a,
   .book td i,
   .row em i,
   #duel i,
-  #fade i,
-  #picker i,
-  input[type="range"] {
+  #fade i {
     forced-color-adjust: none;
   }
 }

@@ -2,6 +2,7 @@
 
 import { LIGHT } from '../../model/geometry.ts';
 import { city, MEDIA, noteOf, ordinaryTime, placeName, route } from '../../model/routes.ts';
+import { fastestInWords, oneWay } from '../../text/answer.ts';
 import {
   capital,
   escapeHtml,
@@ -17,11 +18,9 @@ import {
   bitsPerSecond,
   cityName,
   formatBandwidth,
-  leadInWords,
   linkEvidence,
   mixedInWords,
   NO_FASTER_RADIO,
-  onlySometimes,
   sayOnlySometimes,
   wayInWords,
 } from '../../text/links.ts';
@@ -31,7 +30,7 @@ import type { LinkLeg, LinkRoute, Route, SatelliteStats } from '../../types.ts';
 import { type Panel, S, type TradeResult } from '../state.ts';
 import { idealLink } from './ideal.ts';
 import { cityBlock, cityCaveats } from './market.ts';
-import { type Answer, carrierInWords, mainTime, twoParts } from './parts.ts';
+import { type Answer, twoParts } from './parts.ts';
 import { timesInAllWeather, weatherEffect, weatherReason } from './weather.ts';
 
 /** Light in hollow-core fiber, in km per ms. */
@@ -46,10 +45,7 @@ const SATELLITE_DETOUR = 1.4;
 /** What carries the message and how far ahead it is, or what the weather has changed. */
 function carrier({ best, glass, dead }: TradeResult): string {
   if (dead) return weatherEffect() + sayOnlySometimes(best);
-  const way = carrierInWords(best);
-  if (!best.air) return `${way} only.`;
-  const ahead = leadInWords(best, glass, glass.ms - best.ms);
-  return `${way}, ${ahead} faster than the best cable${onlySometimes(best)}.`;
+  return fastestInWords(best, glass);
 }
 
 /** A shortwave link that is open for only a part of the day. */
@@ -220,7 +216,7 @@ const sources = ({ best }: TradeResult): string =>
 
 /** Without the real links the main number is the light limit. */
 export const tradeAnswer = (R: TradeResult): Answer => ({
-  number: `${mainTime(S.actual ? R.best : R.light)} one way`,
+  number: oneWay(S.actual ? R.best : R.light),
   sentence: S.actual ? carrier(R) : 'No signal can be faster than light in a straight line.',
   button: 'Sources',
 });

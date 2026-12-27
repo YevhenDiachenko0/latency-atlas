@@ -327,6 +327,8 @@ declare global {
     /** facts.js and geo.js set these two. They load after the page. */
     FACTS?: Facts;
     GEO?: Lines;
+    /** The names of the files on the public site by those that they have everywhere else. */
+    NAMES?: Record<string, string>;
     /** The offline file carries its pictures here. */
     ATLAS?: Record<string, string>;
     /** The offline file carries the programs of both pages here. */

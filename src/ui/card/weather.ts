@@ -1,26 +1,10 @@
 // The choice of the weather, and what the weather does to the route.
 import { city, route, WEATHERS, works } from '../../model/routes.ts';
+import { carrierInWords, WEATHER, WEATHER_NAME } from '../../text/answer.ts';
 import { escapeHtml, formatTime, iconSvg, isApproximate, labeledTime, WEATHER_ICONS } from '../../text/format.ts';
 import type { LinkLeg, Timed, WeatherId } from '../../types.ts';
 import { live, S, type TradeResult } from '../state.ts';
-import { bar, carrierInWords } from './parts.ts';
-
-const WEATHER: WeatherId[] = ['clear', 'rain', 'storm', 'both'];
-const NAME: Record<WeatherId, string> = {
-  clear: 'Clear sky',
-  rain: 'Heavy rain',
-  storm: 'Solar storm',
-  both: 'Rain and solar storm',
-};
-
-/** Four buttons with a picture each. Only the chosen one shows its name, the longest one in short. */
-export const weatherButtons = (): string =>
-  WEATHER.map((id) => {
-    const chosen = id === S.weather;
-    const name = chosen ? `<span>${id === 'both' ? 'Both' : NAME[id]}</span>` : '';
-    const label = id === 'both' ? `Both: ${NAME[id].toLowerCase()}` : NAME[id];
-    return `<button type="button" data-k="${id}" aria-pressed="${chosen}" aria-label="${label}" title="${NAME[id]}">${iconSvg(WEATHER_ICONS[id])}${name}</button>`;
-  }).join('');
+import { bar } from './parts.ts';
 
 /** The time and the parts of the fastest route in each kind of weather. */
 export function timesInAllWeather(): string {
@@ -28,7 +12,7 @@ export function timesInAllWeather(): string {
   const longest = Math.max(...routes.map((r) => r.ms));
   const rows = routes.map((r, i) => {
     const id = WEATHER[i];
-    return `<li${id === S.weather ? ' class="now"' : ''}>${iconSvg(WEATHER_ICONS[id])}<span>${NAME[id]}</span><b>${labeledTime(r)}</b><em aria-hidden="true">${bar(r, longest)}</em></li>`;
+    return `<li${id === S.weather ? ' class="now"' : ''}>${iconSvg(WEATHER_ICONS[id])}<span>${WEATHER_NAME[id]}</span><b>${labeledTime(r)}</b><em aria-hidden="true">${bar(r, longest)}</em></li>`;
   });
   return `<ul class="skies">${rows.join('')}</ul>`;
 }

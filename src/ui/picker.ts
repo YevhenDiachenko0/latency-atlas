@@ -109,7 +109,7 @@ function cityList(menu: CityMenu): string {
     '<input type="search" id="pq" placeholder="City, country, exchange or company" aria-label="Find a city, country, exchange or company" autocomplete="off" spellcheck="false">';
   const explanation = single
     ? ''
-    : `<p class="say">Fastest working route ${way} ${escapeHtml(city[other].n)}, one way in ms. “~” means about, “&lt;” means under. You can also ${TAP.toLowerCase()} two cities on the map.${KEY}</p>`;
+    : `<p class="say">Fastest working route ${way} ${escapeHtml(city[other].n)}, one way in ms. “~” means about, “&lt;” means under. You can also ${TAP.toLowerCase()} two cities on the map. ${KEY}</p>`;
   const buttons = single || innerWidth < 961 ? usual() : fastest();
   return `${search}${explanation}<p class="usual">${buttons}</p><div class="cols">${REGIONS.map(column).join('')}</div><p class="none" hidden>Nothing found. Try a country, such as Japan.</p>`;
 }
@@ -142,6 +142,7 @@ export function openMenu(menu: Menu): void {
   // On a touch screen the keyboard would cover the list, so it waits for a tap into the search.
   if (routes) box.querySelector<HTMLElement>('.c')?.focus();
   else if (matchMedia('(pointer:fine)').matches) $('pq').focus();
+  else box.focus({ preventScroll: true });
 }
 
 /** Closes the menu, if one is open. Usually the keyboard goes back to the button that opened it. */
@@ -221,7 +222,8 @@ function search(event: Event): void {
   box.querySelector('.cols')?.classList.toggle('flat', text !== '');
   box.querySelector('.usual')?.toggleAttribute('hidden', text !== '');
   box.querySelector('.none')?.toggleAttribute('hidden', found > 0);
-  sayFound(text && found ? `${found} ${found === 1 ? 'city' : 'cities'} found` : '');
+  const count = found ? `${found} ${found === 1 ? 'city' : 'cities'} found` : 'Nothing found';
+  sayFound(text ? count : '');
   // Enter takes this one.
   if (text) visibleRows()[0]?.classList.add('top');
 }

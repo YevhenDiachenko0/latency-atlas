@@ -8,7 +8,7 @@ import { drawCard } from './card.ts';
 import { $ } from './dom.ts';
 import { wait } from './frames.ts';
 import { keepClock } from './playback.ts';
-import { loadScript } from './script.ts';
+import { addressOf, loadScript } from './script.ts';
 import { live } from './state.ts';
 import { refresh } from './update.ts';
 
@@ -19,7 +19,7 @@ const inPage = window.ATLAS ?? {};
 
 async function request(name: string, tries = 3): Promise<Response> {
   try {
-    const response = await fetch(inPage[name] ?? `${name}.webp`);
+    const response = await fetch(inPage[name] ?? addressOf(`${name}.webp`));
     if (!response.ok) throw new Error(`${name}.webp: ${response.status}`);
     return response;
   } catch (error) {
