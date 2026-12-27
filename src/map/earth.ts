@@ -1,241 +1,319 @@
-import { RAD } from '../model/geometry.ts';
+// The Earth: WebGL2 draws the ground with day, night, news and weather. The heights of the ground serve the side view of the race.
+import { RAD, vec } from '../model/geometry.ts';
+import type { Point, Vector } from '../types.ts';
 import { cam } from './projection.ts';
+import { type CAMERA, EARTH, HALO } from './shaders.ts';
 
-const VS = `#version 300 es
-in vec2 p; uniform vec2 uC,uV,uO,uL,uR; uniform float uK,uM; out vec2 uv; out vec3 n; out float vz; out float la;
-const float M=.8660254;
-void main(){ float dl=p.x, l0=uL.y; la=p.y; float t=asin(M*sin(la)),q=t*t,s=q*q*q, t0=asin(M*sin(l0)),q0=t0*t0,s0=q0*q0*q0;
- vec2 f=vec2(dl*cos(t)/(M*(1.340264-.243318*q+s*(.006251+.034164*q))), t*(1.340264-.081106*q+s*(.000893+.003796*q))-t0*(1.340264-.081106*q0+s0*(.000893+.003796*q0)));
- float cl=cos(la); vec2 g=vec2(cl*sin(dl), cos(l0)*sin(la)-sin(l0)*cl*cos(dl)); g=vec2(g.x*uR.x-g.y*uR.y,g.x*uR.y+g.y*uR.x)-uO; float z=sin(l0)*sin(la)+cos(l0)*cl*cos(dl);
- vec2 P=mix(f,g,uM); vec2 px=uC+uK*vec2(P.x,-P.y); gl_Position=vec4(px.x/uV.x*2.-1.,1.-px.y/uV.y*2.,-z*.9*uM,1.);
- float lon=dl+uL.x; uv=vec2(lon/6.2831853+.5,.5-la/3.14159265); n=vec3(cl*cos(lon),cl*sin(lon),sin(la)); vz=z; }`;
-const FS = `#version 300 es
-precision highp float; in vec2 uv; in vec3 n; in float vz; in float la; out vec4 o;
-uniform sampler2D tE,tS,tC,tN; uniform vec3 uSun,uSrc,uRa,uRm; uniform float uM,uK,uW,uA,uG,uSt,uTi,uRh,uRn;
-float soft(sampler2D t,vec2 p){ // cubic smoothing, so that enlarged pixels do not show
- vec2 S=vec2(textureSize(t,0)),q=p*S-.5,f=fract(q),i=q-f; vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,w2=1.-w0-w1-w3,g0=w0+w1,g1=w2+w3,h0=(i-.5+w1/g0)/S,h1=(i+1.5+w3/g1)/S;
- return g0.y*(g0.x*textureLod(t,h0,0.).r+g1.x*textureLod(t,vec2(h1.x,h0.y),0.).r)+g1.y*(g0.x*textureLod(t,vec2(h0.x,h1.y),0.).r+g1.x*textureLod(t,h1,0.).r); }
-void main(){
- float s=texture(tC,uv).r, w=max(fwidth(s),.004), e=texture(tE,uv).r, sh=texture(tS,uv).r*1.28;
- float land=smoothstep(.5-w,.5+w,s);
- float dep=clamp((.4980-e)/.4980,0.,1.), hi=clamp((e-.502)/.498,0.,1.);
- float day=smoothstep(-.16,.22,dot(normalize(n),uSun));
- // sea: shelf to abyss, with the real seabed shaded in
- vec3 sea=mix(vec3(.105,.385,.520),vec3(.045,.205,.345),smoothstep(.0,.52,dep)); sea=mix(sea,vec3(.018,.092,.180),smoothstep(.48,.95,dep));
- sea*=mix(.66,1.34,clamp(sh*.62,0.,1.));
- // engraved water lines that follow the coast
- float cd=pow(clamp((.5-s)*2.,0.,1.),1.6667)*24.; float wl=0.; for(float i=1.;i<4.;i++){ wl+=(1.-smoothstep(0.,max(fwidth(cd)*1.1,.05),abs(cd-i*i*.62-.35)))*(.55-.14*i);} 
- sea+=vec3(.36,.66,.80)*wl*.34*smoothstep(90.,900.,uK);
- vec3 lnd=mix(vec3(.175,.272,.345),vec3(.330,.430,.492),smoothstep(.10,.62,hi)); lnd=mix(lnd,vec3(.72,.80,.85),smoothstep(.66,.95,hi));
- float zz=smoothstep(700.,3200.,uK); lnd*=mix(mix(.42,.10,zz),mix(1.5,1.95,zz),clamp(sh*.62,0.,1.));
- vec3 c=mix(sea,lnd,land);
- float coast=1.-smoothstep(0.,w*1.6,abs(s-.5)); c+=vec3(.50,.76,.88)*coast*.42;
- float z=smoothstep(700.,3200.,uK); c*=mix(mix(.46,.86,z),1.36,smoothstep(-.12,.40,dot(normalize(n),uSun)));
- // city lights: a sharp core plus a blurred copy for the glow. Close up they are smoothed and thinned out.
- float n0=mix(texture(tN,uv).r,soft(tN,uv),z), n1=texture(tN,uv,2.6).r, n2=texture(tN,uv,4.4).r; float hp=clamp(soft(tN,uv)-n1*.42-n2*.36,0.,1.); n0=mix(n0,min(1.,hp*hp*5.5),z);
- vec3 li=vec3(1.,.90,.80)*n0*1.05+(vec3(1.,.72,.62)*n1*.85+vec3(.95,.52,.55)*n2*.55)*(1.-z*.86);
- c+=li*mix(1.,.10,day);
- float glint=pow(max(vz,0.),1.)*uM; c*=mix(1.,.62+.46*glint,uM);
- float rim=pow(1.-clamp(vz,0.,1.),3.2)*uM; c+=vec3(.30,.62,.88)*rim*mix(.35,.95,day);
- // news: a front of light over the real ground, with a faint trail behind it
- vec3 N=normalize(n); if(uA>0.){ float fr=acos(clamp(dot(N,uSrc),-1.,1.))-uW; float p=fr/.030,q=min(fr,0.)/.26; float band=exp(-p*p)+.42*exp(-q*q)*step(fr,0.); c+=(c*mix(uG,2.,land)+li*2.5+vec3(.045,.075,.10)*uG)*band*uA; }
- // heavy rain: the ground under the blocked towers turns dark
- if(uRn>0.){ float w=asin(clamp(dot(N,uRa),-1.,1.))/.045; float cell=exp(-w*w)*(1.-smoothstep(uRh-.01,uRh+.05,acos(clamp(dot(N,uRm),-1.,1.)))); c*=1.-.58*cell*uRn; }
- // solar storm: the ring of aurora around the magnetic pole
- if(uSt>0.){ float ml=asin(clamp(dot(N,vec3(.0523,-.1524,.9869)),-1.,1.)), az=atan(N.y,N.x); float ov=1.04+.035*sin(az*3.+uTi*.4)+.018*sin(az*11.-uTi*.7); float d=ml-ov; float cur=smoothstep(-.012,.012,d)*exp(-max(d,0.)/.075); float ray=.62+.38*sin(az*95.+3.*sin(az*17.+uTi)+uTi*1.3)*sin(az*37.-uTi*.8); c=mix(c,c*.72,uSt*.5*smoothstep(.75,1.25,ml)); c+=mix(vec3(.16,.86,.58),vec3(.60,.36,.86),smoothstep(.0,.13,d))*cur*ray*uSt*.95*mix(1.,.4,day); }
- float a=mix(smoothstep(-1.10,-1.00,la)*(1.-smoothstep(1.22,1.44,la)),1.,uM);
- o=vec4(c*a,a); }`;
-const HV = `#version 300 es
-in vec2 p; out vec2 q; void main(){q=p;gl_Position=vec4(p,.999,1.);}`;
-const HF = `#version 300 es
-precision highp float; in vec2 q; out vec4 o; uniform vec2 uC,uV,uO; uniform float uK,uM; uniform vec2 uS;
-void main(){ vec2 px=vec2((q.x*.5+.5)*uV.x,(.5-q.y*.5)*uV.y); vec2 d=(px-uC)/uK*vec2(1.,-1.)+uO; float r=length(d);
- float lit=.55+.45*dot(normalize(d+1e-4),uS); float h=max(r-1.,0.)*uK; float g=exp(-h/2.6)*.70+exp(-h/20.)*.46+exp(-h/95.)*.16; float a=g*uM*lit; o=vec4(vec3(.32,.64,.92)*a,a*.9); }`;
-export const LIT = { lon: 0, lat: 0, w: 0, a: 0, g: 2, st: 0, ti: 0, rn: 0, p: null, q: null }; // what the news and the weather do to the ground, set by app.js
+/** What the news and the weather do to the ground. The loop changes this one object for every frame. */
+interface GroundLight {
+  /** The news: where it starts, how far it is in radians, how bright it is, and how much it lights the sea. */
+  lon: number;
+  lat: number;
+  w: number;
+  a: number;
+  g: number;
+  /** Solar storm, 0 to 1, and the time that moves its aurora. */
+  st: number;
+  ti: number;
+  /** Heavy rain, 0 to 1, and the two ends of the blocked towers. */
+  rn: number;
+  p: Point | null;
+  q: Point | null;
+}
+export const LIT: GroundLight = { lon: 0, lat: 0, w: 0, a: 0, g: 2, st: 0, ti: 0, rn: 0, p: null, q: null };
+
+type Sun = { lon: number; lat: number };
+
+/** The pictures on the globe: heights, their shading, distance to the coast, and city lights. */
+export type TextureName = 'elev' | 'shade' | 'sdf' | 'night';
+type Textures = Partial<Record<TextureName, WebGLTexture>>;
+
+/** A program on the graphics card and the places of its uniforms. A place is null if the card has no use for the uniform. */
+interface Program<Uniform extends string> {
+  program: WebGLProgram;
+  at: Places<Uniform>;
+}
+type Places<Uniform extends string> = Record<Uniform, WebGLUniformLocation | null>;
+type EarthUniform = (typeof EARTH.uniforms)[number];
+type HaloUniform = (typeof HALO.uniforms)[number];
+
+/** Which picture serves which uniform. The place in this list is the number of the texture unit. */
+const TEXTURES: [name: TextureName, uniform: EarthUniform][] = [
+  ['elev', 'elevation'],
+  ['shade', 'shade'],
+  ['sdf', 'coast'],
+  ['night', 'night'],
+];
+
+/** Everything that stays on the graphics card between two frames. */
+interface Parts {
+  ground: Program<EarthUniform>;
+  halo: Program<HaloUniform>;
+  /** Corners of the grid over the Earth, and the triangles between them. */
+  corners: WebGLBuffer;
+  triangles: WebGLBuffer;
+  /** Number of entries in `triangles`, three for each. */
+  count: number;
+  /** One large triangle over the whole canvas. */
+  canvas: WebGLBuffer;
+}
+
+/** Steps of the grid from west to east and from north to south. */
+const COLUMNS = 288;
+const ROWS = 144;
+
+function shader(gl: WebGL2RenderingContext, kind: GLenum, code: string): WebGLShader {
+  const made = gl.createShader(kind);
+  if (!made) throw new Error('WebGL2 has lost its context');
+  gl.shaderSource(made, code);
+  gl.compileShader(made);
+  if (!gl.getShaderParameter(made, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(made) ?? 'Shader error');
+  return made;
+}
+
+function link<Uniform extends string>(
+  gl: WebGL2RenderingContext,
+  source: { vertex: string; fragment: string; uniforms: readonly Uniform[] },
+): Program<Uniform> {
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl, gl.VERTEX_SHADER, source.vertex));
+  gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, source.fragment));
+  gl.bindAttribLocation(program, 0, 'corner');
+  gl.linkProgram(program);
+  const places = source.uniforms.map((name) => [name, gl.getUniformLocation(program, name)]);
+  // The keys are exactly the names in source.uniforms.
+  return { program, at: Object.fromEntries(places) as Places<Uniform> };
+}
+
+function buffer(gl: WebGL2RenderingContext, target: GLenum, data: Float32Array | Uint32Array): WebGLBuffer {
+  const made = gl.createBuffer();
+  gl.bindBuffer(target, made);
+  gl.bufferData(target, data, gl.STATIC_DRAW);
+  return made;
+}
+
+/** Longitude and latitude of each corner of the grid, in radians. The longitude counts from the middle of the view. */
+function gridCorners(): Float32Array {
+  const corners = new Float32Array((COLUMNS + 1) * (ROWS + 1) * 2);
+  let i = 0;
+  for (let row = 0; row <= ROWS; row++) {
+    for (let column = 0; column <= COLUMNS; column++) {
+      corners[i] = ((column / COLUMNS) * 2 - 1) * Math.PI;
+      corners[i + 1] = (0.5 - row / ROWS) * Math.PI;
+      i += 2;
+    }
+  }
+  return corners;
+}
+
+/** Two triangles for each field of the grid, as numbers of corners. */
+function gridTriangles(): Uint32Array {
+  const triangles = new Uint32Array(COLUMNS * ROWS * 6);
+  let i = 0;
+  for (let row = 0; row < ROWS; row++) {
+    for (let column = 0; column < COLUMNS; column++) {
+      const corner = row * (COLUMNS + 1) + column;
+      const below = corner + COLUMNS + 1;
+      triangles.set([corner, below, corner + 1, corner + 1, below, below + 1], i);
+      i += 6;
+    }
+  }
+  return triangles;
+}
+
+function makeParts(gl: WebGL2RenderingContext): Parts {
+  const triangles = gridTriangles();
+  const parts = {
+    ground: link(gl, EARTH),
+    halo: link(gl, HALO),
+    corners: buffer(gl, gl.ARRAY_BUFFER, gridCorners()),
+    triangles: buffer(gl, gl.ELEMENT_ARRAY_BUFFER, triangles),
+    count: triangles.length,
+    canvas: buffer(gl, gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3])),
+  };
+  gl.enableVertexAttribArray(0);
+  return parts;
+}
+
+// ---------- one frame
+
+/** The camera, for both programs. */
+function setCamera(gl: WebGL2RenderingContext, at: Places<(typeof CAMERA)[number]>): void {
+  gl.uniform2f(at.center, cam.cx, cam.cy);
+  gl.uniform2f(at.stage, cam.w, cam.h);
+  gl.uniform2f(at.shift, cam.ox, cam.oy);
+  gl.uniform1f(at.scale, cam.k);
+  gl.uniform1f(at.globe, cam.m);
+}
+
+/** The glow of the air around the globe, brighter on the side of the sun. */
+function drawHalo(gl: WebGL2RenderingContext, { halo, canvas }: Parts, sun: Sun): void {
+  const dl = (sun.lon - cam.lon) * RAD;
+  const lat = sun.lat * RAD;
+  const lat0 = cam.lat * RAD;
+  const x = Math.cos(lat) * Math.sin(dl);
+  const y = Math.cos(lat0) * Math.sin(lat) - Math.sin(lat0) * Math.cos(lat) * Math.cos(dl);
+  const cosR = Math.cos(cam.r);
+  const sinR = Math.sin(cam.r);
+  gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(halo.program);
+  setCamera(gl, halo.at);
+  gl.uniform2f(halo.at.sunSide, x * cosR - y * sinR, x * sinR + y * cosR);
+  gl.bindBuffer(gl.ARRAY_BUFFER, canvas);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/** Heavy rain between two places: the ground along the great circle that joins them turns dark. */
+function setRain(gl: WebGL2RenderingContext, at: Places<EarthUniform>, from: Point, to: Point): void {
+  const a = vec(from[0], from[1]);
+  const b = vec(to[0], to[1]);
+  const crossX = a[1] * b[2] - a[2] * b[1];
+  const crossY = a[2] * b[0] - a[0] * b[2];
+  const crossZ = a[0] * b[1] - a[1] * b[0];
+  const sine = Math.hypot(crossX, crossY, crossZ) || 1;
+  const sum = Math.hypot(a[0] + b[0], a[1] + b[1], a[2] + b[2]) || 1;
+  gl.uniform3f(at.rainAxis, crossX / sine, crossY / sine, crossZ / sine);
+  gl.uniform3f(at.rainMiddle, (a[0] + b[0]) / sum, (a[1] + b[1]) / sum, (a[2] + b[2]) / sum);
+  gl.uniform1f(at.rainReach, Math.asin(Math.min(1, sine)) / 2);
+}
+
+const setVector = (gl: WebGL2RenderingContext, at: WebGLUniformLocation | null, v: Vector): void =>
+  gl.uniform3f(at, v[0], v[1], v[2]);
+
+function drawGround(gl: WebGL2RenderingContext, parts: Parts, textures: Textures, sun: Sun): void {
+  const { program, at } = parts.ground;
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.useProgram(program);
+  setCamera(gl, at);
+  gl.uniform2f(at.look, cam.lon * RAD, cam.lat * RAD);
+  gl.uniform2f(at.turn, Math.cos(cam.r), Math.sin(cam.r));
+  setVector(gl, at.sun, vec(sun.lon, sun.lat));
+  setVector(gl, at.newsFrom, vec(LIT.lon, LIT.lat));
+  gl.uniform1f(at.newsReach, LIT.w);
+  gl.uniform1f(at.newsLight, LIT.a);
+  gl.uniform1f(at.newsGround, LIT.g);
+  gl.uniform1f(at.storm, LIT.st);
+  gl.uniform1f(at.stormTime, LIT.ti);
+  gl.uniform1f(at.rain, LIT.rn);
+  if (LIT.rn && LIT.p && LIT.q) setRain(gl, at, LIT.p, LIT.q);
+  for (let unit = 0; unit < TEXTURES.length; unit++) {
+    const [name, uniform] = TEXTURES[unit];
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, textures[name] ?? null);
+    gl.uniform1i(at[uniform], unit);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, parts.corners);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, parts.triangles);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.drawElements(gl.TRIANGLES, parts.count, gl.UNSIGNED_INT, 0);
+}
+
+let parts: Parts | null = null;
+
 export const earth = {
+  /** The first pictures are there, so the Earth can be drawn. */
   ok: false,
-  tex: {},
-  init(cv) {
-    const gl = (this.gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }));
-    if (!gl) return false;
-    const prog = (v, f) => {
-      const p = gl.createProgram();
-      for (const [t, s] of [
-        [gl.VERTEX_SHADER, v],
-        [gl.FRAGMENT_SHADER, f],
-      ]) {
-        const h = gl.createShader(t);
-        gl.shaderSource(h, s);
-        gl.compileShader(h);
-        if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h));
-        gl.attachShader(p, h);
-      }
-      gl.bindAttribLocation(p, 0, 'p');
-      gl.linkProgram(p);
-      return { p, u: new Proxy({}, { get: (c, k) => (c[k] ??= gl.getUniformLocation(p, k)) }) };
-    };
-    this.main = prog(VS, FS);
-    this.halo = prog(HV, HF);
-    const X = 288,
-      Y = 144,
-      v = new Float32Array((X + 1) * (Y + 1) * 2),
-      ix = new Uint32Array(X * Y * 6);
-    let a = 0,
-      b = 0;
-    for (let j = 0; j <= Y; j++)
-      for (let i = 0; i <= X; i++) {
-        v[a++] = ((i / X) * 2 - 1) * Math.PI;
-        v[a++] = (0.5 - j / Y) * Math.PI;
-      }
-    for (let j = 0; j < Y; j++)
-      for (let i = 0; i < X; i++) {
-        const q = j * (X + 1) + i;
-        ix.set([q, q + X + 1, q + 1, q + 1, q + X + 1, q + X + 2], b);
-        b += 6;
-      }
-    this.vb = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.vb);
-    gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
-    this.ib = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ib);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
-    this.n = b;
-    this.qb = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.qb);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    return true;
+  /** Null if the browser has no WebGL2. The page then shows coasts as lines. */
+  gl: null as WebGL2RenderingContext | null,
+  tex: {} as Textures,
+
+  /** Prepares the graphics card. It runs again when the browser has lost and restored the context. */
+  init(canvas: HTMLCanvasElement): void {
+    this.gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
+    if (this.gl) parts = makeParts(this.gl);
   },
-  setTex(name, bmp) {
-    const gl = this.gl,
-      old = this.tex[name],
-      t = (this.tex[name] = gl.createTexture());
+
+  /** Puts a picture on the globe. A sharper one replaces the first one. */
+  setTex(name: TextureName, picture: ImageBitmap): void {
+    const { gl } = this;
+    if (!gl) return;
+    const old = this.tex[name];
+    const texture = gl.createTexture();
+    this.tex[name] = texture;
     if (old) gl.deleteTexture(old);
-    const an = gl.getExtension('EXT_texture_filter_anisotropic');
-    gl.bindTexture(gl.TEXTURE_2D, t);
+    const sharper = gl.getExtension('EXT_texture_filter_anisotropic');
+    gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, bmp);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, picture);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    if (sharper) gl.texParameterf(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 4);
   },
-  draw(sun) {
-    const gl = this.gl;
-    if (!this.ok) return;
-    const c = gl.canvas;
-    gl.viewport(0, 0, c.width, c.height);
+
+  /** Draws one frame. The camera and LIT are shared objects, so a frame needs hardly any new ones. */
+  draw(sun: Sun): void {
+    const { gl } = this;
+    if (!this.ok || !gl || !parts) return;
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const com = (u) => {
-      gl.uniform2f(u.uC, cam.cx, cam.cy);
-      gl.uniform2f(u.uV, cam.w, cam.h);
-      gl.uniform2f(u.uO, cam.ox, cam.oy);
-      gl.uniform1f(u.uK, cam.k);
-      gl.uniform1f(u.uM, cam.m);
-    };
-    const sl = sun.lon * RAD,
-      sa = sun.lat * RAD,
-      S = [Math.cos(sa) * Math.cos(sl), Math.cos(sa) * Math.sin(sl), Math.sin(sa)];
-    if (cam.m > 0.01) {
-      const dl = (sun.lon - cam.lon) * RAD,
-        l0 = cam.lat * RAD;
-      gl.disable(gl.DEPTH_TEST);
-      gl.useProgram(this.halo.p);
-      com(this.halo.u);
-      const hx = Math.cos(sa) * Math.sin(dl),
-        hy = Math.cos(l0) * Math.sin(sa) - Math.sin(l0) * Math.cos(sa) * Math.cos(dl);
-      gl.uniform2f(
-        this.halo.u.uS,
-        hx * Math.cos(cam.r) - hy * Math.sin(cam.r),
-        hx * Math.sin(cam.r) + hy * Math.cos(cam.r),
-      );
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.qb);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    }
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LEQUAL);
-    const u = this.main.u;
-    gl.useProgram(this.main.p);
-    com(u);
-    gl.uniform2f(u.uL, cam.lon * RAD, cam.lat * RAD);
-    gl.uniform2f(u.uR, Math.cos(cam.r), Math.sin(cam.r));
-    gl.uniform3f(u.uSun, ...S);
-    const V = (lo, la) => [
-        Math.cos(la * RAD) * Math.cos(lo * RAD),
-        Math.cos(la * RAD) * Math.sin(lo * RAD),
-        Math.sin(la * RAD),
-      ],
-      L = LIT;
-    gl.uniform3f(u.uSrc, ...V(L.lon, L.lat));
-    for (const [k, v] of [
-      ['uW', L.w],
-      ['uA', L.a],
-      ['uG', L.g],
-      ['uSt', L.st],
-      ['uTi', L.ti],
-      ['uRn', L.rn],
-    ])
-      gl.uniform1f(u[k], v);
-    if (L.rn) {
-      const A = V(...L.p),
-        B = V(...L.q),
-        X = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]],
-        s = Math.hypot(...X) || 1,
-        Y = A.map((v, i) => v + B[i]),
-        m = Math.hypot(...Y) || 1;
-      gl.uniform3f(u.uRa, ...X.map((v) => v / s));
-      gl.uniform3f(u.uRm, ...Y.map((v) => v / m));
-      gl.uniform1f(u.uRh, Math.asin(Math.min(1, s)) / 2);
-    }
-    ['elev', 'shade', 'sdf', 'night'].forEach((k, i) => {
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, this.tex[k]);
-      gl.uniform1i(u[['tE', 'tS', 'tC', 'tN'][i]], i);
-    });
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.vb);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ib);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.drawElements(gl.TRIANGLES, this.n, gl.UNSIGNED_INT, 0);
+    if (cam.m > 0.01) drawHalo(gl, parts, sun);
+    drawGround(gl, parts, this.tex, sun);
   },
 };
-// Height samples for the cross-section: metres above sea level, and whether the point is land.
+
+// ---------- heights for the side view of the race
+
+/** One byte for each point of a picture of the Earth. */
+type Samples = Uint8Array | null;
+/** A sample above this is land. Both pictures have their coast here. */
+const COAST = 127.5;
+
+/** Heights and coasts at any place, read from the same small pictures that the globe shows first. */
 export const relief = {
+  /** Size of the samples: one for every 0.18 degrees. */
   w: 2048,
   h: 1024,
-  e: null,
-  c: null,
-  read(bmp) {
-    const cv = document.createElement('canvas');
-    cv.width = this.w;
-    cv.height = this.h;
-    const x = cv.getContext('2d', { willReadFrequently: true });
-    x.drawImage(bmp, 0, 0, this.w, this.h);
-    const d = x.getImageData(0, 0, this.w, this.h).data,
-      o = new Uint8Array(this.w * this.h);
-    for (let i = 0; i < o.length; i++) o[i] = d[i * 4];
-    return o;
+  /** Heights and coasts. Null until the pictures have loaded. */
+  e: null as Samples,
+  c: null as Samples,
+
+  /** Takes the samples out of a picture. */
+  read(picture: ImageBitmap): Uint8Array {
+    const canvas = document.createElement('canvas');
+    canvas.width = this.w;
+    canvas.height = this.h;
+    const pen = canvas.getContext('2d', { willReadFrequently: true });
+    if (!pen) throw new Error('This browser cannot read a picture');
+    pen.drawImage(picture, 0, 0, this.w, this.h);
+    const { data } = pen.getImageData(0, 0, this.w, this.h);
+    const samples = new Uint8Array(this.w * this.h);
+    // The picture is gray, so red says it all.
+    for (let i = 0; i < samples.length; i++) samples[i] = data[i * 4];
+    return samples;
   },
-  at(a, lon, lat) {
-    if (!a) return 127;
-    const fx = (((lon + 180) / 360 + 1) % 1) * this.w - 0.5,
-      fy = ((90 - lat) / 180) * this.h - 0.5,
-      x = Math.floor(fx),
-      y = Math.max(0, Math.min(this.h - 2, Math.floor(fy))),
-      u = fx - x,
-      v = fy - y,
-      g = (i, j) => a[j * this.w + (((i % this.w) + this.w) % this.w)];
-    return (g(x, y) * (1 - u) + g(x + 1, y) * u) * (1 - v) + (g(x, y + 1) * (1 - u) + g(x + 1, y + 1) * u) * v;
+
+  /** The value at a place, blended from the four samples around it. */
+  at(samples: Samples, lon: number, lat: number): number {
+    if (!samples) return 127;
+    const { w, h } = this;
+    const x = (((lon + 180) / 360 + 1) % 1) * w - 0.5;
+    const y = ((90 - lat) / 180) * h - 0.5;
+    const column = Math.floor(x);
+    const row = Math.max(0, Math.min(h - 2, Math.floor(y)));
+    const u = x - column;
+    const v = y - row;
+    // The picture goes once around the Earth, so its last column stands next to its first one.
+    const west = (column + w) % w;
+    const east = (column + 1) % w;
+    const north = samples[row * w + west] * (1 - u) + samples[row * w + east] * u;
+    const south = samples[(row + 1) * w + west] * (1 - u) + samples[(row + 1) * w + east] * u;
+    return north * (1 - v) + south * v;
   },
-  land(lon, lat) {
-    return this.at(this.c, lon, lat) > 127.5;
+
+  land(lon: number, lat: number): boolean {
+    return this.at(this.c, lon, lat) > COAST;
   },
-  metres(lon, lat) {
-    const v = this.at(this.e, lon, lat);
-    return v < 127.5 ? -(((127.5 - v) / 127) ** 2) * 8000 : ((v - 127.5) / 127) ** 2 * 6500;
+
+  /** Meters above the sea. Below zero is the depth of the sea. The picture has finer steps near the coast, hence the square. */
+  metres(lon: number, lat: number): number {
+    const share = (this.at(this.e, lon, lat) - COAST) / 127;
+    return share < 0 ? -(share ** 2) * 8000 : share ** 2 * 6500;
   },
 };
