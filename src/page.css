@@ -528,18 +528,41 @@ main > .wide {
   white-space: nowrap;
   padding-left: 8px;
 }
+#credit p {
+  margin: 0;
+  max-width: none;
+}
 #credit {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 4px 48px;
-  padding: 12px max(5vw, 20px, calc(50vw - 560px));
+  gap: 10px;
+  padding: 18px max(20px, calc(50vw - 560px)) 20px;
   background: #020a16;
   color: #a9c0d2;
   font-size: 13px;
   line-height: 1.5;
 }
+#credit .own {
+  max-width: 100ch;
+  font-size: 15px;
+  color: #dcebf5;
+  text-wrap: pretty;
+}
+#credit .who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 28px;
+}
 #credit a {
   color: #dcebf5;
+}
+@media (pointer: coarse) {
+  #credit .who a {
+    display: inline-block;
+    padding: 11px 0;
+  }
+  #credit .who span {
+    align-self: center;
+  }
 }
 main > header + .step {
   border-top: 0;
@@ -636,8 +659,7 @@ nav[aria-label="Pages"] [aria-current] {
     grid-template-columns: 1fr;
   }
   main > header,
-  .two,
-  #credit {
+  .two {
     grid-template-columns: 1fr;
   }
   main > header > div:only-child {

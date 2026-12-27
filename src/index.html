@@ -43,7 +43,6 @@
 </defs></svg>
 
 <noscript><p style="padding:24px;background:#071d33;color:#fff;margin:0">The map, the tables and some lessons need JavaScript. You can read the rest without it.</p></noscript>
-<p id="burn">Made by burning <span>173 million</span> Claude Opus 5.6 tokens</p>
 <main id="hero">
   <section id="stage" tabindex="0" role="application" aria-label="World map of trading links. Arrow keys turn the Earth, plus and minus zoom, 0 shows the whole route.">
     <canvas id="gl" aria-hidden="true"></canvas><canvas id="net" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
@@ -278,8 +277,11 @@
 </section>
 
 <div id="fn" popover role="dialog" aria-label="Sources of this statement"></div>
-<!-- more pages -->
-<footer id="credit"><span>Created by <a id="by" href="https://www.linkedin.com/in/yevhendiachenko" target="_blank" rel="noopener">Yevhen Diachenko</a></span><span>This website is for education and building intuition. It’s accurate enough for that, but consult your actual network provider before you make a decision. Updated Dec 2026</span><span>Found a bug? <a id="bug" href="https://github.com/YevhenDiachenko0/latency-atlas/issues" target="_blank" rel="noopener">Open a GitHub issue</a></span></footer>
+<footer id="credit">
+  <p class="own">At some point I became interested in finance and the latencies between the world’s trade centers and exchanges. I found no good visualization for that when I was learning, so I created this one.</p>
+  <p class="who"><span>Created by <a id="by" href="https://www.linkedin.com/in/yevhendiachenko" target="_blank" rel="noopener">Yevhen Diachenko</a></span><a href="https://github.com/YevhenDiachenko0/latency-atlas" target="_blank" rel="noopener">GitHub</a><span>Found a bug? <a id="bug" href="https://github.com/YevhenDiachenko0/latency-atlas/issues" target="_blank" rel="noopener">Open a GitHub issue</a></span><span>Made by burning 173 million Claude Opus 5.6 tokens</span></p>
+  <p>This website is for education and building intuition. Consult your actual network provider documentation for actual development and decisions. Updated Dec 2026</p>
+</footer>
 <script src="atlas.js"></script>
 </body>
 </html>

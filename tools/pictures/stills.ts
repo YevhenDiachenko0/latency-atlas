@@ -27,9 +27,8 @@ const HEIGHT = 630;
 
 /** Only the map, without the texts and buttons around it. */
 const ONLY_THE_MAP = `
-  :root { --top: 0px !important }
   html { overflow: hidden }
-  #burn, #card, #head, #foot, #toc, #tip, #later, .skip { display: none !important }`;
+  #card, #head, #foot, #toc, #tip, #later, .skip { display: none !important }`;
 
 /**
  * The page keeps the route away from the buttons above and below the map.

@@ -8,7 +8,7 @@ import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { escapeHtml } from '../src/text/format.ts';
 import { entryPoints, options, root } from './bundle.ts';
-import { MORE_PAGES, publicHome } from './pages/home.ts';
+import { publicHome } from './pages/home.ts';
 import { writePages } from './pages/index.ts';
 import { privateText } from './private.ts';
 import { keepUnitsInBody } from './units.ts';
@@ -45,8 +45,7 @@ async function bundle(): Promise<Record<string, string>> {
 /** The main page, with another name if there is one. */
 function readMainPage(name?: string): { html: string; siteName: string } {
   const html = keepUnitsInBody(fs.readFileSync(source('index.html'), 'utf8'));
-  for (const part of [STYLE, SCRIPT, MORE_PAGES])
-    if (!html.includes(part)) throw new Error(`src/index.html lost ${part.trim()}`);
+  for (const part of [STYLE, SCRIPT]) if (!html.includes(part)) throw new Error(`src/index.html lost ${part.trim()}`);
   const ownName = /<title>([^<:]+)/.exec(html)?.[1].trim();
   if (!ownName) throw new Error('src/index.html has no title');
   const siteName = name?.trim() || ownName;
@@ -74,7 +73,6 @@ function offlinePage(html: string, files: Record<string, string>, pictures: stri
     files['atlas.js'],
   ];
   return html
-    .replace(MORE_PAGES, '')
     .replace(/<link rel="preload"[^>]*>\n/g, '')
     .replace(/<meta (property="og:|name="twitter:)[^>]*>\n/g, '')
     .replace(STYLE, () => `<style>${files['style.css']}</style>`)
@@ -114,7 +112,6 @@ export async function buildSite({ folder, offlineFile, site, name, remember = fa
     fs.copyFileSync(source('icon-192.png'), target('icon-192.png'));
   }
   home = home
-    .replace(MORE_PAGES, '')
     .replace(STYLE, () => `<style>${files['style.css']}</style>\n<link rel="preload" href="atlas.js" as="script">`)
     .replace(SCRIPT, () => SCRIPT_WITH_RETRY);
   fs.writeFileSync(target('index.html'), home);

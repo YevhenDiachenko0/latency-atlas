@@ -36,7 +36,7 @@ export interface Page {
 const LICENSE = 'https://github.com/YevhenDiachenko0/latency-atlas/blob/main/LICENSE';
 
 /** The pages in the bar at the top: [address, name]. */
-export const TOP_PAGES = [
+const TOP_PAGES = [
   ['times', 'Times'],
   ['data-centers', 'Data centers'],
   ['radio-links', 'Radio links'],

@@ -108,7 +108,7 @@ a {
 #hero {
   --glass: rgba(5, 22, 41, 0.74);
   position: relative;
-  height: calc(100svh - var(--top));
+  height: 100svh;
   min-height: 560px;
   overflow: hidden;
   font-size: 14px;
@@ -3271,7 +3271,7 @@ summary {
     font-size: 24px;
   }
   #stage {
-    height: max(300px, calc(100svh - var(--top) - 288px));
+    height: max(300px, calc(100svh - 288px));
     min-height: 0;
   }
   #jbar #rad,
@@ -3360,7 +3360,7 @@ summary {
     right: 8px;
     width: auto;
     top: 104px;
-    max-height: calc(100svh - var(--top) - 120px);
+    max-height: calc(100svh - 120px);
     padding: 12px 8px;
   }
   #wx button {
@@ -3402,7 +3402,7 @@ summary {
 }
 @media (max-height: 500px) and (max-width: 559px) {
   #stage {
-    height: calc(100svh - var(--top) - 12px);
+    height: calc(100svh - 12px);
     min-height: 300px;
   }
 }
@@ -3415,7 +3415,7 @@ summary {
   #stage {
     grid-column: 1;
     grid-row: 1;
-    height: calc(100svh - var(--top));
+    height: 100svh;
     min-height: 300px;
   }
   #head {
@@ -3424,7 +3424,7 @@ summary {
   #foot {
     grid-column: 2;
     grid-row: 1;
-    height: calc(100svh - var(--top));
+    height: 100svh;
     overflow-y: auto;
     justify-content: safe center;
     padding: 10px 14px;
@@ -3475,7 +3475,7 @@ summary {
     min-aspect-ratio: 5 / 4
   ) {
   #hero {
-    height: calc(100svh - var(--top));
+    height: 100svh;
     grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
   }
@@ -3768,21 +3768,36 @@ sup[data-f] button:hover {
   max-width: 58ch;
 }
 #credit {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 24px;
-  padding: 7px max(1.4vw, 16px);
+  display: grid;
+  gap: 10px;
+  padding: 18px max(20px, calc(50vw - 560px)) 20px;
   background: #020a16;
   color: #a9c0d2;
   font-size: 13px;
   line-height: 1.5;
 }
+#credit .own {
+  max-width: 100ch;
+  font-size: 15px;
+  color: #dcebf5;
+  text-wrap: pretty;
+}
+#credit .who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 28px;
+}
 #credit a {
   color: #dcebf5;
 }
-#credit a:not([href]) {
-  text-decoration: none;
+@media (pointer: coarse) {
+  #credit .who a {
+    display: inline-block;
+    padding: 11px 0;
+  }
+  #credit .who span {
+    align-self: center;
+  }
 }
 
 /* contents bar: over the lower edge of the Earth first, then fixed at the top */
@@ -4211,12 +4226,6 @@ sup[data-f] button:hover {
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-#credit {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 4px 48px;
-  padding: 12px max(5vw, 20px, calc(50vw - 560px));
-}
 @media (max-width: 1060px) {
   .duo {
     grid-template-columns: 1fr;
@@ -4230,11 +4239,6 @@ sup[data-f] button:hover {
   .till,
   .bay,
   .maps {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 860px) {
-  #credit {
     grid-template-columns: 1fr;
   }
 }
@@ -4515,7 +4519,7 @@ figcaption a,
     font-size: 23.5px;
   }
   [data-mode="radio"] #stage {
-    height: max(300px, calc(100svh - var(--top) - 146px));
+    height: max(300px, calc(100svh - 146px));
   }
   [data-mode="radio"] #foot {
     position: relative;
@@ -4545,7 +4549,7 @@ figcaption a,
 }
 @media (max-width: 560px) and (min-height: 501px) and (max-height: 620px) {
   #stage {
-    height: calc(100svh - var(--top) - 196px);
+    height: calc(100svh - 196px);
   }
 }
 @media (max-height: 700px) and (min-width: 560px) and (max-width: 640px) and (min-aspect-ratio: 5 / 4) {
@@ -5019,23 +5023,6 @@ figcaption a,
   justify-content: space-between;
   min-width: 50px;
 }
-/* the line about the tokens, above everything */
-:root {
-  --top: 20px;
-}
-#burn {
-  height: var(--top);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3em;
-  background: #020a16;
-  color: #9db6c9;
-  font-size: 12px;
-  line-height: 1;
-  white-space: nowrap;
-}
 /* other known times: the figure, then who measured or sells it */
 .oth {
   list-style: none;
@@ -5096,31 +5083,6 @@ figcaption a,
   #stage {
     height: 1100px;
   }
-}
-.pages {
-  background: #04152a;
-  color: #dcebf7;
-  padding-block: clamp(40px, 4.4vw, 64px);
-}
-.pages ul {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 0 40px;
-}
-.pages li {
-  border-top: 1px solid var(--line);
-}
-.pages li a {
-  display: block;
-  padding: 10px 0;
-  color: inherit;
-  text-decoration-color: transparent;
-}
-.pages li a:hover {
-  text-decoration-color: currentColor;
 }
 #allsrc > summary {
   display: list-item;
