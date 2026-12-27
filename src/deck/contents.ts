@@ -5,7 +5,7 @@ import { keepPart, lastRoute } from '../ui/last-place.ts';
 
 /** The way back leads to the route that the visitor saw last. In the offline file the map still shows it. */
 function wayBack(): void {
-  if (MAP) $('tomap', HTMLAnchorElement).href = MAP + lastRoute();
+  if (MAP) $('tomap', HTMLAnchorElement).href = lastRoute() || MAP;
 }
 
 function markCurrent(bar: HTMLElement): void {

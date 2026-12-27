@@ -1,10 +1,15 @@
 // The still picture of the Earth that the page comes with. The map gets ready behind it, and then takes its place once: same place, same size, same light.
-import { cam, STILL } from '../map/projection.ts';
+import { cam } from '../map/projection.ts';
+import { stillFor } from '../map/stills.ts';
 import { sunAt } from '../model/sun.ts';
 import type { Vector } from '../types.ts';
+import { ownRoute } from './address.ts';
 import { $, calm } from './dom.ts';
 import { wait, wake } from './frames.ts';
 import { live, S } from './state.ts';
+
+const [first, second] = ownRoute.split('-');
+const picked = stillFor(first, second);
 
 /** Puts the camera where the picture is. */
 export function aimAtStill(): void {
@@ -15,8 +20,8 @@ export function aimAtStill(): void {
     r: 0,
     ox: 0,
     oy: 0,
-    lon: STILL.lon,
-    lat: STILL.lat,
+    lon: picked.lon,
+    lat: picked.lat,
     k: picture.width / 2,
     cx: picture.left + picture.width / 2 - stage.left,
     cy: picture.top + picture.height / 2 - stage.top,
@@ -44,7 +49,7 @@ export async function showMap(): Promise<void> {
 
 /** The time in ms in which the light of the picture becomes the light of this moment. */
 const SUNRISE = 2000;
-const stillSun = sunAt(STILL.time);
+const stillSun = sunAt(picked.time);
 /** How far that change is, 0 to 1. With reduced motion the picture simply fades. */
 let risen = calm ? 1 : 0;
 /** Points to the sun. */

@@ -547,6 +547,8 @@ html:has([data-page="map"]) {
 
 #picker .c {
   display: flex;
+  box-sizing: border-box;
+  text-decoration: none;
   justify-content: space-between;
   gap: 8px;
   width: 100%;

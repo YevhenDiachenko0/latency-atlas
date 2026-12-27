@@ -15,7 +15,7 @@ import {
   linkEvidence,
   proofLabel,
 } from './links.ts';
-import { MAP } from './pages.ts';
+import { routeAddress } from './pages.ts';
 import { factsOf, linksByName, linksByNumber } from './sources.ts';
 
 /** Words that only screen readers get. */
@@ -61,8 +61,7 @@ function timeCell(from: string, to: string, weather: WeatherId): string {
   const pair = escapeHtml(`${city[from].n} to ${city[to].n}`);
   // Screen readers get the whole sentence. The number in it stays as it's printed, so that people who speak their commands can say it.
   const before = hiddenWords(`${pair}, ${labelBefore(fastest)}`);
-  const address = `${MAP}#${from}-${to}${weather === 'clear' ? '' : `-${weather}`}`;
-  return `<td><a href="${address}" class="${fastest.est ? 'est' : ''}" data-p="${from}-${to}" data-m="${medium}" data-say="${pair}, ${labeledTime(fastest)}" style="--c:${MEDIA[medium].c}">${before}${shortTime(fastest)}${hiddenWords(` ms, ${KIND_WORDS[medium]}`)}</a></td>`;
+  return `<td><a href="${routeAddress(from, to, weather)}" class="${fastest.est ? 'est' : ''}" data-p="${from}-${to}" data-m="${medium}" data-say="${pair}, ${labeledTime(fastest)}" style="--c:${MEDIA[medium].c}">${before}${shortTime(fastest)}${hiddenWords(` ms, ${KIND_WORDS[medium]}`)}</a></td>`;
 }
 
 /** The table of times for one kind of weather. Each time leads to its route on the map. */
@@ -170,7 +169,7 @@ export function radioRowHtml(row: RadioListRow): string {
   const { a, b, r, op = '' } = row;
   const name = escapeHtml(radioName(row));
   const kind = row.k === 'none' || row.k === 'metro' ? '' : hiddenWords(`, ${KIND_WORDS[row.k]}`);
-  const title = a ? `<div><a href="${MAP}#${a}-${b}">${name}</a>${kind}</div>` : `<b>${name}</b>${kind}`;
+  const title = a && b ? `<div><a href="${routeAddress(a, b)}">${name}</a>${kind}</div>` : `<b>${name}</b>${kind}`;
   const time = r ? labeledTime(r) : escapeHtml(row.t);
   const state = airState(row);
   const text = [
@@ -215,7 +214,7 @@ export function linkRow(link: Link): string {
 /** What an open row shows: operator, calculation, sources and other known times. */
 export function linkDetails(link: Link): string {
   const onMap = city[link.a] && city[link.b];
-  const see = onMap ? `<a class="see" href="${MAP}#${link.a}-${link.b}">Show on map</a>` : '';
+  const see = onMap ? `<a class="see" href="${routeAddress(link.a, link.b)}">Show on map</a>` : '';
   return `<div class="more">${link.op ? `<p>${escapeHtml(link.op)}</p>` : ''}${linkEvidence(link)}${see}</div>`;
 }
 

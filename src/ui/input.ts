@@ -1,4 +1,5 @@
 // Connects all controls of the map. Each part has a module of its own in input/.
+import { MAP } from '../text/pages.ts';
 import { readAddress } from './address.ts';
 import { startMode, unpick } from './choose.ts';
 import { aboutInput, aboutIsOpen, closeAbout } from './input/about.ts';
@@ -19,7 +20,7 @@ function followAddress(): void {
   if (!readAddress()) return;
   closeMenu(false);
   if (S.mode !== before) startMode();
-  update();
+  update(false);
 }
 
 /** Escape closes what lies on the map, or gives up a route after its first city. */
@@ -40,6 +41,7 @@ export function connectInputs(): void {
   sliderInput();
   cardInput();
   aboutInput();
-  addEventListener('hashchange', followAddress);
+  // The offline file has to show the map before the map can follow. It does that when the part after the # changes.
+  addEventListener(MAP ? 'popstate' : 'hashchange', followAddress);
   addEventListener('keydown', giveUp);
 }

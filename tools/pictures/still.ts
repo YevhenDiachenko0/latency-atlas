@@ -1,10 +1,14 @@
 /// <reference lib="dom" />
-// Makes src/still.webp: the whole Earth as a small picture. The map page carries it inside, so it's there before the map draws its own.
+// Makes the pictures in src/stills/: the whole Earth from four sides, as src/map/stills.ts says. Each page of the map carries one inside, so it's there before the map draws its own.
 //   node tools/pictures/still.ts
 //   OUT=/some/folder node tools/pictures/still.ts    into another folder
 // It needs Google Chrome and ffmpeg.
+
+import type { AddressInfo } from 'node:net';
 import path from 'node:path';
-import { STILL } from '../../src/map/projection.ts';
+import { STILLS, type Still, stillFor } from '../../src/map/stills.ts';
+import { ROUTE_PAGES } from '../../src/text/pages.ts';
+import { serve } from '../serve.ts';
 import { startChrome } from './chrome.ts';
 import { ffmpeg, report, resultFile, untilSharp, withPage } from './page.ts';
 
@@ -39,20 +43,36 @@ function addStyle(css: string): void {
   }).observe(document, { childList: true, subtree: true });
 }
 
-await withPage(async (address, folder) => {
+/** A page that starts with this view. */
+function pageWith(still: Still): string {
+  const [name] =
+    [...ROUTE_PAGES].find(([, pair]) => stillFor(...(pair.split('-') as [string, string])) === still) ?? [];
+  if (!name)
+    throw new Error(`No major route starts with the picture "${still.name}". Take it out of src/map/stills.ts.`);
+  return name;
+}
+
+await withPage(async (_, folder) => {
   const chrome = await startChrome();
+  const server = await serve(path.join(folder, 'site'), 0);
+  // A server that listens on a port always has an address of this kind.
+  const { port } = server.address() as AddressInfo;
   try {
-    const before = `Date.now = () => ${STILL.time}; (${stopTime})(); (${addStyle})(${JSON.stringify(STYLE)})`;
-    const tab = await chrome.open({ width: SIZE, height: SIZE, scale: 2, before });
-    await tab.open(address);
-    await untilSharp(tab);
-    const png = path.join(folder, 'still.png');
-    await tab.picture(png);
-    const result = resultFile('src/still.webp');
-    const small = ['-vf', `scale=${SIZE}:${SIZE}:flags=lanczos`];
-    ffmpeg('-i', png, ...small, '-c:v', 'libwebp', '-quality', '40', '-compression_level', '6', result);
-    report(result);
+    for (const still of STILLS) {
+      const before = `Date.now = () => ${still.time}; (${stopTime})(); (${addStyle})(${JSON.stringify(STYLE)})`;
+      const tab = await chrome.open({ width: SIZE, height: SIZE, scale: 2, before });
+      await tab.open(`http://127.0.0.1:${port}/${pageWith(still)}/`);
+      await untilSharp(tab);
+      const png = path.join(folder, 'still.png');
+      await tab.picture(png);
+      await tab.close();
+      const result = resultFile(`src/stills/${still.name}.webp`);
+      const small = ['-vf', `scale=${SIZE}:${SIZE}:flags=lanczos`];
+      ffmpeg('-i', png, ...small, '-c:v', 'libwebp', '-quality', '40', '-compression_level', '6', result);
+      report(result);
+    }
   } finally {
+    server.close();
     await chrome.close();
   }
 });

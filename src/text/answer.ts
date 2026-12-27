@@ -47,6 +47,9 @@ export function fastestInWords(best: LinkRoute, cable: LinkRoute): string {
   return `${way}, ${lead} faster than the best cable${onlySometimes(best)}.`;
 }
 
+/** Two long names of cities need smaller letters. */
+export const areLong = (from: string, to: string): boolean => from.length + to.length > 18;
+
 /** The times that the map shows for a route. The visitor can hide the real links, those in theory, and all but one kind. */
 interface TimesOnMap {
   light: { ms: number };

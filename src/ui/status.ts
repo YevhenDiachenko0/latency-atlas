@@ -1,7 +1,7 @@
 // The short texts around the map: what it shows now, and what a tap does.
 
 import { city } from '../model/routes.ts';
-import { timesInWords } from '../text/answer.ts';
+import { areLong, timesInWords } from '../text/answer.ts';
 import { joinUnits, labeledTime } from '../text/format.ts';
 import { KIND_WORDS } from '../text/links.ts';
 import { answerOf } from './card.ts';
@@ -18,8 +18,8 @@ export function nameButton(button: 'from' | 'to', text: string): void {
 }
 export function showCity(button: 'from' | 'to', id: string): void {
   nameButton(button, city[id].n);
-  const letters = `${$('from').textContent}${$('to').textContent}`.length;
-  $('ask').classList.toggle('long', letters > 26);
+  const [from, to] = ['from', 'to'].map((button) => $(button).querySelector('.n')?.textContent ?? '');
+  $('ask').classList.toggle('long', areLong(from, to));
 }
 
 function hint(): string {
