@@ -97,14 +97,16 @@ describe('the built pages in Google Chrome', { skip }, () => {
 
   test('the map starts with the answer that stands in its HTML', async () => {
     const tab = await chrome.open(DESKTOP);
-    await tab.open(`${address}/`);
-    await tab.until(() => document.body.dataset.mode === 'trade');
+    // This needs only the script, so it doesn't wait for the globe.
+    await tab.send('Page.navigate', { url: `${address}/` });
+    await tab.until(() => document.body?.dataset.mode === 'trade');
     const changed = await tab.run(async () => {
       const page = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), 'text/html');
       const read = (page: Document, id: string): string =>
         page.getElementById(id)?.innerHTML.replace(/\s|&nbsp;/g, ' ') ?? '';
       return ['time', 'why', 'sum', 'wx'].filter((id) => !read(page, id) || read(page, id) !== read(document, id));
     });
+    await tab.close();
     expectNone(changed, 'These parts change when the script starts. Let fillMap in tools/page.ts write the same.');
   });
 
