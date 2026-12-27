@@ -92,9 +92,12 @@ function rightMargin(view: RaceView): number {
   return 170;
 }
 
+/** The side view is up to 350 pixels high, and on a narrow canvas its words don't fit. */
+export const roomForSideView = (w: number): boolean => w >= 240 && innerHeight >= 600;
+
 /** Plans the race for a canvas of this width. */
 export function planRace(R: TradeResult | ShockResult, w: number): Race {
-  const { sideView: deep } = S;
+  const deep = S.sideView && roomForSideView(w);
   const small = w < 560;
   const stack = !deep && R.mode === 'trade' && w < 262;
   const view: RaceView = { mode: R.mode, deep, small, stack, longest: R.T };

@@ -5,7 +5,7 @@ import { MEDIA, positionAt } from '../model/routes.ts';
 import { glow, type Pen, raceCanvas, raceMessagesCanvas, raceMessagesPen, racePen, strokeLine } from './canvas.ts';
 import { $ } from './dom.ts';
 import { wake } from './frames.ts';
-import { planRace, type Race, type WayLane, xAt, xInLane } from './race/layout.ts';
+import { planRace, type Race, roomForSideView, type WayLane, xAt, xInLane } from './race/layout.ts';
 import { axisY, drawNews } from './race/news.ts';
 import { drawBadWeather, drawScale, drawSideLane, sideHeight } from './race/side.ts';
 import { drawSimpleLane, simpleHeight } from './race/simple.ts';
@@ -19,10 +19,11 @@ function measureFoot(): void {
   $('hero').style.setProperty('--fh', `${$('foot').offsetHeight}px`);
 }
 /** The button that switches between the two views. */
-function labelButton({ deep, mode }: Race): void {
+function labelButton({ deep, mode, w }: Race): void {
   const [more, less] = mode === 'shock' ? ['More names', 'Fewer names'] : ['Side view', 'Simple view'];
   $('more').textContent = deep ? less : more;
   $('more').setAttribute('aria-expanded', String(deep));
+  $('more').hidden = !roomForSideView(w);
   $('journey').classList.toggle('deep', deep);
 }
 function sizeCanvases({ w, h }: Race): void {

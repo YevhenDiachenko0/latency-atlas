@@ -1355,6 +1355,7 @@ figcaption {
 
 .cite {
   margin-top: 22px !important;
+  font-size: 13px;
 }
 
 .aft {
@@ -1853,14 +1854,6 @@ figcaption {
   line-height: 1.2;
 }
 
-.cite {
-  font-size: 13px;
-}
-
-.wx .cite {
-  margin-top: 20px;
-}
-
 .why {
   background: #ffbac6;
   color: #2b0212;
@@ -1994,10 +1987,6 @@ figcaption {
   white-space: nowrap;
 }
 
-.why .cite {
-  margin-top: 32px !important;
-}
-
 .how {
   background: var(--sea);
 }
@@ -2102,7 +2091,6 @@ figcaption {
     margin-right: 44px;
   }
 
-  .facts,
   .years {
     grid-template-columns: 1fr 1fr;
   }
@@ -2217,6 +2205,7 @@ figcaption {
 
 @media (max-width: 760px) {
   .wx,
+  .facts,
   #duel {
     grid-template-columns: 1fr;
   }
@@ -2416,10 +2405,6 @@ figcaption {
     height: 34px;
   }
 
-  .facts {
-    grid-template-columns: 1fr;
-  }
-
   .years {
     display: flex;
     gap: 18px;
@@ -2460,7 +2445,6 @@ figcaption {
 @media (pointer: coarse) {
   .tabs .seg button,
   #aim button,
-  #airlist div a,
   #duel a,
   #ledhead button,
   .ledger .see,
@@ -2686,7 +2670,7 @@ sup[data-f] :is(a, button):hover {
     margin-top: 18px;
   }
 
-  #duelers:not(.r1, .r2) {
+  #duelers[aria-hidden="true"] {
     display: none;
   }
 
@@ -3117,12 +3101,6 @@ sup[data-f] :is(a, button):hover {
   padding-right: 12px;
 }
 
-#grid thead .name b {
-  display: block;
-  color: #fff;
-  font-weight: 600;
-}
-
 /* satellites against today: the lead in words and as a dotted line */
 
 #duel li {
@@ -3153,7 +3131,7 @@ sup[data-f] :is(a, button):hover {
 }
 
 #duel i {
-  width: calc((100% - 226px) * var(--f));
+  width: calc((100% - 246px) * var(--f));
 }
 
 #duel .s .gap {
@@ -3178,30 +3156,6 @@ figcaption a,
 
 :is(.cites, #srcs, #airlist p, figcaption, .years, .cite) a:hover {
   text-decoration-color: currentColor;
-}
-
-/* method: the marks of the big table */
-
-.how .pf::before {
-  background: #3ecf9a;
-}
-
-.how .pf.upper::before {
-  background: linear-gradient(90deg, #3ecf9a 50%, transparent 50%);
-  box-shadow: inset 0 0 0 1.5px #3ecf9a;
-}
-
-.how .pf.rough::before {
-  background: #ffb877;
-}
-
-.how .pf.ordinary::before {
-  background: #8fd3ff;
-}
-
-.how .pf.calculated::before {
-  background: none;
-  box-shadow: inset 0 0 0 1.8px #9fc0d8;
 }
 
 /* phones and small windows */
@@ -3291,12 +3245,6 @@ figcaption a,
   margin-top: 26px !important;
 }
 
-#rates + .fine {
-  margin-top: 18px !important;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
 .space .fine {
   font-size: 15px;
   margin-top: 12px !important;
@@ -3314,7 +3262,7 @@ figcaption a,
   font-size: 17px;
   line-height: 1.45;
   margin-top: 22px !important;
-  padding-right: max(0px, calc(100% - 700px));
+  padding-right: max(0px, calc(min(100%, 1120px) - 700px));
 }
 
 .last {
@@ -3453,7 +3401,7 @@ figcaption a,
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: auto auto 1fr;
     gap: 14px 48px;
-    min-height: 236px;
+    min-height: 0;
   }
 
   #st-n {
@@ -3822,13 +3770,13 @@ figcaption a,
 
 #daytraders path {
   fill: none;
-  stroke: #e0a48f;
+  stroke: #c2603c;
   stroke-width: 0.62;
   stroke-linecap: round;
 }
 
 #daytraders .kept {
-  stroke: #4a9a83;
+  stroke: #0a7d57;
 }
 
 #daytraders .paid {
@@ -3879,6 +3827,16 @@ figcaption a,
   #wxt button {
     min-height: 44px;
   }
+
+  #airlist div a {
+    position: relative;
+  }
+
+  #airlist div a::after {
+    content: "";
+    position: absolute;
+    inset: -9px -8px;
+  }
 }
 
 .hubs .tabs .key {
@@ -3923,10 +3881,6 @@ figcaption a,
   font-size: 14px;
   line-height: 1.45;
   margin-top: 3px;
-}
-
-.rule + p {
-  margin-top: 10px;
 }
 
 .rule {
@@ -4069,7 +4023,7 @@ figcaption a,
 .lede .hold {
   margin-left: 6px;
 }
-.duo .hold {
+.duo .hold:not([hidden]) {
   display: block;
   margin: 10px auto 0;
 }

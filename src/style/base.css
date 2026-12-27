@@ -71,8 +71,7 @@ ol {
   list-style: none;
 }
 
-button,
-select {
+button {
   font: inherit;
   color: inherit;
   background: none;
@@ -286,7 +285,8 @@ summary {
   font-size: 14px;
   line-height: 1.5;
   margin-top: 16px !important;
-  padding-right: max(0px, calc(100% - 660px));
+  /* On wide windows 100% is more than the 1120 pixels of the box. */
+  padding-right: max(0px, calc(min(100%, 1120px) - 660px));
 }
 
 .chk {
@@ -298,14 +298,6 @@ summary {
   font-size: 13px;
   font-weight: 500;
   color: var(--sky);
-}
-
-.chk p {
-  margin-top: 3px;
-  color: var(--soft);
-  font-size: 13px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
 }
 
 .chk b {

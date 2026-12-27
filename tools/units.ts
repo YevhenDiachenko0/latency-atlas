@@ -6,7 +6,8 @@ const UNITS = [
   '(?:milli|micro|nano)?seconds?|minutes?|hours?|days?|years?|times',
   'satellites|cities|links|towers',
 ].join('|');
-const NUMBER_AND_UNIT = new RegExp(`(\\d) (?=(?:${UNITS})(?![\\p{L}\\p{N}]))`, 'gu');
+/** A unit before the number of a note stands in an element of its own, which keeps the two together. */
+const NUMBER_AND_UNIT = new RegExp(`(\\d) (?=(?:<span class="nb">)?(?:${UNITS})(?![\\p{L}\\p{N}]))`, 'gu');
 
 export const keepUnits = (text: string): string => text.replace(NUMBER_AND_UNIT, '$1\u00a0');
 
