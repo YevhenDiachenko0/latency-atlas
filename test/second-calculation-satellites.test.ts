@@ -9,7 +9,7 @@ import { routeOf } from './second-calculation/network.ts';
 import { figure, Part } from './second-calculation/part.ts';
 import { simulateOnAllCores } from './second-calculation/satellite-workers.ts';
 import { COUNT, closestPass, HEIGHT, MOMENTS, ORBITS, REACH, STAGGER } from './second-calculation/satellites.ts';
-import { draw, element, exported } from './second-calculation/screen.ts';
+import { draw, element, use } from './second-calculation/screen.ts';
 import { code, note, page } from './second-calculation/texts.ts';
 
 /** Aims of the lasers, as places in the result of the simulation. */
@@ -155,18 +155,16 @@ const ROUNDED_TWICE = 0.05 + 0.05 + 1e-6;
 
 test('satellites against the best known routes', async (t) => {
   const part = new Part();
-  const live = await exported('live');
-  assert.ok(live && typeof live === 'object', 'src/ui/state.ts keeps the aim of the lasers');
   element('lag').value = '0';
+  await draw('startSpace');
   for (const [aim, name] of ['best case', 'fixed grid'].entries()) {
-    Object.assign(live, { laserAim: aim });
-    await draw('satelliteDuel');
+    use('aim', 'click', { k: String(aim) });
     const wins = (delay: number) =>
       pairs.filter((pair) => asStored(timeOf(pair, aim)) + delay < routeOf(pair, 'clear').ms).length;
     const won = element('won').innerHTML.replace(/<[^>]+>/g, '');
     part.digits(won, /^([\d,]+) of ([\d,]+) city pairs/, wins(0), pairs.length);
     part.digits(won, /With 7\.5 ms of extra delay, roughly as on a Starlink home connection, it’s ([\d,]+)/, wins(7.5));
-    const rows = element('duel').innerHTML.matchAll(/data-p="([a-z]+-[a-z]+)".*?class="ld">([^<]+)</g);
+    const rows = element('duel').innerHTML.matchAll(/href="[^"#]*#([a-z]+-[a-z]+)".*?class="ld">([^<]+)</g);
     for (const [, pair, words] of rows) {
       const lead = routeOf(pair, 'clear').ms - timeOf(pair, aim);
       part.compare(`${name}, ${pairName(pair)}, lead in ms`, lead, leadIn(words), ROUNDED_TWICE);

@@ -161,8 +161,6 @@ export interface Flight {
 export interface Live {
   /** The page has started. */
   booted: boolean;
-  /** Section that the address names. The page scrolls to it once. */
-  section: HTMLElement | null;
   /** What solve() in update.ts worked out for S. */
   R: Result;
   /** The still layer and the Earth have to be drawn again. Setting this also asks for a frame. */
@@ -176,10 +174,6 @@ export interface Live {
   arrivalLabel: { s: string; x: number; y: number; b: Box } | null;
   /** The map is on the screen. */
   seen: boolean;
-  /** Lasers of the satellites: 0 aims at any satellite, 1 keeps a fixed grid. */
-  laserAim: 0 | 1;
-  /** Open tab of the list of radio links. */
-  radioTab: string;
 }
 /** Left, top, width and height in pixels. */
 export type Box = [x: number, y: number, w: number, h: number];
@@ -187,7 +181,6 @@ export type Box = [x: number, y: number, w: number, h: number];
 let dirty = true;
 export const live: Live = {
   booted: false,
-  section: document.getElementById(location.hash.slice(1)),
   R: { mode: null, T: 0 },
   get dirty() {
     return dirty;
@@ -201,6 +194,4 @@ export const live: Live = {
   dpr: 1,
   arrivalLabel: null,
   seen: true,
-  laserAim: 0,
-  radioTab: 'mw',
 };

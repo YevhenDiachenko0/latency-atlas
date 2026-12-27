@@ -1,4 +1,4 @@
-// Opens the built page in Google Chrome and does what a visitor does first. Without Google Chrome it's skipped.
+// Opens the map and the deck in Google Chrome and does what a visitor does first. Without Google Chrome it's skipped.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7,6 +7,7 @@ import { after, before, describe, test } from 'node:test';
 import * as esbuild from 'esbuild';
 import { route } from '../src/model/routes.ts';
 import { labeledTime } from '../src/text/format.ts';
+import { STEPS } from '../src/text/lesson.ts';
 import { buildSite } from '../tools/build.ts';
 import { expectNone } from '../tools/expect.ts';
 import { type Chrome, chromeProgram, startChrome, type Tab } from '../tools/pictures/chrome.ts';
@@ -22,6 +23,8 @@ let chrome: Chrome;
 let server: esbuild.BuildContext;
 let desktop: Tab;
 let phone: Tab;
+/** The address of the site, without a slash at the end. */
+let address: string;
 
 /** Waits until a part of the page shows these words. */
 async function expectWords(tab: Tab, selector: string, words: string): Promise<void> {
@@ -29,7 +32,9 @@ async function expectWords(tab: Tab, selector: string, words: string): Promise<v
     tab.run((selector) => document.querySelector<HTMLElement>(selector)?.textContent ?? '', selector);
   try {
     await tab.until(
-      (selector, words) => document.querySelector<HTMLElement>(selector)?.textContent.includes(words) ?? false,
+      (selector, words) =>
+        // A number and its unit stay on one line with a space of another kind.
+        document.querySelector<HTMLElement>(selector)?.textContent.replace(/\s+/g, ' ').includes(words) ?? false,
       selector,
       words,
     );
@@ -41,7 +46,33 @@ async function expectWords(tab: Tab, selector: string, words: string): Promise<v
   }
 }
 
-describe('the built page in Google Chrome', { skip }, () => {
+/** On the deck: goes to the second step of the lesson. */
+async function nextStep(tab: Tab): Promise<void> {
+  await tab.click('#st-next');
+  await expectWords(tab, '#st-p .on h3', STEPS[1].h);
+}
+
+/** Everything that sticks out of the screen on the right. */
+const tooWide = (tab: Tab): Promise<string[]> =>
+  tab.run(() => {
+    const sticksOut = (element: Element | null): boolean =>
+      element !== null && element.getBoundingClientRect().right > screen.width + 0.5;
+    const isCutOff = (element: Element | null): boolean =>
+      element !== null &&
+      element !== document.body &&
+      (getComputedStyle(element).overflowX !== 'visible' || isCutOff(element.parentElement));
+    // Of a wide element with all its contents only the element itself is named.
+    return [...document.querySelectorAll('*')]
+      .filter((element) => sticksOut(element) && !sticksOut(element.parentElement))
+      .filter((element) => !isCutOff(element.parentElement))
+      .map((element) => {
+        const words = element.textContent.replace(/\s+/g, ' ').trim().slice(0, 40);
+        const place = element.closest('[id]')?.id ?? 'page';
+        return `<${element.tagName.toLowerCase()}> in #${place}, ${Math.round(element.getBoundingClientRect().right)} pixels: “${words}”`;
+      });
+  });
+
+describe('the built pages in Google Chrome', { skip }, () => {
   before(async () => {
     folder = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-test-'));
     const site = path.join(folder, 'site');
@@ -49,9 +80,10 @@ describe('the built page in Google Chrome', { skip }, () => {
     server = await esbuild.context({});
     [chrome] = await Promise.all([startChrome(), buildSite({ folder: site, offlineFile })]);
     const { port } = await server.serve({ servedir: site, host: '127.0.0.1' });
+    address = `http://127.0.0.1:${port}`;
     [desktop, phone] = await Promise.all([chrome.open(DESKTOP), chrome.open(SMALLEST_PHONE)]);
     await phone.limitNetwork(0);
-    await Promise.all([desktop.open(`http://127.0.0.1:${port}/#chi-nyc`), phone.open(`file://${offlineFile}#nyc-lon`)]);
+    await Promise.all([desktop.open(`${address}/#chi-nyc`), phone.open(`file://${offlineFile}#nyc-lon`)]);
   });
   after(async () => {
     await chrome?.close();
@@ -70,29 +102,40 @@ describe('the built page in Google Chrome', { skip }, () => {
 
   test('the offline file works without a network', async () => {
     await expectWords(phone, '#foot', labeledTime(route('nyc', 'lon', 'clear')));
-    const asked = phone.requests.filter((address) => !/^(?:file|data|blob):/.test(address));
+    const asked = phone.requests.filter((request) => !/^(?:file|data|blob):/.test(request));
     expectNone(asked, 'The offline file must carry everything itself. Put this file into it in tools/build.ts.');
   });
 
-  test('the page does not scroll sideways on a phone of 320 pixels', async () => {
-    const wide = await phone.run(() => {
-      const sticksOut = (element: Element | null): boolean =>
-        element !== null && element.getBoundingClientRect().right > screen.width + 0.5;
-      const isCutOff = (element: Element | null): boolean =>
-        element !== null &&
-        element !== document.body &&
-        (getComputedStyle(element).overflowX !== 'visible' || isCutOff(element.parentElement));
-      // Of a wide element with all its contents only the element itself is named.
-      return [...document.querySelectorAll('*')]
-        .filter((element) => sticksOut(element) && !sticksOut(element.parentElement))
-        .filter((element) => !isCutOff(element.parentElement))
-        .map((element) => {
-          const words = element.textContent.replace(/\s+/g, ' ').trim().slice(0, 40);
-          const place = element.closest('[id]')?.id ?? 'page';
-          return `<${element.tagName.toLowerCase()}> in #${place}, ${Math.round(element.getBoundingClientRect().right)} pixels: “${words}”`;
-        });
-    });
-    expectNone(wide, 'These parts are wider than the screen. Make them narrower in src/style.css.');
+  test('the way to the deck and back leads to the same route', async () => {
+    const linkTo = (selector: string): Promise<string> =>
+      desktop.run((selector) => document.querySelector<HTMLAnchorElement>(selector)?.href ?? '', selector);
+    await desktop.open(await linkTo('#howto'));
+    await nextStep(desktop);
+    assert.equal(await linkTo('#tomap'), `${address}/#chi-nyc-rain`);
+  });
+
+  test('old addresses of the lessons lead to the deck', async () => {
+    await desktop.open(`${address}/#weather`);
+    await desktop.until((end) => location.href === end, `${address}/how-it-works/#weather`);
+  });
+
+  test('the map does not scroll sideways on a phone of 320 pixels', async () => {
+    expectNone(await tooWide(phone), 'These parts are wider than the screen. Make them narrower in src/style/.');
+  });
+
+  test('the offline file shows the deck and goes back to the map', async () => {
+    const shown = (part: string): Promise<void> =>
+      phone.until((part) => (document.querySelector<HTMLElement>(part)?.offsetHeight ?? 0) > 0, part);
+    await phone.click('#howto');
+    await shown('#story');
+    await nextStep(phone);
+    expectNone(
+      await tooWide(phone),
+      'These parts are wider than the screen. Make them narrower in src/style/deck.css.',
+    );
+    await phone.click('#tomap');
+    await shown('#stage');
+    await expectWords(phone, '#foot', labeledTime(route('nyc', 'lon', 'clear')));
   });
 
   test('the console shows no error', () => {

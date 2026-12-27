@@ -1,4 +1,4 @@
-// How esbuild turns src/ into the scripts and the style of the page. The build and the server for development share this.
+// How esbuild turns src/ into the scripts and styles of the two pages. The build and the server for development share this.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { BuildOptions, Plugin } from 'esbuild';
@@ -6,16 +6,19 @@ import { keepUnits } from './units.ts';
 
 export const root = path.join(import.meta.dirname, '..');
 
-/** atlas.js starts the page. The two large data files load after the map. */
+/** map.js starts the map and deck.js the deck. The two large data files load after them. */
 export const entryPoints = {
-  atlas: 'src/main.ts',
+  map: 'src/main.ts',
+  deck: 'src/deck.ts',
   facts: 'src/data/facts.json',
-  geo: 'src/data/geo.json',
-  style: 'src/style.css',
+  geo: 'src/map/late-lines.ts',
+  'style/base': 'src/style/base.css',
+  'style/map': 'src/style/map.css',
+  'style/deck': 'src/style/deck.css',
 };
 
-/** Under these names the page finds the data of the two late scripts. */
-const LATE: Record<string, string> = { 'facts.json': 'window.FACTS', 'geo.json': 'window.GEO' };
+/** The sources become a script of their own, and the page finds them under this name. */
+const LATE: Record<string, string> = { 'facts.json': 'window.FACTS' };
 
 /** Reads the source files. A number and its unit get a no-break space on the way. */
 const read: Plugin = {

@@ -35,6 +35,9 @@ export const WEATHERS: Record<WeatherId, Weather> = {
   storm: { n: 'Solar storm', mw: 1, hf: 0 },
   both: { n: 'Rain and solar storm', mw: 0, hf: 0 },
 };
+/** Checks the name of a weather that a button or an address carries. */
+export const isWeather = (name: string | undefined): name is WeatherId =>
+  name !== undefined && Object.hasOwn(WEATHERS, name);
 
 /** Name and color of each medium. */
 export const MEDIA: Record<PathMedium, { n: string; c: string }> = {

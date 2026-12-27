@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { buildSite } from '../build.ts';
 import type { Tab } from './chrome.ts';
 
-export const root = path.join(import.meta.dirname, '../..');
+const root = path.join(import.meta.dirname, '../..');
 /** OUT=/some/folder keeps the pictures away from those of the project, for a try. */
 const out = process.env.OUT ? path.resolve(process.env.OUT) : root;
 

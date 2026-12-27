@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Markets in Milliseconds is a static web page. It shows how fast trading data travels between 69 cities by microwave towers, shortwave radio, cables and simulated laser satellites. People use it to learn about trading. A wrong number teaches them something wrong, so accuracy comes first, then simple words, then looks.
+Markets in Milliseconds is a static site with two pages, the map and the deck. It shows how fast trading data travels between 69 cities by microwave towers, shortwave radio, cables and simulated laser satellites. People use it to learn about trading. A wrong number teaches them something wrong, so accuracy comes first, then simple words, then looks.
 
 `DEVELOPMENT.md` explains the folders and how to change a number.
 
@@ -8,7 +8,7 @@ Markets in Milliseconds is a static web page. It shows how fast trading data tra
 
 ```bash
 npm ci          # Node.js 24
-npm run dev     # the page, loads again after every change
+npm run dev     # both pages, load again after every change
 npm run data    # research/ into src/data/
 npm run fix     # code style and order of imports
 npm run check   # types, code style, imports
@@ -43,9 +43,10 @@ The goal: simple, important, interesting, informative. Never clever.
 
 ## Code
 
+- Two pages and no more: the map in `src/index.html`, everything else in `src/deck.html`. The last lines of both stand in `src/footer.html`.
 - The page has no libraries, no web fonts, no requests to other servers and no cookies. Keep it like that.
 - TypeScript, strict. No `any`, no `!`, no ignored errors. Every file starts with a line that says what it does.
-- Facts go into `src/data/`, calculations into `src/model/`, words into `src/text/`. These three never touch the page. Drawing goes into `src/map/`, controls into `src/ui/`.
+- Facts go into `src/data/`, calculations into `src/model/`, words into `src/text/`. These three never touch the page. Drawing goes into `src/map/`, controls of the map into `src/ui/`, the parts of the deck into `src/deck/`.
 - Plain names: `drawCard`, not `dc`. A comment says why, not what.
 - It has to work offline, from 320 pixels wide, by touch, by keyboard, with reduced motion, in Safari and in Chrome.
 - `site/` and the offline file are made by the build. Don't edit them.

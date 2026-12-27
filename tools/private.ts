@@ -22,5 +22,3 @@ export function privateText(text: string, more: string[] = []): string[] | null 
   });
   return found.length ? found : null;
 }
-
-export const hasWordList = words.length > 0;

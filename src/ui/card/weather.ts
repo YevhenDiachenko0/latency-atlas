@@ -1,23 +1,13 @@
 // The choice of the weather, and what the weather does to the route.
 import { city, route, WEATHERS, works } from '../../model/routes.ts';
-import {
-  escapeHtml,
-  formatTime,
-  iconSvg,
-  isApproximate,
-  labelBefore,
-  labeledTime,
-  printedMs,
-  valueAndUnit,
-} from '../../text/format.ts';
+import { escapeHtml, formatTime, iconSvg, isApproximate, labeledTime, WEATHER_ICONS } from '../../text/format.ts';
 import { wayInWords } from '../../text/links.ts';
+import { DECK } from '../../text/pages.ts';
 import type { LinkLeg, LinkRoute, Timed, WeatherId } from '../../types.ts';
 import { live, S, type TradeResult } from '../state.ts';
 import { bar } from './parts.ts';
 
 const WEATHER: WeatherId[] = ['clear', 'rain', 'storm', 'both'];
-/** The picture of each kind of weather in index.html. */
-export const WEATHER_ICONS: Record<WeatherId, string> = { clear: 'sun', rain: 'rain', storm: 'flare', both: 'both' };
 const NAME: Record<WeatherId, string> = {
   clear: 'Clear sky',
   rain: 'Heavy rain',
@@ -25,18 +15,15 @@ const NAME: Record<WeatherId, string> = {
   both: 'Both at once',
 };
 const SHORT_NAME: Record<WeatherId, string> = { clear: 'Clear', rain: 'Rain', storm: 'Solar storm', both: 'Both' };
-/** The words before a time as signs, because the buttons are small. */
-const SIGN: Record<string, string> = { 'about ': '~', 'under ': '&lt;', '': '' };
-
 /** The fastest route between the two cities in each kind of weather, in the order of the buttons. */
 export const routesInAllWeather = (): LinkRoute[] => WEATHER.map((id) => route(S.a, S.b, S.radio ? id : 'both'));
 
-/** The four buttons above the map. With routes they also show the times. */
-export function weatherButtons(routes?: LinkRoute[]): string {
-  return WEATHER.map((id, i) => {
-    const r = routes?.[i];
-    const time = r ? `<b>${SIGN[labelBefore(r)]}${valueAndUnit(printedMs(r)).join(' ')}</b>` : '';
-    return `<button type="button" data-k="${id}" aria-pressed="${id === S.weather}"><span>${iconSvg(WEATHER_ICONS[id])}${SHORT_NAME[id]}</span>${time}</button>`;
+/** Four buttons with a picture each. Only the chosen one shows its name. */
+export function weatherButtons(): string {
+  return WEATHER.map((id) => {
+    const chosen = id === S.weather;
+    const name = `<span class="${chosen ? '' : 'sr'}">${SHORT_NAME[id]}</span>`;
+    return `<button type="button" data-k="${id}" aria-pressed="${chosen}" title="${NAME[id]}">${iconSvg(WEATHER_ICONS[id])}${name}</button>`;
   }).join('');
 }
 
@@ -116,7 +103,7 @@ function whyChanged({ clear, best }: TradeResult, short: boolean): string {
   const almost = best.ms - clear.ms < SAME;
   const loss = `${slower(clear, best)} slower`;
   if (!short)
-    return `<a href="#weather">${reason}</a>. The message now goes ${wayInWords(best)}, ${almost ? 'almost as fast as before' : loss}.`;
+    return `<a href="${DECK}#weather">${reason}</a>. The message now goes ${wayInWords(best)}, ${almost ? 'almost as fast as before' : loss}.`;
   let subject = 'Cable is';
   if (best.air) subject = shortwaveHelps ? 'The message is' : 'A mix of radio and cable is';
   return `${reason}. ${subject} ${almost ? 'almost as fast' : loss}.`;

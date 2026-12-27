@@ -32,11 +32,14 @@ interface Room {
   cy: number;
 }
 function freeRoom(): Room {
-  const beside = wide.matches;
+  const foot = $('foot');
+  // On a phone held sideways the lower panel stands in the right corner.
+  const corner = foot.offsetWidth < cam.w * 0.7;
+  const card = wide.matches ? $('card').offsetWidth : 0;
   const left = 44;
-  const right = cam.w - (beside ? $('card').offsetWidth + 40 : 44);
-  const top = $('head').offsetHeight + (beside ? 44 : 34);
-  const bottom = cam.h - (beside ? $('foot').offsetHeight + 72 : 24);
+  const right = cam.w - card - (corner ? foot.offsetWidth : 0) - 44;
+  const top = $('head').offsetHeight + 34;
+  const bottom = cam.h - (corner ? 0 : foot.offsetHeight) - 34;
   return { left, top, width: right - left, height: bottom - top, cx: (left + right) / 2, cy: (top + bottom) / 2 };
 }
 

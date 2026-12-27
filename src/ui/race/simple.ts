@@ -115,9 +115,11 @@ function timeParts(race: Race, lane: WayLane): TextPart[] {
   if (lane.dead && (lane.k === 'air' || lane.k === 'wish')) return [[blockedBy(lane), SOFT_FONT, SOFT_COLOR]];
   const label = lane.k === 'sat' || lane.k === 'wish' ? 'in theory ' : labelBefore(lane.r);
   const [number, unit] = valueAndUnit(printedMs(lane.r));
+  const fastest = live.R.mode === 'trade' ? live.R.best : null;
   return [
     [label, SOFT_FONT, SOFT_COLOR],
-    [`${number} `, `650 13.5px ${FONT}`, '#fff'],
+    // One number stands out: the fastest route that works.
+    lane.r === fastest ? [`${number} `, `650 14px ${FONT}`, '#fff'] : [`${number} `, SOFT_FONT, SOFT_COLOR],
     [unit, SOFT_FONT, SOFT_COLOR],
     [weatherCost(race, lane), `600 13px ${FONT}`, '#ffd08a'],
   ];

@@ -1,6 +1,6 @@
-// The five canvases of the page: Earth, network and effects on the map, and two layers of the race below it.
+// The five canvases of the map page: Earth, network and effects on the map, and two layers of the race below it.
 import { spot } from '../map/projection.ts';
-import { $ } from './dom.ts';
+import { $, type Pen, penOf } from './dom.ts';
 
 export const earthCanvas = $('gl', HTMLCanvasElement);
 export const networkCanvas = $('net', HTMLCanvasElement);
@@ -8,12 +8,7 @@ export const effectsCanvas = $('fx', HTMLCanvasElement);
 export const raceCanvas = $('jbase', HTMLCanvasElement);
 export const raceMessagesCanvas = $('jfx', HTMLCanvasElement);
 
-export type Pen = CanvasRenderingContext2D;
-export function penOf(canvas: HTMLCanvasElement): Pen {
-  const pen = canvas.getContext('2d');
-  if (!pen) throw new Error('This browser cannot draw on a canvas');
-  return pen;
-}
+export type { Pen };
 export const networkPen = penOf(networkCanvas);
 export const effectsPen = penOf(effectsCanvas);
 export const racePen = penOf(raceCanvas);

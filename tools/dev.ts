@@ -1,10 +1,10 @@
 // Shows src/ in the browser while you work on it. After every change the page loads again by itself.
 //   npm run dev
-// Only your own computer can reach it. It doesn't show the extra pages: for those, use npm run build and npm run serve.
-import fs from 'node:fs/promises';
+// Only your own computer can reach it. The deck is at /how-it-works/, as on the site.
+import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { entryPoints, options } from './bundle.ts';
-import { keepUnitsInBody } from './units.ts';
+import { type PageFile, readPage } from './page.ts';
 
 /** esbuild sends a message to this address after every change. */
 const RELOAD = `<script>new EventSource('/esbuild').addEventListener('change', () => location.reload())</script>`;
@@ -12,8 +12,8 @@ const RELOAD = `<script>new EventSource('/esbuild').addEventListener('change', (
 const page: esbuild.Plugin = {
   name: 'page',
   setup(build) {
-    build.onLoad({ filter: /index\.html$/ }, async ({ path: file }) => {
-      const html = keepUnitsInBody(await fs.readFile(file, 'utf8'));
+    build.onLoad({ filter: /\.html$/ }, ({ path: file }) => {
+      const html = readPage(path.basename(file) as PageFile);
       return { contents: html.replace('</body>', `${RELOAD}\n</body>`), loader: 'copy' };
     });
   },
@@ -21,7 +21,7 @@ const page: esbuild.Plugin = {
 
 const context = await esbuild.context({
   ...options,
-  entryPoints: { ...entryPoints, index: 'src/index.html' },
+  entryPoints: { ...entryPoints, index: 'src/index.html', 'how-it-works/index': 'src/deck.html' },
   plugins: [page, ...options.plugins],
   sourcemap: true,
   logLevel: 'info',

@@ -1,56 +1,42 @@
 // Builds site/ (small files that load step by step) and latency-atlas-offline.html (everything in one file).
 //   npm run build
 //   SITE=https://example.org NAME="Another name" npm run build
-// With SITE, the public address, it also writes the extra pages, the sitemap and the addresses that search engines need.
+// With SITE, the public address, it also writes the files and addresses that search engines need.
 // NAME gives the site another name.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { escapeHtml } from '../src/text/format.ts';
 import { entryPoints, options, root } from './bundle.ts';
-import { publicHome } from './pages/home.ts';
-import { writePages } from './pages/index.ts';
+import { type PageFile, readPage } from './page.ts';
 import { privateText } from './private.ts';
-import { keepUnitsInBody } from './units.ts';
+import { findChanges, publicPage, redirects, robots, sitemap } from './search.ts';
 
 export interface BuildTarget {
   /** Folder for the files of the site. The build empties it first. */
   folder: string;
   offlineFile: string;
-  /** Public address, such as https://example.org. Without it there are no extra pages. */
+  /** Public address, such as https://example.org. Without it there are no files for search engines. */
   site?: string;
   /** Another name for the site. */
   name?: string;
-  /** Keep the day of the last change of each page in pages/changed.json. Tests leave it out, so that they change nothing. */
-  remember?: boolean;
 }
 
 const source = (file: string): string => path.join(root, 'src', file);
 
-const STYLE = '<link rel="stylesheet" href="style.css">';
-const SCRIPT = '<script src="atlas.js"></script>';
-/** A lost connection must not stop the page, so the script gets a second chance. */
-const SCRIPT_WITH_RETRY = `<script src="atlas.js" onerror="const s=document.createElement('script');s.src='atlas.js?again';document.head.append(s)"></script>`;
-
-/** Scripts and styles by the name of their file, as small as possible. */
-async function bundle(): Promise<Record<string, string>> {
+/** Scripts and styles by their name in entryPoints, as small as possible. */
+type Bundle = Record<string, string>;
+async function bundle(): Promise<Bundle> {
   const result = await esbuild.build({
     ...options,
-    entryPoints: { ...entryPoints, page: 'src/page.css' },
+    entryPoints: { ...entryPoints, offline: 'src/offline.ts' },
     minify: true,
   });
-  return Object.fromEntries(result.outputFiles.map((file) => [path.basename(file.path), file.text.trim()]));
+  const folder = path.join(root, options.outdir);
+  return Object.fromEntries(result.outputFiles.map((file) => [path.relative(folder, file.path), file.text.trim()]));
 }
 
-/** The main page, with another name if there is one. */
-function readMainPage(name?: string): { html: string; siteName: string } {
-  const html = keepUnitsInBody(fs.readFileSync(source('index.html'), 'utf8'));
-  for (const part of [STYLE, SCRIPT]) if (!html.includes(part)) throw new Error(`src/index.html lost ${part.trim()}`);
-  const ownName = /<title>([^<:]+)/.exec(html)?.[1].trim();
-  if (!ownName) throw new Error('src/index.html has no title');
-  const siteName = name?.trim() || ownName;
-  return { html: html.replaceAll(ownName, () => escapeHtml(siteName)), siteName };
-}
+const OWN_NAME = 'Markets in Milliseconds';
 
 function publicAddress(site = ''): string {
   const address = site.replace(/\/+$/, '');
@@ -58,10 +44,30 @@ function publicAddress(site = ''): string {
   return address;
 }
 
+const inStyle = (css: string): string => `<style>${css}</style>`;
 const inScript = (code: string): string => `<script>${code.replace(/<\/script/gi, '<\\/script')}</script>`;
 
-/** The whole atlas in one file. It needs no preview and no preloading, and it carries its pictures as text. */
-function offlinePage(html: string, files: Record<string, string>, pictures: string[]): string {
+/** Links to the styles of a page, all in a row. */
+const STYLES = /(?:<link rel="stylesheet" href="(?:\.\.\/)?style\/\w+\.css">\n?)+/;
+/** The script of a page at its end. */
+const SCRIPT = /<script src="((?:\.\.\/)?)(map|deck)\.js"><\/script>/;
+
+/** Puts the styles into the page, so that it needs only one more file to start. If that file gets lost on the way, the page asks for it again. */
+function finish(html: string, files: Bundle): string {
+  const styles = [...(STYLES.exec(html)?.[0].matchAll(/style\/\w+\.css/g) ?? [])].map(([file]) => files[file]);
+  if (!styles.length) throw new Error('A page has lost its styles');
+  const [, up, name] = SCRIPT.exec(html) ?? [];
+  const early = name ? `<link rel="preload" href="${up}${name}.js" as="script">\n` : '';
+  return html
+    .replace(STYLES, () => `${inStyle(styles.join(''))}\n${early}`)
+    .replace(
+      SCRIPT,
+      `<script src="$1$2.js" onerror="const s=document.createElement('script');s.src='$1$2.js?again';document.head.append(s)"></script>`,
+    );
+}
+
+/** The map and the deck in one file. It needs no preview and no preloading, and it carries its pictures as text. */
+function offlinePage(map: string, deck: string, files: Bundle, pictures: string[]): string {
   const packed = pictures.map((file) => {
     const data = fs.readFileSync(source(file)).toString('base64');
     return [path.basename(file, '.webp'), `data:image/webp;base64,${data}`];
@@ -70,12 +76,21 @@ function offlinePage(html: string, files: Record<string, string>, pictures: stri
     `window.ATLAS=${JSON.stringify(Object.fromEntries(packed))}`,
     files['geo.js'],
     files['facts.js'],
-    files['atlas.js'],
+    `window.PAGES={map(){${files['map.js']}},deck(){${files['deck.js']}}}`,
+    files['offline.js'],
   ];
-  return html
+  const styles = ['base', 'map', 'deck'].map((name) => files[`style/${name}.css`]);
+  const deckPart = /<main id="deck">[\s\S]*<\/main>\n/.exec(deck)?.[0];
+  if (!deckPart) throw new Error('src/deck.html has lost its main part');
+  return map
+    .replace('</main>\n', (end) => end + deckPart)
+    .replace(/<script>[\s\S]*?<\/script>\n/, '')
     .replace(/<link rel="preload"[^>]*>\n/g, '')
     .replace(/<meta (property="og:|name="twitter:)[^>]*>\n/g, '')
-    .replace(STYLE, () => `<style>${files['style.css']}</style>`)
+    .replace(/href="(?:\.\.|how-it-works)\/#/g, 'href="#')
+    .replaceAll('href="../"', 'href="#hero"')
+    .replaceAll('href="how-it-works/"', 'href="#story"')
+    .replace(STYLES, () => inStyle(styles.join('')))
     .replace(SCRIPT, () => scripts.map(inScript).join('\n'));
 }
 
@@ -83,7 +98,7 @@ function offlinePage(html: string, files: Record<string, string>, pictures: stri
 function stopAtPrivateText(folder: string, offlineFile: string): void {
   const made = fs.readdirSync(folder, { recursive: true, encoding: 'utf8' }).map((file) => path.join(folder, file));
   for (const file of [...made, offlineFile]) {
-    if (!/\.(html|js|csv|xml|txt)$/.test(file)) continue;
+    if (!/\.(html|js|json|xml|txt)$/.test(file)) continue;
     const found = privateText(fs.readFileSync(file, 'utf8'), ['localhost', '127.0.0.1']);
     if (!found) continue;
     fs.rmSync(folder, { recursive: true, force: true });
@@ -93,38 +108,50 @@ function stopAtPrivateText(folder: string, offlineFile: string): void {
 }
 
 /** Writes the folder of the site and the offline file. */
-export async function buildSite({ folder, offlineFile, site, name, remember = false }: BuildTarget): Promise<void> {
+export async function buildSite({ folder, offlineFile, site, name }: BuildTarget): Promise<void> {
   const address = publicAddress(site);
-  const { html, siteName } = readMainPage(name);
+  const siteName = name?.trim() || OWN_NAME;
+  const read = (file: PageFile): string => readPage(file).replaceAll(OWN_NAME, () => escapeHtml(siteName));
+  const map = read('index.html');
+  const deck = read('deck.html');
   const files = await bundle();
   const pictures = fs.readdirSync(source('')).filter((file) => file.endsWith('.webp'));
-  const target = (file: string): string => path.join(folder, file);
 
   fs.rmSync(folder, { recursive: true, force: true });
-  fs.mkdirSync(folder, { recursive: true });
-  for (const file of ['atlas.js', 'facts.js', 'geo.js']) fs.writeFileSync(target(file), files[file]);
-  for (const file of [...pictures, 'preview.jpg']) fs.copyFileSync(source(file), target(file));
-  let home = html;
-  if (address) {
-    const about = { address, name: siteName, style: files['page.css'] };
-    home = publicHome(html, about);
-    writePages(about, folder, remember);
-    fs.copyFileSync(source('icon-192.png'), target('icon-192.png'));
+  const write = (file: string, text: string): void => {
+    const target = path.join(folder, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, text);
+  };
+  for (const file of ['map.js', 'deck.js', 'facts.js', 'geo.js']) write(file, files[file]);
+  for (const file of [...pictures, 'preview.jpg']) fs.copyFileSync(source(file), path.join(folder, file));
+  const pages = [
+    { at: '', html: map },
+    { at: 'how-it-works', html: deck },
+  ];
+  for (const page of pages) {
+    const html = address ? publicPage({ address, name: siteName }, page) : page.html;
+    write(path.join(page.at, 'index.html'), finish(html, files));
   }
-  home = home
-    .replace(STYLE, () => `<style>${files['style.css']}</style>\n<link rel="preload" href="atlas.js" as="script">`)
-    .replace(SCRIPT, () => SCRIPT_WITH_RETRY);
-  fs.writeFileSync(target('index.html'), home);
-  fs.writeFileSync(offlineFile, offlinePage(html, files, pictures));
+  if (address) {
+    const changes = findChanges(pages);
+    write('404.html', finish(read('404.html'), files));
+    write('sitemap.xml', sitemap(address, pages, changes));
+    write('changed.json', JSON.stringify(changes));
+    write('robots.txt', robots(address));
+    write('_redirects', redirects());
+    fs.copyFileSync(source('icon-192.png'), path.join(folder, 'icon-192.png'));
+  }
+  fs.writeFileSync(offlineFile, offlinePage(map, deck, files, pictures));
   stopAtPrivateText(folder, offlineFile);
 }
 
 if (import.meta.main) {
   const folder = path.join(root, 'site');
   const offlineFile = path.join(root, 'latency-atlas-offline.html');
-  await buildSite({ folder, offlineFile, site: process.env.SITE, name: process.env.NAME, remember: true });
+  await buildSite({ folder, offlineFile, site: process.env.SITE, name: process.env.NAME });
   const kilobytes = (file: string): number => Math.round(fs.statSync(file).size / 1024);
-  const pages = fs.readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.html'));
-  console.log(`site/ is ready: ${pages.length} pages, atlas.js has ${kilobytes(path.join(folder, 'atlas.js'))} KB`);
+  const scripts = ['map.js', 'deck.js'].map((file) => `${file} has ${kilobytes(path.join(folder, file))} KB`);
+  console.log(`site/ is ready: ${scripts.join(', ')}`);
   console.log(`latency-atlas-offline.html is ready: ${kilobytes(offlineFile)} KB`);
 }

@@ -1,10 +1,11 @@
 // The card of all radio links: how many work in this weather, and their times.
 import { city, MEDIA, WEATHERS, works } from '../../model/routes.ts';
 import { escapeHtml, iconSvg, labeledTime, RADIO_AND_CABLE_STRIPES } from '../../text/format.ts';
+import { DECK } from '../../text/pages.ts';
 import { radioRows } from '../../text/tables.ts';
 import type { Link } from '../../types.ts';
 import { type RadioResult, type Region, S } from '../state.ts';
-import { detailsButton } from './parts.ts';
+import { closeButton } from './parts.ts';
 import { weatherList } from './weather.ts';
 
 interface Kind {
@@ -25,7 +26,7 @@ const REGIONS: Record<Region, string> = { world: 'World', us: 'North America', e
 const kindOf = (link: Link) => (link.hy ? 'hy' : link.m);
 const worksNow = (link: Link): boolean => works(link, WEATHERS[S.weather]);
 
-/** One link for each pair of cities and kind of radio. Rival lines are only in the list below the map. */
+/** One link for each pair of cities and kind of radio. Rival lines are only in the full list. */
 function withoutRivals(links: Link[]): Link[] {
   const seen = new Set<string>();
   return links.filter((link) => {
@@ -48,7 +49,7 @@ export function radioCard({ air }: RadioResult): string {
   const listed = radioRows().filter((row) => row.st === 'live' && row.k !== 'none').length;
   const about = blocked
     ? `${blocked} of ${links.length} are blocked in this weather.`
-    : `<span class="dup">Operators sell or announced these links.</span> <a href="#air">The list below</a> has ${listed}, including rival lines and short links. Private links are rarely announced.`;
+    : `<span class="dup">Operators sell or announced these links.</span> <a href="${DECK}#air">The full list</a> has ${listed}, including rival lines and short links. Private links are rarely announced.`;
   const regions = Object.entries(REGIONS).map(
     ([id, name]) => `<button type="button" data-g="${id}" aria-pressed="${id === S.region}">${name}</button>`,
   );
@@ -64,5 +65,5 @@ export function radioCard({ air }: RadioResult): string {
   <div class="seg" id="regs" role="group" aria-label="Part of the world">${regions.join('')}</div>
   <ul class="kinds">${kinds.join('')}</ul>
   ${weatherList()}
-  <div class="deep">${lists.join('')}<p class="note"><a href="#air">The full list</a> also has test stations, planned links and links that are gone.</p></div>${detailsButton()}`;
+  ${lists.join('')}<p class="note"><a href="${DECK}#air">The full list</a> also has test stations, planned links and links that are gone.</p>${closeButton}`;
 }

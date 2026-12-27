@@ -25,13 +25,14 @@ import {
   mixedInWords,
   wayInWords,
 } from '../../text/links.ts';
+import { DECK } from '../../text/pages.ts';
 import { linksByName } from '../../text/sources.ts';
-import type { LinkLeg, LinkRoute, Medium } from '../../types.ts';
+import type { LinkLeg, LinkRoute } from '../../types.ts';
 import { S, type TradeResult } from '../state.ts';
 import { weatherNow } from '../update.ts';
 import { idealLink } from './ideal.ts';
 import { cityBlock } from './market.ts';
-import { beforeNumber, detailsButton } from './parts.ts';
+import { beforeNumber, closeButton, colorMedia } from './parts.ts';
 import { weatherEffect, weatherList } from './weather.ts';
 
 /** Light in hollow-core fiber, in km per ms. */
@@ -43,16 +44,10 @@ const SATELLITE_DETOUR = 1.4;
 
 // ---------- the time, and what carries the message
 
-const COLOR_OF: Record<string, Medium> = { microwave: 'mw', shortwave: 'hf', cable: 'fib' };
-
-/** Under the big number: what carries the message and how far ahead it is. Always about two lines, so that the weather below stays where it is. */
+/** Under the big number: what carries the message and how far ahead it is. */
 function carrier({ best, glass }: TradeResult): string {
   const words = capital(mediaInWords(best));
-  const colored = words.replace(
-    /microwave|shortwave|cable/gi,
-    (word: string) => `<b class="${COLOR_OF[word.toLowerCase()]}">${word}</b>`,
-  );
-  const way = best.legs.some((leg) => leg.E.hy) ? words : colored;
+  const way = best.legs.some((leg) => leg.E.hy) ? words : colorMedia(words);
   if (!best.air) return `${way} only.`;
   const ahead = leadInWords(best, glass, glass.ms - best.ms).replace(/ (?=[mµ]s$)/, '&nbsp;');
   return `${way}, ${ahead} faster than the best cable.`;
@@ -80,7 +75,7 @@ function remarks({ best, glass }: TradeResult): string {
     if (best.legs.length > 1) parts.push(`${capital(wayInWords(best))}.`);
     if (best.legs.some((leg) => leg.m !== 'fib')) {
       const longer = glass.len > best.len ? ', and the cable takes a longer path' : '';
-      parts.push(`Light in glass fiber is <a href="#media">a third slower than radio</a>${longer}.`);
+      parts.push(`Light in glass fiber is <a href="${DECK}#media">a third slower than radio</a>${longer}.`);
     }
   }
   const hours = openingHours(best);
@@ -96,7 +91,7 @@ function comparedWithLight({ best, light, sat }: TradeResult): string {
     labelBefore(best) === 'under ' ? `over ${Math.floor(share)}` : `${labelBefore(best)}${Math.round(share)}`;
   let text = `Light needs about ${formatTime(light.ms)} for the shortest path of ${formatKm(light.len)} km, and no signal can be faster. With all detours, the message covers this distance at ${speed}% of light speed.`;
   if (sat && sat.ms < best.ms)
-    text += ` <span class="s">In <a href="#space">our simulation</a>, laser satellites need ${formatTime(sat.ms)}, without the delay of real equipment.</span>`;
+    text += ` <span class="s">In <a href="${DECK}#space">our simulation</a>, laser satellites need ${formatTime(sat.ms)}, without the delay of real equipment.</span>`;
   if (sat && sat.ms > light.ms * SATELLITE_DETOUR) {
     const reason =
       light.len < SHORT_FOR_SATELLITES
@@ -206,9 +201,8 @@ export function tradeCard(R: TradeResult, inAllWeather: LinkRoute[]): string {
   <div class="lead"><p class="big">${beforeNumber(best)}<b>${number}</b> ${unit} one way</p><p class="by">${carrier(R)}</p></div>
   ${weatherList(inAllWeather)}
   <div class="lead say">${remarks(R)}${comparedWithLight(R)}</div>
-  <div class="deep"><h2 class="sr">Route details</h2>
-  <h3 tabindex="-1">Route</h3><ol class="legs">${best.legs.map(legRow).join('')}</ol>${total(best)}${narrowest(best)}
+  <h3>Route</h3><ol class="legs">${best.legs.map(legRow).join('')}</ol>${total(best)}${narrowest(best)}
   ${remarksOnTheTime(best)}
   <h3>Alternatives</h3>${alternatives(R)}
-  <h3>Cities</h3>${equinix()}<div class="ends">${cityBlock(S.a)}${cityBlock(S.b)}</div></div>${detailsButton()}`;
+  <h3>Cities</h3>${equinix()}<div class="ends">${cityBlock(S.a)}${cityBlock(S.b)}</div>${closeButton}`;
 }

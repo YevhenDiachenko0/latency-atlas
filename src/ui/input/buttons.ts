@@ -1,8 +1,9 @@
 // The buttons around the map and the race.
 import { flyToTarget } from '../../map/camera.ts';
 import { measureMapPanels } from '../../map/names.ts';
+import { isWeather } from '../../model/routes.ts';
 import { drawCard } from '../card.ts';
-import { isWeather, setMode, setPair, setView, setWeather, toggleRadio, toggleSatellites } from '../choose.ts';
+import { setMode, setPair, setView, setWeather, toggleRadio, toggleSatellites } from '../choose.ts';
 import { $, save, wide } from '../dom.ts';
 import { nextSpeed, togglePlay } from '../playback.ts';
 import { drawRace } from '../race.ts';
@@ -14,13 +15,15 @@ function swap(): void {
   setPair(S.b, S.pick && S.pick !== S.b ? S.pick : S.a);
 }
 
-/** Opens or closes the drawer with the rarely used controls on narrow windows. */
-function toggleDrawer(): void {
-  const drawer = $('xtra');
-  drawer.hidden = !drawer.hidden;
-  $('opt').setAttribute('aria-expanded', String(!drawer.hidden));
-  // The style sheet places the map above the race panel and needs its height.
-  $('hero').style.setProperty('--fh', `${$('foot').offsetHeight}px`);
+export const drawerIsOpen = (): boolean => !$('xtra').hidden;
+/** Opens or closes the drawer with the controls that a visitor rarely needs. */
+function openDrawer(open: boolean): void {
+  $('xtra').hidden = !open;
+  $('opt').setAttribute('aria-expanded', String(open));
+}
+export function closeDrawer(): void {
+  openDrawer(false);
+  focusOn('#opt');
 }
 
 /** The race as thin lines or as a view from the side. On wide windows there is no room for that beside the open card. */
@@ -36,13 +39,12 @@ function toggleSideView(): void {
   if (wide.matches) flyToTarget(500);
 }
 
-/** The weather buttons under the map (wx) and above the table of times (wxt). */
-function weatherButtons(group: string): void {
-  onClick(group, (event) => {
+function weatherButtons(): void {
+  onClick('wx', (event) => {
     const weather = closest(event, 'button')?.dataset.k;
     if (!isWeather(weather)) return;
     setWeather(weather);
-    focusOn(`#${group} [data-k=${weather}]`);
+    focusOn(`#wx [data-k=${weather}]`);
   });
 }
 
@@ -57,8 +59,9 @@ export function buttonInput(): void {
   onClick('v-globe', () => setView(1));
   onClick('play', togglePlay);
   onClick('pace', nextSpeed);
-  onClick('opt', toggleDrawer);
+  onClick('opt', () => openDrawer(!drawerIsOpen()));
   onClick('more', toggleSideView);
-  weatherButtons('wx');
-  weatherButtons('wxt');
+  weatherButtons();
+  // A tap on the map closes the drawer.
+  $('stage').addEventListener('pointerdown', () => openDrawer(false));
 }

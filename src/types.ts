@@ -298,7 +298,6 @@ export interface LinkFacts {
   /** Other times: [ms, words, numbers of sources]. */
   c?: CrossCheck[];
   b?: BandwidthFact;
-  low?: number;
 }
 
 /** facts.json: all sources, and which of them stand behind each link, note, radio row and city. */
@@ -313,7 +312,7 @@ export interface Facts {
 /** Lines as whole-number steps: the first two numbers are a point, all others are steps from point to point. */
 export type Steps = number[];
 
-/** geo.json: lines from Natural Earth. */
+/** geo.js: lines from Natural Earth. */
 export interface Lines {
   /** Borders, disputed borders, states and provinces, rivers, coasts. */
   b: Steps[];
@@ -321,16 +320,16 @@ export interface Lines {
   s: Steps[];
   r: Steps[];
   c: Steps[];
-  /** Coast (l) and rivers (r) of the three small maps: New Jersey, London and Tokyo Bay. */
-  m: Record<'nj' | 'ldn' | 'tky', { l: Steps[]; r: Steps[] }>;
 }
 
 declare global {
   interface Window {
-    /** facts.js and geo.js set these two. They load after the map. */
+    /** facts.js and geo.js set these two. They load after the page. */
     FACTS?: Facts;
     GEO?: Lines;
     /** The offline file carries its pictures here. */
     ATLAS?: Record<string, string>;
+    /** The offline file carries the programs of both pages here. */
+    PAGES?: Record<'map' | 'deck', () => void>;
   }
 }

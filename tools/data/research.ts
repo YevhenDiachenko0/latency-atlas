@@ -53,7 +53,6 @@ export interface LinkRecord {
   time: ResearchedTime;
   check: OtherTime[];
   cap: Capacity;
-  confidence: string;
 }
 
 /** A choice made by hand. The first entry of decisions.json explains every field. */
