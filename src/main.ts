@@ -7,6 +7,7 @@ import { moveSatellites } from './model/satellites.ts';
 import { sunAt } from './model/sun.ts';
 import { readAddress } from './ui/address.ts';
 import { restoreChoices } from './ui/choose.ts';
+import { startFrames } from './ui/frames.ts';
 import { connectInputs } from './ui/input.ts';
 import { fitStage, watchLayout } from './ui/layout.ts';
 import { loadMap, startEarth } from './ui/load.ts';
@@ -53,5 +54,5 @@ document.fonts.ready.then(() => {
   drawRace();
   live.dirty = true;
 });
-requestAnimationFrame(tick);
+startFrames(tick);
 setInterval(moveSun, 60_000);

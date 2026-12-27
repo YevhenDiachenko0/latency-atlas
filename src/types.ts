@@ -140,7 +140,7 @@ export interface Link extends LinkData {
   off: boolean;
   /** Source of a time on an ordinary network. */
   src?: string;
-  /** Points of the path where the cable leaves or reaches the coast. Known once the map has loaded. */
+  /** Points of the path where the cable leaves or reaches the coast. Known once the map has drawn a route over it. */
   shore?: number[];
 }
 
@@ -189,7 +189,7 @@ export interface Route<L extends Leg = Leg> {
   ms: number;
   len: number;
   /** The way as points, for drawing. */
-  P: PathPoint[];
+  readonly P: PathPoint[];
   /** At least one leg is radio. */
   air?: boolean;
   /** Part of the time is calculated, rounded or measured on an ordinary network. */

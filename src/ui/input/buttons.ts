@@ -9,7 +9,7 @@ import { $, save, wide } from '../dom.ts';
 import { lastPart } from '../last-place.ts';
 import { nextSpeed, togglePlay } from '../playback.ts';
 import { drawRace } from '../race.ts';
-import { S } from '../state.ts';
+import { live, S } from '../state.ts';
 import { cardIsOpen, closeCard } from './card.ts';
 import { drawerIsOpen, openDrawer } from './drawer.ts';
 import { closest, focusOn, onClick } from './event.ts';
@@ -36,6 +36,8 @@ function toggleSideView(): void {
   }
   drawRace();
   measureMapPanels();
+  // The names on the map keep away from the race.
+  live.dirty = true;
   if (wide.matches) flyToTarget(500);
 }
 

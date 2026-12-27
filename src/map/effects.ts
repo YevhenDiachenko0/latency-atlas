@@ -3,17 +3,19 @@
 
 import { EARTH_RADIUS, LIGHT, RAD } from '../model/geometry.ts';
 import { city, MEDIA, pointOf, positionAt, WEATHERS, works } from '../model/routes.ts';
-import { moveSatellites, nextChain, SATELLITES, satellitePath } from '../model/satellites.ts';
+import { moveSatellites, SATELLITES, type Search, satellitePath, searchOn, startSearch } from '../model/satellites.ts';
 import { formatKm } from '../text/format.ts';
 import type { Leg, LinkRoute, Medium, PathPoint, Route, SatelliteRoute } from '../types.ts';
 import { effectsPen, glow, type Pen, sharedSpot, strokeLine } from '../ui/canvas.ts';
 import { calm, FONT } from '../ui/dom.ts';
+import { wake } from '../ui/frames.ts';
 import { type Box, type Handover, live, type RadioResult, S, type ShockResult, type TradeResult } from '../ui/state.ts';
 import { wishBlocked } from '../ui/update.ts';
 import { drawSatellite } from './icons.ts';
 import { crossesMapEdge, trace } from './lines.ts';
 import { cityDots, mapLabels, mapPanels, overlap } from './names.ts';
 import { cam, project } from './projection.ts';
+import { moveSwarm, place, swarm, trackOf } from './tracks.ts';
 
 /** A point on the canvas in pixels. For a text it is the left end of its baseline. */
 type Place = [x: number, y: number];
@@ -111,9 +113,24 @@ function flyTo(seconds: number): void {
   SATELLITES.t = seconds;
   moveSatellites(seconds);
 }
+
+/** Which chain comes next. The search takes too long for one frame, so it goes on a little in each frame while the message flies. */
+let search: Search | null = null;
+function searchFor(chain: SatelliteRoute): Search {
+  const known = search?.from === SATELLITES.t && search.ids === chain.ids && search.a === S.a && search.b === S.b;
+  if (!search || !known) search = startSearch(S.a, S.b, SATELLITES.t, chain.ids);
+  return search;
+}
+/** Seconds until another chain is the quickest. */
+function waitFor(chain: SatelliteRoute): number {
+  const rest = searchFor(chain);
+  while (!rest.done) searchOn(rest);
+  return rest.seconds;
+}
+
 const newHandover = (chain: SatelliteRoute): Handover => ({
   t0: SATELLITES.t,
-  s: nextChain(S.a, S.b, SATELLITES.t, chain.ids),
+  s: waitFor(chain),
   ids: chain.ids,
   old: null,
   sec: 0,
@@ -125,7 +142,11 @@ const newHandover = (chain: SatelliteRoute): Handover => ({
 /** Moves the satellites between two messages. It draws nothing. */
 export function moveSky(): void {
   const R = live.R;
-  if (calm || !S.satellites || R.mode !== 'trade' || !R.sat || !R.live || S.t < R.T * 1.1) return;
+  if (calm || !S.satellites || R.mode !== 'trade' || !R.sat || !R.live) return;
+  if (S.t < R.T * 1.1) {
+    if (!live.flight) searchOn(searchFor(R.live));
+    return;
+  }
   R.hand ??= newHandover(R.live);
   const { hand } = R;
   const share = Math.min(1, live.hold / HANDOVER_MS);
@@ -147,22 +168,27 @@ export function moveSky(): void {
   hand.fade = clamp((share - MOVE - DRAW) / FADE, 0, 1);
 }
 
+const sky = swarm(SATELLITES.n, SATELLITES.up);
+/** The moment that `sky` shows. */
+let skyTime = Number.NaN;
+
 /** All satellites as small squares, bright around the edge of the Earth and faint over it. */
 function drawConstellation(pen: Pen): void {
-  const { xyz } = SATELLITES;
+  if (skyTime !== SATELLITES.t) {
+    skyTime = SATELLITES.t;
+    moveSwarm(sky, SATELLITES.xyz, SATELLITES.r);
+  }
+  const { x, y, v } = place(sky, 1);
   const size = clamp(cam.k / 300, 1.2, 2.2);
   const earthX = cam.cx - cam.k * cam.ox * cam.m;
   const earthY = cam.cy + cam.k * cam.oy * cam.m;
   const strength = S.pick ? 0.4 : 1;
   pen.fillStyle = MEDIA.sat.c;
   for (let i = 0; i < SATELLITES.n; i++) {
-    const lon = Math.atan2(xyz[i * 3 + 1], xyz[i * 3]) / RAD;
-    const lat = Math.asin(xyz[i * 3 + 2] / SATELLITES.r) / RAD;
-    project(lon, lat, SATELLITES.up, sharedSpot);
-    if (!inSight()) continue;
-    const besideEarth = cam.m > 0.5 && Math.hypot(sharedSpot.x - earthX, sharedSpot.y - earthY) > cam.k;
+    if (!v[i] || x[i] <= 0 || x[i] >= cam.w || y[i] <= 0 || y[i] >= cam.h) continue;
+    const besideEarth = cam.m > 0.5 && Math.hypot(x[i] - earthX, y[i] - earthY) > cam.k;
     pen.globalAlpha = strength * (besideEarth ? 0.75 : 0.13);
-    pen.fillRect(sharedSpot.x - size / 2, sharedSpot.y - size / 2, size, size);
+    pen.fillRect(x[i] - size / 2, y[i] - size / 2, size, size);
   }
   pen.globalAlpha = 1;
 }
@@ -170,8 +196,8 @@ function drawConstellation(pen: Pen): void {
 /** Is satellite i of a chain already drawn, when only a share of the path is there? */
 const reached = (i: number, beams: number, share: number): boolean => i < beams && i / beams <= share + 1e-6;
 
-/** A thin line from each satellite down to the ground, and the shadow of the lasers. */
-function drawShadow(pen: Pen, chain: SatelliteRoute, points: PathPoint[], strength: number, share: number): void {
+/** A thin line from each satellite down to the ground, and the shadow of the lasers along the first `points` of the path. */
+function drawShadow(pen: Pen, chain: SatelliteRoute, points: number, strength: number, share: number): void {
   const beams = chain.N.length - 1;
   pen.globalAlpha = 0.3 * strength;
   pen.lineWidth = 1;
@@ -187,19 +213,19 @@ function drawShadow(pen: Pen, chain: SatelliteRoute, points: PathPoint[], streng
   }
   pen.globalAlpha = 0.18 * strength;
   pen.lineWidth = 6;
-  trace(pen, points, 1);
+  trace(pen, chain.P, 1, points);
   pen.stroke();
 }
 /** The path of the lasers and its satellites. `share` is how much of it is there. The old chain is dashed and has no shadow. */
 function drawChain(pen: Pen, chain: SatelliteRoute, strength: number, share: number, old = false): void {
   const beams = chain.N.length - 1;
-  const points = share < 1 ? chain.P.slice(0, Math.ceil(share * (chain.P.length - 1)) + 1) : chain.P;
+  const points = share < 1 ? Math.ceil(share * (chain.P.length - 1)) + 1 : chain.P.length;
   pen.strokeStyle = MEDIA.sat.c;
   if (!old) drawShadow(pen, chain, points, strength, share);
   pen.globalAlpha = (old ? 0.55 : 0.9) * strength;
   pen.lineWidth = 1.4;
   if (old) pen.setLineDash([4, 6]);
-  trace(pen, points, 1);
+  trace(pen, chain.P, 1, points);
   pen.stroke();
   pen.setLineDash([]);
   const size = clamp(cam.k / 50, 9, 17);
@@ -213,32 +239,21 @@ function drawChain(pen: Pen, chain: SatelliteRoute, strength: number, share: num
 
 /** Adds a small box every 5 pixels along a route, so that a label keeps off the line. */
 function addRouteBoxes(boxes: Box[], points: PathPoint[], lift: 0 | 1): void {
-  let joined = false;
-  let x = 0;
-  let y = 0;
-  for (const p of points) {
-    project(p.lon, p.lat, p.alt * lift, sharedSpot);
-    if (!sharedSpot.v) {
-      joined = false;
-      continue;
-    }
-    if (!joined) {
-      x = sharedSpot.x;
-      y = sharedSpot.y;
-    }
-    const steps = clamp(Math.ceil(Math.hypot(sharedSpot.x - x, sharedSpot.y - y) / 5), 1, 60);
+  const { x, y, v } = place(trackOf(points), lift);
+  for (let i = 0; i < points.length; i++) {
+    if (!v[i]) continue;
+    // The first point in sight has only its own box.
+    const from = i > 0 && v[i - 1] ? i - 1 : i;
+    const acrossX = x[i] - x[from];
+    const acrossY = y[i] - y[from];
+    const steps = clamp(Math.ceil(Math.hypot(acrossX, acrossY) / 5), 1, 60);
     for (let j = 1; j <= steps; j++)
-      boxes.push([x + ((sharedSpot.x - x) * j) / steps - 1, y + ((sharedSpot.y - y) * j) / steps - 1, 2, 2]);
-    joined = true;
-    x = sharedSpot.x;
-    y = sharedSpot.y;
+      boxes.push([x[from] + (acrossX * j) / steps - 1, y[from] + (acrossY * j) / steps - 1, 2, 2]);
   }
 }
 const SATELLITE_LABEL = 'simulated satellites, 550 km up';
-/** Writes what the satellites are next to one of them, where nothing else is in the way. Returns the box that the label fills. */
-function labelSatellites(pen: Pen, R: TradeResult, chain: SatelliteRoute): Box | null {
-  pen.font = `450 12.5px ${FONT}`;
-  const { width } = pen.measureText(SATELLITE_LABEL);
+/** Finds a place for the label next to a satellite, where nothing else is in the way. */
+function placeSatelliteLabel(R: TradeResult, chain: SatelliteRoute, width: number): Place | null {
   const taken: Box[] = [...labelBoxes(), ...mapPanels];
   for (const [id, x, y] of cityDots) if (id === S.a || id === S.b) taken.push([x - 14, y - 30, 28, 44]);
   addRouteBoxes(taken, chain.P, 1);
@@ -263,17 +278,37 @@ function labelSatellites(pen: Pen, R: TradeResult, chain: SatelliteRoute): Box |
       [x - width - 14, y + 17],
     ];
     const place = places.find(fits);
-    if (!place) continue;
-    const [left, baseline] = place;
-    pen.textAlign = 'left';
-    pen.lineWidth = 3.5;
-    pen.strokeStyle = 'rgba(5,22,40,.8)';
-    pen.strokeText(SATELLITE_LABEL, left, baseline);
-    pen.fillStyle = '#ddd3ff';
-    pen.fillText(SATELLITE_LABEL, left, baseline);
-    return [left - 4, baseline - 14, width + 8, 20];
+    if (place) return place;
   }
   return null;
+}
+
+/** The last place of the label. It holds until the still layer is drawn again, a panel moves or the chain changes. */
+const labeled = {
+  labels: null as typeof mapLabels | null,
+  panels: null as Box[] | null,
+  chain: null as SatelliteRoute | null,
+  place: null as Place | null,
+};
+/** Writes what the satellites are. Returns the box that the label fills. */
+function labelSatellites(pen: Pen, R: TradeResult, chain: SatelliteRoute): Box | null {
+  pen.font = `450 12.5px ${FONT}`;
+  const { width } = pen.measureText(SATELLITE_LABEL);
+  if (labeled.labels !== mapLabels || labeled.panels !== mapPanels || labeled.chain !== chain) {
+    labeled.labels = mapLabels;
+    labeled.panels = mapPanels;
+    labeled.chain = chain;
+    labeled.place = placeSatelliteLabel(R, chain, width);
+  }
+  if (!labeled.place) return null;
+  const [left, baseline] = labeled.place;
+  pen.textAlign = 'left';
+  pen.lineWidth = 3.5;
+  pen.strokeStyle = 'rgba(5,22,40,.8)';
+  pen.strokeText(SATELLITE_LABEL, left, baseline);
+  pen.fillStyle = '#ddd3ff';
+  pen.fillText(SATELLITE_LABEL, left, baseline);
+  return [left - 4, baseline - 14, width + 8, 20];
 }
 /** The box of that label, so that the note about the cable keeps off it. */
 let satelliteLabel: Box | null = null;
@@ -313,6 +348,7 @@ function drawRain(pen: Pen, r: LinkRoute, now: number): void {
   pen.lineWidth = 1.1;
   for (const leg of r.legs) {
     if (leg.m !== 'mw' && !leg.E.hy) continue;
+    wake();
     const drops = clamp((leg.E.geo * cam.k) / EARTH_RADIUS / 7, 10, 70);
     pen.beginPath();
     for (let j = 0; j < drops; j++) {
@@ -332,6 +368,7 @@ function drawRain(pen: Pen, r: LinkRoute, now: number): void {
 /** A flash and three rings at the city where the message arrives. */
 function drawArrival(pen: Pen, seconds: number): void {
   if (seconds >= 1.6) return;
+  wake();
   projectCity(S.b);
   if (!sharedSpot.v) return;
   const { x, y } = sharedSpot;
@@ -514,6 +551,7 @@ function drawNews(pen: Pen, R: ShockResult): void {
 // ---------- the whole layer
 /** The visitor has chosen the first city: a ring around it, and a line to the mouse. */
 function drawPick(pen: Pen, id: string, now: number): void {
+  wake();
   projectCity(id);
   pen.strokeStyle = '#fff';
   if (sharedSpot.v) {
@@ -527,7 +565,7 @@ function drawPick(pen: Pen, id: string, now: number): void {
   pen.setLineDash([]);
 }
 
-/** Draws one frame. `now` is the time of the browser in ms, for what moves without the clock of the page. */
+/** Draws one frame. `now` is the time of the browser in ms, for what moves without the clock of the page. That asks for the next frame itself. */
 export function drawEffects(now: number): void {
   const pen = effectsPen;
   const R = live.R;

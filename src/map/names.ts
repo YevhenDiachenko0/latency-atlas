@@ -11,6 +11,7 @@ import { type Box, live, S, type TradeResult } from '../ui/state.ts';
 import { wishBlocked } from '../ui/update.ts';
 import { DARK, drawRack, FULL_CIRCLE } from './icons.ts';
 import { cam, project } from './projection.ts';
+import { place, trackOf } from './tracks.ts';
 
 /** effects.ts writes the arrival time in the same font. */
 const ARRIVAL_FONT = `600 15px ${FONT}`;
@@ -127,10 +128,8 @@ export function drawNames(pen: Pen): void {
 
 /** Adds a box around each visible point. */
 function addBoxes(boxes: Box[], points: PathPoint[], lift: number, half: number): void {
-  for (const p of points) {
-    project(p.lon, p.lat, p.alt * lift, sharedSpot);
-    if (sharedSpot.v) boxes.push(around(sharedSpot.x, sharedSpot.y, half));
-  }
+  const { x, y, v } = place(trackOf(points), lift);
+  for (let i = 0; i < points.length; i++) if (v[i]) boxes.push(around(x[i], y[i], half));
 }
 
 /** Adds a box for every 11 pixels of a route, and returns them. */
@@ -138,12 +137,12 @@ function followRoute(route: Route, lift: number): Box[] {
   const boxes: Box[] = [];
   let lastX = -99;
   let lastY = -99;
-  for (const p of route.P) {
-    project(p.lon, p.lat, p.alt * lift, sharedSpot);
-    if (!sharedSpot.v || Math.hypot(sharedSpot.x - lastX, sharedSpot.y - lastY) <= 11) continue;
-    boxes.push(around(sharedSpot.x, sharedSpot.y, 5));
-    lastX = sharedSpot.x;
-    lastY = sharedSpot.y;
+  const { x, y, v } = place(trackOf(route.P), lift);
+  for (let i = 0; i < route.P.length; i++) {
+    if (!v[i] || Math.hypot(x[i] - lastX, y[i] - lastY) <= 11) continue;
+    boxes.push(around(x[i], y[i], 5));
+    lastX = x[i];
+    lastY = y[i];
   }
   return boxes;
 }
@@ -488,9 +487,9 @@ function gapBesideLight({ light, glass, best }: TradeResult): number {
 }
 function distanceTo(route: Route, lift: number, x: number, y: number): number {
   let nearest = Number.POSITIVE_INFINITY;
-  for (const p of route.P) {
-    project(p.lon, p.lat, p.alt * lift, sharedSpot);
-    if (sharedSpot.v) nearest = Math.min(nearest, Math.hypot(sharedSpot.x - x, sharedSpot.y - y));
+  const spots = place(trackOf(route.P), lift);
+  for (let i = 0; i < route.P.length; i++) {
+    if (spots.v[i]) nearest = Math.min(nearest, Math.hypot(spots.x[i] - x, spots.y[i] - y));
   }
   return nearest;
 }

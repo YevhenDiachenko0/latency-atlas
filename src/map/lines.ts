@@ -1,7 +1,7 @@
 // Lines on the map: they follow the ground, stop behind the globe and break at the edge of the flat map.
-import type { PathPoint, Point } from '../types.ts';
 import { type Pen, sharedSpot } from '../ui/canvas.ts';
-import { cam, project } from './projection.ts';
+import { cam } from './projection.ts';
+import { type MapLine, outOfSight, place, trackOf } from './tracks.ts';
 
 /** Ends a dashed line. One shared list, because setLineDash() runs in every frame. */
 export const NO_DASH: number[] = [];
@@ -11,27 +11,27 @@ export const crossesMapEdge = (before: number): boolean => cam.m < 1 && Math.abs
 
 /**
  * Adds a line to the path that the pen is drawing. With `lift` 1 the points of a route stand at their height, with 0 on the ground.
- * It runs for thousands of points in every frame, so all of them share the one sharedSpot.
+ * `count` is the number of points to draw, if it isn't the whole line.
  */
-export function addLine(pen: Pen, line: readonly (Point | PathPoint)[], lift = 0): void {
+export function addLine(pen: Pen, line: MapLine, lift = 0, count = line.length): void {
+  const track = trackOf(line);
+  if (lift === 0 && outOfSight(track)) return;
+  const { x, y, v, d } = place(track, lift, count);
+  const hasEdge = cam.m < 1;
   let drawing = false;
-  let before = 0;
-  for (const p of line) {
-    if (Array.isArray(p)) project(p[0], p[1], 0, sharedSpot);
-    else project(p.lon, p.lat, p.alt * lift, sharedSpot);
-    if (!sharedSpot.v) {
+  for (let i = 0; i < count; i++) {
+    if (v[i] === 0) {
       drawing = false;
       continue;
     }
-    if (drawing && !crossesMapEdge(before)) pen.lineTo(sharedSpot.x, sharedSpot.y);
-    else pen.moveTo(sharedSpot.x, sharedSpot.y);
+    if (drawing && !(hasEdge && Math.abs(d[i] - d[i - 1]) > Math.PI)) pen.lineTo(x[i], y[i]);
+    else pen.moveTo(x[i], y[i]);
     drawing = true;
-    before = sharedSpot.d;
   }
 }
 
 /** Starts a new path with this line. The caller strokes it. */
-export function trace(pen: Pen, line: readonly (Point | PathPoint)[], lift = 0): void {
+export function trace(pen: Pen, line: MapLine, lift = 0, count = line.length): void {
   pen.beginPath();
-  addLine(pen, line, lift);
+  addLine(pen, line, lift, count);
 }

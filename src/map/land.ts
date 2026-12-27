@@ -1,8 +1,6 @@
 // Borders, rivers and coasts as lines, sharp at any zoom.
-import { angleBetween, RAD } from '../model/geometry.ts';
 import type { Lines, Point, Steps } from '../types.ts';
 import type { Pen } from '../ui/canvas.ts';
-import { unproject } from './camera.ts';
 import { pointsOf } from './coast.ts';
 import { earth } from './earth.ts';
 import { addLine, NO_DASH } from './lines.ts';
@@ -11,40 +9,15 @@ import { cam } from './projection.ts';
 /** Borders (b), disputed borders (d), states and provinces (s), rivers (r) and coasts (c). */
 type Layer = keyof Lines;
 
-interface MapLine {
-  /** Points. */
-  p: Point[];
-  /** A circle around the line: its middle, and its radius in radians. */
-  middle: Point;
-  radius: number;
-}
-
-/** The lines of geo.js as points. Null until they have loaded. */
-export let mapLines: Record<Layer, MapLine[]> | null = null;
-
-/** A line with the circle around it. */
-function mapLine(p: Point[]): MapLine {
-  let west = 1e9;
-  let east = -1e9;
-  let south = 1e9;
-  let north = -1e9;
-  for (const [lon, lat] of p) {
-    west = Math.min(west, lon);
-    east = Math.max(east, lon);
-    south = Math.min(south, lat);
-    north = Math.max(north, lat);
-  }
-  const middle: Point = [(west + east) / 2, (south + north) / 2];
-  const halfWidth = ((east - west) / 2) * Math.cos(middle[1] * RAD);
-  return { p, middle, radius: Math.hypot(halfWidth, (north - south) / 2) * RAD + 0.02 };
-}
+/** The lines of geo.js, each as a list of points. Null until they have loaded. */
+let mapLines: Record<Layer, Point[][]> | null = null;
 
 /** Prepares the lines once geo.js has loaded. Its steps are hundredths of a degree, and tenths for the coasts. */
 export function unpackLines(): void {
   if (mapLines || !window.GEO) return;
   const { b, d, s, r, c } = window.GEO;
-  const fine = (steps: Steps) => mapLine(pointsOf(steps, 100));
-  const coarse = (steps: Steps) => mapLine(pointsOf(steps, 10));
+  const fine = (steps: Steps) => pointsOf(steps, 100);
+  const coarse = (steps: Steps) => pointsOf(steps, 10);
   mapLines = { b: b.map(fine), d: d.map(fine), s: s.map(fine), r: r.map(fine), c: c.map(coarse) };
 }
 
@@ -57,12 +30,6 @@ const DISPUTED_DASH = [3, 4];
 export function drawLand(pen: Pen): void {
   if (!mapLines) return;
   const lines = mapLines;
-  const middle = unproject(cam.w / 2, cam.h / 2);
-  // Angle from the middle of the view to its corner, with some room to spare.
-  const reach = (Math.hypot(cam.w, cam.h) / 2 / cam.k) * (cam.m > 0.5 ? 1.25 : 1.4);
-  const outOfView = (line: MapLine): boolean =>
-    middle !== null && reach < 1.5 && angleBetween(middle, line.middle) > reach + line.radius;
-
   const drawLayer = (layer: Layer, color: string, opacity: number, width: number): void => {
     if (opacity < FAINTEST) return;
     pen.setLineDash(layer === 'd' ? DISPUTED_DASH : NO_DASH);
@@ -70,7 +37,7 @@ export function drawLand(pen: Pen): void {
     pen.lineWidth = width;
     pen.globalAlpha = opacity;
     pen.beginPath();
-    for (const line of lines[layer]) if (!outOfView(line)) addLine(pen, line.p);
+    for (const line of lines[layer]) addLine(pen, line);
     pen.stroke();
   };
   // The picture of the Earth has its own coast. The lines stand in for it if there is no picture.

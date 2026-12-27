@@ -1,6 +1,8 @@
 // The Earth: WebGL2 draws the ground with day, night, news and weather. The heights of the ground serve the side view of the race.
 import { RAD, vectorOf } from '../model/geometry.ts';
 import type { Point, Vector } from '../types.ts';
+import { nextFrame, wait } from '../ui/frames.ts';
+import type { Picture } from './pictures.ts';
 import { cam } from './projection.ts';
 import { type CAMERA, EARTH, HALO } from './shaders.ts';
 
@@ -73,24 +75,43 @@ interface Parts {
 const COLUMNS = 288;
 const ROWS = 144;
 
-function shader(gl: WebGL2RenderingContext, kind: GLenum, code: string): WebGLShader {
-  const made = gl.createShader(kind);
-  if (!made) throw new Error('WebGL2 has lost its context');
-  gl.shaderSource(made, code);
-  gl.compileShader(made);
-  if (!gl.getShaderParameter(made, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(made) ?? 'Shader error');
-  return made;
+interface Source<Uniform extends string> {
+  vertex: string;
+  fragment: string;
+  uniforms: readonly Uniform[];
 }
 
-function link<Uniform extends string>(
-  gl: WebGL2RenderingContext,
-  source: { vertex: string; fragment: string; uniforms: readonly Uniform[] },
-): Program<Uniform> {
+/** Hands a program to the browser, which translates it in the background. Any question about the result would make the page wait for it. */
+function startProgram(gl: WebGL2RenderingContext, source: Source<string>): WebGLProgram {
   const program = gl.createProgram();
-  gl.attachShader(program, shader(gl, gl.VERTEX_SHADER, source.vertex));
-  gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, source.fragment));
+  for (const [kind, code] of [
+    [gl.VERTEX_SHADER, source.vertex],
+    [gl.FRAGMENT_SHADER, source.fragment],
+  ] as const) {
+    const shader = gl.createShader(kind);
+    if (!shader) throw new Error('WebGL2 has lost its context');
+    gl.shaderSource(shader, code);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
   gl.bindAttribLocation(program, 0, 'corner');
   gl.linkProgram(program);
+  return program;
+}
+
+/** Waits for a program and looks up the places of its uniforms. */
+async function finishProgram<Uniform extends string>(
+  gl: WebGL2RenderingContext,
+  program: WebGLProgram,
+  source: Source<Uniform>,
+): Promise<Program<Uniform>> {
+  // Without this extension the browser can't say if the program is ready, and the next question waits for it.
+  const parallel: { COMPLETION_STATUS_KHR: number } | null = gl.getExtension('KHR_parallel_shader_compile');
+  while (parallel && gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) === false) await wait(5);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    const errors = (gl.getAttachedShaders(program) ?? []).map((shader) => gl.getShaderInfoLog(shader));
+    throw new Error([...errors, gl.getProgramInfoLog(program)].filter(Boolean).join('\n') || 'Shader error');
+  }
   const places = source.uniforms.map((name) => [name, gl.getUniformLocation(program, name)]);
   // The keys are exactly the names in source.uniforms.
   return { program, at: Object.fromEntries(places) as Places<Uniform> };
@@ -132,18 +153,18 @@ function gridTriangles(): Uint32Array {
   return triangles;
 }
 
-function makeParts(gl: WebGL2RenderingContext): Parts {
+async function makeParts(gl: WebGL2RenderingContext): Promise<Parts> {
+  const ground = startProgram(gl, EARTH);
+  const halo = startProgram(gl, HALO);
   const triangles = gridTriangles();
   const parts = {
-    ground: link(gl, EARTH),
-    halo: link(gl, HALO),
     corners: buffer(gl, gl.ARRAY_BUFFER, gridCorners()),
     triangles: buffer(gl, gl.ELEMENT_ARRAY_BUFFER, triangles),
     count: triangles.length,
     canvas: buffer(gl, gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3])),
   };
   gl.enableVertexAttribArray(0);
-  return parts;
+  return { ...parts, ground: await finishProgram(gl, ground, EARTH), halo: await finishProgram(gl, halo, HALO) };
 }
 
 // ---------- one frame
@@ -222,6 +243,9 @@ function drawGround(gl: WebGL2RenderingContext, parts: Parts, textures: Textures
   gl.drawElements(gl.TRIANGLES, parts.count, gl.UNSIGNED_INT, 0);
 }
 
+/** The first pictures have 2,048 x 1,024 points. No frame takes more than that. */
+const POINTS_PER_FRAME = 2048 * 1024;
+
 let parts: Parts | null = null;
 
 export const earth = {
@@ -232,25 +256,38 @@ export const earth = {
   textures: {} as Textures,
 
   /** Prepares the graphics card, and says if the browser has WebGL2. It runs again when the browser has lost and restored the context. */
-  init(canvas: HTMLCanvasElement): boolean {
+  async init(canvas: HTMLCanvasElement): Promise<boolean> {
     this.gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
     if (!this.gl) return false;
-    parts = makeParts(this.gl);
+    parts = await makeParts(this.gl);
     return true;
   },
 
-  /** Puts a picture on the globe. A sharper one replaces the first one. */
-  setPicture(name: TextureName, picture: ImageBitmap): void {
-    const { gl } = this;
+  /**
+   * Puts a picture on the globe. A sharper one replaces the first one.
+   * A large picture goes to the graphics card in strips, one for each frame, so that everything keeps moving.
+   */
+  async setPicture(name: TextureName, picture: Picture): Promise<void> {
+    const { gl, textures } = this;
     if (!gl) return;
-    const old = this.textures[name];
+    const { width, height, samples } = picture;
     const texture = gl.createTexture();
-    this.textures[name] = texture;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(width, height))) + 1, gl.R8, width, height);
+    const rows = Math.ceil(POINTS_PER_FRAME / width);
+    for (let top = 0; top < height; top += rows) {
+      if (top > 0) await nextFrame();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      const strip = Math.min(rows, height - top);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, width, strip, gl.RED, gl.UNSIGNED_BYTE, samples, top * width);
+    }
+    // The browser has lost the graphics card in the meantime and starts anew.
+    if (textures !== this.textures) return;
+    const old = textures[name];
+    textures[name] = texture;
     if (old) gl.deleteTexture(old);
     const sharper = gl.getExtension('EXT_texture_filter_anisotropic');
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, picture);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -281,27 +318,12 @@ const COAST = 127.5;
 
 /** Heights and coasts at any place, read from the same small pictures that the globe shows first. */
 export const relief = {
-  /** Size of the samples: one for every 0.18 degrees. */
+  /** Size of the first pictures: one sample for every 0.18 degrees. */
   width: 2048,
   height: 1024,
-  /** Heights and coasts. Null until the pictures have loaded. */
-  heights: null as Samples,
+  /** Coasts. Null until the picture has loaded. */
   coasts: null as Samples,
-
-  /** Takes the samples out of a picture. */
-  read(picture: ImageBitmap): Uint8Array {
-    const canvas = document.createElement('canvas');
-    canvas.width = this.width;
-    canvas.height = this.height;
-    const pen = canvas.getContext('2d', { willReadFrequently: true });
-    if (!pen) throw new Error('This browser cannot read a picture');
-    pen.drawImage(picture, 0, 0, this.width, this.height);
-    const { data } = pen.getImageData(0, 0, this.width, this.height);
-    const samples = new Uint8Array(this.width * this.height);
-    // The picture is gray, so red says it all.
-    for (let i = 0; i < samples.length; i++) samples[i] = data[i * 4];
-    return samples;
-  },
+  heights: null as Samples,
 
   /** The value at a place, blended from the four samples around it. */
   at(samples: Samples, lon: number, lat: number): number {

@@ -7,7 +7,8 @@ import { EARTH_RADIUS, LIGHT, wrapLongitude } from '../model/geometry.ts';
 import { city, pointOf, WEATHERS } from '../model/routes.ts';
 import type { LinkLeg, LinkRoute } from '../types.ts';
 import { calm } from './dom.ts';
-import { drawCoarser } from './layout.ts';
+import { awake, wake } from './frames.ts';
+import { drawCoarser, drawSharper } from './layout.ts';
 import { handover, runClock, showClock, showSlowness } from './playback.ts';
 import { currentRace, drawRaceMessages } from './race.ts';
 import { live, S } from './state.ts';
@@ -53,10 +54,11 @@ function approach(value: number, end: number, dt: number): number {
   return value + Math.sign(end - value) * Math.min(Math.abs(end - value), dt / 600);
 }
 
-/** Sets what the news and the weather do to the ground in this frame. True if the Earth has to be drawn again. */
+/** Sets what the news and the weather do to the ground in this frame. True if that changes, so that the Earth has to be drawn again. */
 function lightGround(now: number, dt: number): boolean {
-  const { newsLight: a, storm: st, stormTime: ti, rain: rn } = groundLight;
+  const { newsReach, newsLight, storm, stormTime, rain } = groundLight;
   groundLight.newsLight = 0;
+  let flash = false;
   if (!calm && S.mode === 'shock') {
     // The front of the news at the speed of light.
     const distance = (S.t * LIGHT) / EARTH_RADIUS;
@@ -65,18 +67,20 @@ function lightGround(now: number, dt: number): boolean {
   if (!calm && S.mode === 'trade' && !S.pick && S.arrivedAt) {
     // A short flash around the city where the message has arrived.
     const share = (now - S.arrivedAt) / 1400;
-    if (share < 1) lightFront(S.b, 0.16 * (1 - (1 - share) ** 3), 0.7 * (1 - share), 0.8);
+    flash = share < 1;
+    if (flash) lightFront(S.b, 0.16 * (1 - (1 - share) ** 3), 0.7 * (1 - share), 0.8);
   }
   groundLight.storm = approach(groundLight.storm, WEATHERS[S.weather].hf ? 0 : 1, dt);
   const stormAge = (now - S.weatherSince) / 4000;
   if (groundLight.storm && !calm && stormAge < 1) groundLight.stormTime = 3 * (1 - (1 - stormAge) ** 2);
   groundLight.rain = approach(groundLight.rain, rainOnTowers() ? 1 : 0, dt);
   return (
-    groundLight.newsLight > 0 ||
-    groundLight.newsLight !== a ||
-    groundLight.storm !== st ||
-    groundLight.stormTime !== ti ||
-    groundLight.rain !== rn
+    flash ||
+    groundLight.newsReach !== newsReach ||
+    groundLight.newsLight !== newsLight ||
+    groundLight.storm !== storm ||
+    groundLight.stormTime !== stormTime ||
+    groundLight.rain !== rain
   );
 }
 
@@ -85,13 +89,28 @@ function lightGround(now: number, dt: number): boolean {
 /** Usual time between two frames in ms, and the number of frames that it covers. */
 let usual = 16;
 let frames = 0;
+/** The usual time before the last step to fewer pixels, until it's clear whether that step has helped. */
+let slowest = 0;
+/** Fewer pixels don't help on this device. */
+let hopeless = false;
 /** Lowers the resolution when a device can't keep up. */
-function checkPace(sinceLast: number): void {
+function checkPace(now: number, sinceLast: number): void {
+  // At the start the page is slow because it loads, and a map with fewer pixels would stay blurry for nothing.
+  if (hopeless || (!live.loaded && now < 10_000)) return;
   // A long gap says nothing about the device: the page was in the background.
   if (sinceLast > 90) return;
   usual += (sinceLast - usual) * 0.04;
   frames++;
-  if (frames > 90 && usual > 27 && drawCoarser()) {
+  if (frames <= 90) return;
+  if (slowest && usual > slowest * 0.9) {
+    // The pixels are not the reason. A phone that saves power shows only 30 frames a second, for example.
+    hopeless = true;
+    drawSharper();
+    return;
+  }
+  slowest = 0;
+  if (usual > 27 && drawCoarser()) {
+    slowest = usual;
     frames = 0;
     usual = 16;
   }
@@ -108,20 +127,22 @@ function followNews(): void {
   if (live.flight) live.flight.dip = 0.06;
 }
 
-let last = 0;
+/** Time of the last frame, or null after a rest. */
+let last: number | null = null;
 /** The satellites were moving in the last frame. */
 let changing = false;
-/** Draws one frame and asks for the next one. */
+/** Draws one frame. It asks for the next one as long as something moves. */
 export function tick(now: number): void {
-  requestAnimationFrame(tick);
-  const sinceLast = now - last || 16;
+  const sinceLast = last === null ? 16 : now - last || 16;
   const dt = Math.min(60, sinceLast);
-  last = now;
+  last = null;
   if (!live.seen) return;
-  checkPace(sinceLast);
+  checkPace(now, sinceLast);
   if (live.flight) stepFlight(dt);
-  if (lightGround(now, dt) || live.dirty) earth.draw(S.sun);
-  if (live.dirty) {
+  const changedLight = lightGround(now, dt);
+  const changedMap = live.dirty;
+  if (changedLight || changedMap) earth.draw(S.sun);
+  if (changedMap) {
     drawStillLayer();
     live.dirty = false;
   }
@@ -137,4 +158,7 @@ export function tick(now: number): void {
     showSlowness();
   }
   showClock();
+  // One more frame after each change of the map shows how long the device needed for it.
+  if (S.play || changedLight || changedMap) wake();
+  if (awake()) last = now;
 }

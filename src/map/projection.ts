@@ -57,14 +57,76 @@ export function equalEarthX(lon: number, lat: number): number {
   return (lon * Math.cos(t)) / (M * (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2)));
 }
 
+/** Three directions of the camera as x, y and z on the Earth: to the right of the screen, up the screen, and towards the viewer. */
+interface Directions {
+  rightX: number;
+  rightY: number;
+  rightZ: number;
+  upX: number;
+  upY: number;
+  upZ: number;
+  frontX: number;
+  frontY: number;
+  frontZ: number;
+  /** Height of the middle of the view on the flat map. */
+  flatY: number;
+}
+const directions: Directions & { lon: number; lat: number; r: number } = {
+  lon: Number.NaN,
+  lat: Number.NaN,
+  r: Number.NaN,
+  rightX: 0,
+  rightY: 0,
+  rightZ: 0,
+  upX: 0,
+  upY: 0,
+  upZ: 0,
+  frontX: 0,
+  frontY: 0,
+  frontZ: 0,
+  flatY: 0,
+};
+
+/** The directions for the camera as it stands. They change only when it turns, so all points of a frame share them. */
+export function cameraDirections(): Readonly<Directions> {
+  const now = directions;
+  if (now.lon === cam.lon && now.lat === cam.lat && now.r === cam.r) return now;
+  now.lon = cam.lon;
+  now.lat = cam.lat;
+  now.r = cam.r;
+  const sinLon = Math.sin(cam.lon * RAD);
+  const cosLon = Math.cos(cam.lon * RAD);
+  const sinLat = Math.sin(cam.lat * RAD);
+  const cosLat = Math.cos(cam.lat * RAD);
+  const sinR = Math.sin(cam.r);
+  const cosR = Math.cos(cam.r);
+  // East is (-sinLon, cosLon, 0) and north is (-sinLat * cosLon, -sinLat * sinLon, cosLat). The turn r mixes them.
+  now.rightX = -sinLon * cosR + sinLat * cosLon * sinR;
+  now.rightY = cosLon * cosR + sinLat * sinLon * sinR;
+  now.rightZ = -cosLat * sinR;
+  now.upX = -sinLon * sinR - sinLat * cosLon * cosR;
+  now.upY = cosLon * sinR - sinLat * sinLon * cosR;
+  now.upZ = cosLat * cosR;
+  now.frontX = cosLat * cosLon;
+  now.frontY = cosLat * sinLon;
+  now.frontZ = sinLat;
+  now.flatY = equalEarthY(cam.lat * RAD);
+  return now;
+}
+
+/** The flat map shows heights this much larger. */
+export const FLAT_LIFT = 1.15;
+/** A point behind the globe is hidden if it lies closer to the middle than this, squared and in Earth radii. */
+export const HIDDEN_BELOW = 1.0005;
+
 /**
  * From longitude and latitude in degrees and height in Earth radii to the screen.
- * It runs thousands of times for every frame, so it writes into `out` and makes no new object.
+ * It writes into `out` and makes no new object, because it runs hundreds of times for every frame. Whole lines go through tracks.ts, which is faster.
  */
 export function project(lon: number, lat: number, alt: number, out: Spot): Spot {
+  const view = cameraDirections();
   const dl = wrapLongitude(lon - cam.lon) * RAD;
   const la = lat * RAD;
-  const la0 = cam.lat * RAD;
   const { m, k } = cam;
   let flatX = 0;
   let flatY = 0;
@@ -73,19 +135,20 @@ export function project(lon: number, lat: number, alt: number, out: Spot): Spot 
   let visible = 1;
   if (m < 1) {
     flatX = equalEarthX(dl, la);
-    flatY = equalEarthY(la) - equalEarthY(la0) + alt * 1.15;
+    flatY = equalEarthY(la) - view.flatY + alt * FLAT_LIFT;
   }
   if (m > 0) {
     const r = 1 + alt;
     const cosLa = Math.cos(la);
-    const towardsViewer = Math.sin(la0) * Math.sin(la) + Math.cos(la0) * cosLa * Math.cos(dl);
-    const x = r * cosLa * Math.sin(dl);
-    const y = r * (Math.cos(la0) * Math.sin(la) - Math.sin(la0) * cosLa * Math.cos(dl));
-    const cosR = Math.cos(cam.r);
-    const sinR = Math.sin(cam.r);
-    globeX = x * cosR - y * sinR - cam.ox;
-    globeY = x * sinR + y * cosR - cam.oy;
-    if (towardsViewer < 0 && m > 0.5 && (globeX + cam.ox) ** 2 + (globeY + cam.oy) ** 2 < 1.0005) visible = 0;
+    const x = cosLa * Math.cos(lon * RAD);
+    const y = cosLa * Math.sin(lon * RAD);
+    const z = Math.sin(la);
+    const right = r * (x * view.rightX + y * view.rightY + z * view.rightZ);
+    const up = r * (x * view.upX + y * view.upY + z * view.upZ);
+    const towardsViewer = x * view.frontX + y * view.frontY + z * view.frontZ;
+    globeX = right - cam.ox;
+    globeY = up - cam.oy;
+    if (towardsViewer < 0 && m > 0.5 && right * right + up * up < HIDDEN_BELOW) visible = 0;
   }
   out.x = cam.cx + k * (flatX * (1 - m) + globeX * m);
   out.y = cam.cy - k * (flatY * (1 - m) + globeY * m);

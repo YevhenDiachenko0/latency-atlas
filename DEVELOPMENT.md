@@ -41,6 +41,8 @@ npm run dev
 
 `src/model/` and `src/text/` don't touch the page, so the tests and the build use them too.
 
+The map draws a frame only when something asks for one. After a change that the map has to show, set `live.dirty` (`src/ui/state.ts`). For something that moves on its own, call `wake()` (`src/ui/frames.ts`) in every frame until it stands still.
+
 ## Change a number
 
 1. Correct the time, the source and the date in `research/`. [Its guide](research/README.md) says which file.

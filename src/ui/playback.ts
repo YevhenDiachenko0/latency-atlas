@@ -2,6 +2,7 @@
 import { HANDOVER_MS, moveSky } from '../map/effects.ts';
 import { formatTime, iconSvg } from '../text/format.ts';
 import { $, calm } from './dom.ts';
+import { wake } from './frames.ts';
 import { type Handover, live, S, type TradeResult } from './state.ts';
 
 const SPEEDS: [pace: number, name: string][] = [
@@ -54,6 +55,7 @@ export function stopClockAt(t: number): void {
   S.arrivedAt = 0;
   live.hold = 0;
   endHandover();
+  wake();
   sayTime();
   if (!S.play) return;
   S.play = false;
@@ -63,6 +65,7 @@ export function stopClockAt(t: number): void {
 export function togglePlay(): void {
   S.play = !S.play;
   if (S.play && S.t >= live.R.T && !handover()) S.t = 0;
+  wake();
   sayTime();
   showPlayButtons();
 }
@@ -137,6 +140,9 @@ function clockText(): string {
   // The tiny addition keeps a time such as 1.005 from being rounded down.
   return `${(t + 1e-7).toFixed(T < 9.995 ? 2 : 1)} ms`;
 }
+const clock = $('clock');
 export function showClock(): void {
-  $('clock').textContent = clockText();
+  const text = clockText();
+  // The browser lays the page out again after each new text, even if it is the same.
+  if (clock.textContent !== text) clock.textContent = text;
 }
