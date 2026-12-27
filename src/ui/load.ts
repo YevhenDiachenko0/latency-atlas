@@ -92,7 +92,8 @@ async function loadEarth(): Promise<void> {
       $('load').textContent = `Loading the Earth, ${percent}%`;
     });
   const [sdf, elev, shade, night] = await Promise.all([light('sdf'), light('elev'), light('shade'), light('night')]);
-  Object.assign(relief, { c: relief.read(sdf), e: relief.read(elev) });
+  relief.c = relief.read(sdf);
+  relief.e = relief.read(elev);
   for (const link of EDGES) if (link.m === 'fib') link.shore = shoreOf(link);
   if (canDraw) {
     earth.setTex('sdf', sdf);

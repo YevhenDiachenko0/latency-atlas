@@ -41,7 +41,8 @@ function rainOnTowers(): boolean {
   const leg = longestTowerLeg(R.dead);
   if (leg && leg !== rainyLeg) {
     rainyLeg = leg;
-    Object.assign(LIT, { p: at(leg.from), q: at(leg.to) });
+    LIT.p = at(leg.from);
+    LIT.q = at(leg.to);
   }
   return leg !== null;
 }
