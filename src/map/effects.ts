@@ -440,29 +440,31 @@ function drawCableNote(pen: Pen, glass: LinkRoute): void {
 }
 
 function drawTrade(pen: Pen, R: TradeResult, now: number): void {
-  const { best, glass, wish } = R;
+  const { best, cable, wish } = R;
   if (wish && !wishBlocked(wish)) drawMessage(pen, wish, S.t, MEDIA[wish.legs[0].m].c, 1, 0.6);
   drawMessage(pen, R.light, S.t, MEDIA.light.c, 0);
   if (R.live && R.sat && S.t >= R.sat.ms && (!S.actual || R.sat.ms < best.ms))
     drawSatelliteArrival(pen, (S.t - R.sat.ms) / (R.T * 0.12));
   if (!S.actual) return;
   if (!WEATHERS[S.weather].mw) drawRain(pen, R.dead ?? R.clear, now);
-  drawMessage(pen, glass, S.t, MEDIA.fib.c, 0);
-  if (best !== glass) drawMessage(pen, best, S.t, colorOf(best.legs[positionAt(best, S.t).li]), 1);
+  if (cable) drawMessage(pen, cable, S.t, MEDIA.fib.c, 0);
+  if (best !== cable) drawMessage(pen, best, S.t, colorOf(best.legs[positionAt(best, S.t).li]), 1);
   if (S.arrivedAt && S.t >= best.ms) drawArrival(pen, (now - S.arrivedAt) / 1000);
-  if (best !== glass && S.t >= best.ms && S.t < glass.ms) drawCableNote(pen, glass);
+  if (cable && best !== cable && S.t >= best.ms && S.t < cable.ms) drawCableNote(pen, cable);
 }
 
-// ---------- all radio links
+// ---------- all links of one kind
 /** A dot on every link, each looping at the same true relative speed: one millisecond takes a ninth of a second. */
 function drawRadio(pen: Pen, R: RadioResult): void {
   const weather = WEATHERS[S.weather];
-  for (const r of R.air) {
+  for (const r of R.moving) {
     const { E } = r.legs[0];
     const pixels = (E.geo * cam.k) / EARTH_RADIUS;
     if (pixels <= 35 || !works(E, weather)) continue;
+    // Many cables lie close together, so their dots are smaller.
+    const largest = R.medium === 'fib' ? 0.6 : 1;
     const t = (S.radioTime / 110 + r.o) % (r.ms + 5);
-    drawMessage(pen, r, t, MEDIA[E.hy ? 'fib' : E.m].c, 1, Math.min(1, pixels / 135));
+    drawMessage(pen, r, t, MEDIA[E.hy ? 'fib' : E.m].c, 1, Math.min(largest, pixels / 135));
   }
 }
 
@@ -571,7 +573,7 @@ export function drawEffects(now: number): void {
   pen.lineCap = 'round';
   pen.lineJoin = 'round';
   if (R.mode === 'trade') {
-    if (S.theory) drawSatellites(pen, R);
+    if (S.theory && R.medium === 'all') drawSatellites(pen, R);
     if (!S.pick) drawTrade(pen, R, now);
   } else if (R.mode === 'radio') {
     // With reduced motion the dots wait for the button Play.

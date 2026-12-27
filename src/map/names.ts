@@ -122,7 +122,7 @@ export function drawNames(pen: Pen): void {
     placeName(pen, dot, room);
   }
   if (R.mode === 'trade') placeLight(pen, R, room);
-  if (R.mode === 'radio') for (const route of R.air) addBoxes(room.routes, route.P, 1, 5);
+  if (R.mode === 'radio') for (const route of R.moving) addBoxes(room.routes, route.P, 1, 5);
   drawSeas(pen, room);
 }
 
@@ -151,7 +151,7 @@ function keepOffRoutes(R: TradeResult, room: Room): void {
   const light = followRoute(R.light, 0);
   room.light = new Set(light);
   room.routes.push(...light);
-  if (S.actual) room.routes.push(...followRoute(R.best, 1), ...followRoute(R.glass, 0));
+  if (S.actual) room.routes.push(...followRoute(R.best, 1), ...(R.cable ? followRoute(R.cable, 0) : []));
   if (R.wish) room.routes.push(...followRoute(R.wish, 1));
   if (!R.live) return;
   // Only the first chain of satellites counts, so that names stay still when the satellites change.
@@ -175,7 +175,7 @@ function importantCities(): { ends: string[]; must: Set<string> } {
   if (S.mode === 'shock') return { ends: [S.a], must: new Set() };
   const must = new Set<string>();
   if (R.mode === 'trade' && S.actual) {
-    for (const { from, to, E } of [...R.best.legs, ...R.glass.legs]) {
+    for (const { from, to, E } of [...R.best.legs, ...(R.cable?.legs ?? [])]) {
       must.add(from).add(to);
       for (const stop of E.stops ?? []) if (typeof stop === 'string') must.add(stop);
     }
@@ -476,13 +476,13 @@ function drawCross(pen: Pen, x: number, y: number, color: string): void {
 const ALONG_LIGHT = [...ALONG_LEG, 0.18, 0.82, 0.3, 0.7, 0.22, 0.78];
 
 /** Average distance in pixels from the line of light to the other two routes. */
-function gapBesideLight({ light, glass, best }: TradeResult): number {
+function gapBesideLight({ light, cable, best }: TradeResult): number {
   let sum = 0;
   for (const share of [0.25, 0.5, 0.75]) {
     const p = positionAt(light, light.ms * share);
     project(p.lon, p.lat, 0, sharedSpot);
     const { x, y } = sharedSpot;
-    sum += Math.min(1e9, distanceTo(glass, 0, x, y), distanceTo(best, 1, x, y)) / 3;
+    sum += Math.min(1e9, cable ? distanceTo(cable, 0, x, y) : 1e9, distanceTo(best, 1, x, y)) / 3;
   }
   return sum;
 }

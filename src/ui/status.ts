@@ -3,6 +3,7 @@
 import { city } from '../model/routes.ts';
 import { timesInWords } from '../text/answer.ts';
 import { joinUnits, labeledTime } from '../text/format.ts';
+import { KIND_WORDS } from '../text/links.ts';
 import { answerOf } from './card.ts';
 import { $ } from './dom.ts';
 import { type Handover, live, S } from './state.ts';
@@ -50,15 +51,18 @@ export function showStatus(): void {
 function summary(): string {
   const { R } = live;
   if (R.mode === 'trade') {
-    const { light, best, glass, wish, sat } = R;
-    const built = S.actual ? { best, cable: glass } : {};
+    const { light, best, cable, medium, wish, sat } = R;
+    const isOne = medium === 'mw' || medium === 'hf';
+    const name = isOne ? `fastest route with ${KIND_WORDS[medium]}` : undefined;
+    const built = S.actual ? { best: medium === 'fib' ? null : best, cable, name } : {};
     return timesInWords(city[S.a].n, city[S.b].n, { light, ...built, wish, sat });
   }
   if (R.mode === 'shock') {
     const [first] = R.hits;
     return `News from ${city[S.a].n} reaches ${city[first.id].n} first, in ${labeledTime(first.r)}.`;
   }
-  return 'Map of radio links between cities. The full list is on the page How it works.';
+  const kind = R.mode === null || R.medium === 'all' ? 'all' : KIND_WORDS[R.medium];
+  return `Map of ${kind} links between cities. The full list is on the page How it works.`;
 }
 /** The times on the map for screen readers. */
 export function showSummary(): void {

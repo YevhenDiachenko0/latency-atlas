@@ -11,6 +11,7 @@ import type {
   LinkLeg,
   LinkRoute,
   Medium,
+  MediumChoice,
   NewLeg,
   Note,
   OrdinaryTime,
@@ -253,6 +254,30 @@ export function route(a: string, b: string, weatherId: WeatherId): LinkRoute {
     sum,
     lim: !est && !sum && !!legs[0].E.lim,
   });
+}
+
+// ---------- one kind of link alone
+
+/** Is this link one of those that the visitor wants to see? */
+export function isChosen({ m, hy }: Link, medium: MediumChoice): boolean {
+  if (medium === 'all') return true;
+  return medium === (hy ? 'mw' : m);
+}
+
+/** The weather that leaves the links of the chosen kind and all cables. Without shortwave it's the same as in a solar storm, without towers as in heavy rain. */
+export function weatherWithOnly(medium: MediumChoice, weatherId: WeatherId): WeatherId {
+  const weather = WEATHERS[weatherId];
+  const towers = weather.mw && (medium === 'all' || medium === 'mw');
+  const shortwave = weather.hf && (medium === 'all' || medium === 'hf');
+  if (towers) return shortwave ? 'clear' : 'storm';
+  return shortwave ? 'rain' : 'both';
+}
+
+/** The kinds of links that the visitor can choose from between two cities. Each carries the message for at least a part of the way. None if no radio is faster than cable. */
+export function kindsBetween(a: string, b: string): Medium[] {
+  if (!route(a, b, 'clear').air) return [];
+  const kinds: Medium[] = ['mw', 'hf', 'fib'];
+  return kinds.filter((kind) => route(a, b, weatherWithOnly(kind, 'clear')).legs.some(({ E }) => isChosen(E, kind)));
 }
 
 // ---------- the way of a message, for drawing

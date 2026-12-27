@@ -1,7 +1,18 @@
 // What the visitor has chosen (S), and what the page works out from it while it runs (live).
 import type { Aim } from '../map/projection.ts';
 import { sunAt } from '../model/sun.ts';
-import type { LinkRoute, Medium, Mode, Route, SatelliteRoute, SatelliteStats, Vector, WeatherId } from '../types.ts';
+import type {
+  Link,
+  LinkRoute,
+  Medium,
+  MediumChoice,
+  Mode,
+  Route,
+  SatelliteRoute,
+  SatelliteStats,
+  Vector,
+  WeatherId,
+} from '../types.ts';
 import { calm } from './dom.ts';
 import { wake } from './frames.ts';
 
@@ -35,6 +46,8 @@ export interface State {
   pointer: [x: number, y: number] | null;
   /** Points to the sun. */
   sun: Vector;
+  /** The kind of link that the visitor wants to see. A pair of cities without this kind shows all. */
+  medium: MediumChoice;
   /** Shown in the mode trade: what is built, and what exists only in theory. Light always shows. */
   actual: boolean;
   theory: boolean;
@@ -74,6 +87,7 @@ export const S: State = {
   menu: null,
   pointer: null,
   sun: sunAt(Date.now()),
+  medium: 'all',
   actual: true,
   theory: false,
   view: 1,
@@ -117,14 +131,21 @@ export interface Hit {
 /** Mode trade: every way from a to b. */
 export interface TradeResult {
   mode: 'trade';
+  /** The kind of link that counts for this pair, and the kinds that it has. */
+  medium: MediumChoice;
+  kinds: Medium[];
   /** Longest time that the clock shows. */
   T: number;
   light: Route;
-  /** Fastest route in this weather. The same object as `glass` if no radio helps. */
+  /** Fastest route with the chosen links in this weather. The same object as `glass` if no radio helps. */
   best: LinkRoute;
-  /** Fastest route in clear weather, and by cable alone. */
+  /** Fastest route with the chosen links in clear weather, and by cable alone. */
   clear: LinkRoute;
   glass: LinkRoute;
+  /** The best cable, if the map shows it. It doesn't beside radio that the visitor wants to see alone. */
+  cable: LinkRoute | null;
+  /** Fastest route with all links in this weather. The same object as `best` if the choice doesn't cost any time. */
+  fastest: LinkRoute;
   /** Simulated times, and the chain of satellites at this moment. */
   sat: SatelliteStats | null;
   live: SatelliteRoute | null;
@@ -139,14 +160,17 @@ export interface TradeResult {
 /** Mode shock: news spreads from a to all other cities, the nearest in time first. */
 export interface ShockResult {
   mode: 'shock';
+  medium: MediumChoice;
   T: number;
   hits: Hit[];
 }
-/** Mode radio: every radio link, with a shift `o` so that their dots don't start together. */
+/** Mode radio: the chosen links, and those of them that carry a dot, with a shift `o` so that the dots don't start together. */
 export interface RadioResult {
   mode: 'radio';
+  medium: MediumChoice;
   T: number;
-  air: (LinkRoute & { o: number })[];
+  links: Link[];
+  moving: (LinkRoute & { o: number })[];
 }
 export type Result = TradeResult | ShockResult | RadioResult | { mode: null; T: 0 };
 

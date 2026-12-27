@@ -1257,6 +1257,38 @@ html:has([data-page="map"]) {
   color: var(--soft);
 }
 
+/* the kinds of links: each name has the color of its lines */
+#kind {
+  grid-column: 1 / -1;
+  gap: 2px;
+}
+
+#kind[hidden],
+#kind [hidden] {
+  display: none;
+}
+
+#xtra #kind button {
+  flex: 1 0 auto;
+  padding: 0 6px;
+}
+
+#kind button:disabled {
+  opacity: 0.4;
+}
+
+#kind [aria-pressed="false"][data-k="mw"] {
+  color: #ff8fae;
+}
+
+#kind [aria-pressed="false"][data-k="hf"] {
+  color: var(--sand);
+}
+
+#kind [aria-pressed="false"][data-k="fib"] {
+  color: var(--sky);
+}
+
 /* what is built and what exists only in theory: each button shows its kind of line */
 #ways {
   grid-column: 1 / -1;
@@ -1825,6 +1857,17 @@ body.picking .tolab {
 
   #time small {
     font-size: 16px;
+  }
+
+  /* Two rows of buttons, so that the drawer leaves the answer and the links at the top free. The text below them scrolls. */
+  #xtra {
+    width: min(580px, 100vw - 24px);
+    max-height: max(136px, 100dvh - 206px);
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  #xtra > :is(#kind, #ways, #pace:has(+ [hidden])) {
+    grid-column: span 2;
   }
 }
 

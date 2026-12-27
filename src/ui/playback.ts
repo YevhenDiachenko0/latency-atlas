@@ -98,11 +98,11 @@ export function showSlowness(): void {
   $('slow').textContent = `${rounded.toLocaleString('en-GB')} times slower than real time`;
 }
 
-/** Notices the arrival of the fastest message. If a cable is still on its way, the clock almost stops for a moment. */
+/** Notices the arrival of the fastest message. If a slower cable is still on its way, the clock almost stops for a moment. */
 function noticeArrival(R: TradeResult, step: number, now: number): void {
   if (!S.actual || S.t >= R.best.ms || S.t + step < R.best.ms) return;
   S.arrivedAt = now;
-  if (R.best !== R.glass) S.slowLeft = FREEZE;
+  if (R.cable && R.cable !== R.best) S.slowLeft = FREEZE;
 }
 
 /** Moves the clock on by one frame. `now` is the time of the frame and `dt` the time since the last one, in ms. */

@@ -211,7 +211,7 @@ function routePoints(): MapPoint[] {
   const points: MapPoint[] = [];
   const R = live.R;
   if (R.mode === 'trade') {
-    for (const route of [R.light, R.best, R.glass, R.live]) {
+    for (const route of [R.light, R.best, R.cable, R.live]) {
       if (!route) continue;
       for (let i = 0; i < route.P.length; i += 3) points.push(route.P[i]);
     }
