@@ -39,7 +39,7 @@ export function orderBookTable(rows: BookRow[], max: number, middle: string, uni
 }
 
 /** The spread between the best prices that are left. */
-export function spreadInWords(rows: BookRow[]): string {
+function spreadInWords(rows: BookRow[]): string {
   const prices = (side: Side): number[] => rows.filter((r) => r[0] === side && r[3] !== 'gone').map((r) => r[1]);
   const spread = Math.min(...prices('ask')) - Math.max(...prices('bid'));
   return `spread ${spread.toFixed(2)}`;
@@ -171,3 +171,15 @@ export const STEPS: Step[] = [
     p: '<p>Everybody who trades pays a little for these races. Market makers lose money every time they’re too slow, so they keep the spread slightly wider to earn it back.<sup data-f="adverse-selection"></sup> The London study puts this cost at about £5 on a trade of £100,000.<sup data-f="race-cost-to-others"></sup></p><p>Latency arbitrage helps keep the prices in Chicago and New Jersey close together. But three economists call these races a waste. They propose batch auctions: an exchange collects all orders for a short time, such as a tenth of a second, and trades them at one price.<sup data-f="batch-auctions"></sup> A lead of a few microseconds would then almost never help.</p>',
   },
 ];
+
+export const bookInChicago = ({ c }: Step): string => orderBookTable(c, 240, spreadInWords(c), 'futures');
+export const bookInNewJersey = ({ n }: Step): string => orderBookTable(n, 7500, spreadInWords(n), 'shares');
+
+/** The buttons 1 to 7. */
+export const STEP_BUTTONS = STEPS.map(
+  ({ h }, i) =>
+    `<button type="button" aria-label="Step ${i + 1}: ${h}"${i ? '' : ' aria-current="step"'}>${i + 1}</button>`,
+).join('');
+
+/** The two links between the cities, with a dot for the message on each of them. */
+export const ROAD = `<svg viewBox="0 0 488 176" role="img" aria-label="The two links from Chicago to New Jersey: radio towers above, a fiber-optic cable below"><g class="tw">${Array.from({ length: 8 }, (_, i) => `<use href="#i-tower" x="${26 + i * 58}" y="26" width="30" height="30"/>`).join('')}</g><path id="rd-air" d="M41 30H447"/><path class="gr" d="M8 58H480"/><path id="rd-fib" d="M41 58C41 128 92 134 150 118S246 96 300 124S447 142 447 58"/><text x="244" y="15" text-anchor="middle" class="ta">radio towers, just under 4 ms</text><text x="244" y="166" text-anchor="middle" class="tf">fiber-optic cable, 7.35 ms</text><text id="rd-t" x="244" y="80" text-anchor="middle"></text><text id="rd-c" x="244" y="95" text-anchor="middle"></text><circle id="dot-fib" cx="41" cy="58" r="6.500"/><circle id="dot-air" cx="41" cy="30" r="6.500"/></svg>`;

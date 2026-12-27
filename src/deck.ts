@@ -13,7 +13,6 @@ import { startSources } from './deck/sources.ts';
 import { startSpace } from './deck/space.ts';
 import { startPausing } from './deck/still.ts';
 import { startTimes } from './deck/times.ts';
-import { startWeather } from './deck/weather.ts';
 
 /** The texts in which the first use of a trading word becomes a button that opens its meaning. */
 const WITH_WORDS =
@@ -25,7 +24,6 @@ timeScale();
 mediaRace();
 startTimes();
 startBandwidth();
-startWeather();
 startMetro();
 startRadio();
 startSpace();

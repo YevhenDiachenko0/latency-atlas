@@ -12,6 +12,7 @@ import {
   formatBandwidth,
   KIND_WORDS,
   type LinkKind,
+  linkEvidence,
   proofLabel,
 } from './links.ts';
 import { MAP } from './pages.ts';
@@ -209,6 +210,13 @@ export function linkRow(link: Link): string {
   const name = factsOf(link)?.n || (link.op || MEDIA[link.m].n).split(/[.,;]/)[0];
   const bandwidth = formatBandwidth(link);
   return `<details data-i="${link.i}"><summary>${LINK_PICTURE[linkKind(link)]}<b>${escapeHtml(cityName(link.a))} to ${escapeHtml(cityName(link.b))}</b>${hiddenWords(`, ${KIND_WORDS[linkKind(link)]}`)}<span class="ms"><i>${labelBefore(link).trim()}</i> <span>${formatTime(printedMs(link))}</span></span><span class="pf ${label.split(' ')[0].toLowerCase()}">${label}</span><span class="sy">${escapeHtml(name)}</span><span class="bw${bandwidth ? '' : ' no'}">${bandwidth ? `${bandwidth}<small>${bandwidthScope(link)}</small>` : 'not published'}</span></summary></details>`;
+}
+
+/** What an open row shows: operator, calculation, sources and other known times. */
+export function linkDetails(link: Link): string {
+  const onMap = city[link.a] && city[link.b];
+  const see = onMap ? `<a class="see" href="${MAP}#${link.a}-${link.b}">Show on map</a>` : '';
+  return `<div class="more">${link.op ? `<p>${escapeHtml(link.op)}</p>` : ''}${linkEvidence(link)}${see}</div>`;
 }
 
 /** So many rows show at first. */

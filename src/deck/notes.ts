@@ -2,8 +2,9 @@
 // Also the list of sources at the end of each part of the page.
 import { facts } from '../data/facts.ts';
 import { escapeHtml } from '../text/format.ts';
+import { evidence, type Note, sourceList } from '../text/notes.ts';
 import { allSources } from '../text/sources.ts';
-import type { Facts, LinkFacts, Source } from '../types.ts';
+import type { Facts } from '../types.ts';
 import { $ } from '../ui/dom.ts';
 
 /** The part of the page in which something stands. Each part counts its notes from 1. */
@@ -26,29 +27,6 @@ function notesOf(part: Element): string[] {
 }
 const namesIn = (root: Element): string[] =>
   [...root.querySelectorAll<HTMLElement>('sup[data-f]')].map((note) => note.dataset.f ?? '');
-
-/** What stands behind a statement. */
-interface Evidence {
-  /** Our own words, such as how a number was worked out. */
-  remarks: string[];
-  sources: Source[];
-}
-/** Finds the evidence by names of facts or links, separated by spaces: "aurora link:chi-nyc-mw". */
-function evidence(names: string, all: Facts): Evidence {
-  const remarks: string[] = [];
-  const ids = new Set<number>();
-  for (const name of names.split(' ')) {
-    if (name.startsWith('link:')) {
-      const link: LinkFacts | undefined = all.links[name.slice(5)];
-      for (const id of [...(link?.t?.s ?? []), ...(link?.s ?? [])]) ids.add(id);
-    } else if (all.fact[name]) {
-      const [remark, sources] = all.fact[name];
-      if (remark) remarks.push(remark);
-      for (const id of sources) ids.add(id);
-    }
-  }
-  return { remarks, sources: [...ids].map((id) => all.src[id]) };
-}
 
 /** Puts a number that opens the sources behind each statement. Before the sources have loaded it does nothing. */
 export function numberNotes(root: Element): void {
@@ -85,7 +63,7 @@ function joinToLastWord(note: HTMLElement): void {
   box.append(word[0], note);
 }
 
-/** Numbers all notes on the page and fills the lists of sources. Runs once, when the sources have loaded. */
+/** Numbers all notes on the page and fills the lists of sources. Runs once, when the sources have loaded. The build has done the same, but without the parts that need a script. */
 export function showAllNotes(): void {
   const all = facts();
   if (!all) return;
@@ -102,21 +80,8 @@ function fillSourceList(list: HTMLElement, all: Facts): void {
   // Rain and solar storms count their notes together, but each of the two has its own list.
   const half = list.closest('.rainy,.sunny');
   const wanted = half && new Set([...namesIn(half), ...more]);
-  /** The note in which a source stands first, by its address. */
-  const firstNote = new Map<string, number>();
-  const rows = names.map((name, i) => {
-    if (wanted && !wanted.has(name)) return '';
-    const number = i + 1;
-    const { remarks, sources } = evidence(name, all);
-    const links = sources.map(([title, url]) => {
-      const earlier = firstNote.get(url);
-      if (!earlier) firstNote.set(url, number);
-      const text = earlier ? `as in note ${earlier}` : escapeHtml(title);
-      return `<a href="${escapeHtml(url)}" title="${escapeHtml(title)}" target="_blank" rel="noopener">${text}</a>`;
-    });
-    return `<li value="${number}">${links.join('; ') || escapeHtml(remarks[0])}</li>`;
-  });
-  list.innerHTML = `<summary>Sources for this part: ${firstNote.size}</summary><ol>${rows.join('')}</ol>`;
+  const notes = names.map((name, i): Note => [i + 1, name]).filter(([, name]) => !wanted || wanted.has(name));
+  list.innerHTML = sourceList(notes, all);
 }
 
 // ---------- the box under a number or a word
