@@ -1,6 +1,6 @@
 // The numbers in the texts of the page, worked out a second time. second-calculation.test.ts explains why.
 import test from 'node:test';
-import { cityIds, detour, pointOf } from './second-calculation/data.ts';
+import { detour, pointOf } from './second-calculation/data.ts';
 import {
   distance,
   IN_AIR,
@@ -283,7 +283,6 @@ test('other numbers in the texts', (t) => {
     /published \W{0,2}under ([\d.]+) ms\W{0,2} for New York to London is there and back\W{1,2}One way is under ([\d.]+) ms/,
     (trip, oneWay) => trip / 2 < oneWay && trip / 2 > oneWay - 0.1,
   );
-  part.holds(page, /between (\d+) cities/, (n) => n === cityIds.length);
   part.digits(page, /We simulate ([\d,]+) satellites/, ORBITS * PER_ORBIT);
   const plan = /(\d+) orbits with (\d+) satellites each, (\d+) km up, at an angle of (\d+) degrees/;
   part.digits(note('shell-1-plan'), plan, ORBITS, PER_ORBIT, HEIGHT, TILT);

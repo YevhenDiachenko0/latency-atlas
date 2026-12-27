@@ -225,7 +225,8 @@ function radioGlobe(): Aim {
   const aim = { ...wholeEarth(), lon: -78, lat: 58 };
   if (wide.matches) return { ...aim, k: aim.k * 0.94, cy: aim.cy + 22 };
   if (cam.w > 500) return { ...aim, k: aim.k * 0.9, cy: aim.cy + 18 };
-  return aim;
+  // The antennas near the upper edge stay below the sentence.
+  return { ...aim, k: aim.k * 0.92, cy: aim.cy + 10 };
 }
 
 /** Where the camera belongs for the choice of the visitor. */

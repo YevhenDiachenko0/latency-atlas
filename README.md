@@ -12,7 +12,7 @@ At some point I became interested in finance and the latencies between the world
 
 ![Heavy rain blocks the microwave towers and the message goes by cable](docs/rain.gif)
 
-### News from New York to 68 cities
+### News from New York
 
 ![News spreads from New York around the globe, behind a dashed ring that moves at the speed of light](docs/news.gif)
 

@@ -2,7 +2,7 @@
 // The page has nothing to scroll, so every swipe and every turn of the wheel means the map, also when it starts on a panel.
 import { flyTo, flyToTarget, unproject, wholeEarth } from '../../map/camera.ts';
 import { cityDots, mapLabels } from '../../map/names.ts';
-import { cam } from '../../map/projection.ts';
+import { type Aim, cam } from '../../map/projection.ts';
 import { RAD, wrapLongitude } from '../../model/geometry.ts';
 import { effectsCanvas } from '../canvas.ts';
 import { pickCity, unpick } from '../choose.ts';
@@ -60,25 +60,47 @@ function pan(dx: number, dy: number): void {
 
 /** One step of the buttons and keys for zoom. */
 const ZOOM = 1.45;
+/**
+ * A route starts with the center of the globe far from the middle of the window, and with north beside the top.
+ * On the way out both come back by the same share, so that the whole Earth always stands in the middle and nothing jumps.
+ */
+function comeBack(whole: Aim, before: number): void {
+  const share = before > whole.k ? (1 - whole.k / cam.k) / (1 - whole.k / before) : 0;
+  cam.ox *= share;
+  cam.oy *= share;
+  cam.r *= share;
+  cam.cx = whole.cx + (cam.cx - whole.cx) * share;
+  cam.cy = whole.cy + (cam.cy - whole.cy) * share;
+}
+
+/** At the edge of the globe a few pixels are many degrees. Holding a place there would whirl the globe around. */
+const isWellSeen = ([x, y]: XY): boolean =>
+  !S.view || Math.hypot(x - cam.cx + cam.ox * cam.k, y - cam.cy - cam.oy * cam.k) < cam.k * 0.85;
+
 /** Zooms and keeps the place under the pointer where it is. */
 function zoom(factor: number, pointer?: XY): void {
   if (isHeld()) return;
   takeOver();
   const whole = wholeEarth();
-  const k = cam.k * factor;
-  if (factor < 1 && k <= whole.k * 1.05) {
-    // All the way out, the Earth moves back to the middle.
-    flyTo(S.view ? { ...whole, lon: cam.lon } : whole, 600);
+  const before = cam.k;
+  const k = before * factor;
+  if (!S.view && factor < 1 && k <= whole.k * 1.05) {
+    // All the way out, the flat map moves back to the middle.
+    flyTo(whole, 600);
     return;
   }
-  const place = pointer && unproject(...pointer);
-  cam.k = Math.min(9000, k);
-  // Each round comes closer, because turning the globe also changes the projection.
-  for (let round = 0; pointer && place && round < 4; round++) {
+  const place = pointer && isWellSeen(pointer) && unproject(...pointer);
+  // Smaller than the whole Earth it never gets.
+  cam.k = Math.min(9000, Math.max(k, Math.min(before, whole.k)));
+  if (S.view && factor < 1) comeBack(whole, before);
+  // Each round comes closer, because turning the globe also changes the projection. Near a pole the way there can be wrong, so a small zoom never turns far.
+  const most = 60 * Math.abs(Math.log(factor));
+  const atMost = (degrees: number): number => Math.max(-most, Math.min(most, degrees));
+  for (let round = 0; pointer && place && round < 4 && isWellSeen(pointer); round++) {
     const now = unproject(...pointer);
     if (!now) break;
-    cam.lon = wrapLongitude(cam.lon + wrapLongitude(place[0] - now[0]));
-    cam.lat = inRange(cam.lat + place[1] - now[1]);
+    cam.lon = wrapLongitude(cam.lon + atMost(wrapLongitude(place[0] - now[0])));
+    cam.lat = inRange(cam.lat + atMost(place[1] - now[1]));
   }
   live.dirty = true;
 }
@@ -144,7 +166,7 @@ function move(event: PointerEvent): void {
   if (from) {
     const to: XY = [event.clientX, event.clientY];
     pointers.set(event.pointerId, to);
-    if (pointers.size === 2) pinch();
+    if (pointers.size > 1) pinch();
     else drag(from, to);
     return;
   }
@@ -249,6 +271,8 @@ function followGestures(): void {
 
 function followSwipesOnPanels(): void {
   const waiting = new Map<number, XY>();
+  /** A thumb that reaches for a button often slides a little. That's still a tap. */
+  const SLIP = 24;
   let swiped = false;
   hero.addEventListener('pointerdown', (event) => {
     swiped = false;
@@ -258,7 +282,7 @@ function followSwipesOnPanels(): void {
   hero.addEventListener('pointermove', (event) => {
     const start = waiting.get(event.pointerId);
     if (!start) return;
-    const way = swipeFrom(start, event);
+    const way = swipeFrom(start, event, closest(event, 'a,button') ? SLIP : undefined);
     if (!way) return;
     waiting.delete(event.pointerId);
     swiped = true;
@@ -302,7 +326,11 @@ function key(event: KeyboardEvent): void {
 }
 
 export function mapInput(): void {
-  effectsCanvas.addEventListener('pointerdown', down);
+  effectsCanvas.addEventListener('pointerdown', (event) => {
+    // The first finger of a new touch. If the browser never said that an earlier one has gone, it goes now.
+    if (event.isPrimary) pointers.clear();
+    down(event);
+  });
   effectsCanvas.addEventListener('pointermove', move);
   effectsCanvas.addEventListener('pointerup', release);
   effectsCanvas.addEventListener('pointercancel', release);

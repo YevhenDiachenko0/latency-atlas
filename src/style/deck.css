@@ -3885,11 +3885,6 @@ figcaption a,
   font-size: 15px;
 }
 
-.labels.kinds5 dt span {
-  font-weight: 400;
-  opacity: 0.75;
-}
-
 .labels.kinds5 dd {
   font-size: 14px;
   line-height: 1.45;
@@ -4103,5 +4098,25 @@ figcaption a,
     grid-area: auto;
     visibility: visible;
     margin-bottom: 20px;
+  }
+}
+
+/* On some phones the page begins at the very edge of the screen, where the system may take a tap for itself. So the bar gets room above its links, as on the map. */
+@media (max-width: 620px) and (pointer: coarse) {
+  #toc {
+    padding-top: 10px;
+  }
+
+  .band :is(a, button, summary, input),
+  .wx :is(a, button, summary) {
+    scroll-margin-top: 62px;
+  }
+
+  .story .go button {
+    scroll-margin-top: 0;
+  }
+
+  .story {
+    scroll-margin-top: 66px;
   }
 }

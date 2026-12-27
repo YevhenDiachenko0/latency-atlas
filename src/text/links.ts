@@ -222,7 +222,7 @@ export function linkEvidence(link: Link, fold = false): string {
   const count = known.c?.length ?? 0;
   const rows = `${row('Time', timeEvidence(link))}${row('Path', pathOf(known))}${row('Bandwidth', bandwidthOf(link, known))}`;
   if (!fold || !others) return `<dl class="prov">${rows}${row('Other times', others)}</dl>`;
-  const title = count > 1 ? `${count} other known times` : 'Another known time';
+  const title = count > 1 ? 'Other known times' : 'Another known time';
   return `<dl class="prov">${rows}</dl><details class="chk"><summary>${title}</summary>${others}</details>`;
 }
 

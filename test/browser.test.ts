@@ -178,7 +178,7 @@ describe('the built pages in Google Chrome', { skip }, () => {
   test('the news reaches all cities at the end of the clock, and none at the start', async () => {
     const others = DATA.cities.length - 1;
     await desktop.click('#m-shock');
-    await expectWords(desktop, '#later', `News in all ${others} cities`);
+    await expectWords(desktop, '#later', 'News in all cities');
     await desktop.run(() => document.getElementById('jbox')?.focus());
     await desktop.press('PageDown', 10);
     await expectWords(desktop, '#later', `News in 0 of ${others} cities`);

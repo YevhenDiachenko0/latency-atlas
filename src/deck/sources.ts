@@ -2,7 +2,7 @@
 
 import { otherNames as AKA } from '../data/other-names.ts';
 import { allLinks, usedLinks } from '../model/routes.ts';
-import { escapeHtml, searchText } from '../text/format.ts';
+import { capital, escapeHtml, searchText } from '../text/format.ts';
 import { cityName, type LinkKind } from '../text/links.ts';
 import { allSources, factsOf } from '../text/sources.ts';
 import { FIRST_LINKS as FEW, LINK_ORDERS, linkDetails, linkKind, linkRow } from '../text/tables.ts';
@@ -56,23 +56,21 @@ const orderNow = (): Order => (choice.order === 'top' && choice.search.trim() ? 
 
 function drawKinds(): void {
   $('ledkind').innerHTML = Object.entries(KINDS)
-    .map(([kind, name]) => {
-      const count = kind === 'all' ? usedLinks.length : usedLinks.filter((link) => linkKind(link) === kind).length;
-      return `<button type="button" data-k="${kind}" aria-pressed="${kind === choice.kind}">${name} ${count}</button>`;
-    })
+    .map(
+      ([kind, name]) =>
+        `<button type="button" data-k="${kind}" aria-pressed="${kind === choice.kind}">${name}</button>`,
+    )
     .join('');
 }
 
-/** Shows the choice on the buttons, and how many links it finds. */
+/** Shows the choice on the buttons, the order, and how many links a search finds. */
 function showChoice(found: number): void {
   const order = orderNow();
   for (const button of buttonsOf($('ledkind'))) press(button, button.dataset.k === choice.kind);
   for (const button of buttonsOf($('ledhead'))) press(button, button.dataset.by === order);
-  const shown = choice.all ? found : Math.min(FEW, found);
-  const part = shown < found ? `${shown} of ` : '';
-  $('ledsum').textContent = found ? `${part}${found} link${found === 1 ? '' : 's'}, ${ORDERS[order]}` : 'Nothing found';
-  $('ledall').hidden = shown === found;
-  $('ledall').textContent = `Show all ${found}`;
+  const count = choice.search.trim() ? `${found} link${found === 1 ? '' : 's'}, ` : '';
+  $('ledsum').textContent = found ? capital(count + ORDERS[order]) : 'Nothing found';
+  $('ledall').hidden = choice.all || found <= FEW;
 }
 
 /** Writes the rows that fit the choice. */

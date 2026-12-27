@@ -43,5 +43,5 @@ export function sourceList(notes: Note[], all: Facts, part = ''): string {
     const id = part && ` id="${part}-${number}"`;
     return `<li value="${number}"${id}>${links.join('; ') || escapeHtml(remarks[0])}</li>`;
   });
-  return `<summary>Sources for this part: ${firstNote.size}</summary><ol>${rows.join('')}</ol>`;
+  return `<summary>Sources for this part</summary><ol>${rows.join('')}</ol>`;
 }

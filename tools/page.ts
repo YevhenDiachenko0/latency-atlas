@@ -9,7 +9,6 @@ import { costOf, dayTraderDots } from '../src/text/costs.ts';
 import { duelRows, winsInWords } from '../src/text/duel.ts';
 import { iconSvg, joinUnits, labeledTime } from '../src/text/format.ts';
 import { bookInChicago, bookInNewJersey, ROAD, STEP_BUTTONS, STEPS } from '../src/text/lesson.ts';
-import { proofLabel } from '../src/text/links.ts';
 import { evidence, type Note, sourceList } from '../src/text/notes.ts';
 import { MESSAGES, rateRows } from '../src/text/rates.ts';
 import {
@@ -126,12 +125,10 @@ function fillDeck(deck: string): string {
     /<dd><b>[^<]+<\/b>[^<]* about (\d+) times[\s\S]*?(?=<\/dd>)/g,
     (text, count) => text + flareDots(Number(count)),
   );
-  return fillNotes(withDots, all)
-    .replace(/(<span class="fit" data-v="(\w+)">)/g, (_, start, name) => start + fit[name])
-    .replace(
-      /(<span data-n="([^"]+)">)/g,
-      (_, start, label) => start + usedLinks.filter((link) => proofLabel(link) === label).length,
-    );
+  return fillNotes(withDots, all).replace(
+    /(<span class="fit" data-v="(\w+)">)/g,
+    (_, start, name) => start + fit[name],
+  );
 }
 
 /** The answer for the route that the map shows first. */

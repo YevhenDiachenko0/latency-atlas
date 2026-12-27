@@ -78,7 +78,7 @@ function satelliteNews(change: Handover, now: number[] | undefined): string {
 /** How many cities have the news. */
 function citiesReached({ hits }: ShockResult): string {
   const waiting = hits.findIndex(({ r }) => r.ms > S.t);
-  return waiting < 0 ? `News in all ${hits.length} cities` : `News in ${waiting} of ${hits.length} cities`;
+  return waiting < 0 ? 'News in all cities' : `News in ${waiting} of ${hits.length} cities`;
 }
 let said = '';
 /** Words above the race: the change of satellites between two messages, or how far the news has spread. */

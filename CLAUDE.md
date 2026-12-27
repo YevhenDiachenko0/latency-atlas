@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Markets in Milliseconds is a static site with two pages, the map and the deck. It shows how fast trading data travels between 69 cities by microwave towers, shortwave radio, cables and simulated laser satellites. People use it to learn about trading. A wrong number teaches them something wrong, so accuracy comes first, then simple words, then looks.
+Markets in Milliseconds is a static site with two pages, the map and the deck. It shows how fast trading data travels between cities by microwave towers, shortwave radio, cables and simulated laser satellites. People use it to learn about trading. A wrong number teaches them something wrong, so accuracy comes first, then simple words, then looks.
 
 `DEVELOPMENT.md` explains the folders and how to change a number.
 
@@ -39,12 +39,13 @@ The goal: simple, important, interesting, informative. Never clever.
 - No dash as punctuation, no semicolon, no exclamation mark, no emoji.
 - No warm-up, no summary at the end, no question that the next words answer, no "not X, but Y" when nobody said X.
 - Explain a term before you use it, or put it in the glossary.
-- Never cut a number, a unit, a date, a name or a condition such as "under", "about" or "in 2015".
+- No counts that tell the reader nothing, such as how many cities, links or sources there are.
+- Never cut any other number, a unit, a date, a name or a condition such as "under", "about" or "in 2015".
 
 ## Code
 
 - Two pages and no more: the map in `src/index.html`, everything else in `src/deck.html`. The last lines of both stand in `src/footer.html`.
-- The page has no libraries, no web fonts, no requests to other servers and no cookies. Keep it like that.
+- Our code has no libraries, no web fonts, no requests to other servers and no cookies. Keep it like that. Cloudflare adds its Web Analytics script on the live site.
 - TypeScript, strict. No `any`, no `!`, no ignored errors. Every file starts with a line that says what it does.
 - Facts go into `src/data/`, calculations into `src/model/`, words into `src/text/`. These three never touch the page. Drawing goes into `src/map/`, controls of the map into `src/ui/`, the parts of the deck into `src/deck/`.
 - Plain names: `drawCard`, not `dc`. A comment says why, not what.
