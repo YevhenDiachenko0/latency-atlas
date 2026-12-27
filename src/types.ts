@@ -140,7 +140,7 @@ export interface Link extends LinkData {
   off: boolean;
   /** Source of a time on an ordinary network. */
   src?: string;
-  /** Points of the path where the cable leaves or reaches the coast. Known once the map has loaded. */
+  /** Points of the path where the cable leaves or reaches the coast. Known once the map has drawn a route over it. */
   shore?: number[];
 }
 

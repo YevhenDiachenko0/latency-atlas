@@ -11,6 +11,7 @@ import { drawLand } from './land.ts';
 import { NO_DASH, trace } from './lines.ts';
 import { drawNames } from './names.ts';
 import { cam, project } from './projection.ts';
+import { shoreOf } from './shore.ts';
 
 export function drawStillLayer(): void {
   const pen = networkPen;
@@ -202,8 +203,9 @@ function drawTowers(pen: Pen, route: Route, leg: Leg): void {
 
 /** Landing stations where the cable meets the coast. */
 function drawLandings(pen: Pen, leg: Leg): void {
+  if (!relief.coasts) return;
+  leg.E.shore ??= shoreOf(leg.E);
   const { shore, pts } = leg.E;
-  if (!shore) return;
   pen.fillStyle = DARK;
   pen.strokeStyle = MEDIA[leg.m].c;
   pen.lineWidth = 1.6;

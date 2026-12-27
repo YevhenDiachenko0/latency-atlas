@@ -23,3 +23,8 @@ export function startFrames(drawFrame: FrameRequestCallback): void {
 
 /** True if the next frame is on its way. */
 export const awake = (): boolean => asked;
+
+// ---------- waiting
+
+export const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+export const nextFrame = (): Promise<number> => new Promise(requestAnimationFrame);

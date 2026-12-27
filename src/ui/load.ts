@@ -2,11 +2,10 @@
 import { setFacts } from '../data/facts.ts';
 import { earth, relief } from '../map/earth.ts';
 import { unpackLines } from '../map/land.ts';
-import { allLinks } from '../model/routes.ts';
-import type { Link } from '../types.ts';
 import { earthCanvas } from './canvas.ts';
 import { drawCard } from './card.ts';
 import { $ } from './dom.ts';
+import { wait } from './frames.ts';
 import { drawTokyo } from './metro/tokyo.ts';
 import { drawTriangles } from './metro/triangles.ts';
 import { showAllNotes } from './notes.ts';
@@ -15,8 +14,6 @@ import { drawRadioList } from './radio.ts';
 import { drawLinkList } from './sources.ts';
 import { live } from './state.ts';
 import { refresh } from './update.ts';
-
-const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
 // ---------- pictures
 
@@ -53,8 +50,8 @@ async function loadPicture(name: string, progress?: (bytes: number) => void): Pr
 
 // ---------- the light Earth
 
-/** The browser can draw the Earth with WebGL 2. */
-let canDraw = false;
+/** The browser can draw the Earth with WebGL 2. The answer comes when the graphics card is ready. */
+let canDraw = Promise.resolve(false);
 
 /** Prepares the drawing of the Earth. Without it the map still shows links and cities. */
 export function startEarth(): void {
@@ -73,12 +70,10 @@ export function startEarth(): void {
   });
 }
 function prepareEarth(): void {
-  canDraw = false;
-  try {
-    canDraw = earth.init(earthCanvas);
-  } catch (error) {
+  canDraw = earth.init(earthCanvas).catch((error) => {
     console.error(error);
-  }
+    return false;
+  });
 }
 
 /** All light pictures together, in bytes. */
@@ -93,9 +88,8 @@ async function loadEarth(): Promise<void> {
     });
   const [sdf, elev, shade, night] = await Promise.all([light('sdf'), light('elev'), light('shade'), light('night')]);
   relief.coasts = relief.read(sdf);
-  relief.heights = relief.read(elev);
-  for (const link of allLinks) if (link.m === 'fib') link.shore = shoreOf(link);
-  if (canDraw) {
+  relief.heightPicture = elev;
+  if (await canDraw) {
     await Promise.all([
       earth.setPicture('sdf', sdf),
       earth.setPicture('elev', elev),
@@ -105,31 +99,6 @@ async function loadEarth(): Promise<void> {
     earth.ready = true;
   }
   $('load').hidden = true;
-}
-
-/** A piece of land or sea must be longer than this to count, in km. */
-const SHORTEST_PIECE = 45;
-/** The points of a cable where it leaves or reaches the coast. */
-function shoreOf({ pts, cum }: Link): number[] {
-  const onLand = pts.map(([lon, lat]) => relief.land(lon, lat));
-  const last = pts.length - 1;
-  const shore: number[] = [];
-  let side = onLand[0];
-  let i = 1;
-  while (i <= last) {
-    if (onLand[i] === side) {
-      i++;
-      continue;
-    }
-    let end = i;
-    while (end <= last && onLand[end] === onLand[i]) end++;
-    if (cum[Math.min(end, last)] - cum[i] > SHORTEST_PIECE) {
-      shore.push(i);
-      side = onLand[i];
-    }
-    i = end;
-  }
-  return shore;
 }
 
 // ---------- everything else
@@ -188,7 +157,7 @@ async function sharpen(): Promise<void> {
   live.dirty = true;
   drawTriangles();
   drawTokyo();
-  if (!canDraw) return;
+  if (!(await canDraw)) return;
   for (const name of sharpPictures()) {
     const picture = await loadPicture(`${name}-l`);
     await cameraRests();

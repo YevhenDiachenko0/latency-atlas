@@ -1,6 +1,7 @@
 // The Earth: WebGL2 draws the ground with day, night, news and weather. The heights of the ground serve the side view of the race.
 import { RAD, vectorOf } from '../model/geometry.ts';
 import type { Point, Vector } from '../types.ts';
+import { nextFrame, wait } from '../ui/frames.ts';
 import { cam } from './projection.ts';
 import { type CAMERA, EARTH, HALO } from './shaders.ts';
 
@@ -73,24 +74,43 @@ interface Parts {
 const COLUMNS = 288;
 const ROWS = 144;
 
-function shader(gl: WebGL2RenderingContext, kind: GLenum, code: string): WebGLShader {
-  const made = gl.createShader(kind);
-  if (!made) throw new Error('WebGL2 has lost its context');
-  gl.shaderSource(made, code);
-  gl.compileShader(made);
-  if (!gl.getShaderParameter(made, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(made) ?? 'Shader error');
-  return made;
+interface Source<Uniform extends string> {
+  vertex: string;
+  fragment: string;
+  uniforms: readonly Uniform[];
 }
 
-function link<Uniform extends string>(
-  gl: WebGL2RenderingContext,
-  source: { vertex: string; fragment: string; uniforms: readonly Uniform[] },
-): Program<Uniform> {
+/** Hands a program to the browser, which translates it in the background. Any question about the result would make the page wait for it. */
+function startProgram(gl: WebGL2RenderingContext, source: Source<string>): WebGLProgram {
   const program = gl.createProgram();
-  gl.attachShader(program, shader(gl, gl.VERTEX_SHADER, source.vertex));
-  gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, source.fragment));
+  for (const [kind, code] of [
+    [gl.VERTEX_SHADER, source.vertex],
+    [gl.FRAGMENT_SHADER, source.fragment],
+  ] as const) {
+    const shader = gl.createShader(kind);
+    if (!shader) throw new Error('WebGL2 has lost its context');
+    gl.shaderSource(shader, code);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
   gl.bindAttribLocation(program, 0, 'corner');
   gl.linkProgram(program);
+  return program;
+}
+
+/** Waits for a program and looks up the places of its uniforms. */
+async function finishProgram<Uniform extends string>(
+  gl: WebGL2RenderingContext,
+  program: WebGLProgram,
+  source: Source<Uniform>,
+): Promise<Program<Uniform>> {
+  // Without this extension the browser can't say if the program is ready, and the next question waits for it.
+  const parallel: { COMPLETION_STATUS_KHR: number } | null = gl.getExtension('KHR_parallel_shader_compile');
+  while (parallel && gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) === false) await wait(5);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    const errors = (gl.getAttachedShaders(program) ?? []).map((shader) => gl.getShaderInfoLog(shader));
+    throw new Error([...errors, gl.getProgramInfoLog(program)].filter(Boolean).join('\n') || 'Shader error');
+  }
   const places = source.uniforms.map((name) => [name, gl.getUniformLocation(program, name)]);
   // The keys are exactly the names in source.uniforms.
   return { program, at: Object.fromEntries(places) as Places<Uniform> };
@@ -132,18 +152,18 @@ function gridTriangles(): Uint32Array {
   return triangles;
 }
 
-function makeParts(gl: WebGL2RenderingContext): Parts {
+async function makeParts(gl: WebGL2RenderingContext): Promise<Parts> {
+  const ground = startProgram(gl, EARTH);
+  const halo = startProgram(gl, HALO);
   const triangles = gridTriangles();
   const parts = {
-    ground: link(gl, EARTH),
-    halo: link(gl, HALO),
     corners: buffer(gl, gl.ARRAY_BUFFER, gridCorners()),
     triangles: buffer(gl, gl.ELEMENT_ARRAY_BUFFER, triangles),
     count: triangles.length,
     canvas: buffer(gl, gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3])),
   };
   gl.enableVertexAttribArray(0);
-  return parts;
+  return { ...parts, ground: await finishProgram(gl, ground, EARTH), halo: await finishProgram(gl, halo, HALO) };
 }
 
 // ---------- one frame
@@ -224,7 +244,6 @@ function drawGround(gl: WebGL2RenderingContext, parts: Parts, textures: Textures
 
 /** The first pictures have 2,048 x 1,024 pixels. That many take about 4 ms. */
 const PIXELS_PER_FRAME = 2048 * 1024;
-const nextFrame = (): Promise<number> => new Promise(requestAnimationFrame);
 
 let parts: Parts | null = null;
 
@@ -236,10 +255,10 @@ export const earth = {
   textures: {} as Textures,
 
   /** Prepares the graphics card, and says if the browser has WebGL2. It runs again when the browser has lost and restored the context. */
-  init(canvas: HTMLCanvasElement): boolean {
+  async init(canvas: HTMLCanvasElement): Promise<boolean> {
     this.gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
     if (!this.gl) return false;
-    parts = makeParts(this.gl);
+    parts = await makeParts(this.gl);
     return true;
   },
 
@@ -302,9 +321,11 @@ export const relief = {
   /** Size of the samples: one for every 0.18 degrees. */
   width: 2048,
   height: 1024,
-  /** Heights and coasts. Null until the pictures have loaded. */
-  heights: null as Samples,
+  /** Coasts. Null until the picture has loaded. */
   coasts: null as Samples,
+  /** Heights, and their picture. It's read when the side view asks for the first height. */
+  heights: null as Samples,
+  heightPicture: null as ImageBitmap | null,
 
   /** Takes the samples out of a picture. */
   read(picture: ImageBitmap): Uint8Array {
@@ -345,6 +366,7 @@ export const relief = {
 
   /** Meters above the sea. Below zero is the depth of the sea. The picture has finer steps near the coast, hence the square. */
   meters(lon: number, lat: number): number {
+    if (!this.heights && this.heightPicture) this.heights = this.read(this.heightPicture);
     const share = (this.at(this.heights, lon, lat) - COAST) / 127;
     return share < 0 ? -(share ** 2) * 8000 : share ** 2 * 6500;
   },
