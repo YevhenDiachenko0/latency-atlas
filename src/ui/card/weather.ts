@@ -36,7 +36,7 @@ export function weatherButtons(routes?: LinkRoute[]): string {
   return WEATHER.map((id, i) => {
     const r = routes?.[i];
     const time = r ? `<b>${SIGN[labelBefore(r)]}${valueAndUnit(printedMs(r)).join(' ')}</b>` : '';
-    return `<button type="button" data-k="${id}" aria-pressed="${id === S.weather}"><span>${iconSvg(WEATHER_ICONS[id], 'currentColor')}${SHORT_NAME[id]}</span>${time}</button>`;
+    return `<button type="button" data-k="${id}" aria-pressed="${id === S.weather}"><span>${iconSvg(WEATHER_ICONS[id])}${SHORT_NAME[id]}</span>${time}</button>`;
   }).join('');
 }
 
@@ -46,7 +46,7 @@ export function weatherList(routes?: LinkRoute[]): string {
   const rows = WEATHER.map((id, i) => {
     const r = routes?.[i];
     const time = r ? `<b>${labeledTime(r)}</b><em>${bar(r, longest)}</em>` : '';
-    return `<label class="row"><input type="radio" name="sc" id="sc-${id}" value="${id}" ${id === S.weather ? 'checked' : ''}>${iconSvg(WEATHER_ICONS[id], 'currentColor')}<span>${NAME[id]}</span>${time}</label>`;
+    return `<label class="row"><input type="radio" name="sc" id="sc-${id}" value="${id}" ${id === S.weather ? 'checked' : ''}>${iconSvg(WEATHER_ICONS[id])}<span>${NAME[id]}</span>${time}</label>`;
   }).join('');
   const cableOnly = live.R.mode === 'trade' && !live.R.clear.air;
   const hint = cableOnly

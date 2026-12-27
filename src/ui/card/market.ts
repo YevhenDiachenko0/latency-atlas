@@ -84,7 +84,7 @@ export function cityBlock(id: string): string {
     : '';
   const exchanges = c.dc.map(
     ([exchange, place]) =>
-      `<div class="dc">${iconSvg('rack', 'currentColor')}<div><b>${escapeHtml(exchange)}</b><span>${escapeHtml(place)}</span></div></div>`,
+      `<div class="dc">${iconSvg('rack')}<div><b>${escapeHtml(exchange)}</b><span>${escapeHtml(place)}</span></div></div>`,
   );
   const firms = c.firms.length
     ? `<dt>Some firms with an office here</dt><dd>${c.firms.map(escapeHtml).join(', ')}</dd>`

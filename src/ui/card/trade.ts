@@ -187,7 +187,7 @@ function alternatives({ best, glass, sat }: TradeResult): string {
   if (measured) {
     const [thereAndBack, source, farEnd] = measured;
     const text = `An ordinary network, measured. ${farEnd ? `${escapeHtml(farEnd)}. ` : ''}${linksByName(source)}`;
-    rows.push(other(iconSvg('web', 'currentColor'), text, formatTime(thereAndBack / 2)));
+    rows.push(other(iconSvg('web'), text, formatTime(thereAndBack / 2)));
   }
   return `<ul class="alt">${rows.join('')}</ul>`;
 }

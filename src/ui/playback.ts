@@ -62,7 +62,7 @@ export function nextSpeed(): void {
 }
 
 export function showPlayButtons(): void {
-  $('play').innerHTML = iconSvg(S.play ? 'pause' : 'play', 'currentColor');
+  $('play').innerHTML = iconSvg(S.play ? 'pause' : 'play');
   $('play').setAttribute('aria-label', S.play ? 'Pause' : 'Play');
   $('pace').textContent = `Speed: ${SPEEDS[speedNow()][1]}`;
   showSlowness();

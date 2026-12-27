@@ -22,7 +22,7 @@ export function showTimes(): void {
   table.innerHTML = gridRows(weather);
   $('wxt').innerHTML = WEATHERS.map(
     ([id, name]) =>
-      `<button type="button" data-k="${id}" aria-pressed="${id === weather}" ${S.radio ? '' : 'disabled'}>${iconSvg(WEATHER_ICONS[id], 'currentColor')}${name}</button>`,
+      `<button type="button" data-k="${id}" aria-pressed="${id === weather}" ${S.radio ? '' : 'disabled'}>${iconSvg(WEATHER_ICONS[id])}${name}</button>`,
   ).join('');
   // The Tab key stops only once in the table: at the route on the map, or at the first cell.
   const cells = [...table.querySelectorAll<HTMLElement>('td button')];

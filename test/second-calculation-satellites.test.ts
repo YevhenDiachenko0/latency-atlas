@@ -165,7 +165,7 @@ test('satellites against the best known routes', async (t) => {
       pairs.filter((pair) => asStored(timeOf(pair, aim)) + delay < routeOf(pair, 'clear').ms).length;
     const won = element('won').innerHTML.replace(/<[^>]+>/g, '');
     part.digits(won, /^([\d,]+) of ([\d,]+) city pairs/, wins(0), pairs.length);
-    part.digits(won, /With 7\.5 ms of extra delay it’s ([\d,]+)/, wins(7.5));
+    part.digits(won, /With 7\.5 ms of extra delay, roughly as on a Starlink home connection, it’s ([\d,]+)/, wins(7.5));
     const rows = element('duel').innerHTML.matchAll(/data-p="([a-z]+-[a-z]+)".*?class="ld">([^<]+)</g);
     for (const [, pair, words] of rows) {
       const lead = routeOf(pair, 'clear').ms - timeOf(pair, aim);
