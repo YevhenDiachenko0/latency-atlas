@@ -30,8 +30,8 @@ function flags(): string[] {
   return [...FLAGS, ...WITHOUT_GRAPHICS_CARD, ...asRoot];
 }
 
-/** Longest time to wait for the page, in ms. */
-const PATIENCE = 20_000;
+/** Longest time to wait for the page, in ms. On GitHub's computer, without a graphics card, the globe takes up to 20 seconds. */
+const PATIENCE = 60_000;
 
 // ---------- the wire to Chrome
 
