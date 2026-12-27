@@ -145,7 +145,9 @@ function fillMap(map: string): string {
     sum: timesInWords(city.nyc.n, city.lon.n, { light: lightRoute('nyc', 'lon'), best, cable }),
     wx: weatherButtons('clear'),
   };
-  return Object.entries(texts).reduce((html, [id, text]) => fill(html, id, text), map);
+  const still = fs.readFileSync(path.join(root, 'src/still.webp')).toString('base64');
+  const withStill = put(map, 'src="still.webp"', () => `src="data:image/webp;base64,${still}"`);
+  return Object.entries(texts).reduce((html, [id, text]) => fill(html, id, text), withStill);
 }
 
 /** One of the two pages, complete but for its scripts and styles. */

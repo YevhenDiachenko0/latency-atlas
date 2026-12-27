@@ -56,11 +56,38 @@ html:has([data-page="map"]) {
   pointer-events: none;
 }
 
+/* The Earth as a small picture inside the page. It stands there until the map draws its own. Its place is also where the camera starts. */
+#still {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 28px);
+  width: calc(2 * max(80px, min(44vw, 56dvh - 166px)));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 5px rgba(82, 163, 235, 0.45),
+    0 0 45px rgba(82, 163, 235, 0.3),
+    0 0 180px rgba(82, 163, 235, 0.12);
+  transition: opacity 0.35s;
+}
+
+#still.gone {
+  opacity: 0;
+}
+
+/* Only screen readers need to know that the Earth is loading. */
+#load:not(.failed) {
+  opacity: 0;
+}
+
 #load {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
+  padding: 0 44px;
+  text-align: center;
   font-size: 15px;
   color: var(--soft);
   pointer-events: none;
@@ -1670,6 +1697,11 @@ body.picking .tolab {
 
 /* A phone held sideways: the lower panel stands in the right corner. */
 @media (min-width: 560px) and (max-width: 1060px) and (min-aspect-ratio: 5 / 4) {
+  /* The panel stands in the right corner, so the Earth moves to the left. */
+  #still {
+    left: calc(50% - 120px);
+  }
+
   #hero::after {
     display: none;
   }

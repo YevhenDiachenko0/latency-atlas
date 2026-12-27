@@ -108,6 +108,12 @@ describe('the built pages in Google Chrome', { skip }, () => {
     expectNone(changed, 'These parts change when the script starts. Let fillMap in tools/page.ts write the same.');
   });
 
+  test('the drawn Earth takes the place of the still picture', async () => {
+    const tab = await chrome.open(DESKTOP);
+    await tab.open(`${address}/`);
+    await tab.until(() => document.getElementById('still')?.className === 'gone');
+  });
+
   test('rain makes the route slower', async () => {
     await desktop.click('#wx [data-k="rain"]');
     await expectWords(desktop, '#time', labeledTime(route('chi', 'nyc', 'rain')));
