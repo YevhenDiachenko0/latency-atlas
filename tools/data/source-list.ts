@@ -1,22 +1,7 @@
 // The numbered list of all sources in facts.json. Every page stands there once, with one name.
 import type { Source } from '../../src/types.ts';
 import { type Cited, decide, type Research } from './research.ts';
-import { american, tidy } from './words.ts';
-
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+import { american, MONTHS, tidy } from './words.ts';
 
 /** Raw data files, and the page on which a reader finds the same data. */
 const PAGES: [data: RegExp, page: string][] = [

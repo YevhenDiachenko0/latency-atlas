@@ -14,15 +14,15 @@ export const changedEntries = (before: Record<string, unknown>, after: Record<st
   changedNames(written(before), written(after));
 
 /**
- * The entries of facts.json with their sources in place of the numbers.
+ * The entries of facts.json with the addresses of their sources in place of the numbers.
  * One new source moves the numbers of all sources after it, and that is no change of the other entries.
  */
 function factEntries({ src, links, fact, air, city }: Facts): Map<string, string> {
-  const pages = (numbers: number[]) => numbers.map((n) => src[n]);
+  const pages = (numbers: number[]) => numbers.map((n) => src[n][1]);
   const entries = new Map<string, string>();
   const add = (name: string, ...entry: unknown[]) => entries.set(name, JSON.stringify(entry));
   for (const [id, { s, t, b, c, ...rest }] of Object.entries(links)) {
-    const checks = c?.map(([ms, words, source]) => [ms, words, src[source]]);
+    const checks = c?.map(([ms, words, source]) => [ms, words, pages([source])]);
     add(`link ${id}`, rest, pages(s), t && { ...t, s: pages(t.s) }, b && { ...b, s: pages(b.s) }, checks);
   }
   for (const [name, [text, numbers]] of Object.entries(fact)) add(`note ${name}`, text, pages(numbers));
@@ -31,6 +31,7 @@ function factEntries({ src, links, fact, air, city }: Facts): Map<string, string
     const list = subjects.map(([subject, numbers]) => [subject, pages(numbers)]);
     add(`city ${id}`, list);
   }
+  for (const source of src) add(`source ${source[1]}`, source);
   return entries;
 }
 

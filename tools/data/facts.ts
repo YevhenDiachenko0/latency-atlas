@@ -2,6 +2,7 @@
 import { markets } from '../../src/data/markets.ts';
 import { radioRows } from '../../src/data/radio.ts';
 import type { BandwidthFact, CrossCheck, Facts, LinkData, LinkFacts, TimeFact } from '../../src/types.ts';
+import { pageNotes } from './page-notes.ts';
 import {
   type Capacity,
   type Cited,
@@ -38,7 +39,7 @@ interface Work {
   drawn: Set<string>;
 }
 
-export function packFacts(links: LinkData[], research: Research, notes: Set<string>): PackedFacts {
+export function packFacts(links: LinkData[], research: Research): PackedFacts {
   const work: Work = {
     research,
     sources: sourceList(research),
@@ -49,7 +50,7 @@ export function packFacts(links: LinkData[], research: Research, notes: Set<stri
   const facts: Facts = {
     src: work.sources.list,
     links: packLinks(work),
-    fact: packNotes(work, notes),
+    fact: packNotes(work),
     air: packRadio(work),
     city: packCities(work),
   };
@@ -67,8 +68,13 @@ function packLinks(work: Work): Facts['links'] {
     // Links that we no longer draw keep their research, but the page does not need it.
     if (!drawn.has(id)) continue;
     const words = research.words.get(id);
-    if (words) packed[id] = packLink(work, id, record, words);
-    else problems.push(`${id}: texts.json has no words for this link`);
+    if (!words) {
+      problems.push(`${id}: texts.json has no words for this link`);
+      continue;
+    }
+    const link = packLink(work, id, record, words);
+    if (!link.s.length && !link.t?.s.length) problems.push(`${id}: no source for the path or the time`);
+    packed[id] = link;
   }
   return packed;
 }
@@ -80,7 +86,7 @@ function packLink(work: Work, id: string, record: LinkRecord, words: LinkWords):
   const lengthOf = research.lengths.get(id);
   const km = record.route.km && lengthOf !== '' ? Math.round(record.route.km) : undefined;
 
-  // These four calls number the sources in the order in which the card shows them.
+  // The order of these four calls decides the numbers of the sources.
   const s = sources.numbers(record.route.src);
   const t = time ? packTime(work, id, time, words, decision) : undefined;
   const b = capacity ? packBandwidth(work, capacity, words, decision) : undefined;
@@ -137,9 +143,8 @@ function packBandwidth(work: Work, capacity: Capacity, words: LinkWords, decisio
 function packOtherTimes(work: Work, id: string, others: OtherTime[], words: LinkWords): CrossCheck[] {
   const left = [...words.checks];
   return others.flatMap((other): CrossCheck[] => {
-    if (!other.src) return [];
+    if (!other.src || !work.sources.usable([other.src]).length) return [];
     const ms = +other.one_way_ms.toFixed(3);
-    if (!work.sources.usable([other.src]).length) return [];
     const place = left.findIndex(([time]) => Math.abs(time - ms) < 0.002);
     if (place < 0) {
       work.problems.push(`${id}: texts.json has no words for the cross-check of ${ms} ms: ${other.what}`);
@@ -154,9 +159,9 @@ function packOtherTimes(work: Work, id: string, others: OtherTime[], words: Link
 
 // ---------- numbered notes
 
-function packNotes({ research, sources, problems, drawn }: Work, notes: Set<string>): Facts['fact'] {
+function packNotes({ research, sources, problems, drawn }: Work): Facts['fact'] {
   const packed: Facts['fact'] = {};
-  for (const name of notes) {
+  for (const name of pageNotes(research)) {
     if (name.startsWith('link:')) {
       if (!drawn.has(name.slice(5))) problems.push(`The page has a note about ${name}, but there is no such link`);
       continue;

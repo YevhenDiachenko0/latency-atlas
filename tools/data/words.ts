@@ -1,13 +1,27 @@
 // American spelling and dates such as December 26, 2026 for our own words. Quotes and addresses keep the spelling of their owner.
 
-const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+export const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const MONTH = MONTHS.join('|');
 
 /** Each pattern with its replacement. They run in this order. */
 const RULES: [pattern: RegExp, replacement: string][] = [
   [/\blicence(s?)\b/g, 'license$1'],
   [/\bcentre(s?)\b/g, 'center$1'],
   [/\bfibre(s?)\b/g, 'fiber$1'],
-  // Names such as China Fibre Networks stay as they are, so a capital letter changes only at the start of a sentence.
+  // With a capital letter only at the start of a sentence, because elsewhere it's mostly a name.
   [/^Fibre(?= [a-z])/g, 'Fiber'],
   [/([.:] )Fibre(?= [a-z])/g, '$1Fiber'],
   [/\b(kilo|milli|centi)?metre(s?)\b/g, '$1meter$2'],
@@ -27,10 +41,10 @@ const RULES: [pattern: RegExp, replacement: string][] = [
   // The word before "of" is mostly the noun: "analyses of".
   [/\banalys(e|ed|es|ing)\b(?! of)/g, 'analyz$1'],
   // First two days with a year, then two days without one, then the same for one day.
-  [new RegExp(`\\b(\\d{1,2}) (and|to) (\\d{1,2}) (${MONTHS}) (\\d{4})\\b`, 'g'), '$4 $1 $2 $3, $5'],
-  [new RegExp(`\\b(\\d{1,2}) (and|to) (\\d{1,2}) (${MONTHS})\\b`, 'g'), '$4 $1 $2 $3'],
-  [new RegExp(`\\b(\\d{1,2}) (${MONTHS}) (\\d{4})\\b`, 'g'), '$2 $1, $3'],
-  [new RegExp(`\\b(\\d{1,2}) (${MONTHS})\\b`, 'g'), '$2 $1'],
+  [new RegExp(`\\b(\\d{1,2}) (and|to) (\\d{1,2}) (${MONTH}) (\\d{4})\\b`, 'g'), '$4 $1 $2 $3, $5'],
+  [new RegExp(`\\b(\\d{1,2}) (and|to) (\\d{1,2}) (${MONTH})\\b`, 'g'), '$4 $1 $2 $3'],
+  [new RegExp(`\\b(\\d{1,2}) (${MONTH}) (\\d{4})\\b`, 'g'), '$2 $1, $3'],
+  [new RegExp(`\\b(\\d{1,2}) (${MONTH})\\b`, 'g'), '$2 $1'],
   // Curly apostrophes, as in the rest of the page.
   [/(?<=[\p{L}\d])'(?=\p{L})/gu, '’'],
   [/(?<=s)'(?=[\s,.)]|$)/g, '’'],
