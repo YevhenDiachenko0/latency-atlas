@@ -3,12 +3,13 @@ import { angleBetween, RAD } from '../model/geometry.ts';
 import type { Lines, Point, Steps } from '../types.ts';
 import type { Pen } from '../ui/canvas.ts';
 import { unproject } from './camera.ts';
+import { pointsOf } from './coast.ts';
 import { earth } from './earth.ts';
 import { addLine, NO_DASH } from './lines.ts';
 import { cam } from './projection.ts';
 
 /** Borders (b), disputed borders (d), states and provinces (s), rivers (r) and coasts (c). */
-type Layer = Exclude<keyof Lines, 'm'>;
+type Layer = keyof Lines;
 
 interface MapLine {
   /** Points. */
@@ -18,24 +19,16 @@ interface MapLine {
   radius: number;
 }
 
-/** The lines of geo.json as points. Null until they have loaded. */
+/** The lines of geo.js as points. Null until they have loaded. */
 export let mapLines: Record<Layer, MapLine[]> | null = null;
 
-/** Turns steps into points. `unit` is the number of steps in one degree. */
-function unpackLine(steps: Steps, unit: number): MapLine {
-  const points: Point[] = [];
-  let x = 0;
-  let y = 0;
+/** A line with the circle around it. */
+function mapLine(p: Point[]): MapLine {
   let west = 1e9;
   let east = -1e9;
   let south = 1e9;
   let north = -1e9;
-  for (let i = 0; i < steps.length; i += 2) {
-    x += steps[i];
-    y += steps[i + 1];
-    const lon = x / unit;
-    const lat = y / unit;
-    points.push([lon, lat]);
+  for (const [lon, lat] of p) {
     west = Math.min(west, lon);
     east = Math.max(east, lon);
     south = Math.min(south, lat);
@@ -43,15 +36,15 @@ function unpackLine(steps: Steps, unit: number): MapLine {
   }
   const middle: Point = [(west + east) / 2, (south + north) / 2];
   const halfWidth = ((east - west) / 2) * Math.cos(middle[1] * RAD);
-  return { p: points, middle, radius: Math.hypot(halfWidth, (north - south) / 2) * RAD + 0.02 };
+  return { p, middle, radius: Math.hypot(halfWidth, (north - south) / 2) * RAD + 0.02 };
 }
 
 /** Prepares the lines once geo.js has loaded. Its steps are hundredths of a degree, and tenths for the coasts. */
 export function unpackLines(): void {
   if (mapLines || !window.GEO) return;
   const { b, d, s, r, c } = window.GEO;
-  const fine = (steps: Steps) => unpackLine(steps, 100);
-  const coarse = (steps: Steps) => unpackLine(steps, 10);
+  const fine = (steps: Steps) => mapLine(pointsOf(steps, 100));
+  const coarse = (steps: Steps) => mapLine(pointsOf(steps, 10));
   mapLines = { b: b.map(fine), d: d.map(fine), s: s.map(fine), r: r.map(fine), c: c.map(coarse) };
 }
 

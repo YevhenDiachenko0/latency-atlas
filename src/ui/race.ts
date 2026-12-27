@@ -1,4 +1,4 @@
-// The race below the map: every way from one city to the other as a lane, or one time axis for news that spreads.
+// The race at the lower edge of the map: every way from one city to the other as a lane, or one time axis for news that spreads.
 // drawRace() draws the lanes when something changes. drawRaceMessages() draws the moving dots for every frame on a canvas above them.
 
 import { MEDIA, positionAt } from '../model/routes.ts';
@@ -13,7 +13,7 @@ import { live, S } from './state.ts';
 /** The race as it is drawn now. Null in the mode radio, which has none. */
 export let currentRace: Race | null = null;
 
-/** Tells the style sheet how high the lower part of the first screen is. */
+/** Tells the style sheet how high the panels at the lower edge are. */
 function measureFoot(): void {
   $('hero').style.setProperty('--fh', `${$('foot').offsetHeight}px`);
 }
@@ -33,7 +33,6 @@ function sizeCanvases({ w, h }: Race): void {
   }
   $('jbox').style.height = `${h}px`;
   measureFoot();
-  $('hero').style.setProperty('--sh', `${$('stage').offsetHeight}px`);
 }
 function clear(pen: Pen, { w, h }: Race): void {
   pen.setTransform(live.dpr, 0, 0, live.dpr, 0, 0);

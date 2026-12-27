@@ -3,7 +3,7 @@
 import { DATA } from '../data/index.ts';
 import { otherNames } from '../data/other-names.ts';
 import { city, MEDIA, mainMedium, route } from '../model/routes.ts';
-import { capital, escapeHtml, labelBefore, labeledTime, printedMs, valueAndUnit } from '../text/format.ts';
+import { capital, escapeHtml, labelBefore, labeledTime, printedMs, searchText, valueAndUnit } from '../text/format.ts';
 import { wayInWords } from '../text/links.ts';
 import type { City, LinkRoute } from '../types.ts';
 import { pickCity, setPair, showPair, unpick } from './choose.ts';
@@ -11,6 +11,7 @@ import { $, find } from './dom.ts';
 import { closest, onClick } from './input/event.ts';
 import { hideTip } from './input/tip.ts';
 import { S, type State } from './state.ts';
+import { TAP } from './status.ts';
 import { weatherNow } from './update.ts';
 
 /** The menu for the first city, for the second one, or for routes to try. Each has the name of its button. */
@@ -37,15 +38,6 @@ const REGIONS = ['Americas', 'Europe', 'Middle East and Africa', 'East Asia', 'S
 const EAST_ASIA = ['tyo', 'osa', 'sel', 'pus', 'pek', 'cgo', 'sha', 'can', 'szx', 'hkg', 'tpe', 'dlc'];
 /** The buttons above the list, unless there is room for the fastest routes. */
 const USUAL = ['nyc', 'lon', 'chi', 'fra', 'tyo', 'sin', 'hkg', 'ams'];
-
-/** Text for the search: small letters without accents, words with one space between them. */
-export const searchText = (text: string): string =>
-  text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
 
 // ---------- what the menu shows
 
@@ -112,7 +104,7 @@ function cityList(menu: CityMenu): string {
     '<input type="search" id="pq" placeholder="City, country, exchange or company" aria-label="Find a city, country, exchange or company" autocomplete="off" spellcheck="false">';
   const explanation = single
     ? ''
-    : `<p class="say">Fastest working route ${way} ${escapeHtml(city[other].n)}, one way in ms. “~” means about, “&lt;” means under.</p>`;
+    : `<p class="say">Fastest working route ${way} ${escapeHtml(city[other].n)}, one way in ms. “~” means about, “&lt;” means under. You can also ${TAP.toLowerCase()} two cities on the map.</p>`;
   const buttons = single || innerWidth < 961 ? usual() : fastest();
   return `${search}${explanation}<p class="usual">${buttons}</p><div class="cols">${REGIONS.map(column).join('')}</div><p class="none" hidden>Nothing found. Try a country, such as Japan.</p>`;
 }
@@ -145,6 +137,8 @@ export function closeMenu(back = true): void {
   if (!menu) return;
   S.menu = null;
   $('picker').hidden = true;
+  // The keyboard of a phone may have pushed the page up.
+  scrollTo(0, 0);
   $(menu).setAttribute('aria-expanded', 'false');
   if (back) $(menu).focus({ preventScroll: true });
 }

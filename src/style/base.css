@@ -1,0 +1,368 @@
+:root {
+  color-scheme: dark;
+  --sea: #071d33;
+  --deep: #04152a;
+  --ink: #fff;
+  --soft: #c4d9e8;
+  --mute: #9fc0d8;
+  --line: rgba(143, 211, 255, 0.2);
+  --sky: #8fd3ff;
+  --pink: #ff5c8a;
+  --sand: #ffb877;
+  --navy: #06203a;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 44px;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 9;
+  background: #fff;
+  color: var(--navy);
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+body {
+  margin: 0;
+  background: var(--sea);
+  color: var(--ink);
+  font:
+    400 15px / 1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.i {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.seg {
+  display: flex;
+  background: var(--glass);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.seg button {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .seg button:not([aria-pressed="true"]):hover {
+    color: #fff;
+  }
+}
+
+.seg [aria-pressed="true"] {
+  background: rgba(214, 236, 250, 0.92);
+  color: var(--navy);
+}
+
+h2,
+header h1 {
+  font-size: clamp(25px, 2.6vw, 36px);
+  font-weight: 350;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.prov {
+  margin: 4px 0 2px;
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.prov div {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.prov dt {
+  color: var(--sky);
+}
+
+.prov dd {
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.prov b {
+  color: #fff;
+  font-weight: 600;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 64px;
+  margin-top: 26px !important;
+  color: var(--soft);
+}
+
+.cols p + p {
+  margin-top: 12px;
+}
+
+details {
+  margin-top: 30px !important;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: list-item;
+  padding: 10px 0;
+}
+
+@media (max-width: 760px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (pointer: coarse) {
+  summary {
+    min-height: 44px;
+  }
+}
+
+#credit {
+  display: grid;
+  gap: 10px;
+  padding: 18px max(20px, calc(50vw - 560px)) 20px;
+  background: #020a16;
+  color: #a9c0d2;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#credit .own {
+  max-width: 100ch;
+  font-size: 15px;
+  color: #dcebf5;
+  text-wrap: pretty;
+}
+
+#credit .who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 28px;
+}
+
+#credit a {
+  color: #dcebf5;
+}
+
+@media (pointer: coarse) {
+  #credit .who a {
+    display: inline-block;
+    padding: 11px 0;
+  }
+
+  #credit .who span {
+    align-self: center;
+  }
+}
+
+/* contents bar: over the lower edge of the Earth first, then fixed at the top */
+@media (max-height: 500px) {
+  html {
+    scroll-padding-top: 0;
+  }
+}
+
+/* one opening for every part, one gutter, five text sizes: 13, 14, 15, 17, 18 */
+.cols {
+  margin-top: 32px !important;
+}
+
+.cols {
+  column-gap: 48px;
+}
+
+/* phones and small windows */
+@media (max-width: 620px) {
+  html {
+    scroll-padding-top: 0;
+  }
+}
+
+/* small print, the last metres, sources of a city */
+.fine {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 16px !important;
+  padding-right: max(0px, calc(100% - 660px));
+}
+
+.chk {
+  margin: 0 !important;
+}
+
+.chk summary {
+  padding: 3px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sky);
+}
+
+.chk p {
+  margin-top: 3px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.chk b {
+  color: #fff;
+  font-weight: 600;
+}
+
+@media (pointer: coarse) {
+  .chk summary {
+    min-height: 44px;
+    padding: 11px 0;
+  }
+}
+
+/* the ruler at night, in the colours of the links */
+.prov a {
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.prov a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* other known times: the figure, then who measured or sells it */
+.oth {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.oth li {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.oth b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chk .oth {
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* The offline file holds both pages in one document. */
+[data-page="map"] > #deck,
+[data-page="deck"] > #hero {
+  display: none;
+}
+
+noscript p {
+  margin: 0;
+  padding: 24px;
+}

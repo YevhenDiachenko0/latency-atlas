@@ -112,8 +112,8 @@ test('every time agrees with its evidence and its label', (t) => {
   const saysPublic = (text = '') => text.includes('public network') && !text.includes('private network');
   const wrongTexts = [
     says(/Measured [^.]*public network/) && 'the section Method',
-    /[Mm]easured on an? (?:ordinary )?public network/.test(code) && 'a text in src/ui or src/text',
-    page.includes('measured on a public network') && 'index.html',
+    /[Mm]easured on an? (?:ordinary )?public network/.test(code) && 'a text in src/ui, src/deck or src/text',
+    page.includes('measured on a public network') && 'src/deck.html',
     privateTimes.some(({ data }) => saysPublic(data.op)) && 'links.json',
   ];
   part.none(

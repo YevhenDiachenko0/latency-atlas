@@ -65,13 +65,13 @@ export function use(id: string, kind: 'click' | 'input', choice: { k?: string; v
   for (const listener of listeners) listener(event);
 }
 
-const ui = path.join(import.meta.dirname, '../../src/ui');
+const src = path.join(import.meta.dirname, '../../src');
 const files = fs
-  .readdirSync(ui, { recursive: true, encoding: 'utf8' })
-  .filter((file) => file.endsWith('.ts'))
-  .map((file) => ({ file: path.join(ui, file), text: fs.readFileSync(path.join(ui, file), 'utf8') }));
+  .readdirSync(src, { recursive: true, encoding: 'utf8' })
+  .filter((file) => /^(?:ui|deck)[\\/].*\.ts$/.test(file))
+  .map((file) => ({ file: path.join(src, file), text: fs.readFileSync(path.join(src, file), 'utf8') }));
 
-/** The parts of a browser that the files below src/ui need when they load. */
+/** The parts of a browser that the files in src/ui and src/deck need when they load. */
 function pretendToBeABrowser(): void {
   const page = new FakeElement();
   const document = {
@@ -98,11 +98,11 @@ function pretendToBeABrowser(): void {
 }
 pretendToBeABrowser();
 
-/** What a file below src/ui exports under this name. The files may move, so all of them are searched. */
+/** What a file in src/ui or src/deck exports under this name. The files may move, so all of them are searched. */
 export async function exported(name: string): Promise<unknown> {
   const start = new RegExp(`^export (?:async )?(?:function|const|let) ${name}\\b`, 'm');
   const home = files.find(({ text }) => start.test(text));
-  if (!home) throw new Error(`No file below src/ui exports "${name}" any more`);
+  if (!home) throw new Error(`No file in src/ui or src/deck exports "${name}" any more`);
   const module: Record<string, unknown> = await import(pathToFileURL(home.file).href);
   return module[name];
 }
@@ -110,6 +110,6 @@ export async function exported(name: string): Promise<unknown> {
 /** Calls a function that writes a part of the page. */
 export async function draw(name: string): Promise<void> {
   const part = await exported(name);
-  if (typeof part !== 'function') throw new Error(`"${name}" in src/ui is no function`);
+  if (typeof part !== 'function') throw new Error(`"${name}" is no function`);
   part();
 }

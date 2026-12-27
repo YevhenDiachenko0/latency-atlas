@@ -1,6 +1,5 @@
 // Everything that the visitor can choose: cities, mode, view, weather and layers. Each function changes S and shows the result.
 import { flyToTarget } from '../map/camera.ts';
-import { WEATHERS } from '../model/routes.ts';
 import type { Mode, WeatherId } from '../types.ts';
 import { startNewsIn } from './address.ts';
 import { save, saved } from './dom.ts';
@@ -8,7 +7,6 @@ import { hideTip } from './input/tip.ts';
 import { keepClock, restartClock } from './playback.ts';
 import { live, S, type View } from './state.ts';
 import { nameButton, showCity, showHint } from './status.ts';
-import { showTimes } from './times.ts';
 import { chooseView, farApart, refresh, update } from './update.ts';
 
 /** Takes over what the visitor chose on an earlier visit. */
@@ -63,14 +61,11 @@ export function setView(view: View): void {
   flyToTarget(1700);
 }
 
-/** Checks the name of a weather that a button carries. */
-export const isWeather = (id: string | undefined): id is WeatherId => id !== undefined && id in WEATHERS;
 export function setWeather(weather: WeatherId): void {
   S.weather = weather;
   S.weatherSince = performance.now();
   refresh();
   restartClock();
-  showTimes();
 }
 
 export function toggleRadio(): void {
@@ -78,7 +73,6 @@ export function toggleRadio(): void {
   save('air', Number(S.radio));
   live.hold = 0;
   refresh();
-  showTimes();
   keepClock();
 }
 export function toggleSatellites(): void {

@@ -1,6 +1,6 @@
 # Development
 
-A static page. It needs no server code, loads nothing from other websites and sets no cookies.
+A static site with two pages: the map, and a deck at `/how-it-works/` with the lessons, the tables, the glossary, the sources and the method. It needs no server code, loads nothing from other websites and sets no cookies.
 
 ## Commands
 
@@ -14,29 +14,30 @@ npm run dev
 | Command            | What it does                                                                             |
 | ------------------ | ---------------------------------------------------------------------------------------- |
 | `npm ci`           | Installs the four tools that `NOTICE.md` names. None of them is part of the page         |
-| `npm run dev`      | Shows the page and loads it again after every change                                     |
+| `npm run dev`      | Shows both pages and loads them again after every change                                 |
 | `npm run check`    | Checks types, code style and the order of imports. `npm run fix` repairs style and order |
 | `npm test`         | Runs all tests, about 6 seconds                                                          |
 | `npm run data`     | Makes the data files of the page from `research/` and prints what changed                |
-| `npm run build`    | Makes `site/` for the web and `latency-atlas-offline.html`, the whole page in one file   |
+| `npm run build`    | Makes `site/` for the web and `latency-atlas-offline.html`, both pages in one file       |
 | `npm run serve`    | Shows `site/` at `http://127.0.0.1:8080`                                                 |
-| `npm run pictures` | Records the pictures of the README and makes the still pictures of the routes            |
+| `npm run pictures` | Records the pictures of the README and the preview that other sites show                 |
 
 ## Folders
 
-| Folder       | What's in it                                                                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/data/`  | The facts: cities, links, sources, markets, remarks. `npm run data` writes `links.json`, `facts.json`, `fit.json` and `satellite-times.json`                  |
-| `src/model/` | The calculations: distances, the fastest route, satellites, the sun                                                                                           |
-| `src/text/`  | Turns numbers and links into words and table rows                                                                                                             |
-| `src/map/`   | Draws the globe, the links, the names and the moving messages                                                                                                 |
-| `src/ui/`    | The controls, the card, the race and all sections below the map. `state.ts` holds what the visitor has chosen, `update.ts` brings the page up to date with it |
-| `src/`       | `index.html` with the texts, `style.css`, `main.ts` that starts everything, `types.ts`, the pictures of the Earth                                             |
-| `research/`  | What the sources say about every link, city and note. See [the guide](research/README.md)                                                                     |
-| `tools/`     | The build, the data tools and the recorder of the pictures. The first line of each file says what it does                                                     |
-| `test/`      | The tests                                                                                                                                                     |
-| `pages/`     | The extra pages of the public site. `pairs.json`: the words about each pair of cities. `img/`: their pictures. `changed.json`: when each page last changed    |
-| `docs/`      | The pictures of the README                                                                                                                                    |
+| Folder       | What's in it                                                                                                                                                                                                               |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/data/`  | The facts: cities, links, sources, markets, remarks. `npm run data` writes `links.json`, `facts.json`, `fit.json` and `satellite-times.json`                                                                               |
+| `src/model/` | The calculations: distances, the fastest route, satellites, the sun                                                                                                                                                        |
+| `src/text/`  | Turns numbers and links into words and table rows                                                                                                                                                                          |
+| `src/map/`   | Draws the globe, the links, the names and the moving messages                                                                                                                                                              |
+| `src/ui/`    | The controls of the map, the card and the race. `state.ts` holds what the visitor has chosen, `update.ts` brings the page up to date with it                                                                               |
+| `src/deck/`  | The parts of the deck that answer to the reader: the lesson, the tables, the small maps, the list of links                                                                                                                 |
+| `src/style/` | `base.css` for both pages, `map.css` and `deck.css`                                                                                                                                                                        |
+| `src/`       | `index.html` and `main.ts` for the map, `deck.html` and `deck.ts` for the deck, `offline.ts` that switches between them in the offline file, `icons.svg` and `footer.html` for both, `types.ts`, the pictures of the Earth |
+| `research/`  | What the sources say about every link, city and note. See [the guide](research/README.md)                                                                                                                                  |
+| `tools/`     | The build, the data tools and the recorder of the pictures. The first line of each file says what it does                                                                                                                  |
+| `test/`      | The tests                                                                                                                                                                                                                  |
+| `docs/`      | The pictures of the README                                                                                                                                                                                                 |
 
 `src/model/` and `src/text/` don't touch the page, so the tests and the build use them too.
 
@@ -52,12 +53,12 @@ After a new cable, run `npm run data -- --mask <file>`. It works out how much of
 
 | File                          | What it checks                                                                                                                        |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `browser.test.ts`             | The built page opens in Chrome without an error, answers to clicks and keys, and fits a phone of 320 pixels                           |
+| `browser.test.ts`             | Both pages and the offline file open in Chrome without an error, lead to each other, and fit a phone of 320 pixels                    |
 | `routes.test.ts`              | Routes for all pairs of cities in four kinds of weather. None may be faster than light, and bad weather may never make a route faster |
 | `links.test.ts`               | Missing sources, unused sources, times that don't fit their records                                                                   |
 | `generated.test.ts`           | The data files of the page agree with `research/`                                                                                     |
 | `texts.test.ts`               | Figures in the texts against the data, filler, clichés and British spelling                                                           |
-| `pairs.test.ts`               | Every number and every source in `pages/pairs.json`                                                                                   |
+| `pages.test.ts`               | Links between the map and the deck, and addresses of pages that are gone                                                              |
 | `private.test.ts`             | Words from `private-words.txt` and paths of a computer in any file                                                                    |
 | `second-calculation*.test.ts` | Calculates the sums, routes and satellite times again from the text of the page, without the code of the page                         |
 
@@ -75,10 +76,8 @@ The page describes three rules in words. These are their limits:
 
 ## Put it online
 
-`SITE=https://example.org npm run build` writes the public address into the page and adds the extra pages: one for each pair in `pages/pairs.json`, the tables of times, data centers, radio links and cable links, and the lessons as one text. They come from the same data as the map. Then copy `site/` to any static web host. File names stay the same between versions, so use a short cache time. `404.html` is the page for wrong addresses.
+`SITE=https://example.org npm run build` writes the public address into both pages and adds the files for search engines, `404.html` for wrong addresses, and `_redirects`, which leads the addresses of removed pages to the map or the deck. Then copy `site/` to any static web host. File names stay the same between versions, so use a short cache time.
 
-`NAME="Another name"` in front of the command changes the name of the page.
+`NAME="Another name"` in front of the command changes the name of the site.
 
 GitHub publishes the page at https://marketsinmilliseconds.com after every merge (`.github/workflows/deploy.yml`): it runs the tests, builds with `SITE`, and uploads `site/` to Cloudflare as described in `wrangler.jsonc`. To publish again without a merge, open Actions on GitHub, choose "deploy" and press "Run workflow". GitHub needs two secrets for this in the environment `production`: `CLOUDFLARE_API_TOKEN`, which may edit Workers and their routes, and `CLOUDFLARE_ACCOUNT_ID`.
-
-To add a pair of cities, write its words into `pages/pairs.json`, run `node tools/pictures/stills.ts nyc-lon` for the picture, and build again.

@@ -1,9 +1,9 @@
 // Connects all controls of the map. Each part has a module of its own in input/.
 import { readAddress } from './address.ts';
 import { startMode, unpick } from './choose.ts';
-import { buttonInput } from './input/buttons.ts';
-import { cardInput } from './input/card.ts';
-import { jumpInput } from './input/jump.ts';
+import { aboutInput, aboutIsOpen, closeAbout } from './input/about.ts';
+import { buttonInput, closeDrawer, drawerIsOpen } from './input/buttons.ts';
+import { cardInput, cardIsOpen, closeCard } from './input/card.ts';
 import { mapInput } from './input/map.ts';
 import { sliderInput } from './input/slider.ts';
 import { closeMenu, menuInput } from './picker.ts';
@@ -19,11 +19,14 @@ function followAddress(): void {
   update();
 }
 
-/** Escape closes the menu, or gives up a route after its first city. */
+/** Escape closes what lies on the map, or gives up a route after its first city. */
 function giveUp(event: KeyboardEvent): void {
   if (event.key !== 'Escape') return;
   if (S.menu) closeMenu();
-  else unpick();
+  else if (aboutIsOpen()) closeAbout();
+  else if (drawerIsOpen()) closeDrawer();
+  else if (S.pick) unpick();
+  else if (cardIsOpen()) closeCard();
 }
 
 export function connectInputs(): void {
@@ -32,7 +35,7 @@ export function connectInputs(): void {
   menuInput();
   sliderInput();
   cardInput();
-  jumpInput();
+  aboutInput();
   addEventListener('hashchange', followAddress);
   addEventListener('keydown', giveUp);
 }

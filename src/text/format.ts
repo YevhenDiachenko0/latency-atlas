@@ -1,6 +1,6 @@
 // Turns numbers into text: times with their label, lengths and months. Also two small helpers for HTML.
 // The page draws with the functions in this folder, and the build uses the same ones for the extra pages, so both always agree.
-import type { PathMedium, Timed } from '../types.ts';
+import type { PathMedium, Timed, WeatherId } from '../types.ts';
 
 const HTML_CODES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 /** Makes a text safe inside HTML. A missing text becomes an empty one. */
@@ -79,3 +79,15 @@ export const iconSvg = (name: string, color = 'currentColor'): string =>
 
 /** The same text with a capital letter at the start. */
 export const capital = (text: string): string => text[0].toUpperCase() + text.slice(1);
+
+/** The picture of each kind of weather. */
+export const WEATHER_ICONS: Record<WeatherId, string> = { clear: 'sun', rain: 'rain', storm: 'flare', both: 'both' };
+
+/** Text for the search: small letters without accents, words with one space between them. */
+export const searchText = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();

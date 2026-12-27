@@ -1,4 +1,4 @@
-// Loads what the page doesn't need at once: first a light Earth, then the sources, the sharp lines and the sharp pictures.
+// Loads what the map doesn't need at once: first a light Earth, then the sources, the sharp lines and the sharp pictures.
 import { setFacts } from '../data/facts.ts';
 import { earth, relief } from '../map/earth.ts';
 import { unpackLines } from '../map/land.ts';
@@ -7,12 +7,8 @@ import type { Link } from '../types.ts';
 import { earthCanvas } from './canvas.ts';
 import { drawCard } from './card.ts';
 import { $ } from './dom.ts';
-import { drawTokyo } from './metro/tokyo.ts';
-import { drawTriangles } from './metro/triangles.ts';
-import { showAllNotes } from './notes.ts';
 import { keepClock } from './playback.ts';
-import { drawRadioList } from './radio.ts';
-import { drawLinkList } from './sources.ts';
+import { loadScript } from './script.ts';
 import { live } from './state.ts';
 import { refresh } from './update.ts';
 
@@ -132,28 +128,13 @@ function shoreOf({ pts, cum }: Link): number[] {
 
 // ---------- everything else
 
-/** Loads a script that sets a value on `window`, unless the value is already there, as in the offline file. */
-function loadScript(name: string, value: 'FACTS' | 'GEO'): Promise<void> {
-  if (window[value]) return Promise.resolve();
-  return new Promise((done, failed) => {
-    const script = document.createElement('script');
-    script.src = name;
-    script.onload = () => done();
-    script.onerror = failed;
-    document.head.append(script);
-  });
-}
-
-/** Loads the sources and writes them wherever the page names them. */
+/** Loads the sources and writes them into the card. */
 async function loadSources(): Promise<void> {
   await loadScript('facts.js', 'FACTS');
   setFacts(window.FACTS);
   const { scrollTop } = $('card');
   drawCard();
   $('card').scrollTop = scrollTop;
-  drawLinkList();
-  drawRadioList();
-  showAllNotes();
 }
 
 /** Waits until the camera stands still, because a large picture would make its flight stutter. */
@@ -185,8 +166,6 @@ async function sharpen(): Promise<void> {
   await loadScript('geo.js', 'GEO');
   unpackLines();
   live.dirty = true;
-  drawTriangles();
-  drawTokyo();
   if (!canDraw) return;
   for (const name of sharpPictures()) {
     const picture = await loadPicture(`${name}-l`);

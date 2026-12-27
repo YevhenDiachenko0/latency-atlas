@@ -6,7 +6,7 @@ import { positionAt, WEATHERS, works } from '../model/routes.ts';
 import { labeledTime } from '../text/format.ts';
 import type { City, Leg, PathPoint, Route } from '../types.ts';
 import { glow, type Pen, sharedSpot } from '../ui/canvas.ts';
-import { $, FONT, wide } from '../ui/dom.ts';
+import { $, FONT } from '../ui/dom.ts';
 import { type Box, live, S, type TradeResult } from '../ui/state.ts';
 import { wishBlocked } from '../ui/update.ts';
 import { DARK, drawRack, FULL_CIRCLE } from './icons.ts';
@@ -62,8 +62,7 @@ function sharedArea(box: Box, others: Box[]): number {
 /** Looks where the panels stand now. */
 export function measureMapPanels(): void {
   const stage = $('stage').getBoundingClientRect();
-  const beside = wide.matches;
-  const panels = ['brand', 'rtitle', 'ask', 'mode', 'hint', ...(beside ? ['journey', 'tools', 'card'] : [])];
+  const panels = ['brand', 'rtitle', 'ask', 'why', 'mode', 'hint', 'journey', 'row', 'card'];
   mapPanels = panels
     .map((id): Box => {
       const panel = $(id).getBoundingClientRect();
@@ -72,8 +71,6 @@ export function measureMapPanels(): void {
     .filter((box) => box[2] > 12);
   const head = $('head').getBoundingClientRect();
   mapPanels.push([0, 0, head.right - stage.left + 12, head.bottom - stage.top + 8]);
-  if (!beside) return;
-  mapPanels.push([0, stage.height - 44, stage.width, 44]);
   // The line above the race that says how far the satellites have moved.
   if (S.mode === 'trade' && live.R.mode === 'trade' && live.R.sat) {
     mapPanels.push([14, $('journey').getBoundingClientRect().top - stage.top - 46, 370, 40]);

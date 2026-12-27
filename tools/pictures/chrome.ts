@@ -118,7 +118,7 @@ export interface Tab {
   run<A extends unknown[], T>(work: (...args: A) => T | Promise<T>, ...args: A): Promise<T>;
   /** Runs a program that is given as text. */
   evaluate(code: string): Promise<unknown>;
-  /** Opens an address and waits until the globe is there. */
+  /** Opens an address and waits until the page is ready. For the map that means that the globe is there. */
   open(address: string): Promise<void>;
   /** Waits until the function gives true. */
   until<A extends unknown[]>(ready: (...args: A) => boolean, ...args: A): Promise<void>;
@@ -189,7 +189,13 @@ function makeTab(send: Tab['send']): Tab {
     },
     async until(ready, ...args) {
       const end = Date.now() + PATIENCE;
-      while (!(await tab.run(ready, ...args))) {
+      // While the browser goes from one page to the next, nobody answers.
+      const ask = (): Promise<boolean> =>
+        tab.run(ready, ...args).catch((error: Error) => {
+          if (/navigated|context/.test(error.message)) return false;
+          throw error;
+        });
+      while (!(await ask())) {
         if (Date.now() > end)
           throw new Error(
             `The page did not get ready. We waited for ${ready}. Errors: ${tab.errors.join(' | ') || 'none'}`,
@@ -199,7 +205,10 @@ function makeTab(send: Tab['send']): Tab {
     },
     async open(url) {
       await send('Page.navigate', { url });
-      await tab.until(() => document.readyState === 'complete' && document.getElementById('load')?.hidden === true);
+      await tab.until(() => {
+        const ready = document.body?.dataset.page === 'deck' || document.getElementById('load')?.hidden === true;
+        return ready && document.readyState === 'complete';
+      });
     },
     async click(selector) {
       const [x, y] = await tab.run((selector) => {

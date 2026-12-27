@@ -1,4 +1,4 @@
-// The race under the map works like a slider: drag along it to move the clock, point at a lane to see its line on the map.
+// The race on the map works like a slider: drag along it to move the clock, point at a lane to see its line on the map.
 import { formatTime } from '../../text/format.ts';
 import { $ } from '../dom.ts';
 import { stopClockAt } from '../playback.ts';
@@ -76,7 +76,7 @@ export function sliderInput(): void {
     if (!race || S.pick || event.button) return;
     start = event.clientX;
     box.setPointerCapture(event.pointerId);
-    // A finger may be about to scroll the page. It moves the clock only once it drags to the side.
+    // A finger that moves up or down means the map. It moves the clock only once it drags to the side.
     if (event.pointerType === 'touch') return;
     dragging = true;
     moveTo(race, event);
@@ -94,10 +94,12 @@ export function sliderInput(): void {
     stop();
     if (event.pointerType === 'touch') lookAt(null);
   });
-  box.addEventListener('pointercancel', () => {
-    stop();
-    lookAt(null);
-  });
+  // The last one comes when a swipe goes over to the map.
+  for (const end of ['pointercancel', 'lostpointercapture'])
+    box.addEventListener(end, () => {
+      stop();
+      lookAt(null);
+    });
   box.addEventListener('pointerleave', () => {
     if (!dragging) lookAt(null);
   });
