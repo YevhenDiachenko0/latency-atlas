@@ -1321,6 +1321,7 @@ html:has([data-page="map"]) {
 #clock {
   display: inline-block;
   min-width: 4.4em;
+  margin-right: 0.5em;
   color: #fff;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

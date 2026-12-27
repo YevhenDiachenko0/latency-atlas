@@ -11,13 +11,29 @@ import { type Box, live, S, type TradeResult } from '../ui/state.ts';
 import { wishBlocked } from '../ui/update.ts';
 import { DARK, drawRack, FULL_CIRCLE } from './icons.ts';
 import { cam, project } from './projection.ts';
+import { choosePlace, isMoving, placeCalmly } from './steady.ts';
 import { place, trackOf } from './tracks.ts';
 
 /** effects.ts writes the arrival time in the same font. */
 const ARRIVAL_FONT = `600 15px ${FONT}`;
 
-/** Words on the map. They start at x and stand on the line y. */
+/** A point of the Earth and its place on the screen. */
+interface Anchor {
+  lon: number;
+  lat: number;
+  /** Height in Earth radii. */
+  alt: number;
+  x: number;
+  y: number;
+}
+/** Words on the map. They start at x and stand on the line y. The name of a sea has its middle at x. */
 export interface Label {
+  /** No other words have this key, and it stays the same from drawing to drawing. */
+  key: string;
+  /** The words move with this point. */
+  at: Anchor;
+  /** A cross marks the point, because the weather blocks the link there. */
+  cross?: boolean;
   /** The city, if it is the name of one. */
   id?: string;
   /** The words. Empty if the label only keeps a place free. */
@@ -34,6 +50,8 @@ export interface Label {
 
 /** All words of the last drawing. */
 export let mapLabels: Label[] = [];
+/** The names of the seas in the last drawing. */
+export let seaLabels: Label[] = [];
 /** The dots of all cities in the last drawing, so that the mouse finds them. */
 export let cityDots: [id: string, x: number, y: number][] = [];
 /** The panels that cover the map. */
@@ -107,6 +125,15 @@ interface Dot {
 
 /** Draws the cities and finds a place for all words. */
 export function drawNames(pen: Pen): void {
+  let dots: Dot[] = [];
+  placeCalmly(() => {
+    dots = placeWords(pen);
+  });
+  for (const dot of dots) drawDot(pen, dot);
+}
+
+/** Finds a place for all words and returns the cities in sight. It draws nothing, the pen only measures. */
+function placeWords(pen: Pen): Dot[] {
   const R = live.R;
   const dots = visibleCities();
   const room: Room = { taken: mapPanels.slice(), dots: [], routes: [], light: new Set(), satellites: [] };
@@ -116,18 +143,19 @@ export function drawNames(pen: Pen): void {
     if (rank === 0) room.taken.push(around(x, y, 12));
     else room.dots.push(around(x, y, 4));
   }
+  // Words that only follow the map may cross a route for a moment.
   if (R.mode === 'trade') {
-    keepOffRoutes(R, room);
+    if (!isMoving()) keepOffRoutes(R, room);
     for (const note of weatherNotes(R)) placeNote(pen, note, room);
   }
   for (const dot of dots) {
     cityDots.push([dot.city.id, dot.x, dot.y]);
-    drawDot(pen, dot);
     placeName(pen, dot, room);
   }
   if (R.mode === 'trade') placeLight(pen, R, room);
-  if (R.mode === 'radio') for (const route of R.moving) addBoxes(room.routes, route.P, 1, 5);
-  drawSeas(pen, room);
+  if (R.mode === 'radio' && !isMoving()) for (const route of R.moving) addBoxes(room.routes, route.P, 1, 5);
+  placeSeas(pen, room);
+  return dots;
 }
 
 /** Adds a box around each visible point. */
@@ -270,8 +298,8 @@ function sidesOf(x: number, y: number, width: number, size: number, gap: number)
   ];
 }
 
-/** At the two cities of a route the name stands away from the route, and rather below than above where a tower or an antenna stands. */
-function sortAwayFrom(route: Route, sides: Side[], { city, x, y }: Dot): void {
+/** At the two cities of a route the name stands away from the route, and rather below than above where a tower or an antenna stands. The side with the lowest cost is the best one. */
+function costNear(route: Route, { city, x, y }: Dot): (side: Side) => number {
   const atStart = city.id === S.a;
   const p = positionAt(route, route.ms * (atStart ? 0.12 : 0.88));
   const radio = route.legs[atStart ? 0 : route.legs.length - 1].m !== 'fib';
@@ -279,30 +307,35 @@ function sortAwayFrom(route: Route, sides: Side[], { city, x, y }: Dot): void {
   const dx = sharedSpot.x - x;
   const dy = sharedSpot.y - y;
   const length = Math.hypot(dx, dy) || 1;
-  const cost = ({ sideX, sideY }: Side): number => {
+  return ({ sideX, sideY }) => {
     const towardsRoute = (sideX * dx + sideY * dy) / length;
     return towardsRoute + (radio && sideY < 0 ? 0.7 : 0) + (sideX && sideY ? 0.15 : 0);
   };
-  sides.sort((u, v) => cost(u) - cost(v));
 }
+/** A name stays on a side that costs this much more than the best one. */
+const COST_OF_MOVING = 0.6;
 
 /** A place for a name with the box that it would fill. */
 interface Candidate {
   x: number;
   y: number;
   box: Box;
+  cost: number;
 }
 /** A city on the route goes without its name if the name would cover more than this, in square pixels. What covers a word counts four times. */
 const MOST_COVERED = 260;
 
+/** Nothing is in the way of a name in this box. */
+function isFree(box: Box, dot: Dot, room: Room): boolean {
+  const hot = isHot(dot);
+  if (hitsAny(box, room.taken) || (!hot && hitsAny(box, room.routes))) return false;
+  return dot.rank < 2 || hot || !hitsAny(box, room.dots);
+}
 /** The first free place. An important name takes the least covered one if none is free. */
 function choose(candidates: Candidate[], dot: Dot, room: Room): Candidate | null {
   const { rank } = dot;
   const hot = isHot(dot);
-  const free = candidates.find(
-    ({ box }) =>
-      !hitsAny(box, room.taken) && (hot || !hitsAny(box, room.routes)) && (rank < 2 || hot || !hitsAny(box, room.dots)),
-  );
+  const free = candidates.find(({ box }) => isFree(box, dot, room));
   if (free) return free;
   if (rank >= 1 && !hot) return null;
   let best: Candidate | null = null;
@@ -337,14 +370,34 @@ function placeName(pen: Pen, dot: Dot, room: Room): void {
   pen.font = font;
   const width = pen.measureText(city.n).width;
   const sides = sidesOf(x, y, width, size, end ? 16 : 9);
-  if (end && R.mode === 'trade') sortAwayFrom(R.best, sides, dot);
-  const candidates = sides
-    .map((side): Candidate => ({ x: side.x, y: side.y, box: [side.x - 3, side.y - size, width + 6, size + 5] }))
-    .filter(({ box }) => box[0] > 4 && box[0] + box[2] < cam.w - 4 && box[1] > 0 && box[1] + box[3] < cam.h);
-  const spot = choose(candidates, dot, room);
+  const costOf = end && R.mode === 'trade' ? costNear(R.best, dot) : () => 0;
+  const places = sides.map(
+    (side): Candidate => ({
+      x: side.x,
+      y: side.y,
+      box: [side.x - 3, side.y - size, width + 6, size + 5],
+      cost: costOf(side),
+    }),
+  );
+  const lowest = Math.min(...places.map((candidate) => candidate.cost));
+  const onStage = ({ box }: Candidate): boolean =>
+    box[0] > 4 && box[0] + box[2] < cam.w - 4 && box[1] > 0 && box[1] + box[3] < cam.h;
+  const spot = choosePlace({
+    key: city.id,
+    places,
+    must: end,
+    holds: (own) => onStage(own) && (end || sharedArea(own.box, room.taken) * 4 <= MOST_COVERED),
+    fits: (own) => onStage(own) && own.cost <= lowest + COST_OF_MOVING && isFree(own.box, dot, room),
+    best: () => {
+      const inside = places.filter(onStage).sort((p, q) => p.cost - q.cost);
+      return choose(inside, dot, room);
+    },
+  });
   if (!spot) return;
   room.taken.push(spot.box);
   const label: Label = {
+    key: city.id,
+    at: { lon: city.lon, lat: city.lat, alt: 0, x, y },
     id: city.id,
     n: city.n,
     x: spot.x,
@@ -359,7 +412,7 @@ function placeName(pen: Pen, dot: Dot, room: Room): void {
     // The arrival time appears here later. An empty label keeps its place free.
     const box = placeArrival(pen, labeledTime(R.best), label, x, y);
     room.taken.push(box);
-    mapLabels.push({ n: '', x: 0, y: 0, font, col: '#fff', b: box });
+    mapLabels.push({ key: 'arrival', at: label.at, n: '', x: 0, y: 0, font, col: '#fff', b: box });
   }
 }
 
@@ -388,8 +441,16 @@ function placeArrival(pen: Pen, text: string, name: Label, dotX: number, dotY: n
     [dotX + 18, dotY + 5],
     [dotX - 18 - width, dotY + 5],
   ].map(([x, y]) => [Math.max(8, Math.min(cam.w - width - 8, x)), y]);
-  const free = places.find((place) => place[1] > 16 && place[1] < cam.h - 6 && !hitsAny(boxAt(place), taken));
-  const [x, y] = free ?? places[0];
+  const free = (place: number[]): boolean => place[1] > 16 && place[1] < cam.h - 6 && !hitsAny(boxAt(place), taken);
+  const [x, y] =
+    choosePlace({
+      key: 'arrival',
+      places,
+      must: true,
+      holds: () => true,
+      fits: free,
+      best: () => places.find(free) ?? places[0],
+    }) ?? places[0];
   const box = boxAt([x, y]);
   live.arrivalLabel = { s: text, x, y, b: box };
   return box;
@@ -436,18 +497,27 @@ function weatherNotes(R: TradeResult): WeatherNote[] {
 /** Shares of a leg at which its words may stand, the middle first. */
 const ALONG_LEG = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74];
 
+/** A place for the words about the weather. */
+interface NotePlace extends Candidate {
+  at: Anchor;
+  /** The point is in sight, the words are on the stage, and nothing covers either of them. */
+  free: boolean;
+}
+/** Costs of a place: words that aren't about a blocked link stay away above the first one, and all words stay where they are up to the second one more than at the best place. */
+const HIGHEST_COST = 6;
+const COST_OF_MOVING_NOTES = 2;
+
 function placeNote(pen: Pen, { route, leg, text, blocked }: WeatherNote, room: Room): void {
   const font = `600 12.5px ${FONT}`;
   const color = leg.m === 'hf' ? '#ffc997' : '#ff9db8';
   pen.font = font;
   const width = pen.measureText(text).width;
-  let best = { cost: Number.POSITIVE_INFINITY, x: 0, y: 0, textX: 0, textY: 0 };
+  const places: NotePlace[] = [];
   for (const share of ALONG_LEG) {
-    const p = positionAt(route, leg.t0 + leg.ms * share);
-    project(p.lon, p.lat, p.alt, sharedSpot);
-    if (!sharedSpot.v) continue;
+    const { lon, lat, alt } = positionAt(route, leg.t0 + leg.ms * share);
+    project(lon, lat, alt, sharedSpot);
     const { x, y } = sharedSpot;
-    if (hitsAny(around(x, y, 9), room.taken)) continue;
+    const open = sharedSpot.v > 0 && !hitsAny(around(x, y, 9), room.taken);
     for (const [textX, textY] of [
       [x + 15, y + 4],
       [x - 15 - width, y + 4],
@@ -458,28 +528,35 @@ function placeNote(pen: Pen, { route, leg, text, blocked }: WeatherNote, room: R
       [x + 8, y + 22],
       [x - 8 - width, y + 22],
     ]) {
-      if (textX < 8 || textX + width > cam.w - 8 || textY < 16 || textY > cam.h - 10) continue;
       const box: Box = [textX - 5, textY - 14, width + 10, 20];
-      if (hitsAny(box, room.taken)) continue;
-      const cost = countHits(box, room.routes) + countHits(box, room.satellites) + Math.abs(share - 0.5);
-      if (cost < best.cost) best = { cost, x, y, textX, textY };
+      const onStage = textX >= 8 && textX + width <= cam.w - 8 && textY >= 16 && textY <= cam.h - 10;
+      const free = open && onStage && !hitsAny(box, room.taken);
+      const cost = free
+        ? countHits(box, room.routes) + countHits(box, room.satellites) + Math.abs(share - 0.5)
+        : Number.POSITIVE_INFINITY;
+      places.push({ x: textX, y: textY, box, at: { lon, lat, alt, x, y }, free, cost });
     }
   }
-  if (best.cost === Number.POSITIVE_INFINITY) return;
+  const lowest = places.reduce((best, own) => (own.cost < best.cost ? own : best));
+  const spot = choosePlace({
+    key: text,
+    places,
+    holds: ({ free }) => free,
+    fits: ({ free, cost }) => free && cost <= lowest.cost + COST_OF_MOVING_NOTES,
+    best: () => (lowest.free ? lowest : null),
+  });
+  if (!spot) return;
   // What is blocked must be said. Other words stay away if they would cover a route.
-  if (!blocked && best.cost > 6) return;
-  const { x, y, textX, textY } = best;
-  if (blocked) {
-    drawCross(pen, x, y, color);
-    room.taken.push(around(x, y, 10));
-  }
-  room.taken.push([textX - 4, textY - 13, width + 8, 18]);
-  mapLabels.push({ n: text, x: textX, y: textY, font, col: color, b: [textX - 4, textY - 14, width + 8, 20] });
+  if (!blocked && spot.cost > HIGHEST_COST) return;
+  const { x, y, at } = spot;
+  if (blocked) room.taken.push(around(at.x, at.y, 10));
+  room.taken.push([x - 4, y - 13, width + 8, 18]);
+  mapLabels.push({ key: text, at, cross: blocked, n: text, x, y, font, col: color, b: [x - 4, y - 14, width + 8, 20] });
 }
 
-function drawCross(pen: Pen, x: number, y: number, color: string): void {
+/** A cross where the weather blocks a link. */
+export function drawCross(pen: Pen, x: number, y: number, color: string): void {
   const arm = 3.6;
-  pen.globalAlpha = 1;
   pen.fillStyle = DARK;
   pen.strokeStyle = color;
   pen.lineWidth = 1.8;
@@ -535,38 +612,48 @@ function lightIsNearest(x: number, y: number, room: Room): boolean {
 
 /** Writes "light limit" beside the dashed line. There are no words when the cable or the towers lie on top of it. */
 function placeLight(pen: Pen, R: TradeResult, room: Room): void {
-  if (S.actual && gapBesideLight(R) < 6) return;
+  if (S.actual && !isMoving() && gapBesideLight(R) < 6) return;
   const text = 'light limit';
   const font = `italic 400 12.5px ${FONT}`;
   pen.font = font;
   const width = pen.measureText(text).width;
-  const isFree = (x: number, y: number): boolean => {
-    if (x <= 6 || x + width >= cam.w - 6) return false;
-    const box: Box = [x - 3, y - 12, width + 6, 16];
-    if (hitsAny(box, room.taken) || hitsAny(box, room.dots)) return false;
+  const places: (Omit<Candidate, 'cost'> & { at: Anchor })[] = [];
+  for (const share of ALONG_LIGHT) {
+    const { lon, lat } = positionAt(R.light, R.light.ms * share);
+    project(lon, lat, 0, sharedSpot);
+    const at = { lon, lat, alt: 0, x: sharedSpot.x, y: sharedSpot.y };
+    // A point behind the globe gives a place beside the stage.
+    const right = sharedSpot.v ? at.x + 9 : -999;
+    const left = sharedSpot.v ? at.x - width - 9 : -999;
+    for (const y of [at.y - 8, at.y + 18])
+      for (const x of [right, left]) places.push({ x, y, at, box: [x - 3, y - 12, width + 6, 16] });
+  }
+  const onStage = (x: number): boolean => x > 6 && x + width < cam.w - 6;
+  const free = ({ x, y, box }: { x: number; y: number; box: Box }): boolean => {
+    if (!onStage(x) || hitsAny(box, room.taken) || hitsAny(box, room.dots)) return false;
     if (hitsAny(box, room.routes) || hitsAny(box, room.satellites)) return false;
     return lightIsNearest(x + width / 2, y - 4, room);
   };
-  for (const share of ALONG_LIGHT) {
-    const p = positionAt(R.light, R.light.ms * share);
-    project(p.lon, p.lat, 0, sharedSpot);
-    if (!sharedSpot.v) continue;
-    const right = sharedSpot.x + 9;
-    const left = sharedSpot.x - width - 9;
-    const above = sharedSpot.y - 8;
-    const below = sharedSpot.y + 18;
-    const spot = [
-      [right, above],
-      [left, above],
-      [right, below],
-      [left, below],
-    ].find(([x, y]) => isFree(x, y));
-    if (!spot) continue;
-    const [x, y] = spot;
-    room.taken.push([x, y - 12, width, 16]);
-    mapLabels.push({ n: text, x, y, font, col: 'rgba(255,255,255,.82)', b: [x - 3, y - 13, width + 6, 18] });
-    return;
-  }
+  const spot = choosePlace({
+    key: text,
+    places,
+    holds: ({ x, box }) => onStage(x) && !hitsAny(box, room.taken),
+    fits: free,
+    best: () => places.find(free),
+  });
+  if (!spot) return;
+  const { x, y, at } = spot;
+  room.taken.push([x, y - 12, width, 16]);
+  mapLabels.push({
+    key: text,
+    at,
+    n: text,
+    x,
+    y,
+    font,
+    col: 'rgba(255,255,255,.82)',
+    b: [x - 3, y - 13, width + 6, 18],
+  });
 }
 
 // ---------- seas
@@ -595,33 +682,40 @@ const SEAS: Sea[] = [
 /** Above this scale a sea is larger than the screen. */
 const SEAS_UP_TO = 1500;
 
-/** Writes the names of the seas, in italic as on a chart. Each name stands once per 420 pixels, at the first place with free water around it. */
-function drawSeas(pen: Pen, room: Room): void {
+/** Finds the places for the names of the seas, in italic as on a chart. Each name stands once per 420 pixels, at the first place with free water around it. */
+function placeSeas(pen: Pen, room: Room): void {
+  seaLabels = [];
   if (cam.k >= SEAS_UP_TO) return;
   const onGlobe = cam.m > 0.5;
   const size = Math.max(12, Math.min(19, cam.k / 26));
+  const font = `italic 400 ${size}px ${FONT}`;
   const written: Record<string, number[]> = {};
-  pen.textAlign = 'center';
-  pen.fillStyle = 'rgba(160,212,240,.42)';
-  pen.font = `italic 400 ${size}px ${FONT}`;
-  // Older Safari knows no letter spacing. The names are only narrower there.
-  if ('letterSpacing' in pen) pen.letterSpacing = '2px';
-  for (const { name, lon, lat, globeLat, notNear } of SEAS) {
-    if (onGlobe && notNear !== undefined && Math.abs(wrapLongitude(cam.lon - notNear)) < 65) continue;
-    project(lon, onGlobe ? (globeLat ?? lat) : lat, 0, sharedSpot);
-    if (!sharedSpot.v) continue;
+  pen.font = font;
+  spaceLetters(pen, '2px');
+  SEAS.forEach(({ name, lon, lat: mapLat, globeLat, notNear }, i) => {
+    const lat = onGlobe ? (globeLat ?? mapLat) : mapLat;
+    project(lon, lat, 0, sharedSpot);
+    if (!sharedSpot.v) return;
     const { x, y } = sharedSpot;
-    if (written[name]?.some((other) => Math.abs(other - x) < 420)) continue;
     const width = pen.measureText(name).width + 24;
-    if (x - width / 2 < 0 || x + width / 2 > cam.w) continue;
-    // Near the edge of the globe the water is too narrow for a name.
-    if (onGlobe && Math.hypot(x - cam.cx + cam.k * cam.ox, y - cam.cy - cam.k * cam.oy) > cam.k * 0.8) continue;
     const box: Box = [x - width / 2, y - size, width, size * 1.4];
-    if (hitsAny(box, room.taken) || hitsAny(box, room.dots)) continue;
-    if (hitsAny(box, room.routes) || hitsAny(box, room.satellites)) continue;
-    pen.fillText(name, x, y);
+    const holds = (): boolean => box[0] >= 0 && box[0] + width <= cam.w && !hitsAny(box, room.taken);
+    const free = (): boolean => {
+      if (onGlobe && notNear !== undefined && Math.abs(wrapLongitude(cam.lon - notNear)) < 65) return false;
+      if (!holds() || written[name]?.some((other) => Math.abs(other - x) < 420)) return false;
+      // Near the edge of the globe the water is too narrow for a name.
+      if (onGlobe && Math.hypot(x - cam.cx + cam.k * cam.ox, y - cam.cy - cam.k * cam.oy) > cam.k * 0.8) return false;
+      return !hitsAny(box, room.dots) && !hitsAny(box, room.routes) && !hitsAny(box, room.satellites);
+    };
+    const key = `sea ${i}`;
+    if (!choosePlace({ key, places: [box], holds, fits: free, best: () => (free() ? box : null) })) return;
     written[name] ??= [];
     written[name].push(x);
-  }
-  if ('letterSpacing' in pen) pen.letterSpacing = '0px';
+    seaLabels.push({ key, at: { lon, lat, alt: 0, x, y }, n: name, x, y, font, col: 'rgba(160,212,240,.42)', b: box });
+  });
+  spaceLetters(pen, '0px');
+}
+/** Older Safari knows no letter spacing. The names of the seas are only narrower there. */
+export function spaceLetters(pen: Pen, space: string): void {
+  if ('letterSpacing' in pen) pen.letterSpacing = space;
 }

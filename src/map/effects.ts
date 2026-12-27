@@ -22,9 +22,10 @@ import { type Box, type Handover, live, type RadioResult, S, type TradeResult } 
 import { wishBlocked } from '../ui/update.ts';
 import { drawSatellite } from './icons.ts';
 import { crossesMapEdge, IN_THEORY, NO_DASH, trace } from './lines.ts';
-import { cityDots, mapLabels, mapPanels, overlap } from './names.ts';
+import { cityDots, drawCross, mapLabels, mapPanels, overlap, seaLabels, spaceLetters } from './names.ts';
 import { drawNews, nameColor } from './news.ts';
 import { cam, project } from './projection.ts';
+import { fade, isMoving, moveWords, type Word } from './steady.ts';
 import { moveSwarm, place, swarm, trackOf } from './tracks.ts';
 
 /** A point on the canvas in pixels. For a text it is the left end of its baseline. */
@@ -236,33 +237,42 @@ function addRouteBoxes(boxes: Box[], points: PathPoint[], lift: 0 | 1): void {
   }
 }
 const SATELLITE_LABEL = 'simulated satellites, 550 km up';
+/** The eight places for the label next to satellite i of a chain. None if that satellite is out of sight. */
+function placesBeside(chain: SatelliteRoute, i: number, width: number): Place[] {
+  const [lon, lat, height] = chain.N[i];
+  project(lon, lat, height, sharedSpot);
+  if (!sharedSpot.v) return [];
+  const { x, y } = sharedSpot;
+  return [
+    [x - width / 2, y - 15],
+    [x + 18, y + 4],
+    [x - width - 18, y + 4],
+    [x - width / 2, y + 24],
+    [x - width - 14, y - 9],
+    [x + 14, y + 17],
+    [x + 14, y - 9],
+    [x - width - 14, y + 17],
+  ];
+}
+const labelFits = ([x, y]: Place, width: number, taken: Box[]): boolean =>
+  x > 6 && x + width < cam.w - 6 && y > 14 && y < cam.h - 8 && isFree([x - 2, y - 11, width + 4, 15], taken);
+
+/** A satellite of the chain, and one of the places beside it. */
+interface SatelliteSide {
+  i: number;
+  side: number;
+}
 /** Finds a place for the label next to a satellite, where nothing else is in the way. */
-function placeSatelliteLabel(R: TradeResult, chain: SatelliteRoute, width: number): Place | null {
+function placeSatelliteLabel(R: TradeResult, chain: SatelliteRoute, width: number): SatelliteSide | null {
   const taken: Box[] = [...labelBoxes(), ...mapPanels];
   for (const [id, x, y] of cityDots) if (id === S.a || id === S.b) taken.push([x - 14, y - 30, 28, 44]);
   addRouteBoxes(taken, chain.P, 1);
   addRouteBoxes(taken, R.light.P, 0);
   addRouteBoxes(taken, R.best.P, 1);
   addRouteBoxes(taken, R.glass.P, 0);
-  const fits = ([x, y]: Place): boolean =>
-    x > 6 && x + width < cam.w - 6 && y > 14 && y < cam.h - 8 && isFree([x - 2, y - 11, width + 4, 15], taken);
   for (let i = 1; i < chain.N.length - 1; i++) {
-    const [lon, lat, height] = chain.N[i];
-    project(lon, lat, height, sharedSpot);
-    if (!sharedSpot.v) continue;
-    const { x, y } = sharedSpot;
-    const places: Place[] = [
-      [x - width / 2, y - 15],
-      [x + 18, y + 4],
-      [x - width - 18, y + 4],
-      [x - width / 2, y + 24],
-      [x - width - 14, y - 9],
-      [x + 14, y + 17],
-      [x + 14, y - 9],
-      [x - width - 14, y + 17],
-    ];
-    const place = places.find(fits);
-    if (place) return place;
+    const side = placesBeside(chain, i, width).findIndex((place) => labelFits(place, width, taken));
+    if (side >= 0) return { i, side };
   }
   return null;
 }
@@ -272,33 +282,44 @@ const labeled = {
   labels: null as typeof mapLabels | null,
   panels: null as Box[] | null,
   chain: null as SatelliteRoute | null,
-  place: null as Place | null,
+  at: null as SatelliteSide | null,
+  opacity: 0,
 };
 /** Writes what the satellites are. Returns the box that the label fills. */
-function labelSatellites(pen: Pen, R: TradeResult, chain: SatelliteRoute): Box | null {
+function labelSatellites(pen: Pen, R: TradeResult, chain: SatelliteRoute, dt: number): Box | null {
   pen.font = `450 12.5px ${FONT}`;
   const { width } = pen.measureText(SATELLITE_LABEL);
-  if (labeled.labels !== mapLabels || labeled.panels !== mapPanels || labeled.chain !== chain) {
+  const sameChain = labeled.chain === chain;
+  if (labeled.labels !== mapLabels || labeled.panels !== mapPanels || !sameChain) {
     labeled.labels = mapLabels;
     labeled.panels = mapPanels;
     labeled.chain = chain;
-    labeled.place = placeSatelliteLabel(R, chain, width);
+    // While the map moves the label only follows its satellite.
+    if (!isMoving()) labeled.at = placeSatelliteLabel(R, chain, width);
+    else if (!sameChain) labeled.at = null;
   }
-  if (!labeled.place) return null;
-  const [left, baseline] = labeled.place;
+  const place = labeled.at && placesBeside(chain, labeled.at.i, width)[labeled.at.side];
+  if (!place || !labelFits(place, width, mapPanels)) {
+    labeled.opacity = 0;
+    return null;
+  }
+  labeled.opacity = fade(labeled.opacity, true, dt);
+  const [left, baseline] = place;
+  pen.globalAlpha = labeled.opacity;
   pen.textAlign = 'left';
   pen.lineWidth = 3.5;
   pen.strokeStyle = 'rgba(5,22,40,.8)';
   pen.strokeText(SATELLITE_LABEL, left, baseline);
   pen.fillStyle = '#ddd3ff';
   pen.fillText(SATELLITE_LABEL, left, baseline);
+  pen.globalAlpha = 1;
   return [left - 4, baseline - 14, width + 8, 20];
 }
 /** The box of that label, so that the note about the cable keeps off it. */
 let satelliteLabel: Box | null = null;
 
 /** The constellation, the chain that carries the message, and the message on it. */
-function drawSatellites(pen: Pen, R: TradeResult): void {
+function drawSatellites(pen: Pen, R: TradeResult, dt: number): void {
   satelliteLabel = null;
   drawConstellation(pen);
   const chain = R.live;
@@ -311,7 +332,7 @@ function drawSatellites(pen: Pen, R: TradeResult): void {
   if (R.hand) return;
   // This chain is a little faster or slower than the median, and the message arrives at the median.
   drawMessage(pen, chain, (S.t * chain.ms) / R.sat.ms, MEDIA.sat.c, 1);
-  satelliteLabel = labelSatellites(pen, R, chain);
+  satelliteLabel = labelSatellites(pen, R, chain, dt);
 }
 
 // ---------- one message between two cities
@@ -473,26 +494,59 @@ function drawPick(pen: Pen, id: string, now: number): void {
   pen.setLineDash([]);
 }
 
+/** The names of the seas lie under everything that moves. */
+function drawSeas(pen: Pen, words: Word[]): void {
+  pen.textAlign = 'center';
+  spaceLetters(pen, '2px');
+  for (const { label, x, y, opacity } of words) {
+    pen.globalAlpha = opacity;
+    pen.font = label.font;
+    pen.fillStyle = label.col;
+    pen.fillText(label.n, x, y);
+  }
+  spaceLetters(pen, '0px');
+  pen.globalAlpha = 1;
+}
+function drawWords(pen: Pen, words: Word[]): void {
+  const R = live.R;
+  pen.textAlign = 'left';
+  for (const { label, x, y, atX, atY, opacity } of words) {
+    pen.globalAlpha = opacity;
+    if (label.cross) drawCross(pen, atX, atY, label.col);
+    pen.font = label.font;
+    edgedText(pen, label.n, x, y, R.mode === 'shock' ? nameColor(R, label) : label.col);
+  }
+  pen.globalAlpha = 1;
+}
+
+/** Time of the last frame. */
+let last = 0;
 /** Draws one frame. `now` is the time of the browser in ms, for what moves without the clock of the page. That asks for the next frame itself. */
 export function drawEffects(now: number): void {
   const pen = effectsPen;
   const R = live.R;
+  const dt = clamp(now - last, 0, 60);
+  last = now;
   pen.setTransform(live.dpr, 0, 0, live.dpr, 0, 0);
   pen.clearRect(0, 0, cam.w, cam.h);
   pen.lineCap = 'round';
   pen.lineJoin = 'round';
+  const words = [...moveWords([...seaLabels, ...mapLabels], dt)];
+  drawSeas(
+    pen,
+    words.filter(({ label }) => label.key.startsWith('sea ')),
+  );
   if (R.mode === 'trade') {
-    if (S.theory && R.medium === 'all') drawSatellites(pen, R);
+    if (S.theory && R.medium === 'all') drawSatellites(pen, R, dt);
     if (!S.pick) drawTrade(pen, R, now);
   } else if (R.mode === 'radio') {
     // With reduced motion the dots wait for the button Play.
     if (!calm || S.radioTime) drawRadio(pen, R);
   } else if (R.mode === 'shock') drawNews(pen, R, now);
   if (S.pick) drawPick(pen, S.pick, now);
-  pen.textAlign = 'left';
-  for (const label of mapLabels) {
-    pen.font = label.font;
-    edgedText(pen, label.n, label.x, label.y, R.mode === 'shock' ? nameColor(R, label) : label.col);
-  }
+  drawWords(
+    pen,
+    words.filter(({ label }) => !label.key.startsWith('sea ')),
+  );
   if (R.mode === 'trade' && S.actual && !S.pick && S.t >= R.best.ms) drawArrivalTime(pen, R.best);
 }
