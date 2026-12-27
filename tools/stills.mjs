@@ -1,5 +1,5 @@
 // Makes the still pictures, 1200 by 630 pixels: src/preview.jpg for links to the page, and pages/img/ for the pages about a pair of cities.
-// Usage: node tools/stills.mjs [preview | nyc-lon ...]     Without names it makes all of them. Needs Google Chrome on a Mac and ffmpeg.
+// Usage: node tools/stills.mjs [preview | nyc-lon ...]     Without names it makes all of them. Needs Google Chrome and ffmpeg.
 import { execFileSync } from 'child_process'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { serve } from './serve.mjs'; import { chrome, nap } from './chrome.mjs'; import { engine } from './engine.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = process.env.OUT || root, { city } = engine(), slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const PAIRS = JSON.parse(fs.readFileSync(path.join(root, 'pages/pairs.json'), 'utf8')), all = ['preview', ...PAIRS.map(p => `${p.a}-${p.b}`)], names = process.argv.slice(2).length ? process.argv.slice(2) : all;
@@ -10,6 +10,7 @@ async function still(name, port) {
   try {
     await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: `Date.now = () => ${Date.UTC(2026, 11, 27, 7, 20)}` }); // the same day and night in every picture
     await tab.send('Page.navigate', { url: `http://127.0.0.1:${port}/src/index.html#${spec.a}-${spec.b}` }); await nap(3500);
+    for (let i = 0; i < 60 && !await tab.js(`performance.getEntriesByName(new URL('shade-l.webp', location.href).href).some(e => e.responseEnd)`); i++) await nap(500); await nap(2500); // the sharp Earth comes last, and without a graphics card it takes some seconds
     await tab.js(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(BARE + (first ? TITLE : ''))}; document.head.append(s); if (${first}) { const d = document.createElement('div'); d.id = 'post'; d.innerHTML = '<b>' + document.querySelector('h1').textContent.replace(/ (?=\\S+$)/, '<br>') + '</b><p>How fast does a price<br>cross the world?</p>'; const k = document.createElement('div'); k.id = 'key2'; k.innerHTML = [['#ff5c8a', 'microwave towers'], ['#ffb877', 'shortwave radio'], ['#8fd3ff', 'cable'], ['#a98dff', 'satellites (simulated)']].map(([c, t]) => '<span><i style="background:' + c + '"></i>' + t + '</span>').join(''); document.getElementById('hero').append(d, k); } S.over = 1; S.sats = ${spec.sats !== false}; update(); return 1; })()`);
     await tab.js(`(() => { measureUI(); const v = ${JSON.stringify(spec.view || null)}, to = target(); go(${first} ? { ...to, k: to.k * .6, cx: 872, cy: to.cy + 18 } : { ...to, ...v }, 1); return 1; })()`); // the page frames the route by itself
     await nap(700); await tab.js(`S.play = false; S.t = 1e9; dirty = true; 1`); await nap(900);

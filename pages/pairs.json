@@ -1,1 +1,146 @@
-[]
+[
+ {
+  "a": "nyc",
+  "b": "lon",
+  "lead": "Shortwave radio takes under 25 ms one way from New York to London, says its operator Raft Technologies.{link:nyc-lon-hf} The fastest cable takes 29.5 ms, or 59.0 ms there and back, says its owner EXA.{link:nyc-lon-fib}",
+  "alt": "Globe over the North Atlantic with routes from New York to London: shortwave radio, a cable past Nova Scotia and simulated satellites.",
+  "text": [
+   "The shortwave signal bounces off the upper atmosphere on its way over the Atlantic. Raft gives no data rate for this route.{link:nyc-lon-hf} In 2023 an audit of its link from Chicago to London found 6 bits every 5 ms.{hf-audit-rate} A bit is 0 or 1, so 6 bits are enough for one of 64 codes.{trim-bits} Both ends agree in advance which price move each code means.{trim-codes}",
+   "The cable is slower because light covers about 204 km per ms in standard glass fiber, and a radio signal about 300 km in air.{glass-group-index}{radio-index-air} Its sea part, today called EXA Express, has run from Halifax in Canada to Brean in England since 2015.{link:nyc-lon-fib} You may read “under 58.95 ms” for this cable. That figure is from 2015, and it’s there and back.{hibernia-press}",
+   "Toward New York the gain is smaller. Raft promises under 29 ms, at least half a millisecond less than the cable.{link:nyc-lon-hf} If a solar storm stops shortwave, the cable is the fastest link in both directions.{gstorm-effect}",
+   "Regular share trading in both cities overlaps for two hours, 14:30 to 16:30 in London, which is 09:30 to 11:30 in New York. For about four weeks a year it’s three hours, because the clocks change on different dates."
+  ]
+ },
+ {
+  "a": "chi",
+  "b": "nyc",
+  "lead": "Microwave towers take 4.00 ms one way from Chicago to New York, the target in the contract terms of the operator Anova.{link:chi-nyc-mw} For the fastest cable, its operator Zayo gives 7.35 ms, or 14.69 ms there and back.{link:chi-nyc-fib}",
+  "alt": "Map of the northeastern US with routes from Chicago to New York: microwave towers, a cable close to them and simulated satellites.",
+  "text": [
+   "You can trade the S&P 500, an index of US shares, at both ends of this route. In Aurora near Chicago it’s a future, a contract with a final payment that depends on the index.{future-def} In New Jersey it’s a fund that follows the index. Traders buy whichever gets too cheap and sell the other, so the two prices stay close.{two-places} From prices of 2005 to 2011, a study estimates that this earned them about $75 million a year, before the cost of fast equipment.{arms-race}",
+   "Microwave towers pass a radio signal from dish to dish, here in an almost straight line. Anova’s target dates from November 2025 and counts from the futures exchange CME in Aurora to Secaucus, New Jersey.{link:chi-nyc-mw}",
+   "Heavy rain can stop a tower link, but a study found nine of them here in April 2020.{fade-margin}{tower-tight} During market hours in three weeks of March 2019, the main reaction at one New Jersey exchange to trades in Chicago always came within 4.3 ms. A cable needs longer, so at least one tower link was always working.{corridor-always-up}",
+   "Zayo’s cable takes longer mainly because its glass slows light down by about a third, while air hardly slows a radio signal.{glass-group-index}{radio-index-air}"
+  ]
+ },
+ {
+  "a": "lon",
+  "b": "fra",
+  "lead": "London to Frankfurt takes 2.29 ms one way by microwave towers, the target of the operator Anova.{link:lon-fra-mw} The fastest published cable time we found is 4.18 ms, from the operator Colt in 2012.{link:lon-fra-fib}",
+  "alt": "Map from southern England to Germany with routes from London to Frankfurt: microwave towers across the Channel and Belgium, and a cable.",
+  "text": [
+   "Dishes on microwave towers pass a radio signal across the Channel and Belgium, from Slough near London to Frankfurt.{link:lon-fra-mw} The exchange Cboe Europe has its computers in Slough, while the exchanges Xetra and Eurex have theirs in Frankfurt.",
+   "In November 2017 the operator Quincy Data gave 2.30 ms on the towers of McKay Brothers. Anova’s target, from its contract terms of November 2025, is about a hundredth of a millisecond lower.{link:lon-fra-mw} Light on the shortest path needs 2.26 ms, so the towers are close to the shortest possible time.",
+   "A cable can’t be that fast, because light in glass is about a third slower than radio in air.{glass-group-index}{radio-index-air} Colt improved its cable in 2020 but published no new time, so today it’s probably a little faster than 4.18 ms.{link:lon-fra-fib}",
+   "The London Stock Exchange and Xetra open and close together, at 08:00 and 16:30 London time. A study covers the 100 most traded German shares that also trade in London, from March 2017 to August 2018. Fast traders made trading in them more expensive after news, but cheaper after a big order that had moved the price only for a moment.{good-or-bad-race}"
+  ]
+ },
+ {
+  "a": "nyc",
+  "b": "tor",
+  "lead": "New York to Toronto takes under 1.94 ms one way by microwave towers, the operator Quincy Data promised in April 2024.{link:nyc-tor-mw} The fastest cable takes under 4.5 ms, a limit that its operator Crosslake gave in 2019.{link:nyc-tor-fib}",
+  "alt": "Map with routes from New York to Toronto: microwave towers, almost straight, and a cable that goes under Lake Ontario.",
+  "text": [
+   "A chain of microwave towers runs almost straight from the exchange data centers in New Jersey to the Toronto exchange’s data center in Markham. Dishes on each tower pass the radio signal on to the next one. Quincy Data’s limit is for the way from Nasdaq in Carteret. ICE, the owner of the New York Stock Exchange, has its own link and listed 2.05 ms between the same two places in December 2026.{link:nyc-tor-mw}",
+   "The cable takes a longer way, from Secaucus in New Jersey over land through Buffalo and then under Lake Ontario.{link:nyc-tor-fib} Light in its glass is also about a third slower than a radio signal in air.{glass-group-index}{radio-index-air}",
+   "Regular share trading runs from 09:30 to 16:00 in both cities, in the same time zone. So traders can react to prices from the other city during the whole trading day.",
+   "Crosslake’s fastest cable service gives one customer 100 Gbit/s.{link:nyc-tor-fib} That’s about 5,000 times as much as the largest line by tower that Quincy Data’s sister company McKay Brothers listed in April 2025, 20 Mbit/s.{link:nyc-tor-mw}"
+  ]
+ },
+ {
+  "a": "chi",
+  "b": "tyo",
+  "lead": "Data from Chicago reaches Tokyo in under 42 ms one way by shortwave radio, says the operator Raft Technologies.{link:chi-tyo-hf} By cable the operator Avelacom gives 59.4 ms.{link:chi-tyo-fib}",
+  "alt": "Globe over the North Pacific with the routes from Chicago to Tokyo: shortwave in three hops, cable through Seattle and simulated satellites.",
+  "text": [
+   "Shortwave is radio that bounces off the upper atmosphere and crosses the Pacific without a cable.{link:chi-tyo-hf} It covers about 300 km per ms, while light in the glass of a cable covers about 204 km.{radio-index-air}{glass-group-index} The shortest path climbs to 63° north.{route-latitudes} That can be a problem in a solar storm, when the zone of the polar lights widens and absorbs radio signals.{gstorm-polar}",
+   "Futures on US share indexes trade at the exchange CME in Aurora near Chicago whenever shares trade in Tokyo. Such a future is a contract with a final payment that depends on the index.{future-def} But the shortwave link runs only part of the day. Raft’s report on five days in July 2024 says about 12 hours a day in one place and about 6 in another.{hf-availability}",
+   "Raft’s link works only toward Tokyo.{link:chi-tyo-hf} In clear weather a reply would take about 50.0 ms by sea cable to Seattle, then by microwave, radio sent from tower to tower.{link:sea-tyo-fib}{link:chi-sea-mw} Data to Tokyo could take the same way when shortwave isn’t running.",
+   "The operator ICE sold the tower link between Seattle and Chicago until 2025, and we found no proof of a later service.{link:chi-sea-mw} Without it a reply takes 59.4 ms by cable.{link:chi-tyo-fib}"
+  ]
+ },
+ {
+  "a": "nyc",
+  "b": "tyo",
+  "lead": "The fastest route we found from New York to Tokyo takes about 46.0 ms one way, by microwave towers to Chicago, then by shortwave radio.{link:chi-nyc-mw}{link:chi-tyo-hf} By cable all the way it’s about 66.7 ms.{link:chi-nyc-fib}{link:chi-tyo-fib}",
+  "alt": "Globe with routes from New York to Tokyo: microwave towers to Chicago, then shortwave in three hops, cable through Seattle, simulated satellites.",
+  "text": [
+   "Microwave towers pass a radio signal from New Jersey to Chicago in 4.00 ms, the target of the operator Anova.{link:chi-nyc-mw} From there the operator Raft Technologies sends shortwave, radio that bounces off the upper atmosphere, to Tokyo in under 42 ms.{link:chi-tyo-hf} By our sum that’s faster than Raft’s direct shortwave link from New York, at under 53 ms.{link:nyc-tyo-hf} We don’t count the step from tower to shortwave in Chicago.",
+   "Regular share trading in the two cities never overlaps. Since December 2026 five US exchanges, including Nasdaq, have also been open from 21:00 to 04:00 New York time, Sunday to Thursday. That starts at 11:00 in Tokyo in winter and at 10:00 in summer, so it overlaps with share trading there.",
+   "We found no shortwave link for sale toward New York.{link:nyc-tyo-hf} A reply could go by sea cable to Seattle, then by towers through Chicago, and would take about 54.0 ms in clear weather.{link:sea-tyo-fib}{link:chi-sea-mw}{link:chi-nyc-mw} The operator ICE sold the tower link from Seattle until 2025, and we found no proof of a later service.{link:chi-sea-mw} Without it, a reply takes 59.4 ms by cable to Chicago, plus 4.00 ms by tower.{link:chi-tyo-fib}{link:chi-nyc-mw}",
+   "Cable alone takes longest, because light is about a third slower in glass than radio in air.{glass-group-index}{radio-index-air} Raft gives 62 ms for the best cable, so a faster one than ours may exist.{link:nyc-tyo-hf}"
+  ]
+ },
+ {
+  "a": "lon",
+  "b": "tyo",
+  "lead": "London to Tokyo takes under 65 ms one way by a mix of microwave radio and cable, says the operator Avelacom.{link:lon-tyo-hy} By cable alone Avelacom gives 69.0 ms.{link:lon-tyo-fib}",
+  "alt": "Globe over Europe and Asia with routes from London to Tokyo: part radio, part cable across Russia, simulated satellites, shortwave in theory.",
+  "text": [
+   "Avelacom’s cable from Slough near London runs mostly over land. We draw it across Russia because the company has sites in Moscow, Krasnoyarsk and Chita, but the path is our guess.{link:lon-tyo-fib}",
+   "On parts of the faster link, microwave towers pass the data on by radio. Each part saves time, because in 1 ms radio gets about 300 km through air, and light about 204 km through glass.{radio-index-air}{glass-group-index} Avelacom doesn’t publish where these parts are. Two other operators, BSO and McKay Brothers, give under 66 ms, but only BSO mentions radio.{link:lon-tyo-hy}",
+   "The 69.0 ms by cable is Avelacom’s own figure. When Amazon tested the cable in April 2026, the middle value was about 69.8 ms one way. The fastest test we found on an ordinary network took about 101.6 ms one way, in December 2026.{link:lon-tyo-fib}",
+   "Shares in London and Tokyo never trade at the same time. Binance, OKX and other crypto exchanges run in Amazon’s cloud in Tokyo. From there BSO’s partner CryptoStruct sends the best prices of 13 crypto futures to London partly by radio, and everything else by cable.{link:lon-tyo-hy} These futures are contracts whose value follows the price of a cryptocurrency."
+  ]
+ },
+ {
+  "a": "chi",
+  "b": "lon",
+  "lead": "The operator Quincy Data gives under 24 ms one way from Chicago to London for a wireless link, probably shortwave radio.{link:chi-lon-hf} By cable alone, through New York, it’s about 36.8 ms.{link:chi-nyc-fib}{link:nyc-lon-fib}",
+  "alt": "Globe over the North Atlantic with routes from Chicago to London: shortwave in two hops, cable through New York, simulated satellites.",
+  "text": [
+   "Quincy Data started this link from Aurora near Chicago to Slough near London in March 2025 and says only that it’s wireless.{link:chi-lon-hf} In glass, light covers about 204 km per ms, so even a straight cable of 6,382 km would take longer.{glass-group-index} Radio covers about 300 km per ms in air.{radio-index-air} So the link is probably shortwave, radio that bounces off the upper atmosphere.{link:chi-lon-hf}",
+   "Shortwave carries little data. In a 2023 audit a link of the operator Raft Technologies sent 6 bits every 5 ms, and some messages got lost.{link:chi-lon-hf} With 6 bits, each of them 0 or 1, you can send one of 64 codes agreed in advance.{trim-bits} In 2020 Quincy Data and Raft planned 6 to 8 of these codes for the future on the S&P 500, an index of US shares.{trim-codes}",
+   "This future is a contract with a final payment that depends on the index.{future-def} It trades on the futures exchange CME in Aurora during all London share hours.",
+   "Both operators’ links from Chicago run only toward London.{link:chi-lon-hf} The fastest published time for a reply is 33.8 ms, from the operator Anova. It goes by cable to New Jersey, then over microwave towers, which pass a radio signal from one to the next.{link:chi-lon-hy}"
+  ]
+ },
+ {
+  "a": "sin",
+  "b": "tyo",
+  "lead": "By sea cable and microwave towers it takes under 31.5 ms one way from Singapore to Tokyo, said the operator McKay Brothers in 2016.{link:sin-tyo-hy} By cable alone it takes 31.6 ms, according to the operator Anova.{link:sin-tyo-fib2}",
+  "alt": "Map of East Asia: Singapore to Tokyo by radio and cable past Taiwan, by simulated satellites, and by shortwave in theory.",
+  "text": [
+   "On McKay Brothers’ link, a sea cable carries data from Singapore to Japan. There, microwave towers pass it on by radio to the Tokyo Stock Exchange’s data center.{link:sin-tyo-hy}",
+   "Both links cross the sea by cable, so radio saves time only on land in Japan. There the signal goes through air and needs about a third less time than light in glass.{radio-index-air}{glass-group-index} We don’t know how much radio saves, because McKay Brothers gave its limit in 2016 and said in 2019 that the route had become faster.{link:sin-tyo-hy}",
+   "McKay Brothers gave its limit as under 63 ms there and back.{link:sin-tyo-hy} Anova lists 63.266 ms and doesn’t say which it means. We read it as there and back, because a test on an ordinary network took 64.86 ms there and back.{link:sin-tyo-fib2}",
+   "Both share markets are open from 10:00 to 15:25 Tokyo time, but their lunch breaks differ. Tokyo stops from 11:30 to 12:30 and Singapore from 13:00 to 14:00, Tokyo time. That leaves 3 hours and 25 minutes when both trade."
+  ]
+ },
+ {
+  "a": "hkg",
+  "b": "tyo",
+  "lead": "It takes 19.5 ms one way from Hong Kong to Tokyo on a link that’s partly microwave radio, says the operator FlareTel.{link:hkg-tyo-hy} FlareTel’s link by cable takes 20.0 ms.{link:hkg-tyo-fib}",
+  "alt": "Map of routes from Hong Kong to Tokyo: radio and cable around the south of Taiwan, simulated satellites, shortwave in theory.",
+  "text": [
+   "FlareTel’s two links connect the same places: the Hong Kong exchange’s data center in Tseung Kwan O and CC1, a data center in Tokyo. The link with radio saves about half a millisecond.{link:hkg-tyo-hy} That’s because a radio signal covers about 300 km per ms in air, and light about 204 km in glass.{radio-index-air}{glass-group-index}",
+   "Microwave towers pass a radio signal on from one to the next, so they can’t cross a wide sea. The rest of the faster link is probably a sea cable.{link:hkg-tyo-hy} The other link probably uses ASE, a sea cable that reaches land in Tseung Kwan O too.{link:hkg-tyo-fib}",
+   "Shares trade in both cities from 10:30 to 15:25 Tokyo time, except during the two lunch breaks. Index futures, contracts whose payment depends on a share index, trade at night too.{future-def} In both cities they’re open from 18:00 to 04:00 Tokyo time.",
+   "Radio carries less data than cable. McKay Brothers, another operator, listed 10 Mbit/s for one customer in 2025, and FlareTel publishes no figure.{link:hkg-tyo-hy} An order of about 150 characters has about 1,200 bits.{msg-fix} At 10 Mbit/s, sending it takes about a quarter of the time that radio saves."
+  ]
+ },
+ {
+  "a": "lon",
+  "b": "sin",
+  "lead": "From London to Singapore, the operator McKay Brothers promises under 68.5 ms one way, probably by radio and cable.{link:lon-sin-hy} By cable alone it takes about 74.3 ms, measured on an ordinary network.{link:lon-sin-fib}",
+  "alt": "Globe with the route from London to Singapore: radio and cable through Egypt and around India, simulated satellites, shortwave in theory.",
+  "text": [
+   "McKay Brothers’ link connects Slough near London with Amazon’s cloud in Singapore, for crypto and currency trading. If you read “under 137 ms” for it, that’s there and back.{link:lon-sin-hy}",
+   "Shares trade in both cities from 08:00 to 09:00 London time in winter and from 08:00 to 10:00 in summer. LMAX, where currencies are traded, has computers in Slough and Singapore.",
+   "McKay Brothers doesn’t publish the path of its link, and we guess that part of it is radio.{link:lon-sin-hy} That would save time, because light in glass covers about 204 km per ms and a radio signal in air about 300 km.{radio-index-air}{glass-group-index} But cable alone could be as fast. In 68.5 ms light gets through a cable that’s more than a quarter longer than the straight distance of 10,889 km.",
+   "The cable time comes from test servers on an ordinary network, so a private link may be faster.{link:lon-sin-fib} Laser satellites would be faster than both links, with about 40.1 ms in our simulation, but we found no such service.{no-service}"
+  ]
+ },
+ {
+  "a": "lon",
+  "b": "zrh",
+  "lead": "Microwave towers carried data from London to Zurich in about 2.75 ms one way in 2021, according to the Swiss exchange operator SIX.{link:lon-zrh-mw} The fastest cable time we know is 6.29 ms, published by the operator euNetworks in 2015.{link:lon-zrh-fib}",
+  "alt": "Map from London to Zurich: microwave towers run almost straight, the cable makes a wide bend through Frankfurt.",
+  "text": [
+   "Each tower passes the radio signal on to the next, almost straight to Zurich. The cable takes more than twice as long, because it makes a detour through Frankfurt and light is slower in glass.{link:lon-zrh-fib} There it covers about 204 km per ms, and a radio signal about 300 km in air.{glass-group-index}{radio-index-air} So even a straight cable of 806 km would be slower.",
+   "Heavy rain can stop the radio signal, and data then has to go by cable.{fade-margin} The towers also carry less data. SIX sold 10 Mbit/s per customer until 2026.{link:lon-zrh-mw} The operator EXA sells 400 Gbit/s per customer by cable, 40,000 times as much.{link:lon-zrh-fib}",
+   "Both links end at ZH4, the data center in Zurich with the Swiss exchange’s computers.{link:lon-zrh-mw}{link:lon-zrh-fib} Zurich trades shares from 09:00 to 17:20, which is 08:00 to 16:20 in London. London opens at the same moment and trades 10 minutes longer.",
+   "SIX’s own figure was 5.5 ms there and back, about 2.75 ms one way. SIX stopped listing the link in 2026, and the operator McKay Brothers publishes no time, so we don’t know how fast the towers are today.{link:lon-zrh-mw} We don’t know either whether euNetworks still sells its cable route. EXA gave 7.99 ms for its own cable in February 2026.{link:lon-zrh-fib}"
+  ]
+ }
+]
