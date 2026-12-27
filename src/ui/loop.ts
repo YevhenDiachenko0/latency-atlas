@@ -13,6 +13,7 @@ import { handover, runClock, showClock, showSlowness } from './playback.ts';
 import { currentRace, drawRaceMessages } from './race.ts';
 import { live, S } from './state.ts';
 import { showSatelliteNews } from './status.ts';
+import { holdCamera } from './still.ts';
 
 // ---------- light on the ground
 
@@ -138,7 +139,7 @@ export function tick(now: number): void {
   last = null;
   if (!live.seen) return;
   checkPace(now, sinceLast);
-  if (live.flight) stepFlight(dt);
+  if (!holdCamera(dt)) stepFlight(dt);
   const changedLight = lightGround(now, dt);
   const changedMap = live.dirty;
   if (changedLight || changedMap) earth.draw(S.sun);

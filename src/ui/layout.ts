@@ -9,6 +9,7 @@ import { wake } from './frames.ts';
 import { currentRace, drawRace } from './race.ts';
 import { live, S } from './state.ts';
 import { showStatus } from './status.ts';
+import { aimAtStill, isHeld } from './still.ts';
 
 /** Most pixels of a canvas per pixel of the page. More would cost time and nobody would see it. */
 let sharpest = 2;
@@ -38,7 +39,8 @@ export function fitStage(force = false): void {
 function aimAgain(): void {
   const aim = target();
   if (live.flight) Object.assign(live.flight.to, aim);
-  else Object.assign(cam, { m: S.view, r: 0 }, aim);
+  if (isHeld()) aimAtStill();
+  else if (!live.flight) Object.assign(cam, { m: S.view, r: 0 }, aim);
 }
 
 /** Draws with fewer pixels, for a device that can't keep up. False if that is no longer possible. */
