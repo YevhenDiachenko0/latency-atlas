@@ -7,16 +7,16 @@ import { $, calm, wide } from '../ui/dom.ts';
 import { live, type Region, S } from '../ui/state.ts';
 import { type Aim, cam, eeX, eeY, project } from './projection.ts';
 
-/** A place that has to be in the picture. The points of a route have this form too. */
-interface Place {
+/** A point that has to be in the picture. The points of a route have this form too. */
+interface MapPoint {
   lon: number;
   lat: number;
   /** Height in Earth radii. */
   alt: number;
 }
-const onGround = ([lon, lat]: Point): Place => ({ lon, lat, alt: 0 });
+const onGround = ([lon, lat]: Point): MapPoint => ({ lon, lat, alt: 0 });
 
-const between = (low: number, value: number, high: number): number => Math.max(low, Math.min(high, value));
+const clamp = (value: number, low: number, high: number): number => Math.max(low, Math.min(high, value));
 
 // ---------- the room on the stage
 
@@ -46,13 +46,13 @@ interface Edges {
   top: number;
   bottom: number;
 }
-/** The edges around all visible places when the camera looks at this point. It borrows the camera and puts it back. */
-function edgesOf(places: Place[], lon: number, lat: number, m: number, r: number): Edges {
+/** The edges around all visible points when the camera looks at this longitude and latitude. It borrows the camera and puts it back. */
+function edgesOf(points: MapPoint[], lon: number, lat: number, m: number, r: number): Edges {
   const before = { ...cam };
   Object.assign(cam, { lon, lat, m, r, k: 1, ox: 0, oy: 0, cx: 0, cy: 0 });
   const edges = { left: 1e9, right: -1e9, top: 1e9, bottom: -1e9 };
-  for (const place of places) {
-    project(place.lon, place.lat, place.alt, o1);
+  for (const point of points) {
+    project(point.lon, point.lat, point.alt, o1);
     if (!o1.v) continue;
     edges.left = Math.min(edges.left, o1.x);
     edges.right = Math.max(edges.right, o1.x);
@@ -70,7 +70,7 @@ function scaleFor(edges: Edges, room: Room, largest: number): number {
   return Math.min(acrossWidth, acrossHeight, largest);
 }
 
-// ---------- the view that shows all places
+// ---------- the view that shows all points
 
 /** The latitude in degrees that lies at height y on the flat map. The projection has no formula for the way back, so it halves the range 30 times. */
 function latitudeAt(y: number, lowest = -90, highest = 90): number {
@@ -84,19 +84,19 @@ function latitudeAt(y: number, lowest = -90, highest = 90): number {
   return low;
 }
 
-function fitMap(places: Place[], room: Room, largest: number): Aim {
+function fitMap(points: MapPoint[], room: Room, largest: number): Aim {
   // The longitudes count on past 180 degrees, so that a route over the Pacific stays in one piece.
-  let lon = places[0].lon;
+  let lon = points[0].lon;
   let west = lon;
   let east = lon;
   let south = 90;
   let north = -90;
-  for (const place of places) {
-    lon += wrap(place.lon - lon);
+  for (const point of points) {
+    lon += wrap(point.lon - lon);
     west = Math.min(west, lon);
     east = Math.max(east, lon);
-    south = Math.min(south, place.lat);
-    north = Math.max(north, place.lat);
+    south = Math.min(south, point.lat);
+    north = Math.max(north, point.lat);
   }
   if (east - west > 300) {
     west = -170;
@@ -104,7 +104,7 @@ function fitMap(places: Place[], room: Room, largest: number): Aim {
   }
   const middleLon = wrap((west + east) / 2);
   const middleLat = (south + north) / 2;
-  const edges = edgesOf(places, middleLon, middleLat, 0, 0);
+  const edges = edgesOf(points, middleLon, middleLat, 0, 0);
   const k = scaleFor(edges, room, largest) * 0.93;
   const middleY = -(edges.top + edges.bottom) / 2 + eeY(middleLat * RAD);
   return {
@@ -119,26 +119,26 @@ function fitMap(places: Place[], room: Room, largest: number): Aim {
   };
 }
 
-function fitGlobe(places: Place[], room: Room, largest: number, tilt: number): Aim {
+function fitGlobe(points: MapPoint[], room: Room, largest: number, tilt: number): Aim {
   const sum = [0, 0, 0];
-  for (const place of places) {
-    const [x, y, z] = vec(place.lon, place.lat);
+  for (const point of points) {
+    const [x, y, z] = vec(point.lon, point.lat);
     sum[0] += x;
     sum[1] += y;
     sum[2] += z;
   }
   const middle: Point = [Math.atan2(sum[1], sum[0]) / RAD, Math.atan2(sum[2], Math.hypot(sum[0], sum[1])) / RAD];
   let farthest = 0;
-  for (const place of places) farthest = Math.max(farthest, ang(middle, [place.lon, place.lat]) / RAD);
+  for (const point of points) farthest = Math.max(farthest, ang(middle, [point.lon, point.lat]) / RAD);
   // The camera looks from the south, so that heights show. Longer routes get a stronger tilt.
-  const lean = tilt + (S.mode === 'trade' ? 26 * between(0, (farthest - 6) / 9, 1) : 0);
-  const lat = Math.max(-60, middle[1] - between(0, lean, 72 - farthest));
+  const lean = tilt + (S.mode === 'trade' ? 26 * clamp((farthest - 6) / 9, 0, 1) : 0);
+  const lat = Math.max(-60, middle[1] - clamp(lean, 0, 72 - farthest));
   const aim: Aim = { lon: middle[0], lat, k: 0, ox: 0, oy: 0, cx: room.cx, cy: room.cy, r: 0 };
   let best = -1;
   // Turn the globe a little when that shows the route larger.
   for (let degrees = -45; degrees <= 45; degrees += 5) {
     const r = degrees * RAD;
-    const edges = edgesOf(places, aim.lon, aim.lat, 1, r);
+    const edges = edgesOf(points, aim.lon, aim.lat, 1, r);
     const k = scaleFor(edges, room, largest) * 0.92;
     const value = k * (1 - Math.abs(degrees) * 0.004);
     if (value <= best) continue;
@@ -155,13 +155,13 @@ function fitGlobe(places: Place[], room: Room, largest: number, tilt: number): A
 /** Routes shorter than this may fill the picture at a larger scale, in km. */
 const SHORT_ROUTE = 200;
 
-/** The view that shows all places inside the free part of the stage. */
-function fit(places: Place[], tilt = 22): Aim {
+/** The view that shows all points inside the free part of the stage. */
+function fit(points: MapPoint[], tilt = 22): Aim {
   const room = freeRoom();
   const R = live.R;
   const short = S.mode === 'trade' && R.mode === 'trade' && R.light.len < SHORT_ROUTE;
   const largest = Math.max(room.width, room.height) * (short ? 11 : 5.6);
-  return S.view ? fitGlobe(places, room, largest, tilt) : fitMap(places, room, largest);
+  return S.view ? fitGlobe(points, room, largest, tilt) : fitMap(points, room, largest);
 }
 
 // ---------- the views to choose from
@@ -176,7 +176,7 @@ export function home(): Aim {
   return { r: 0, lon: 12, lat: 8, k, ox: 0, oy: 0, cx: Math.max(cx, left + k * 2.72), cy };
 }
 
-/** Places at the edges of each part of the world. */
+/** Points at the edges of each part of the world. */
 const REGIONS: Record<Exclude<Region, 'world'>, Point[]> = {
   us: [
     [-119, 33.5],
@@ -202,17 +202,17 @@ const REGIONS: Record<Exclude<Region, 'world'>, Point[]> = {
 };
 
 /** The two cities and every third point of each way between them. */
-function placesOfRoute(): Place[] {
-  const places: Place[] = [];
+function routePoints(): MapPoint[] {
+  const points: MapPoint[] = [];
   const R = live.R;
   if (R.mode === 'trade') {
     for (const route of [R.light, R.best, R.glass, R.live]) {
       if (!route) continue;
-      for (let i = 0; i < route.P.length; i += 3) places.push(route.P[i]);
+      for (let i = 0; i < route.P.length; i += 3) points.push(route.P[i]);
     }
   }
-  places.push(onGround(at(S.a)), onGround(at(S.b)));
-  return places;
+  points.push(onGround(at(S.a)), onGround(at(S.b)));
+  return points;
 }
 
 /** The globe from the north, where most radio links are. */
@@ -225,7 +225,7 @@ function radioGlobe(): Aim {
 
 /** Where the camera belongs for the choice of the visitor. */
 export function target(): Aim {
-  if (S.mode === 'trade') return fit(placesOfRoute());
+  if (S.mode === 'trade') return fit(routePoints());
   if (S.mode === 'radio' && S.region !== 'world') return fit(REGIONS[S.region].map(onGround), 10);
   if (!S.view) return home();
   if (S.mode === 'radio') return radioGlobe();

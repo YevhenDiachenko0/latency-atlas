@@ -3,6 +3,9 @@ import type { PathPoint, Point } from '../types.ts';
 import { o1, type Pen } from '../ui/canvas.ts';
 import { cam, project } from './projection.ts';
 
+/** Ends a dashed line. One shared list, because setLineDash() runs in every frame. */
+export const NO_DASH: number[] = [];
+
 /** True if the spot in o1 and the one before it lie on opposite edges of the flat map. `before` is the `d` of that spot. */
 export const split = (before: number): boolean => cam.m < 1 && Math.abs(o1.d - before) > Math.PI;
 

@@ -6,17 +6,14 @@ import { nx, o1, type Pen } from '../ui/canvas.ts';
 import { live, type RadioResult, S, type TradeResult } from '../ui/state.ts';
 import { wishDead } from '../ui/update.ts';
 import { relief } from './earth.ts';
-import { FULL_CIRCLE, mast, tower } from './icons.ts';
+import { DARK, FULL_CIRCLE, mast, tower } from './icons.ts';
 import { drawLand } from './land.ts';
-import { trace } from './lines.ts';
+import { NO_DASH, trace } from './lines.ts';
 import { drawNames } from './names.ts';
 import { cam, project } from './projection.ts';
 
 export { split, trace } from './lines.ts';
 export { hit, hits, LAB, measureUI, UI } from './names.ts';
-
-const DARK = '#071d33';
-const NO_DASH: number[] = [];
 
 export function drawNet(): void {
   const pen = nx;

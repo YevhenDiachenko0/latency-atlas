@@ -3,6 +3,8 @@
 import { MED } from '../model/routes.ts';
 import type { Pen } from '../ui/canvas.ts';
 
+/** Dark blue inside small marks on the map. */
+export const DARK = '#071d33';
 /** End angle of a full circle for arc() and ellipse(). A little more than 2π, so that no gap stays open. */
 export const FULL_CIRCLE = 7;
 
@@ -59,7 +61,7 @@ export function rack(pen: Pen, x: number, y: number, size: number): void {
   const width = size * 0.8;
   const left = x - width / 2;
   const top = y - size / 2;
-  pen.fillStyle = '#071d33';
+  pen.fillStyle = DARK;
   pen.strokeStyle = '#fff';
   pen.lineWidth = Math.max(1, size / 13);
   pen.beginPath();

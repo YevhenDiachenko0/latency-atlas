@@ -4,7 +4,7 @@ import type { Lines, Point, Steps } from '../types.ts';
 import type { Pen } from '../ui/canvas.ts';
 import { unproject } from './camera.ts';
 import { earth } from './earth.ts';
-import { addLine } from './lines.ts';
+import { addLine, NO_DASH } from './lines.ts';
 import { cam } from './projection.ts';
 
 /** Borders (b), disputed borders (d), states and provinces (s), rivers (r) and coasts (c). */
@@ -59,7 +59,6 @@ export function unpack(): void {
 const fadeIn = (from: number, to: number): number => Math.max(0, Math.min(1, (cam.k - from) / (to - from)));
 
 const FAINTEST = 0.02;
-const NO_DASH: number[] = [];
 const DISPUTED_DASH = [3, 4];
 
 export function drawLand(pen: Pen): void {

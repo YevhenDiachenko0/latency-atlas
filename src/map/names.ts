@@ -9,10 +9,9 @@ import { glow, o1, type Pen } from '../ui/canvas.ts';
 import { $, FONT, wide } from '../ui/dom.ts';
 import { type Box, live, S, type TradeResult } from '../ui/state.ts';
 import { wishDead } from '../ui/update.ts';
-import { FULL_CIRCLE, rack } from './icons.ts';
+import { DARK, FULL_CIRCLE, rack } from './icons.ts';
 import { cam, project } from './projection.ts';
 
-const DARK = '#071d33';
 /** effects.ts writes the arrival time in the same font. */
 const ARRIVAL_FONT = `600 15px ${FONT}`;
 
@@ -265,32 +264,35 @@ function sortAwayFrom(route: Route, sides: Side[], { city, x, y }: Dot): void {
   sides.sort((u, v) => cost(u) - cost(v));
 }
 
-/** A place for a name with the box that it fills. */
-interface Spot {
+/** A place for a name with the box that it would fill. */
+interface Candidate {
   x: number;
   y: number;
   box: Box;
 }
+/** A city on the route goes without its name if the name would cover more than this, in square pixels. What covers a word counts four times. */
+const MOST_COVERED = 260;
+
 /** The first free place. An important name takes the least covered one if none is free. */
-function choose(spots: Spot[], dot: Dot, room: Room): Spot | null {
+function choose(candidates: Candidate[], dot: Dot, room: Room): Candidate | null {
   const { rank } = dot;
   const hot = isHot(dot);
-  const free = spots.find(
+  const free = candidates.find(
     ({ box }) =>
       !hitsAny(box, room.taken) && (hot || !hitsAny(box, room.routes)) && (rank < 2 || hot || !hitsAny(box, room.dots)),
   );
   if (free) return free;
   if (rank >= 1 && !hot) return null;
-  let best: Spot | null = null;
+  let best: Candidate | null = null;
   let least = Number.POSITIVE_INFINITY;
-  for (const spot of spots) {
-    const covered = sharedArea(spot.box, room.taken) * 4 + sharedArea(spot.box, room.routes);
+  for (const candidate of candidates) {
+    const covered = sharedArea(candidate.box, room.taken) * 4 + sharedArea(candidate.box, room.routes);
     if (covered < least) {
       least = covered;
-      best = spot;
+      best = candidate;
     }
   }
-  return rank === 0.5 && least > 260 ? null : best;
+  return rank === 0.5 && least > MOST_COVERED ? null : best;
 }
 
 /** Below this scale the smallest cities have no name. */
@@ -314,10 +316,10 @@ function placeName(pen: Pen, dot: Dot, room: Room): void {
   const width = pen.measureText(city.n).width;
   const sides = sidesOf(x, y, width, size, end ? 16 : 9);
   if (end && R.mode === 'trade') sortAwayFrom(R.best, sides, dot);
-  const spots = sides
-    .map((side): Spot => ({ x: side.x, y: side.y, box: [side.x - 3, side.y - size, width + 6, size + 5] }))
+  const candidates = sides
+    .map((side): Candidate => ({ x: side.x, y: side.y, box: [side.x - 3, side.y - size, width + 6, size + 5] }))
     .filter(({ box }) => box[0] > 4 && box[0] + box[2] < cam.w - 4 && box[1] > 0 && box[1] + box[3] < cam.h);
-  const spot = choose(spots, dot, room);
+  const spot = choose(candidates, dot, room);
   if (!spot) return;
   room.taken.push(spot.box);
   const label: Label = {
