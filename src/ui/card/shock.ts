@@ -30,7 +30,7 @@ export function shockCard({ hits, T }: ShockResult): string {
       `<li><button type="button" data-to="${id}"><span>${escapeHtml(city[id].n)}</span><b>${labeledTime(r)}</b><em aria-hidden="true">${bar(r, T)}</em></button></li>`,
   );
   return `${firstLine('All times')}
-  <div class="say"><p>The news reaches half of the ${hits.length} cities in ${labeledTime(half.r)}.</p>
+  <div class="say"><p>The news reaches half of the cities in ${labeledTime(half.r)}.</p>
   <p>The dashed ring shows how far light has traveled. A city lights up when the news arrives: <b class="mw">by towers</b>, <b class="hf">by shortwave</b> or <b class="fib">by cable</b>.</p></div>
   <ol class="rank">${rows.join('')}</ol>`;
 }

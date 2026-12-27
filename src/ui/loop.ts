@@ -3,7 +3,7 @@ import { flyTo, stepFlight, type Turn, target, turnOf, wholeEarth } from '../map
 import { earth, groundLight } from '../map/earth.ts';
 import { drawEffects } from '../map/effects.ts';
 import { showLand } from '../map/land.ts';
-import { drawStillLayer } from '../map/network.ts';
+import { drawStillLayer, showNetwork } from '../map/network.ts';
 import { EARTH_RADIUS, LIGHT } from '../model/geometry.ts';
 import { city, pointOf, WEATHERS } from '../model/routes.ts';
 import type { LinkLeg, LinkRoute } from '../types.ts';
@@ -149,6 +149,7 @@ export function tick(now: number): void {
   checkPace(now, sinceLast);
   if (!isHeld()) stepFlight(dt);
   if (showLand(dt)) live.dirty = true;
+  if (showNetwork(dt)) live.dirty = true;
   const sunMoves = moveSunlight(dt);
   const sharpens = earth.sharpen(dt);
   const changedLight = lightGround(now, dt) || sunMoves || sharpens;

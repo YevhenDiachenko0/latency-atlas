@@ -31,16 +31,17 @@ interface Room {
   cx: number;
   cy: number;
 }
-function freeRoom(): Room {
+/** On a phone held sideways the lower panel stands in the right corner. */
+const isSideways = (): boolean => $('foot').offsetWidth < cam.w * 0.7;
+/** With `beside` false it's the room above the lower panel, also where that one stands in the corner. */
+function freeRoom(beside = isSideways()): Room {
   const foot = $('foot');
-  // On a phone held sideways the lower panel stands in the right corner.
-  const corner = foot.offsetWidth < cam.w * 0.7;
   const card = wide.matches ? $('card').offsetWidth : 0;
   const left = 44;
-  const right = cam.w - card - (corner ? foot.offsetWidth : 0) - 44;
+  const right = cam.w - card - (beside ? foot.offsetWidth : 0) - 44;
   // There the sentence above the map is wide, so the time over a city needs more room below it.
-  const top = $('head').offsetHeight + (corner ? 48 : 34);
-  const bottom = cam.h - (corner ? 0 : foot.offsetHeight) - 34;
+  const top = $('head').offsetHeight + (isSideways() ? 48 : 34);
+  const bottom = cam.h - (beside ? 0 : foot.offsetHeight) - 34;
   return { left, top, width: right - left, height: bottom - top, cx: (left + right) / 2, cy: (top + bottom) / 2 };
 }
 
@@ -171,14 +172,68 @@ function fit(points: MapPoint[], tilt = 22): Aim {
 
 // ---------- the views to choose from
 
-/** The view of the whole Earth. */
-export function wholeEarth(): Aim {
-  const { left, width, height, cx, cy } = freeRoom();
-  if (S.view) return { r: 0, lon: cam.lon, lat: 24, k: Math.min(width * 0.47, height * 0.56), ox: 0, oy: 0, cx, cy };
+/** A box around everything that stands in an element. The element itself can be wider than its words. */
+function contentBox(element: Element): DOMRect {
+  const content = document.createRange();
+  content.selectNodeContents(element);
+  return content.getBoundingClientRect();
+}
+/** Room around the globe in pixels, and above it where antennas stand. */
+const AROUND_GLOBE = 12;
+const FOR_ANTENNAS = 30;
+/** In the lowest windows it goes behind the words, but doesn't get smaller than this. */
+const SMALLEST_GLOBE = 60;
+/** The search tries a place for the middle of the globe every so many pixels. */
+const SEARCH_STEP = 6;
+
+/** The largest globe between the words in the upper left corner and the panel in the lower right one. If two are nearly as large, it takes the one nearer to the middle. */
+function globeBetweenPanels(): Pick<Aim, 'cx' | 'cy' | 'k'> {
+  const stage = $('stage').getBoundingClientRect();
+  const words = [...$('head').children].map(contentBox).filter(({ width }) => width > 0);
+  const below = [contentBox($('later')), $('foot').getBoundingClientRect()].filter(({ width }) => width > 0);
+  const above = S.mode === 'radio' ? FOR_ANTENNAS : AROUND_GLOBE;
+  const roomAt = (cx: number, cy: number): number => {
+    const x = cx + stage.left;
+    const y = cy + stage.top;
+    const distanceTo = ({ left, right, top, bottom }: DOMRect): number =>
+      Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+    return Math.min(
+      Math.min(cy, ...words.map(distanceTo)) - above,
+      Math.min(cx, cam.w - cx, cam.h - cy, ...below.map(distanceTo)) - AROUND_GLOBE,
+    );
+  };
+  let best = { cx: cam.w / 2, cy: cam.h / 2, k: 0 };
+  let highest = Number.NEGATIVE_INFINITY;
+  for (let cx = 0; cx <= cam.w; cx += SEARCH_STEP) {
+    for (let cy = 0; cy <= cam.h; cy += SEARCH_STEP) {
+      const k = Math.max(SMALLEST_GLOBE, roomAt(cx, cy));
+      const value = k - Math.abs(cx - cam.w / 2) * 0.05;
+      if (value <= highest) continue;
+      highest = value;
+      best = { cx, cy, k };
+    }
+  }
+  return best;
+}
+
+/** The scale at which the whole flat map fits into the room. */
+function scaleOfMap({ width, height }: Room): number {
   // On wide screens the flat map may slide a little under the card, where only the Pacific is.
   const underCard = wide.matches ? 1.12 : 1;
-  const k = Math.min((width * underCard) / 5.45, height / 2.35);
-  return { r: 0, lon: 12, lat: 8, k, ox: 0, oy: 0, cx: Math.max(cx, left + k * 2.72), cy };
+  return Math.min((width * underCard) / 5.45, height / 2.35);
+}
+
+/** The view of the whole Earth. */
+export function wholeEarth(): Aim {
+  if (S.view) {
+    if (isSideways()) return { r: 0, lon: cam.lon, lat: 24, ox: 0, oy: 0, ...globeBetweenPanels() };
+    const { width, height, cx, cy } = freeRoom();
+    return { r: 0, lon: cam.lon, lat: 24, k: Math.min(width * 0.47, height * 0.56), ox: 0, oy: 0, cx, cy };
+  }
+  // On a phone held sideways the map stands beside the lower panel or above it, wherever it's larger.
+  const [room] = [freeRoom(), freeRoom(false)].sort((p, q) => scaleOfMap(q) - scaleOfMap(p));
+  const k = scaleOfMap(room);
+  return { r: 0, lon: 12, lat: 8, k, ox: 0, oy: 0, cx: Math.max(room.cx, room.left + k * 2.72), cy: room.cy };
 }
 
 /** Points at the edges of each part of the world. */
@@ -223,6 +278,7 @@ function routePoints(): MapPoint[] {
 /** The globe from the north, where most radio links are. */
 function radioGlobe(): Aim {
   const aim = { ...wholeEarth(), lon: -78, lat: 58 };
+  if (isSideways()) return aim;
   if (wide.matches) return { ...aim, k: aim.k * 0.94, cy: aim.cy + 22 };
   if (cam.w > 500) return { ...aim, k: aim.k * 0.9, cy: aim.cy + 18 };
   // The antennas near the upper edge stay below the sentence.
