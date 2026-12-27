@@ -1,4 +1,4 @@
-/* The extra pages of the public site (tools/pages.mjs). Same colors as the atlas: deep sea on top, light paper for the facts. */
+/* The extra pages of the public site (tools/pages/). Same colors as the atlas: deep sea on top, light paper for the facts. */
 :root {
   --sea: #071d33;
   --paper: #e8f4fc;

@@ -1,3 +1,4 @@
+// Where the sun stands above the Earth at a given moment.
 import { RAD, wrapLongitude } from './geometry.ts';
 
 /** Where the sun stands straight overhead at a moment, given in ms since 1970. Accurate to about a hundredth of a degree. */

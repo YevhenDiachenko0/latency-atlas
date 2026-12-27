@@ -1,3 +1,4 @@
+// Checks the words about pairs of cities in pages/pairs.json: their numbers and their sources.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cityPairs, type PairText, sources } from '../tools/pages/data.ts';

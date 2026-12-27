@@ -4,60 +4,64 @@ A static page. It needs no server code, loads nothing from other websites and se
 
 ## Commands
 
-You need Node.js 20 or newer, and Python 3.8 or newer for the tests. The two tools for pictures need Node.js 22, Google Chrome and ffmpeg.
+You need Node.js 24. The tests also open the page in Google Chrome and leave that part out where Chrome is missing. `npm run pictures` needs Chrome and ffmpeg.
 
 ```bash
 npm ci
-npm test
-npm run build
-npm run serve
+npm run dev
 ```
 
-| Command | What it does |
-| --- | --- |
-| `npm ci` | Installs [esbuild](https://github.com/evanw/esbuild), the only dependency. It only makes the files smaller |
-| `npm test` | Runs all checks side by side, about 15 seconds. `npm test -- -v` prints every detail |
-| `npm run build` | Makes `site/` for the web and `latency-atlas-offline.html`, the whole atlas in one file |
-| `npm run serve` | Shows `site/` at `http://127.0.0.1:8080` |
-| `SITE=https://example.org npm run build` | The same, plus the public address, the extra pages, the sitemap and the other files for search engines |
-| `npm run pictures` | Records the pictures of the README and makes the still pictures of the routes |
+| Command            | What it does                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `npm ci`           | Installs the four tools that `NOTICE.md` names. None of them is part of the page         |
+| `npm run dev`      | Shows the page and loads it again after every change                                     |
+| `npm run check`    | Checks types, code style and the order of imports. `npm run fix` repairs style and order |
+| `npm test`         | Runs all tests, about 6 seconds                                                          |
+| `npm run data`     | Makes the data files of the page from `research/` and prints what changed                |
+| `npm run build`    | Makes `site/` for the web and `latency-atlas-offline.html`, the whole page in one file   |
+| `npm run serve`    | Shows `site/` at `http://127.0.0.1:8080`                                                 |
+| `npm run pictures` | Records the pictures of the README and makes the still pictures of the routes            |
 
 ## Folders
 
-| Folder | What's in it |
-| --- | --- |
-| `src/` | The page. `data.js`: cities, radio list, remarks. `links.js`: one line per link. `facts.js`: sources, made by a tool. `routes.js`: distances and route search. `sat.js`, `satms.js`: satellite simulation and its times. `earth.js`: the globe. `lists.js`: turns links into words, rows and tables. `learn.js`, `app.js`: lessons and controls. `page.css`: style of the extra pages |
-| `pages/` | The extra pages of the public site. `pairs.json`: the words about each pair of cities. `img/`: their pictures. `changed.json`: the day of the last change of each page, written by the build |
-| `research/` | The sources of every link, city and note, with addresses, dates and short quotes. `decisions.json`: choices made by hand. `texts.json`: the wording of every link. `short.json`: short names of the sources |
-| `tools/` | Scripts that pack the research and test the data |
-| `docs/` | Pictures of the README |
+| Folder       | What's in it                                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/data/`  | The facts: cities, links, sources, markets, remarks. `npm run data` writes `links.json`, `facts.json`, `fit.json` and `satellite-times.json`                  |
+| `src/model/` | The calculations: distances, the fastest route, satellites, the sun                                                                                           |
+| `src/text/`  | Turns numbers and links into words and table rows                                                                                                             |
+| `src/map/`   | Draws the globe, the links, the names and the moving messages                                                                                                 |
+| `src/ui/`    | The controls, the card, the race and all sections below the map. `state.ts` holds what the visitor has chosen, `update.ts` brings the page up to date with it |
+| `src/`       | `index.html` with the texts, `style.css`, `main.ts` that starts everything, `types.ts`, the pictures of the Earth                                             |
+| `research/`  | What the sources say about every link, city and note. See [the guide](research/README.md)                                                                     |
+| `tools/`     | The build, the data tools and the recorder of the pictures. The first line of each file says what it does                                                     |
+| `test/`      | The tests                                                                                                                                                     |
+| `pages/`     | The extra pages of the public site. `pairs.json`: the words about each pair of cities. `img/`: their pictures. `changed.json`: when each page last changed    |
+| `docs/`      | The pictures of the README                                                                                                                                    |
+
+`src/model/` and `src/text/` don't touch the page, so the tests and the build use them too.
 
 ## Change a number
 
-1. Correct the entry in `research/` (time, source, date) or add a choice to `research/decisions.json`. Change the wording in `research/texts.json`.
-2. `node tools/merge.mjs research research --write` writes the times into `src/links.js`.
-3. `node tools/facts.mjs research research src/facts.js` packs the sources. It lists every link without a source.
-4. `npm test`, then `npm run build`.
+1. Correct the time, the source and the date in `research/`. [Its guide](research/README.md) says which file.
+2. `npm run data` brings it into the page and prints every entry that changed. It also names every link without a source.
+3. `npm test`. If a sentence gives the old number, the test names the sentence.
 
-Numbered notes and their sources are in `tools/extra-facts.json`, extra sources of cities in `tools/extra-city.json`.
+After a new cable, run `npm run data -- --mask <file>`. It works out how much of the cable lies in the sea and how long a detour cables usually make. The mask of land and sea isn't in this repository: 8,192 by 4,096 pixels with one byte each, 0 for sea. After a new city, run `npm run data -- --satellites`. It takes some minutes.
 
-## Checks
+## Tests
 
-| File | What it checks |
-| --- | --- |
-| `tools/allpairs.js` | Routes for all pairs of cities in four kinds of weather. None may be faster than light, and bad weather may never make a route faster |
-| `tools/audit.js` | Missing sources, unused sources, times that don't fit their records |
-| `tools/prose.js` | Figures in the texts against the data |
-| `tools/pair.mjs --check` | Every number and every source name in `pages/pairs.json` against the data |
-| `tools/slop.mjs` | Filler, clichés and British spelling in the texts |
-| `tools/private.mjs` | Words from `private-words.txt` and paths of a computer in any file |
-| `tools/recompute.py` | Calculates the sums, routes and satellite times in the texts again, without the code of the page |
+| File                          | What it checks                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `browser.test.ts`             | The built page opens in Chrome without an error, answers to clicks and keys, and fits a phone of 320 pixels                           |
+| `routes.test.ts`              | Routes for all pairs of cities in four kinds of weather. None may be faster than light, and bad weather may never make a route faster |
+| `links.test.ts`               | Missing sources, unused sources, times that don't fit their records                                                                   |
+| `generated.test.ts`           | The data files of the page agree with `research/`                                                                                     |
+| `texts.test.ts`               | Figures in the texts against the data, filler, clichés and British spelling                                                           |
+| `pairs.test.ts`               | Every number and every source in `pages/pairs.json`                                                                                   |
+| `private.test.ts`             | Words from `private-words.txt` and paths of a computer in any file                                                                    |
+| `second-calculation*.test.ts` | Calculates the sums, routes and satellite times again from the text of the page, without the code of the page                         |
 
-Some tools run only when something changes:
-
-- `tools/fit.js` works out the usual detour of cables again, after new links. It needs a mask of land and sea that isn't in this repository, 8,192 by 4,096 pixels with one byte each.
-- `tools/satms.js` runs the satellite simulation again, after new cities. Start it once for each part, for example `node tools/satms.js 0 6` to `node tools/satms.js 5 6`, then `node tools/satms.js join 6`.
-- `tools/pair.mjs nyc-lon` prints everything the atlas knows about a pair of cities, with the sources.
+GitHub runs the checks, the tests and the build for every pull request (`.github/workflows/check.yml`).
 
 ## Times
 
@@ -77,4 +81,4 @@ The page describes three rules in words. These are their limits:
 
 GitHub publishes the page at https://marketsinmilliseconds.com after every merge (`.github/workflows/deploy.yml`): it runs the tests, builds with `SITE`, and uploads `site/` to Cloudflare as described in `wrangler.jsonc`. To publish again without a merge, open Actions on GitHub, choose "deploy" and press "Run workflow". GitHub needs two secrets for this in the environment `production`: `CLOUDFLARE_API_TOKEN`, which may edit Workers and their routes, and `CLOUDFLARE_ACCOUNT_ID`.
 
-To add a pair of cities, write its words into `pages/pairs.json`, run `node tools/stills.mjs nyc-lon` for the picture, and build again.
+To add a pair of cities, write its words into `pages/pairs.json`, run `node tools/pictures/stills.ts nyc-lon` for the picture, and build again.

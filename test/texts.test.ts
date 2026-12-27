@@ -30,9 +30,9 @@ function northernmost(a: string, b: string): number {
   return Math.max(...greatCircle(pointOf(a), pointOf(b), steps).map(([, latitude]) => latitude));
 }
 
-/** A data center on the map of New Jersey. The numbers stand in the program that draws the map: latitude, longitude, name. */
+/** A data center on the small maps. The numbers stand in the program that draws the map: latitude, longitude, name. */
 function dataCenter(name: string): Point {
-  const place = new RegExp(`(4\\d\\.\\d+)[^\\d-]+(-7\\d\\.\\d+)[^\\d]{1,40}['"]${name}['"]`);
+  const place = new RegExp(`([45]\\d\\.\\d+)[^\\d-]+(-\\d+\\.\\d+)[^\\d]{1,40}['"]${name}['"]`);
   const found = programs().map(({ code }) => place.exec(code));
   const [, latitude, longitude] = known(
     found.find((match) => match !== null),
@@ -73,6 +73,7 @@ function figures(): Figure[] {
     ['promises under 25 ms for this trip', 25, linkTime('nyc-lon-hf'), 0.001],
     // short links
     ['within 56 km of each other', 56, kmBetween(dataCenter('Mahwah'), dataCenter('Carteret')), 1],
+    ['Light needs about 145 µs', 145, (kmBetween(dataCenter('Slough'), dataCenter('Docklands')) / LIGHT) * 1000, 1],
     // satellites
     ['London to Johannesburg takes 45.6 ms instead of 34.2', 45.6, satellites('lon', 'jnb').grid, 0.05],
     ['London to Johannesburg takes 45.6 ms instead of 34.2', 34.2, satellites('lon', 'jnb').ms, 0.05],

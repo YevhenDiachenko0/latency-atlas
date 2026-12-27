@@ -1,5 +1,5 @@
 {
- "_": "Sources for city-card entries that the four city research files only name in their remarks. Merged by tools/facts.mjs.",
+ "_": "Sources for city-card entries that the four city research files only name in their remarks. npm run data puts them into the page.",
  "nyc": [
   [
    "MIAX",
