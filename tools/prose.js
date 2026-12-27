@@ -27,6 +27,7 @@ const LIST = [
   ['index.html', 'Glass fiber 27.2 ms', 27.2, NL / X.GLASS, .05],
   ['index.html', '204.2 km per millisecond', 204.2, X.GLASS, .05],
   ['index.html', 'within 56 km of each other', 56, SPOT('nj', 'm', 'c'), 1],
+  ['index.html', 'Light needs about 145 µs', 145, SPOT('ldn', 's', 'l') / X.C * 1000, 1],
   ['data.js', 'Raft also lists a direct New York to Tokyo radio link at under 53 ms', 53, L('nyc-tyo-hf')?.ms ?? 53, .001],
   ['links.js', 'Raft Technologies promises under 29 ms', 29, way('lon-nyc', 'clear'), .001],
 ];
