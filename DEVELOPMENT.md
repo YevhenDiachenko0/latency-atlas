@@ -60,6 +60,7 @@ After a new cable, run `npm run data -- --mask <file>`. It works out how much of
 | `texts.test.ts`               | Figures in the texts against the data, filler, clichés and British spelling                                                           |
 | `pages.test.ts`               | Links between the map and the deck, and addresses of pages that are gone                                                              |
 | `private.test.ts`             | Words from `private-words.txt` and paths of a computer in any file                                                                    |
+| `publish.test.ts`             | The upload to Cloudflare, against a server on your computer that answers like it                                                      |
 | `second-calculation*.test.ts` | Calculates the sums, routes and satellite times again from the text of the page, without the code of the page                         |
 
 GitHub runs the checks, the tests and the build for every pull request (`.github/workflows/check.yml`).
@@ -80,4 +81,4 @@ The page describes three rules in words. These are their limits:
 
 `NAME="Another name"` in front of the command changes the name of the site.
 
-GitHub publishes the page at https://marketsinmilliseconds.com after every merge (`.github/workflows/deploy.yml`): it runs the tests, builds with `SITE`, and uploads `site/` to Cloudflare as described in `wrangler.jsonc`. To publish again without a merge, open Actions on GitHub, choose "deploy" and press "Run workflow". GitHub needs two secrets for this in the environment `production`: `CLOUDFLARE_API_TOKEN`, which may edit Workers and their routes, and `CLOUDFLARE_ACCOUNT_ID`.
+GitHub publishes the page at https://marketsinmilliseconds.com after every merge (`.github/workflows/deploy.yml`): it runs the tests, builds with `SITE`, and uploads `site/` to Cloudflare with `tools/publish.ts`. That script needs only Node.js, so nothing is installed next to the key. The public address is set in the Cloudflare dashboard, at the Worker `latency-atlas`. To publish again without a merge, open Actions on GitHub, choose "deploy" and press "Run workflow". GitHub needs two secrets for this in the environment `production`: `CLOUDFLARE_API_TOKEN`, which may edit Workers, and `CLOUDFLARE_ACCOUNT_ID`.
