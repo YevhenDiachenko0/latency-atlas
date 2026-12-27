@@ -169,10 +169,25 @@ const LISTS = '#card,#picker,#xtra,#credit';
 /** A sheet or the lines about the site lie over the map. */
 const isCovered = (): boolean => $('stage').inert;
 
+/** Steps of the fingers that follow each other faster than this belong to one movement, in ms. */
+const PAUSE = 300;
+let pageMovedAt = Number.NEGATIVE_INFINITY;
+/**
+ * A double tap with two fingers on a trackpad enlarges the whole page. Then the fingers and the wheel move the page,
+ * or nobody could make it small again. The movement that ends this doesn't zoom the map too.
+ */
+function movesPage({ timeStamp }: Event): boolean {
+  const isEnlarged = (visualViewport?.scale ?? 1) > 1.01;
+  if (!isEnlarged && timeStamp - pageMovedAt > PAUSE) return false;
+  pageMovedAt = timeStamp;
+  return true;
+}
+
 /** Some browsers count the way of the wheel in lines. A line has about 16 pixels. */
 const LINE = 16;
 /** The wheel zooms, and two fingers that move sideways on a trackpad turn the Earth. When they spread, trackpads send Ctrl and smaller steps. */
 function wheel(event: WheelEvent): void {
+  if (movesPage(event)) return;
   const inList = closest(event, LISTS) !== null;
   // Two fingers that spread over a list would make the whole page larger.
   if (!inList || event.ctrlKey) event.preventDefault();
@@ -191,7 +206,7 @@ function wheel(event: WheelEvent): void {
 /** Two fingers that spread over the lines about the site, which lie outside the map. */
 function keepSize(event: Event): void {
   const isScroll = event instanceof WheelEvent && !event.ctrlKey;
-  if (isCovered() && !isScroll) event.preventDefault();
+  if (isCovered() && !isScroll && !movesPage(event)) event.preventDefault();
 }
 
 /** Safari on a Mac has its own events for two fingers that spread on the trackpad. */
@@ -205,6 +220,7 @@ function followGestures(): void {
     hero.addEventListener(
       type,
       (event) => {
+        if (movesPage(event)) return;
         event.preventDefault();
         if (closest(event, LISTS) || isCovered()) return;
         // On a touch screen the pointers do the same already. Only Safari sends these events, and always in this shape.

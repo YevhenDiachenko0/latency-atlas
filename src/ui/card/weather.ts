@@ -75,9 +75,9 @@ function whyChanged({ clear, best }: TradeResult): string {
   else if (noTowers) reason = 'heavy rain blocks the towers';
 
   const almost = best.ms - clear.ms < SAME;
-  const loss = almost ? 'almost as fast' : `${slower(clear, best)} slower`;
+  const loss = almost ? 'almost as fast as' : `${slower(clear, best)} slower than`;
   const perhaps = noTowers && !surelyTowers ? ' The fastest line probably uses towers.' : '';
-  return `${carrierInWords(best)}, ${loss} if ${reason}.${perhaps}`;
+  return `${carrierInWords(best)} if ${reason}, ${loss} in clear weather.${perhaps}`;
 }
 
 /** More for the details: why nothing changes, or why the message still goes by radio in the rain. */

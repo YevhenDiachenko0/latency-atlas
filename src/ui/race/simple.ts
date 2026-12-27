@@ -3,12 +3,12 @@
 import { drawMast, drawSatellite, drawTower } from '../../map/icons.ts';
 import { IN_THEORY, NO_DASH } from '../../map/lines.ts';
 import { MEDIA, positionAt } from '../../model/routes.ts';
-import { formatTime, isApproximate, labelBefore, printedMs, valueAndUnit } from '../../text/format.ts';
+import { labelBefore, printedMs, valueAndUnit } from '../../text/format.ts';
 import type { Leg } from '../../types.ts';
 import type { Pen } from '../canvas.ts';
 import { strokeLine } from '../canvas.ts';
 import { FONT } from '../dom.ts';
-import { live, S } from '../state.ts';
+import { live } from '../state.ts';
 import {
   blockedBy,
   type CableLane,
@@ -94,26 +94,11 @@ function drawLine(pen: Pen, race: Race, lane: WayLane, right: number): void {
   else for (const leg of lane.r.legs) drawLeg(pen, race, lane, leg);
 }
 
-/** How much longer the fastest route takes in this weather, as text. Empty if it's under 0.05 ms or if there is no room. */
-function weatherCost(race: Race, lane: WayLane): string {
-  const { R } = live;
-  if (R.mode !== 'trade' || race.small || lane.r !== R.best || S.weather === 'clear') return '';
-  const { best, clear } = R;
-  const cost = best.ms - clear.ms;
-  if (cost <= 0.05) return '';
-  if (cost < 0.995) return `  +${formatTime(cost)}`;
-  // As many decimals as the time itself. If the time in clear weather is an upper limit, the difference is rounded down.
-  const decimals = best.ms < 9.995 ? 2 : 1;
-  const roundDown = clear.lim && !isApproximate(clear) && !isApproximate(best);
-  const shown = roundDown ? Math.floor(cost * 10 ** decimals + 1e-6) / 10 ** decimals : cost;
-  return `  +${shown.toFixed(decimals)}`;
-}
-
 type TextPart = [text: string, font: string, color: string];
 const SOFT_FONT = `450 13px ${FONT}`;
 const SOFT_COLOR = '#b7d0e2';
-/** The text on the right: the time and what the weather costs, or why no message arrives. */
-function timeParts(race: Race, lane: WayLane): TextPart[] {
+/** The text on the right: the time, or why no message arrives. */
+function timeParts(lane: WayLane): TextPart[] {
   if (lane.dead && (lane.k === 'air' || lane.k === 'wish')) return [[blockedBy(lane), SOFT_FONT, SOFT_COLOR]];
   const label = lane.k === 'sat' ? 'simulated ' : lane.k === 'wish' ? 'in theory ' : labelBefore(lane.r);
   const [number, unit] = valueAndUnit(printedMs(lane.r));
@@ -123,7 +108,6 @@ function timeParts(race: Race, lane: WayLane): TextPart[] {
     // One number stands out: the fastest route that works.
     lane.r === fastest ? [`${number} `, `650 14px ${FONT}`, '#fff'] : [`${number} `, SOFT_FONT, SOFT_COLOR],
     [unit, SOFT_FONT, SOFT_COLOR],
-    [weatherCost(race, lane), `600 13px ${FONT}`, '#ffd08a'],
   ];
 }
 
@@ -136,7 +120,7 @@ export function drawSimpleLane(pen: Pen, race: Race, lane: WayLane): void {
   pen.fillText(laneName(lane), 0, baseline);
   drawLine(pen, race, lane, right);
 
-  const parts = timeParts(race, lane);
+  const parts = timeParts(lane);
   let x = right + 12;
   if (race.stack) {
     // Name and time share one line above the lane, so the time ends at the right edge.

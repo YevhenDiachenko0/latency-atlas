@@ -41,7 +41,7 @@ const MOMENTS: Moment[] = [
   { ns: 13.9, time: '13.9 ns', text: 'a special chip reacts to a new price', height: 60 },
   { ns: 3336, time: '3.3 µs', text: 'light covers one kilometer', height: 240 },
   { ns: 46000, time: 'up to 46 µs', text: 'the lead in half of London races', height: 150 },
-  { ns: 87000, time: '87 µs', text: 'nearby exchanges, by radio', height: 105, medium: 'mw' },
+  { ns: 87000, time: '87 µs', text: 'between New Jersey exchanges', height: 105, medium: 'mw' },
   { ns: 350000, time: '350 µs', text: 'a speed bump', height: 60 },
   { ns: 2286000, time: '2.29 ms', text: 'London to Frankfurt by tower', height: 240, medium: 'mw' },
   { ns: 4e6, time: 'under 4 ms', text: 'Chicago to New York by tower', height: 195, medium: 'mw' },
