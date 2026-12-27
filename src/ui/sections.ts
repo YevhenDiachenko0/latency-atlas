@@ -1,136 +1,180 @@
+// Starts all sections below the map, one after the other.
 import { DETOUR, FIT } from '../model/routes.ts';
 import { esc } from '../text/format.ts';
 import { allSrc } from '../text/sources.ts';
-import { rates } from './bandwidth.ts';
-import { race, scale } from './charts.ts';
-import { cost } from './costs.ts';
-import { $ } from './dom.ts';
+import { bandwidth } from './bandwidth.ts';
+import { buttonsOf, onButton } from './buttons.ts';
+import { mediaRace, timeScale } from './charts.ts';
+import { costs } from './costs.ts';
+import { $, press } from './dom.ts';
 import { toStage } from './input.ts';
-import { story } from './lesson.ts';
+import { lesson } from './lesson.ts';
 import { metro, tokyo } from './metro.ts';
 import { gloss } from './notes.ts';
+import { orb } from './orb.ts';
 import { gridKeys } from './picker.ts';
 import { airList } from './radio.ts';
 import { ledger, ledgers } from './sources.ts';
-import { orb, space } from './space.ts';
+import { satelliteDuel } from './space.ts';
 import { live } from './state.ts';
 
-function learn() {
-  story();
-  cost();
-  rates();
-}
-function contents() {
-  // the bar with the parts of the page: it shows the current part, and on phones it steps aside while the reader scrolls down
-  const T = $('toc'),
-    A = [...T.children],
-    S0 = A.map((a) => document.querySelector(a.hash));
-  let y0 = scrollY;
-  const here = () => {
-    let k = 0;
-    S0.forEach((s, i) => {
-      if (s.getBoundingClientRect().top <= innerHeight * 0.35) k = i;
-    });
-    A.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
-    const a = A[k];
-    if (T.scrollWidth > T.clientWidth) T.scrollLeft = a.offsetLeft - (T.clientWidth - a.offsetWidth) / 2;
+const percent = (factor: number): number => Math.round((factor - 1) * 100);
+/** The numbers in the text about calculated times come from the calculation itself. */
+function fillInFit(): void {
+  const values: Record<string, number> = {
+    sea: percent(DETOUR.sea),
+    land: percent(DETOUR.land),
+    n: FIT.n,
+    lo: FIT.lo,
+    hi: FIT.hi,
   };
-  const io = new IntersectionObserver(here, { rootMargin: '-35% 0px -64% 0px' });
-  S0.forEach((s) => io.observe(s));
-  here();
-  addEventListener(
-    'scroll',
-    () => {
-      const y = scrollY;
-      T.classList.toggle('on', y > innerHeight * 0.5);
-      if (Math.abs(y - y0) > 8) {
-        T.classList.toggle('away', y > y0 && y > innerHeight * 0.5);
-        y0 = y;
-      }
-    },
-    { passive: true },
-  );
-  T.addEventListener('focusin', () => T.classList.remove('away'));
-  $('tomap').onclick = (e) => {
-    e.preventDefault();
-    toStage(true);
-  };
+  for (const place of document.querySelectorAll<HTMLElement>('.fit'))
+    place.textContent = String(values[place.dataset.v ?? '']);
 }
-export function below() {
-  for (const s of document.querySelectorAll('.fit'))
-    s.textContent = {
-      sea: Math.round((DETOUR.sea - 1) * 100),
-      land: Math.round((DETOUR.land - 1) * 100),
-      n: FIT.n,
-      lo: FIT.lo,
-      hi: FIT.hi,
-    }[s.dataset.v];
+
+/** The list of radio links shows a few rows of the open tab, and all of them after a press on the button below. */
+function radioLists(): void {
   $('airall').onclick = () => {
     $('airlist').classList.add('all');
     $('airall').hidden = true;
+    const firstNewRow = innerWidth <= 560 ? 7 : 9;
     $('airlist')
-      .querySelector(`li:nth-child(${innerWidth <= 560 ? 7 : 9}) :is(button,a)`)
+      .querySelector<HTMLElement>(`li:nth-child(${firstNewRow}) :is(button,a)`)
       ?.focus({ preventScroll: true });
   };
   airList();
-  $('airtabs').onclick = (e) => {
-    const k = e.target.closest('button')?.dataset.k;
-    if (k) {
-      live.airTab = k;
-      airList();
-      document.querySelector(`#airtabs [data-k=${k}]`).focus({ preventScroll: true });
-    }
-  };
+  onButton($('airtabs'), ({ dataset }) => {
+    live.airTab = dataset.k ?? live.airTab;
+    // The list draws its tabs anew, so the open one gets the focus back.
+    airList();
+    buttonsOf($('airtabs'))
+      .find((button) => button.dataset.k === live.airTab)
+      ?.focus({ preventScroll: true });
+  });
+}
+
+/** How many dB very heavy rain takes from a signal in 1 km, for each frequency in GHz. */
+const RAIN_LOSS: [frequency: number, loss: number][] = [
+  [6, 0.35],
+  [11, 2.05],
+  [18, 4.9],
+  [23, 7],
+  [80, 18.9],
+];
+function rainChart(): void {
+  const rows = RAIN_LOSS.map(([frequency, loss]) => {
+    const left = 100 * 10 ** (-loss / 10);
+    return `<div><b>${frequency} GHz</b><u><i style="width:${left.toFixed(1)}%"></i></u><em>${left < 10 ? left.toFixed(1) : Math.round(left)}%<small></small></em></div>`;
+  });
   $('fade').innerHTML =
-    '<p>Signal left after 1 km of very heavy rain (50 mm an hour)<sup data-f="rain-80ghz"></sup></p>' +
-    [
-      [6, 0.35],
-      [11, 2.05],
-      [18, 4.9],
-      [23, 7],
-      [80, 18.9],
-    ]
-      .map(([f, d]) => {
-        const p = 100 * 10 ** (-d / 10);
-        return `<div><b>${f} GHz</b><u><i style="width:${p.toFixed(1)}%"></i></u><em>${p < 10 ? p.toFixed(1) : Math.round(p)}%<small></small></em></div>`;
-      })
-      .join('');
-  document.querySelectorAll('.sunny dd').forEach((d, k) => {
-    const n = [350, 175, 8][k];
-    d.insertAdjacentHTML(
+    `<p>Signal left after 1 km of very heavy rain (50 mm an hour)<sup data-f="rain-80ghz"></sup></p>${rows.join('')}`;
+}
+
+/** How often each kind of solar flare happens in a cycle of 11 years, in the order of the text. */
+const FLARES = [350, 175, 8];
+const DOTS_PER_ROW = 50;
+/** One dot for each solar flare. */
+function flareDots(): void {
+  document.querySelectorAll('.sunny dd').forEach((text, k) => {
+    const count = FLARES[k];
+    const dots = Array.from(
+      { length: count },
+      (_, i) => `M${(i % DOTS_PER_ROW) + 0.5} ${Math.floor(i / DOTS_PER_ROW) + 0.5}h0`,
+    );
+    text.insertAdjacentHTML(
       'beforeend',
-      `<svg class="fl" viewBox="0 0 50 ${Math.ceil(n / 50)}" aria-hidden="true"><path d="${[...Array(n)].map((_, i) => `M${(i % 50) + 0.5} ${((i / 50) | 0) + 0.5}h0`).join('')}"/></svg>`,
+      `<svg class="fl" viewBox="0 0 ${DOTS_PER_ROW} ${Math.ceil(count / DOTS_PER_ROW)}" aria-hidden="true"><path d="${dots.join('')}"/></svg>`,
     );
   });
-  document.querySelector('.sunny dl').insertAdjacentHTML('afterend', '<p class="dots">One dot is one flare.</p>');
+  document.querySelector('.sunny dl')?.insertAdjacentHTML('afterend', '<p class="dots">One dot is one flare.</p>');
+}
+
+/** The list of all sources is long, so it's made when somebody opens it. */
+function sourceList(): void {
   $('allsrc').ontoggle = () => {
     if ($('srcs').children.length) return;
     $('srcs').innerHTML = [...allSrc()]
-      .sort((p, q) => p[1].localeCompare(q[1], 'en', { numeric: true }))
-      .map(([u, t]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`)
+      .sort(([, p], [, q]) => p.localeCompare(q, 'en', { numeric: true }))
+      .map(([url, title]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a></li>`)
       .join('');
   };
-  $('lag').oninput = space;
-  $('aim').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    live.aim = +b.dataset.n;
-    for (const q of $('aim').children) q.setAttribute('aria-pressed', q === b);
-    space();
+}
+
+function satellites(): void {
+  $('lag').oninput = satelliteDuel;
+  onButton($('aim'), (chosen) => {
+    live.aim = chosen.dataset.n === '1' ? 1 : 0;
+    for (const button of buttonsOf($('aim'))) press(button, button === chosen);
+    satelliteDuel();
+  });
+  satelliteDuel();
+}
+
+/** The texts in which the first use of a trading word becomes a button that opens its meaning. */
+const WITH_WORDS =
+  '.story .trio p,.cost .lede,.cost .trio p,.media .lede,#tracks p,#bandwidth .trio p,.metro .lede,.rainy p,.sunny p,.facts p';
+
+/** The bar with the parts of the page shows the current part. On phones it steps aside while the reader scrolls down. */
+function contents(): void {
+  const bar = $('toc');
+  const links = [...bar.querySelectorAll('a')];
+  const parts = links.map((link) => $(link.hash.slice(1)));
+
+  const showCurrent = () => {
+    const line = innerHeight * 0.35;
+    const current = Math.max(
+      0,
+      parts.findLastIndex((part) => part.getBoundingClientRect().top <= line),
+    );
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    const link = links[current];
+    if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
   };
-  space();
+  // Only the line at 35% of the window counts, so it runs when a part crosses that line.
+  const observer = new IntersectionObserver(showCurrent, { rootMargin: '-35% 0px -64% 0px' });
+  for (const part of parts) observer.observe(part);
+  showCurrent();
+
+  let lastY = scrollY;
+  const onScroll = () => {
+    const y = scrollY;
+    const belowMap = y > innerHeight * 0.5;
+    bar.classList.toggle('on', belowMap);
+    if (Math.abs(y - lastY) > 8) {
+      bar.classList.toggle('away', y > lastY && belowMap);
+      lastY = y;
+    }
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  bar.addEventListener('focusin', () => bar.classList.remove('away'));
+  $('tomap').onclick = (event) => {
+    event.preventDefault();
+    toStage(true);
+  };
+}
+
+/** Fills all sections below the map. */
+export function below(): void {
+  fillInFit();
+  radioLists();
+  rainChart();
+  flareDots();
+  sourceList();
+  satellites();
   metro();
   tokyo();
-  race();
-  scale();
+  mediaRace();
+  timeScale();
   orb();
   gridKeys();
   ledgers();
   ledger();
-  learn();
-  for (const q of document.querySelectorAll(
-    '.story .trio p,.cost .lede,.cost .trio p,.media .lede,#tracks p,#bandwidth .trio p,.metro .lede,.rainy p,.sunny p,.facts p',
-  ))
-    gloss(q);
+  lesson();
+  costs();
+  bandwidth();
+  for (const text of document.querySelectorAll(WITH_WORDS)) gloss(text);
   contents();
 }
