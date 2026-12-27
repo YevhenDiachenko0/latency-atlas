@@ -29,8 +29,8 @@ function giveUp(event: KeyboardEvent): void {
   if (S.menu) closeMenu();
   else if (aboutIsOpen()) closeAbout();
   else if (drawerIsOpen()) closeDrawer();
-  else if (S.pick) unpick();
   else if (cardIsOpen()) closeCard();
+  else if (S.pick) unpick();
 }
 
 export function connectInputs(): void {

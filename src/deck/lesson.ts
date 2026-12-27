@@ -38,7 +38,6 @@ function drawBooks(): void {
   $('bk-chi').innerHTML = bookInChicago(STEPS[step]);
   $('bk-nj').innerHTML = bookInNewJersey(STEPS[step]);
   $('duelers').className = race ? `r${race}` : '';
-  $('duelers').setAttribute('aria-hidden', String(!race));
 }
 
 /** Lets the story run on to a later moment, then shows the order books of that moment. */
@@ -72,6 +71,8 @@ function goTo(wanted: number, atOnce = false): void {
   if (step === 0 && document.activeElement === $('st-back')) $('st-next').focus();
   $('st-back', HTMLButtonElement).disabled = step === 0;
   $('st-next').textContent = step === STEPS.length - 1 ? 'Start again' : 'Next step';
+  // On phones the two traders get their place at once, so that the text below doesn't move while someone reads it.
+  $('duelers').setAttribute('aria-hidden', String(!STEPS[step].race));
 
   if (atOnce || calm || end <= time) {
     run++;

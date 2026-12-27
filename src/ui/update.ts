@@ -20,7 +20,7 @@ import type { Mode, Route } from '../types.ts';
 import { writeAddress } from './address.ts';
 import { idealLink } from './card/ideal.ts';
 import { drawCard } from './card.ts';
-import { $, calm, press } from './dom.ts';
+import { $, calm, press, wide } from './dom.ts';
 import { hideTip } from './input/tip.ts';
 import { restartClock, showSlowness } from './playback.ts';
 import { drawRace } from './race.ts';
@@ -131,9 +131,12 @@ function show(): void {
   live.dirty = true;
 }
 
-/** Shows a change that keeps the route, such as other weather. The camera and the clock stay as they are. */
+/** Shows a change that keeps the route, such as other weather. The clock stays as it is. */
 export function refresh(): void {
+  const before = $('foot').offsetHeight;
   show();
+  // A new lane makes the panel higher. On a narrow window it could cover a city, so the camera looks again.
+  if (!wide.matches && !S.turnedByHand && $('foot').offsetHeight !== before) flyToTarget(live.flight ? 1500 : 500);
   writeAddress(false);
 }
 

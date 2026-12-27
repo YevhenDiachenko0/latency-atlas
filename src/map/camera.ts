@@ -38,7 +38,8 @@ function freeRoom(): Room {
   const card = wide.matches ? $('card').offsetWidth : 0;
   const left = 44;
   const right = cam.w - card - (corner ? foot.offsetWidth : 0) - 44;
-  const top = $('head').offsetHeight + 34;
+  // There the sentence above the map is wide, so the time over a city needs more room below it.
+  const top = $('head').offsetHeight + (corner ? 48 : 34);
   const bottom = cam.h - (corner ? 0 : foot.offsetHeight) - 34;
   return { left, top, width: right - left, height: bottom - top, cx: (left + right) / 2, cy: (top + bottom) / 2 };
 }

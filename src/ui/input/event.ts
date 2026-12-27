@@ -25,13 +25,16 @@ export function swipeFrom([x, y]: XY, { clientX, clientY }: MouseEvent): 'across
 
 /** A tap beside something that covers the map closes it and does nothing else, whatever button lies under the finger. */
 export function onTapBeside(box: string, isOpen: () => boolean, close: () => void): void {
+  // Who marks text in the box and lets go beside it doesn't want to close it.
+  let beganInside = false;
+  document.addEventListener('pointerdown', (event) => (beganInside = closest(event, box) !== null), { capture: true });
   document.addEventListener(
     'click',
     (event) => {
       if (!isOpen() || closest(event, box)) return;
       event.preventDefault();
       event.stopPropagation();
-      close();
+      if (!beganInside) close();
     },
     { capture: true },
   );

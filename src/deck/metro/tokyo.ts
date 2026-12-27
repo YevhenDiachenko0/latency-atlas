@@ -97,7 +97,7 @@ export function drawTokyo(): void {
     drawLine(BRANCH, 0, 1.6),
     ...STATIONS.map((station, i) => drawStation(station, i + 1, phone)),
     dataCenter(project(...landing), 'Cable landing', 'Minamiboso', RIGHT, lineHeight),
-    dataCenter(project(...toyosu), 'Toyosu', 'exchange data center', LEFT, lineHeight),
+    dataCenter(project(...toyosu), 'Toyosu', 'exchange', LEFT, lineHeight),
     dataCenter(project(...inzai), 'Inzai', 'data centers', RIGHT, lineHeight),
     ruler(PIXELS_PER_DEGREE, HEIGHT),
   ].join('');
