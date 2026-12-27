@@ -7,7 +7,7 @@ import { setMode, setPair, setView, setWeather, toggleRadio, toggleSatellites } 
 import { $, save, wide } from '../dom.ts';
 import { nextSpeed, togglePlay } from '../playback.ts';
 import { drawRace } from '../race.ts';
-import { S } from '../state.ts';
+import { live, S } from '../state.ts';
 import { closest, focusOn, onClick } from './event.ts';
 
 /** Turns the route around. While the visitor picks a new one, its first city becomes the second. */
@@ -36,6 +36,8 @@ function toggleSideView(): void {
   }
   drawRace();
   measureMapPanels();
+  // The names on the map keep away from the race.
+  live.dirty = true;
   if (wide.matches) flyToTarget(500);
 }
 
