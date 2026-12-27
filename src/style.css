@@ -274,5 +274,5 @@ h2{font-size:clamp(25px,2.6vw,36px);font-weight:350;letter-spacing:-.022em;line-
 #wxt{width:max-content;max-width:100%;background:rgba(143,211,255,.1)}#wxt button{min-height:36px;padding:0 13px;font-size:14px;display:flex;align-items:center;gap:7px}#wxt .i{width:17px;height:17px}#wxt button:disabled{opacity:.55}@media(pointer:coarse){#wxt button{min-height:44px}}.hubs .tabs .key{margin:0!important}@media(max-width:430px){#wxt button{padding:0 9px;font-size:13px}#wxt .i{display:none}}
 .end .dt{margin-top:12px;font-size:13px;color:var(--mute)}
 .labels.kinds5{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 28px;margin:26px auto 6px!important}.labels.kinds5 div{display:block;border:0;padding:0}.labels.kinds5 dt{color:inherit;font-size:15px}.labels.kinds5 dt span{font-weight:400;opacity:.75}.labels.kinds5 dd{font-size:14px;line-height:1.45;margin-top:3px}
-.rule+p{margin-top:10px}.rule{list-style:decimal;padding-left:20px;display:grid;gap:6px;margin-top:8px}
+.rule+p{margin-top:10px}.how .rule+h3{margin-top:26px}.rule{list-style:decimal;padding-left:20px;display:grid;gap:6px;margin-top:8px}
 .air .who{margin-top:26px!important}.air .who p{max-width:72ch}.air .who h3{font-size:18px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
