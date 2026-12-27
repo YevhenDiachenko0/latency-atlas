@@ -1,8 +1,8 @@
 // The cities at both ends of a route: local time, market hours, data centers and trading firms.
 import { facts } from '../../data/facts.ts';
 import { city } from '../../model/routes.ts';
-import { esc, ico } from '../../text/format.ts';
-import { cites } from '../../text/sources.ts';
+import { escapeHtml, iconSvg } from '../../text/format.ts';
+import { linksByNumber } from '../../text/sources.ts';
 import type { City, Hours } from '../../types.ts';
 
 type Session = [days: string, open: string, close: string];
@@ -79,21 +79,27 @@ export function clock(c: City): MarketClock {
 export function cityBlock(id: string): string {
   const c = city[id];
   const { now, open, says, has } = clock(c);
-  const hours = has ? `. ${esc(c.mk ?? '')}: ${open ? '<b>open now</b>' : 'closed now'}. Hours: ${esc(says)}.` : '';
+  const hours = has
+    ? `. ${escapeHtml(c.mk ?? '')}: ${open ? '<b>open now</b>' : 'closed now'}. Hours: ${escapeHtml(says)}.`
+    : '';
   const exchanges = c.dc.map(
     ([exchange, place]) =>
-      `<div class="dc">${ico('rack', 'currentColor')}<div><b>${esc(exchange)}</b><span>${esc(place)}</span></div></div>`,
+      `<div class="dc">${iconSvg('rack', 'currentColor')}<div><b>${escapeHtml(exchange)}</b><span>${escapeHtml(place)}</span></div></div>`,
   );
-  const firms = c.firms.length ? `<dt>Some firms with an office here</dt><dd>${c.firms.map(esc).join(', ')}</dd>` : '';
-  const sources = (facts()?.city[id] ?? []).map(([what, ids]) => `<p><b>${esc(what)}</b> ${cites(ids)}</p>`);
+  const firms = c.firms.length
+    ? `<dt>Some firms with an office here</dt><dd>${c.firms.map(escapeHtml).join(', ')}</dd>`
+    : '';
+  const sources = (facts()?.city[id] ?? []).map(
+    ([what, ids]) => `<p><b>${escapeHtml(what)}</b> ${linksByNumber(ids)}</p>`,
+  );
   return [
-    `<section class="end"><h4>${esc(c.n)}</h4>`,
-    `<p class="clk">${esc(now)} local time${hours}${c.more ? ` ${esc(c.more)}` : ''}</p>`,
+    `<section class="end"><h4>${escapeHtml(c.n)}</h4>`,
+    `<p class="clk">${escapeHtml(now)} local time${hours}${c.more ? ` ${escapeHtml(c.more)}` : ''}</p>`,
     exchanges.length ? '<p class="dt">Exchanges and their data centers</p>' : '',
     ...exchanges,
     `<dl>${firms}</dl>`,
     sources.length
-      ? `<details class="csrc"><summary>Sources for ${esc(c.n)}</summary>${sources.join('')}</details>`
+      ? `<details class="csrc"><summary>Sources for ${escapeHtml(c.n)}</summary>${sources.join('')}</details>`
       : '',
     '</section>',
   ].join('');

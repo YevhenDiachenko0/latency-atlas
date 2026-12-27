@@ -1,14 +1,14 @@
 // The list of all links with their sources, one row each: search, kinds and order. What stands inside a row is written when it's opened.
 
 import { otherNames as AKA } from '../data/other-names.ts';
-import { city, EDGES, LIVE } from '../model/routes.ts';
-import { esc } from '../text/format.ts';
-import { cityName, proof, prov } from '../text/links.ts';
-import { FX } from '../text/sources.ts';
-import { KIND, type LinkKind, linkRank, linkRow, linkSay } from '../text/tables.ts';
+import { allLinks, city, usedLinks } from '../model/routes.ts';
+import { escapeHtml } from '../text/format.ts';
+import { cityName, linkEvidence, proofLabel } from '../text/links.ts';
+import { factsOf } from '../text/sources.ts';
+import { LINK_ORDERS, type LinkKind, linkKind, linkListIntro, linkRow } from '../text/tables.ts';
 import type { Link } from '../types.ts';
 import { $, press } from './dom.ts';
-import { plain } from './picker.ts';
+import { searchText } from './picker.ts';
 
 type Kind = 'all' | LinkKind;
 const KINDS: Record<Kind, string> = {
@@ -18,7 +18,7 @@ const KINDS: Record<Kind, string> = {
   hy: 'Radio and cable',
   fib: 'Cable',
 };
-type Order = keyof typeof linkRank;
+type Order = keyof typeof LINK_ORDERS;
 const ORDERS: Record<Order, string> = {
   top: 'main cities first',
   ms: 'fastest first',
@@ -40,28 +40,28 @@ const choice: { kind: Kind; search: string; order: Order; all: boolean } = {
 const otherWords: Record<string, string | undefined> = AKA;
 /** Everything that the search looks at. */
 function wordsOf(link: Link): string {
-  const known = FX(link);
-  return plain(
+  const known = factsOf(link);
+  return searchText(
     [cityName(link.a), cityName(link.b), otherWords[link.a], otherWords[link.b], link.op, known?.n, known?.r].join(' '),
   );
 }
 function matches(link: Link, search: string[]): boolean {
-  if (choice.kind !== 'all' && KIND(link) !== choice.kind) return false;
+  if (choice.kind !== 'all' && linkKind(link) !== choice.kind) return false;
   if (!search.length) return true;
   const words = wordsOf(link);
   return search.every((word) => words.includes(word));
 }
 
 /** Draws the list anew. */
-export function ledger(): void {
-  const search: string[] = plain(choice.search).split(' ').filter(Boolean);
+export function drawLinkList(): void {
+  const search: string[] = searchText(choice.search).split(' ').filter(Boolean);
   const order = choice.order === 'top' && search.length ? 'ms' : choice.order;
-  const rows = LIVE.filter((link) => matches(link, search)).sort(linkRank[order]);
+  const rows = usedLinks.filter((link) => matches(link, search)).sort(LINK_ORDERS[order]);
   const shown = choice.all ? rows : rows.slice(0, FEW);
 
   $('ledkind').innerHTML = Object.entries(KINDS)
     .map(([kind, name]) => {
-      const count = kind === 'all' ? LIVE.length : LIVE.filter((link) => KIND(link) === kind).length;
+      const count = kind === 'all' ? usedLinks.length : usedLinks.filter((link) => linkKind(link) === kind).length;
       return `<button type="button" data-k="${kind}" aria-pressed="${kind === choice.kind}">${name} ${count}</button>`;
     })
     .join('');
@@ -76,19 +76,19 @@ export function ledger(): void {
     shown.map(linkRow).join('') || '<p class="none">Nothing found. Try a city, a cable name or a company.</p>';
   $('ledall').hidden = shown.length === rows.length;
   $('ledall').textContent = `Show all ${rows.length}`;
-  $('ledsay').textContent = linkSay();
+  $('ledsay').textContent = linkListIntro();
   for (const place of document.querySelectorAll<HTMLElement>('.kinds5 [data-n]')) {
-    place.textContent = String(LIVE.filter((link) => proof(link) === place.dataset.n).length);
+    place.textContent = String(usedLinks.filter((link) => proofLabel(link) === place.dataset.n).length);
   }
 }
 
 /** Writes what stands inside a row, when it's opened for the first time. */
 function fillRow(details: HTMLDetailsElement): void {
-  const link = EDGES[Number(details.dataset.i)];
+  const link = allLinks[Number(details.dataset.i)];
   const onMap = city[link.a] && city[link.b];
   const more = document.createElement('div');
   more.className = 'more';
-  more.innerHTML = `${link.op ? `<p>${esc(link.op)}</p>` : ''}${prov(link)}<button type="button" class="see" data-p="${link.a}-${link.b}" ${onMap ? '' : 'hidden'}>Show on map</button>`;
+  more.innerHTML = `${link.op ? `<p>${escapeHtml(link.op)}</p>` : ''}${linkEvidence(link)}<button type="button" class="see" data-p="${link.a}-${link.b}" ${onMap ? '' : 'hidden'}>Show on map</button>`;
   details.append(more);
 }
 
@@ -98,7 +98,7 @@ const isKind = (name = ''): name is Kind => Object.hasOwn(KINDS, name);
 const isOrder = (name = ''): name is Order => Object.hasOwn(ORDERS, name);
 
 /** Connects the controls of the list. */
-export function ledgers(): void {
+export function connectLinkList(): void {
   // The event "toggle" doesn't rise to the list. It can only be caught on its way down.
   $('ledger').addEventListener(
     'toggle',
@@ -113,7 +113,7 @@ export function ledgers(): void {
     if (!isKind(kind)) return;
     choice.kind = kind;
     choice.all = false;
-    ledger();
+    drawLinkList();
     // The buttons are new, so the focus has to go to the same one again.
     document.querySelector<HTMLElement>(`#ledkind [data-k=${kind}]`)?.focus({ preventScroll: true });
   };
@@ -121,17 +121,17 @@ export function ledgers(): void {
     const order = buttonAt(event)?.dataset.by;
     if (!isOrder(order)) return;
     choice.order = choice.order === order ? 'top' : order;
-    ledger();
+    drawLinkList();
   };
   const search = $('ledq', HTMLInputElement);
   search.oninput = () => {
     choice.search = search.value;
     choice.all = false;
-    ledger();
+    drawLinkList();
   };
   $('ledall').onclick = () => {
     choice.all = true;
-    ledger();
+    drawLinkList();
     // The button is gone. The focus goes to the first new row.
     $('ledger')
       .querySelector<HTMLElement>(`details:nth-child(${FEW + 1}) summary`)

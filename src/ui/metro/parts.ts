@@ -1,11 +1,11 @@
 // Pieces that the small maps of short links share: lines from Natural Earth, data centers, moving dots and a ruler.
-import { MED } from '../../model/routes.ts';
+import { MEDIA } from '../../model/routes.ts';
 import type { Steps } from '../../types.ts';
 import { calm } from '../dom.ts';
 
-export const RADIO = MED.mw.c;
-export const CABLE = MED.fib.c;
-export const SHORTWAVE = MED.hf.c;
+export const RADIO = MEDIA.mw.c;
+export const CABLE = MEDIA.fib.c;
+export const SHORTWAVE = MEDIA.hf.c;
 
 /** From longitude and latitude to a place on the map in pixels. */
 export type Projection = (lon: number, lat: number) => [x: number, y: number];

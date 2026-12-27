@@ -1,12 +1,12 @@
 // The map under the mouse, the fingers and the keys: turn it, zoom it, choose a city on it.
-import { frame, go, home, unproject } from '../../map/camera.ts';
-import { hits, LAB } from '../../map/names.ts';
+import { flyTo, flyToTarget, unproject, wholeEarth } from '../../map/camera.ts';
+import { cityDots, mapLabels } from '../../map/names.ts';
 import { cam } from '../../map/projection.ts';
-import { RAD, wrap } from '../../model/geometry.ts';
-import { fcv } from '../canvas.ts';
+import { RAD, wrapLongitude } from '../../model/geometry.ts';
+import { effectsCanvas } from '../canvas.ts';
 import { pickCity, unpick } from '../choose.ts';
 import { $ } from '../dom.ts';
-import { type Box, live, S } from '../state.ts';
+import { live, S } from '../state.ts';
 import { onClick } from './event.ts';
 import { hideTip, showTip } from './tip.ts';
 
@@ -17,10 +17,9 @@ const stage = $('stage');
 
 /** The city at a place on the map, or null. Its dot may be `reach` pixels away. */
 function cityAt(x: number, y: number, reach = 24): string | null {
-  const dots: [id: string, x: number, y: number][] = hits;
   let nearest: string | null = null;
   let distance = reach;
-  for (const [id, dotX, dotY] of dots) {
+  for (const [id, dotX, dotY] of cityDots) {
     const d = Math.hypot(dotX - x, dotY - y);
     if (d >= distance) continue;
     distance = d;
@@ -28,8 +27,7 @@ function cityAt(x: number, y: number, reach = 24): string | null {
   }
   // Right on a dot its city counts, everywhere else also the name of a city under the pointer.
   if (distance <= 9) return nearest;
-  const labels: { id?: string; b: Box }[] = LAB;
-  const label = labels.find(({ id, b: [left, top, width, height] }) => {
+  const label = mapLabels.find(({ id, b: [left, top, width, height] }) => {
     return id && x > left - 4 && x < left + width + 4 && y > top - 6 && y < top + height + 6;
   });
   return label?.id ?? nearest;
@@ -42,12 +40,12 @@ const inRange = (lat: number): number => Math.max(-75, Math.min(80, lat));
 
 /** Turns the Earth by a distance in pixels. */
 function pan(dx: number, dy: number): void {
-  live.fly = null;
-  S.own = true;
+  live.flight = null;
+  S.turnedByHand = true;
   const turn = cam.r * cam.m;
   const east = dx * Math.cos(turn) - dy * Math.sin(turn);
   const north = dx * Math.sin(turn) + dy * Math.cos(turn);
-  cam.lon = wrap(cam.lon - east / cam.k / RAD / Math.max(0.35, Math.cos(cam.lat * RAD)));
+  cam.lon = wrapLongitude(cam.lon - east / cam.k / RAD / Math.max(0.35, Math.cos(cam.lat * RAD)));
   cam.lat = inRange(cam.lat + north / cam.k / RAD);
   live.dirty = true;
 }
@@ -56,13 +54,13 @@ function pan(dx: number, dy: number): void {
 const ZOOM = 1.45;
 /** Zooms and keeps the place under the pointer where it is. */
 function zoom(factor: number, pointer?: XY): void {
-  live.fly = null;
-  S.own = true;
-  const whole = home();
+  live.flight = null;
+  S.turnedByHand = true;
+  const whole = wholeEarth();
   const k = cam.k * factor;
   if (factor < 1 && k <= whole.k * 1.05) {
     // All the way out, the Earth moves back to the middle.
-    go(S.view ? { ...whole, lon: cam.lon } : whole, 600);
+    flyTo(S.view ? { ...whole, lon: cam.lon } : whole, 600);
     return;
   }
   const place = pointer && unproject(...pointer);
@@ -71,7 +69,7 @@ function zoom(factor: number, pointer?: XY): void {
   for (let round = 0; pointer && place && round < 4; round++) {
     const now = unproject(...pointer);
     if (!now) break;
-    cam.lon = wrap(cam.lon + wrap(place[0] - now[0]));
+    cam.lon = wrapLongitude(cam.lon + wrapLongitude(place[0] - now[0]));
     cam.lat = inRange(cam.lat + place[1] - now[1]);
   }
   live.dirty = true;
@@ -103,7 +101,7 @@ function down(event: PointerEvent): void {
   moved = 0;
   fingers = 0;
   turning = event.pointerType !== 'touch';
-  fcv.setPointerCapture(event.pointerId);
+  effectsCanvas.setPointerCapture(event.pointerId);
 }
 
 /** Two fingers turn and zoom at once. */
@@ -145,7 +143,7 @@ function hover(id: string | null): void {
 
 function move(event: PointerEvent): void {
   const [x, y] = onStage(event);
-  S.ptr = [x, y];
+  S.pointer = [x, y];
   const from = pointers.get(event.pointerId);
   if (from) {
     const to: XY = [event.clientX, event.clientY];
@@ -155,7 +153,7 @@ function move(event: PointerEvent): void {
     return;
   }
   const id = cityAt(x, y);
-  fcv.style.cursor = id ? 'pointer' : 'grab';
+  effectsCanvas.style.cursor = id ? 'pointer' : 'grab';
   hover(id);
   if (id) showTip(id, x, y);
   else hideTip();
@@ -175,7 +173,7 @@ function release(event: PointerEvent): void {
 
 function leave(): void {
   hover(null);
-  S.ptr = null;
+  S.pointer = null;
   hideTip();
 }
 
@@ -195,7 +193,7 @@ const ARROWS: Partial<Record<string, XY>> = {
   ArrowUp: [0, 60],
   ArrowDown: [0, -60],
 };
-const showAll = (): void => frame(900);
+const showAll = (): void => flyToTarget(900);
 
 function key(event: KeyboardEvent): void {
   const arrow = ARROWS[event.key];
@@ -208,16 +206,16 @@ function key(event: KeyboardEvent): void {
 }
 
 export function mapInput(): void {
-  fcv.addEventListener('pointerdown', down);
-  fcv.addEventListener('pointermove', move);
-  fcv.addEventListener('pointerup', release);
-  fcv.addEventListener('pointercancel', release);
-  fcv.addEventListener('pointerleave', leave);
+  effectsCanvas.addEventListener('pointerdown', down);
+  effectsCanvas.addEventListener('pointermove', move);
+  effectsCanvas.addEventListener('pointerup', release);
+  effectsCanvas.addEventListener('pointercancel', release);
+  effectsCanvas.addEventListener('pointerleave', leave);
   // Two fingers zoom the map and not the page.
   const keepPage = (event: TouchEvent): void => {
     if (event.touches.length > 1) event.preventDefault();
   };
-  fcv.addEventListener('touchmove', keepPage, { passive: false });
+  effectsCanvas.addEventListener('touchmove', keepPage, { passive: false });
   stage.addEventListener('wheel', wheel, { passive: false });
   stage.addEventListener('keydown', key);
   onClick('zin', () => zoom(ZOOM));

@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
-import { esc } from '../src/text/format.ts';
+import { escapeHtml } from '../src/text/format.ts';
 import { entryPoints, options, root } from './bundle.ts';
 import { MORE_PAGES, publicHome } from './pages/home.ts';
 import { writePages } from './pages/index.ts';
@@ -50,7 +50,7 @@ function readMainPage(name?: string): { html: string; siteName: string } {
   const ownName = /<title>([^<:]+)/.exec(html)?.[1].trim();
   if (!ownName) throw new Error('src/index.html has no title');
   const siteName = name?.trim() || ownName;
-  return { html: html.replaceAll(ownName, () => esc(siteName)), siteName };
+  return { html: html.replaceAll(ownName, () => escapeHtml(siteName)), siteName };
 }
 
 function publicAddress(site = ''): string {

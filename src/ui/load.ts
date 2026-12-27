@@ -1,18 +1,18 @@
 // Loads what the page doesn't need at once: first a light Earth, then the sources, the sharp lines and the sharp pictures.
 import { setFacts } from '../data/facts.ts';
 import { earth, relief } from '../map/earth.ts';
-import { unpack } from '../map/land.ts';
-import { EDGES } from '../model/routes.ts';
+import { unpackLines } from '../map/land.ts';
+import { allLinks } from '../model/routes.ts';
 import type { Link } from '../types.ts';
-import { gcv } from './canvas.ts';
-import { card } from './card.ts';
+import { earthCanvas } from './canvas.ts';
+import { drawCard } from './card.ts';
 import { $ } from './dom.ts';
-import { tokyo } from './metro/tokyo.ts';
-import { metro } from './metro/triangles.ts';
-import { notes } from './notes.ts';
+import { drawTokyo } from './metro/tokyo.ts';
+import { drawTriangles } from './metro/triangles.ts';
+import { showAllNotes } from './notes.ts';
 import { keepClock } from './playback.ts';
-import { airList } from './radio.ts';
-import { ledger } from './sources.ts';
+import { drawRadioList } from './radio.ts';
+import { drawLinkList } from './sources.ts';
 import { live } from './state.ts';
 import { refresh } from './update.ts';
 
@@ -59,12 +59,12 @@ let canDraw = false;
 /** Prepares the drawing of the Earth. Without it the map still shows links and cities. */
 export function startEarth(): void {
   prepareEarth();
-  gcv.addEventListener('webglcontextlost', (event) => {
+  earthCanvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
-    earth.ok = false;
+    earth.ready = false;
   });
-  gcv.addEventListener('webglcontextrestored', async () => {
-    earth.tex = {};
+  earthCanvas.addEventListener('webglcontextrestored', async () => {
+    earth.textures = {};
     prepareEarth();
     await loadEarth();
     live.dirty = true;
@@ -75,7 +75,7 @@ export function startEarth(): void {
 function prepareEarth(): void {
   canDraw = false;
   try {
-    canDraw = earth.init(gcv);
+    canDraw = earth.init(earthCanvas);
   } catch (error) {
     console.error(error);
   }
@@ -92,15 +92,15 @@ async function loadEarth(): Promise<void> {
       $('load').textContent = `Loading the Earth, ${percent}%`;
     });
   const [sdf, elev, shade, night] = await Promise.all([light('sdf'), light('elev'), light('shade'), light('night')]);
-  relief.c = relief.read(sdf);
-  relief.e = relief.read(elev);
-  for (const link of EDGES) if (link.m === 'fib') link.shore = shoreOf(link);
+  relief.coasts = relief.read(sdf);
+  relief.heights = relief.read(elev);
+  for (const link of allLinks) if (link.m === 'fib') link.shore = shoreOf(link);
   if (canDraw) {
-    earth.setTex('sdf', sdf);
-    earth.setTex('elev', elev);
-    earth.setTex('shade', shade);
-    earth.setTex('night', night);
-    earth.ok = true;
+    earth.setPicture('sdf', sdf);
+    earth.setPicture('elev', elev);
+    earth.setPicture('shade', shade);
+    earth.setPicture('night', night);
+    earth.ready = true;
   }
   $('load').hidden = true;
 }
@@ -149,17 +149,17 @@ async function loadSources(): Promise<void> {
   await loadScript('facts.js', 'FACTS');
   setFacts(window.FACTS);
   const { scrollTop } = $('card');
-  card();
+  drawCard();
   $('card').scrollTop = scrollTop;
-  ledger();
-  airList();
-  notes();
+  drawLinkList();
+  drawRadioList();
+  showAllNotes();
 }
 
 /** Waits until the camera stands still, because a large picture would make its flight stutter. */
 async function cameraRests(): Promise<void> {
   await wait(300);
-  while (live.fly) await wait(120);
+  while (live.flight) await wait(120);
 }
 
 /** The visitor asked the browser to save data. Only some browsers can tell, so TypeScript doesn't know the field. */
@@ -170,7 +170,7 @@ function savesData(): boolean {
 
 /** The pictures that a sharp version is worth loading for on this device. */
 function sharpPictures(): Picture[] {
-  const gl = gcv.getContext('webgl2');
+  const gl = earthCanvas.getContext('webgl2');
   if (!gl || savesData()) return [];
   // The two largest pictures are 8,192 pixels wide, and small screens show no difference in the relief.
   const large = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192;
@@ -183,15 +183,15 @@ function sharpPictures(): Picture[] {
 async function sharpen(): Promise<void> {
   loadSources().catch(() => console.warn('The source list did not load'));
   await loadScript('geo.js', 'GEO');
-  unpack();
+  unpackLines();
   live.dirty = true;
-  metro();
-  tokyo();
+  drawTriangles();
+  drawTokyo();
   if (!canDraw) return;
   for (const name of sharpPictures()) {
     const picture = await loadPicture(`${name}-l`);
     await cameraRests();
-    earth.setTex(name, picture);
+    earth.setPicture(name, picture);
     picture.close();
     live.dirty = true;
   }

@@ -1,24 +1,24 @@
 // The card beside the map: weather, details, parts of the world and the routes in its lists.
-import { frame } from '../../map/camera.ts';
-import { measureUI } from '../../map/names.ts';
-import { card } from '../card.ts';
+import { flyToTarget } from '../../map/camera.ts';
+import { measureMapPanels } from '../../map/names.ts';
+import { drawCard } from '../card.ts';
 import { isWeather, setPair, setWeather, showPair } from '../choose.ts';
 import { $, wide } from '../dom.ts';
-import { drawJourney } from '../race.ts';
+import { drawRace } from '../race.ts';
 import { type Region, S } from '../state.ts';
 import { closest, focusOn, onClick } from './event.ts';
-import { toStage } from './jump.ts';
+import { scrollToMap } from './jump.ts';
 
 /** Shows or hides the details. On wide windows there is no room for them beside the side view of the race. */
 function toggleDetails(): void {
-  S.det = !S.det;
-  if (S.det && S.deep && wide.matches) {
-    S.deep = false;
-    drawJourney();
+  S.details = !S.details;
+  if (S.details && S.sideView && wide.matches) {
+    S.sideView = false;
+    drawRace();
   }
-  card();
+  drawCard();
   const box = $('card');
-  const heading = S.det && wide.matches ? box.querySelector<HTMLElement>('.deep h3') : null;
+  const heading = S.details && wide.matches ? box.querySelector<HTMLElement>('.deep h3') : null;
   if (heading) {
     heading.tabIndex = -1;
     box.scrollTop += heading.getBoundingClientRect().top - box.getBoundingClientRect().top - 14;
@@ -27,8 +27,8 @@ function toggleDetails(): void {
     box.scrollTop = 0;
     focusOn('#det');
   }
-  measureUI();
-  frame(500);
+  measureMapPanels();
+  flyToTarget(500);
 }
 
 const REGIONS: Region[] = ['world', 'us', 'eu', 'asia'];
@@ -36,14 +36,14 @@ function showRegion(name: string | undefined): void {
   const region = REGIONS.find((id) => id === name);
   if (!region) return;
   S.region = region;
-  card();
-  frame(1100);
+  drawCard();
+  flyToTarget(1100);
   focusOn(`#regs [data-g=${region}]`);
 }
 
 /** The new route has its own card, so the keyboard goes to the button that is on every card. */
 function goToMap(): void {
-  toStage();
+  scrollToMap();
   if (wide.matches) focusOn('#det');
 }
 

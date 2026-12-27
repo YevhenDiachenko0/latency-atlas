@@ -1,5 +1,5 @@
 // The small map of Tokyo Bay: rival tower lines from the Pacific cables to the data centers, and shortwave test stations.
-import { AIR, C, km, RAD } from '../../model/geometry.ts';
+import { AIR, kmBetween, LIGHT, RAD } from '../../model/geometry.ts';
 import type { Point } from '../../types.ts';
 import { $ } from '../dom.ts';
 import {
@@ -71,7 +71,7 @@ function drawLine(towers: Point[], shift: number, width: number): string {
   });
   const path = `M${spots.map(([x, y]) => `${x} ${y}`).join('L')}`;
   let microseconds = 0;
-  for (let i = 1; i < towers.length; i++) microseconds += (km(towers[i - 1], towers[i]) / AIR) * 1000;
+  for (let i = 1; i < towers.length; i++) microseconds += (kmBetween(towers[i - 1], towers[i]) / AIR) * 1000;
   const turns = spots
     .slice(1, -1)
     .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.600" fill="#0a1f36" stroke="${RADIO}" stroke-width="2"/>`);
@@ -84,7 +84,7 @@ function drawStation({ at: [lon, lat], label: [dx, dy] }: Station, number: numbe
 }
 
 /** Draws the map, the time that light needs across the bay, and the names of the stations. */
-export function tokyo(): void {
+export function drawTokyo(): void {
   const phone = isPhone();
   const lineHeight = phone ? 24 : 17;
   const coast = window.GEO?.m.tky.l;
@@ -104,6 +104,6 @@ export function tokyo(): void {
   const names = LINES.map(({ name }) => name).join(', ');
   $('tky').innerHTML =
     `<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="Map of Tokyo Bay with four tower lines from the Boso coast toward the exchange data center in Toyosu, and seven shortwave test stations">${drawing}</svg><ul class="key"><li><i style="background:${RADIO}"></i>Tower lines: ${names}</li><li><i class="n"></i>Shortwave test station</li></ul>`;
-  $('bayus').textContent = String(Math.round((km(landing, toyosu) / C) * 1000));
+  $('bayus').textContent = String(Math.round((kmBetween(landing, toyosu) / LIGHT) * 1000));
   $('hfst').innerHTML = STATIONS.map(({ name }) => `<li><b>${name}</b></li>`).join('');
 }

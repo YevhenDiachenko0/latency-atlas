@@ -1,8 +1,8 @@
 // The direct radio link that physics would allow between two cities, and what is known about a real one.
 import { DATA } from '../../data/index.ts';
 import { relief } from '../../map/earth.ts';
-import { AIR, gc, km } from '../../model/geometry.ts';
-import { adj, at, city, DETOUR } from '../../model/routes.ts';
+import { AIR, greatCircle, kmBetween } from '../../model/geometry.ts';
+import { city, DETOUR, linksFrom, pointOf } from '../../model/routes.ts';
 import type { Point, RadioRow } from '../../types.ts';
 
 export interface IdealLink {
@@ -21,7 +21,7 @@ const SHORTEST_SHORTWAVE = 1500;
 
 /** The longest stretch of water on the straight way, in km. */
 function widestWater(from: Point, to: Point, distance: number): number {
-  const points = gc(from, to, Math.ceil(distance / 8));
+  const points = greatCircle(from, to, Math.ceil(distance / 8));
   const step = distance / points.length;
   let widest = 0;
   let water = 0;
@@ -33,7 +33,7 @@ function widestWater(from: Point, to: Point, distance: number): number {
 }
 
 const hasLink = (from: string, to: string, medium: 'mw' | 'hf'): boolean =>
-  (adj[from] ?? []).some(([end, link]) => end === to && link.m === medium);
+  (linksFrom[from] ?? []).some(([end, link]) => end === to && link.m === medium);
 
 type State = NonNullable<RadioRow['st']>;
 /** The row about this pair in the list of radio links that no route uses. */
@@ -65,9 +65,9 @@ function aboutShortwave(a: string, b: string): string {
 }
 
 function work(a: string, b: string): IdealLink | null {
-  const from = at(a);
-  const to = at(b);
-  const distance = km(from, to);
+  const from = pointOf(a);
+  const to = pointOf(b);
+  const distance = kmBetween(from, to);
   if (widestWater(from, to, distance) < WIDEST_WATER) {
     if (hasLink(a, b, 'mw')) return null;
     const say = `A straight line of towers, in theory. ${aboutTowers(a, b)}`;
@@ -81,8 +81,8 @@ function work(a: string, b: string): IdealLink | null {
 const known = new Map<string, IdealLink | null>();
 
 /** The best that a radio link could do where none works today. Null if one works, if none is possible, and until the map of land and sea has loaded. */
-export function ideal(a: string, b: string): IdealLink | null {
-  if (!relief.c) return null;
+export function idealSpeeds(a: string, b: string): IdealLink | null {
+  if (!relief.coasts) return null;
   const key = `${a}-${b}`;
   let link = known.get(key);
   if (link === undefined) {

@@ -1,8 +1,8 @@
 // The lesson about fast trading: one price move in seven steps, with two order books and the two links between them.
-import { apart, book, STEPS } from '../text/lesson.ts';
+import { orderBookTable, STEPS, spreadInWords } from '../text/lesson.ts';
 import { buttonsOf, onButton } from './buttons.ts';
 import { $, calm } from './dom.ts';
-import { gloss, mark } from './notes.ts';
+import { gloss, numberNotes } from './notes.ts';
 
 /** Travel time from Chicago to New Jersey in ms, by tower and by cable. */
 const BY_TOWER = 4;
@@ -36,8 +36,8 @@ function drawRoad(): void {
 }
 function drawBooks(): void {
   const { c: chicago, n: newJersey, race } = STEPS[step];
-  $('bk-chi').innerHTML = book(chicago, 240, apart(chicago), 'futures');
-  $('bk-nj').innerHTML = book(newJersey, 7500, apart(newJersey), 'shares');
+  $('bk-chi').innerHTML = orderBookTable(chicago, 240, spreadInWords(chicago), 'futures');
+  $('bk-nj').innerHTML = orderBookTable(newJersey, 7500, spreadInWords(newJersey), 'shares');
   $('duelers').className = race ? `r${race}` : '';
   $('duelers').setAttribute('aria-hidden', String(!race));
 }
@@ -94,7 +94,7 @@ function goTo(wanted: number, atOnce = false): void {
   storyRoom();
   $('st-h').textContent = title;
   $('st-p').innerHTML = text;
-  mark($('st-p'));
+  numberNotes($('st-p'));
   gloss($('st-p'));
   buttonsOf($('st-n')).forEach((button, i) => {
     button.setAttribute('aria-current', i === step ? 'step' : 'false');
@@ -115,7 +115,7 @@ function goTo(wanted: number, atOnce = false): void {
 
 const ROAD = `<svg viewBox="0 0 488 176" role="img" aria-label="The two links from Chicago to New Jersey: radio towers above, a fiber-optic cable below"><g class="tw">${Array.from({ length: 8 }, (_, i) => `<use href="#i-tower" x="${26 + i * 58}" y="26" width="30" height="30"/>`).join('')}</g><path id="rd-air" d="M41 30H447"/><path class="gr" d="M8 58H480"/><path id="rd-fib" d="M41 58C41 128 92 134 150 118S246 96 300 124S447 142 447 58"/><text x="244" y="15" text-anchor="middle" class="ta">radio towers, just under 4 ms</text><text x="244" y="166" text-anchor="middle" class="tf">fiber-optic cable, 7.35 ms</text><text id="rd-t" x="244" y="80" text-anchor="middle"></text><text id="rd-c" x="244" y="95" text-anchor="middle"></text><circle id="dot-fib" r="6.500"/><circle id="dot-air" r="6.500"/></svg>`;
 
-export function lesson(): void {
+export function startLesson(): void {
   $('road').innerHTML = ROAD;
   $('st-n').innerHTML = STEPS.map(
     (s, i) => `<button type="button" aria-label="Step ${i + 1}: ${s.h}">${i + 1}</button>`,

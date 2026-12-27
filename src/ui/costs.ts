@@ -1,8 +1,8 @@
 // What an order costs: the visitor buys or sells shares in an invented order book and sees the bill.
-import { type BookRow, book, cash, lot, type Side } from '../text/lesson.ts';
+import { type BookRow, formatCount, formatDollars, orderBookTable, type Side } from '../text/lesson.ts';
 import { buttonsOf, onButton } from './buttons.ts';
 import { $, press } from './dom.ts';
-import { mark } from './notes.ts';
+import { numberNotes } from './notes.ts';
 
 /** What waits at each price, the best price first. */
 const LEVELS: Record<Side, [price: number, shares: number][]> = {
@@ -64,7 +64,7 @@ function bookRows(order: Fill): BookRow[] {
     LEVELS[from].map(([price, waiting]) => {
       const taken = from === side ? order.taken.get(price) : undefined;
       if (!taken) return [from, price, waiting];
-      const text = `${lot(waiting)}, you ${action} ${taken === waiting ? 'all' : lot(taken)}`;
+      const text = `${formatCount(waiting)}, you ${action} ${taken === waiting ? 'all' : formatCount(taken)}`;
       return [from, price, waiting, 'hit', text, taken];
     });
   return [...rowsOf('ask').reverse(), ...rowsOf('bid')];
@@ -85,8 +85,8 @@ function bill(order: Fill, shares: number): string {
     ? 'All your shares trade at the best price, so the order costs only half the spread.'
     : `Your order uses up everything at the best price, and the rest trades at ${buys ? 'higher' : 'lower'} prices. So your order moves the price, which is called price impact.<sup data-f="price-impact"></sup> Part of the move fades when new orders arrive, but part can stay, because others guess that a big trader knows something. That’s why traders split big orders into small ones.`;
   const bothWays = buys ? 'Buying these shares and selling them' : 'Selling these shares and buying them back';
-  return `<p class="cap">Cost of trading at once</p><p class="big2">$${cash(perShare * shares)}</p><p><b>You ${buys ? 'pay' : 'get'} $${cash(order.paid)} for ${lot(shares)} shares, $${each}.</b> At the middle price it would be $${cash(MIDDLE * shares)}.</p>
-  <dl class="split"><div><dt>Half the spread</dt><dd><i style="width:${spreadBar}%"></i>${cents(HALF_SPREAD)} a share</dd><dd>$${cash(HALF_SPREAD * shares)}</dd></div><div><dt>Extra for a big order</dt><dd><i class="x" style="width:${extraBar}%"></i>${hasExtra ? `${cents(extra)} a share` : 'none'}</dd><dd>$${cash(Math.max(0, extra) * shares)}</dd></div></dl><p>${why} ${bothWays} right away would cost $${cash(Math.abs(order.paid - back.paid))}, plus fees.</p>`;
+  return `<p class="cap">Cost of trading at once</p><p class="big2">$${formatDollars(perShare * shares)}</p><p><b>You ${buys ? 'pay' : 'get'} $${formatDollars(order.paid)} for ${formatCount(shares)} shares, $${each}.</b> At the middle price it would be $${formatDollars(MIDDLE * shares)}.</p>
+  <dl class="split"><div><dt>Half the spread</dt><dd><i style="width:${spreadBar}%"></i>${cents(HALF_SPREAD)} a share</dd><dd>$${formatDollars(HALF_SPREAD * shares)}</dd></div><div><dt>Extra for a big order</dt><dd><i class="x" style="width:${extraBar}%"></i>${hasExtra ? `${cents(extra)} a share` : 'none'}</dd><dd>$${formatDollars(Math.max(0, extra) * shares)}</dd></div></dl><p>${why} ${bothWays} right away would cost $${formatDollars(Math.abs(order.paid - back.paid))}, plus fees.</p>`;
 }
 
 const slider = $('size', HTMLInputElement);
@@ -94,16 +94,16 @@ const slider = $('size', HTMLInputElement);
 function show(): void {
   const shares = Number(slider.value);
   const order = fill(side, shares);
-  $('bk-you').innerHTML = book(bookRows(order), 1500, 'spread 0.02, middle 10.01', 'shares', 60);
-  $('sizev').textContent = `${lot(shares)} shares`;
+  $('bk-you').innerHTML = orderBookTable(bookRows(order), 1500, 'spread 0.02, middle 10.01', 'shares', 60);
+  $('sizev').textContent = `${formatCount(shares)} shares`;
   // How much of the slider is colored: it goes from 100 to 4,000 shares.
   slider.style.setProperty('--v', `${(shares - 100) / 39}%`);
   for (const button of buttonsOf($('side'))) press(button, button.dataset.k === side);
   $('bill').innerHTML = bill(order, shares);
-  mark($('bill'));
+  numberNotes($('bill'));
 }
 
-export function costs(): void {
+export function startCosts(): void {
   onButton($('side'), (button) => {
     side = button.dataset.k === 'bid' ? 'bid' : 'ask';
     show();

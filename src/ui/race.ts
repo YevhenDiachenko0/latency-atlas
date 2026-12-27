@@ -1,16 +1,17 @@
 // The race below the map: every way from one city to the other as a lane, or one time axis for news that spreads.
 // drawJourney() draws the lanes when something changes. drawJfx() draws the moving dots for every frame on a canvas above them.
-import { MED, where } from '../model/routes.ts';
-import { glow, jcv, jx, kcv, kx, type Pen } from './canvas.ts';
+
+import { MEDIA, positionAt } from '../model/routes.ts';
+import { glow, type Pen, raceCanvas, raceMessagesCanvas, raceMessagesPen, racePen, strokeLine } from './canvas.ts';
 import { $ } from './dom.ts';
-import { planRace, type Race, strokeLine, type WayLane, xAt, xInLane } from './race/layout.ts';
+import { planRace, type Race, type WayLane, xAt, xInLane } from './race/layout.ts';
 import { axisY, drawNews } from './race/news.ts';
 import { drawBadWeather, drawScale, drawSideLane, sideHeight } from './race/side.ts';
 import { drawSimpleLane, simpleHeight } from './race/simple.ts';
 import { live, S } from './state.ts';
 
 /** The race as it is drawn now. Null in the mode radio, which has none. */
-export let J: Race | null = null;
+export let currentRace: Race | null = null;
 
 /** Tells the style sheet how high the lower part of the first screen is. */
 function measureFoot(): void {
@@ -24,7 +25,7 @@ function labelButton({ deep, mode }: Race): void {
   $('journey').classList.toggle('deep', deep);
 }
 function sizeCanvases({ w, h }: Race): void {
-  for (const canvas of [jcv, kcv]) {
+  for (const canvas of [raceCanvas, raceMessagesCanvas]) {
     canvas.width = w * live.dpr;
     canvas.height = h * live.dpr;
     canvas.style.width = `${w}px`;
@@ -40,18 +41,18 @@ function clear(pen: Pen, { w, h }: Race): void {
 }
 
 /** Plans the race anew and draws all that stands still. */
-export function drawJourney(): void {
+export function drawRace(): void {
   const { R } = live;
   if (R.mode !== 'trade' && R.mode !== 'shock') {
-    J = null;
+    currentRace = null;
     measureFoot();
     return;
   }
   const race = planRace(R, $('jbox').clientWidth);
-  J = race;
+  currentRace = race;
   labelButton(race);
   sizeCanvases(race);
-  const pen = jx;
+  const pen = racePen;
   clear(pen, race);
   pen.lineJoin = 'round';
   pen.lineCap = 'round';
@@ -70,16 +71,16 @@ const TAIL = 22;
 
 /** The color of the message of a lane at time t. On a mix of radio and cable it has the color of radio. */
 function colorAt(lane: WayLane, t: number): string {
-  if (lane.k === 'light' || lane.k === 'sat') return MED[lane.k].c;
-  const leg = lane.r.legs[where(lane.r, t).li];
-  return MED[leg.E.hy ? 'mw' : leg.m].c;
+  if (lane.k === 'light' || lane.k === 'sat') return MEDIA[lane.k].c;
+  const leg = lane.r.legs[positionAt(lane.r, t).li];
+  return MEDIA[leg.E.hy ? 'mw' : leg.m].c;
 }
 /** The message of one lane: a bright dot with a fading tail. */
 function drawMessage(pen: Pen, race: Race, lane: WayLane): void {
   const { deep } = race;
   const heightAt = deep ? sideHeight : simpleHeight;
   const head = Math.min(S.t, lane.r.ms);
-  const span = (deep ? race.T : lane.r.ms) * 0.07;
+  const span = (deep ? race.longest : lane.r.ms) * 0.07;
   let started = false;
   let x = 0;
   let y = 0;
@@ -112,17 +113,17 @@ function drawArrivals(pen: Pen, race: Race, y: number): void {
   for (const { r, kind } of live.R.hits) {
     // The list starts with the nearest city in time.
     if (r.ms > S.t) return;
-    glow(pen, xAt(race, r.ms), y, 11, MED[kind].c);
+    glow(pen, xAt(race, r.ms), y, 11, MEDIA[kind].c);
   }
 }
 
 /** Draws one frame. */
-export function drawJfx(): void {
-  const race = J;
+export function drawRaceMessages(): void {
+  const race = currentRace;
   if (!race) return;
-  const pen = kx;
+  const pen = raceMessagesPen;
   clear(pen, race);
-  if (S.t <= race.T && (race.deep || race.mode === 'shock')) {
+  if (S.t <= race.longest && (race.deep || race.mode === 'shock')) {
     const x = xAt(race, S.t);
     pen.strokeStyle = 'rgba(255,255,255,.4)';
     pen.lineWidth = 1;

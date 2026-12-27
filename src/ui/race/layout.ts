@@ -1,11 +1,11 @@
 // The plan of the race: which lanes it has, where they stand, and how time becomes a place on the canvas.
 // In the side view all lanes share one time axis. In the simple view all lanes are equally long, and the dots differ in speed.
-import { SCEN } from '../../model/routes.ts';
+import { WEATHERS } from '../../model/routes.ts';
 import type { LinkRoute, Route, SatelliteStats } from '../../types.ts';
 import type { Pen } from '../canvas.ts';
 import { calm } from '../dom.ts';
 import { S, type ShockResult, type TradeResult } from '../state.ts';
-import { wishDead } from '../update.ts';
+import { wishBlocked } from '../update.ts';
 
 interface LanePlace {
   /** Top and height in pixels. */
@@ -58,15 +58,15 @@ interface RaceView {
   small: boolean;
   stack: boolean;
   /** Longest time on the axis in ms. */
-  T: number;
+  longest: number;
 }
 export interface Race extends RaceView {
   /** Size of the canvas in pixels. */
   w: number;
   h: number;
   /** Left and right end of the time axis in pixels. */
-  L: number;
-  end: number;
+  left: number;
+  right: number;
   lanes: Lane[];
   /** All lanes of the simple view are equally long. Without motion their length shows the time. */
   even: boolean;
@@ -88,16 +88,16 @@ function rightMargin(view: RaceView): number {
   if (view.mode === 'shock') return 100;
   if (view.stack) return 6;
   // Times from 100 ms have one more digit.
-  if (view.small) return view.T >= 99.9 ? 128 : 122;
+  if (view.small) return view.longest >= 99.9 ? 128 : 122;
   return 170;
 }
 
 /** Plans the race for a canvas of this width. */
 export function planRace(R: TradeResult | ShockResult, w: number): Race {
-  const { deep } = S;
+  const { sideView: deep } = S;
   const small = w < 560;
   const stack = !deep && R.mode === 'trade' && w < 262;
-  const view: RaceView = { mode: R.mode, deep, small, stack, T: R.T };
+  const view: RaceView = { mode: R.mode, deep, small, stack, longest: R.T };
   const lanes: Lane[] = [];
   let y = deep ? 24 : 0;
   // `height` counts in the side view only.
@@ -115,7 +115,7 @@ export function planRace(R: TradeResult | ShockResult, w: number): Race {
   if (R.mode === 'trade') {
     lanes.push({ k: 'light', r: R.light, ...way(27) });
     if (R.sat) lanes.push({ k: 'sat', r: R.sat, ...way(41) });
-    if (R.wish) lanes.push({ k: 'wish', r: R.wish, ...way(88, wishDead(R.wish)) });
+    if (R.wish) lanes.push({ k: 'wish', r: R.wish, ...way(88, wishBlocked(R.wish)) });
     if (R.dead) addRadio(R.dead, true);
     if (R.best !== R.glass) addRadio(R.best, false);
     lanes.push({ k: 'glass', r: R.glass, ...way(small ? 84 : 72) });
@@ -128,19 +128,19 @@ export function planRace(R: TradeResult | ShockResult, w: number): Race {
     ...view,
     w,
     h: y + (deep ? 8 : 0),
-    L: leftMargin(view),
-    end: w - rightMargin(view),
+    left: leftMargin(view),
+    right: w - rightMargin(view),
     lanes,
     even: !calm,
   };
 }
 
 /** Where a time stands on the axis. */
-export const xAt = (race: Race, ms: number): number => race.L + (ms / race.T) * (race.end - race.L);
+export const xAt = (race: Race, ms: number): number => race.left + (ms / race.longest) * (race.right - race.left);
 /** Where the message of a lane is at time t. */
 export function xInLane(race: Race, lane: WayLane, t: number): number {
   if (race.deep || !race.even) return xAt(race, t);
-  return race.L + Math.min(1, t / lane.r.ms) * (race.end - race.L);
+  return race.left + Math.min(1, t / lane.r.ms) * (race.right - race.left);
 }
 
 /** Steps for the numbers on the time axis, so that there are at most seven. */
@@ -168,7 +168,7 @@ export function laneName(race: Race, lane: WayLane): string {
 }
 /** What stops the message on a lane in this weather. */
 export function blockedBy(lane: RadioLane): string {
-  const weather = SCEN[S.sc];
+  const weather = WEATHERS[S.weather];
   if (lane.k === 'wish') return weather.hf ? 'rain blocks it' : 'storm blocks it';
   const rain = !weather.mw && lane.r.legs.some((leg) => leg.m === 'mw' || leg.E.hy);
   const storm = !weather.hf && lane.r.legs.some((leg) => leg.m === 'hf');
@@ -177,12 +177,6 @@ export function blockedBy(lane: RadioLane): string {
 }
 
 // ---------- strokes that both views use
-export function strokeLine(pen: Pen, x0: number, y0: number, x1: number, y1: number): void {
-  pen.beginPath();
-  pen.moveTo(x0, y0);
-  pen.lineTo(x1, y1);
-  pen.stroke();
-}
 /** A curve from x0 to x1 with a point every `step` pixels. */
 export function strokeCurve(pen: Pen, x0: number, x1: number, step: number, yAt: (x: number) => number): void {
   pen.beginPath();

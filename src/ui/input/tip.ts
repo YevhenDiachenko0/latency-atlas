@@ -1,13 +1,13 @@
 // The small box beside the city under the mouse: name, main exchange, local time and what a click does.
-import { hit, UI } from '../../map/names.ts';
+import { mapPanels, overlap } from '../../map/names.ts';
 import { cam } from '../../map/projection.ts';
 import { city, route } from '../../model/routes.ts';
-import { esc, tm } from '../../text/format.ts';
+import { escapeHtml, labeledTime } from '../../text/format.ts';
 import { clock } from '../card/market.ts';
 import { $ } from '../dom.ts';
 import { type Box, S } from '../state.ts';
 import { TAP } from '../status.ts';
-import { wx } from '../update.ts';
+import { weatherNow } from '../update.ts';
 
 /** Room between the pointer and the box, and between the box and the edge of the map, in pixels. */
 const GAP = 16;
@@ -16,13 +16,13 @@ const EDGE = 8;
 function hours(id: string): string {
   const place = city[id];
   const { now, open } = clock(place);
-  if (!place.open) return esc(now);
-  return `${esc(now)}. ${esc(place.mk ?? '')}: ${open ? 'open now' : 'closed now'}`;
+  if (!place.open) return escapeHtml(now);
+  return `${escapeHtml(now)}. ${escapeHtml(place.mk ?? '')}: ${open ? 'open now' : 'closed now'}`;
 }
 /** The time from the city that the visitor has chosen before. */
 function timeFrom(start: string | null, id: string): string {
   if (!start || start === id) return '';
-  return `<span class="v">${tm(route(start, id, wx()))} from ${esc(city[start].n)}</span>`;
+  return `<span class="v">${labeledTime(route(start, id, weatherNow()))} from ${escapeHtml(city[start].n)}</span>`;
 }
 function whatTapDoes(id: string): string {
   if (S.pick) return id === S.pick ? '' : `<span>${TAP} to end the route here</span>`;
@@ -45,10 +45,9 @@ function placeFor(width: number, height: number, x: number, y: number): [left: n
     Math.max(EDGE, Math.min(cam.w - width - EDGE, px)),
     Math.max(EDGE, Math.min(cam.h - height - EDGE, py)),
   ]);
-  const controls: Box[] = UI;
   const free = places.find(([px, py]) => {
     const box: Box = [px, py, width, height];
-    return !controls.some((control) => hit(box, control));
+    return !mapPanels.some((control) => overlap(box, control));
   });
   return free ?? places[0];
 }
@@ -57,7 +56,7 @@ export function showTip(id: string, x: number, y: number): void {
   const tip = $('tip');
   const start = S.pick || (S.mode === 'shock' ? S.a : null);
   const exchange = city[id].dc[0]?.[0] ?? '';
-  tip.innerHTML = `<b>${esc(city[id].n)}</b><span>${esc(exchange)}</span><span>${hours(id)}</span>${timeFrom(start, id)}${whatTapDoes(id)}`;
+  tip.innerHTML = `<b>${escapeHtml(city[id].n)}</b><span>${escapeHtml(exchange)}</span><span>${hours(id)}</span>${timeFrom(start, id)}${whatTapDoes(id)}`;
   tip.hidden = false;
   const [left, top] = placeFor(tip.offsetWidth, tip.offsetHeight, x, y);
   tip.style.left = `${left}px`;

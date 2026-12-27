@@ -1,8 +1,8 @@
 // The fastest routes, and the sentences of the section Method against what the page does.
 // second-calculation.test.ts explains why the page is calculated twice.
 import test from 'node:test';
-import { EDGES, route as pageRoute } from '../src/model/routes.ts';
-import { timeOf } from '../src/text/links.ts';
+import { allLinks, route as pageRoute } from '../src/model/routes.ts';
+import { timeEvidence } from '../src/text/links.ts';
 import type { TimeFact } from '../src/types.ts';
 import { cityIds, detour, facts, nameOf, ordinary, pairName, pointOf } from './second-calculation/data.ts';
 import { confirmedCables, ratio } from './second-calculation/detours.ts';
@@ -130,10 +130,10 @@ test('every time agrees with its evidence and its label', (t) => {
 
 test('calculated times: the sums, the lengths and the detours', (t) => {
   const part = new Part();
-  const pageLinks = new Map(EDGES.map((link) => [link.id, link]));
+  const pageLinks = new Map(allLinks.map((link) => [link.id, link]));
   for (const c of calculated) {
     const link = pageLinks.get(c.id);
-    const [ours, shown] = workedOut(link ? timeOf(link) : '');
+    const [ours, shown] = workedOut(link ? timeEvidence(link) : '');
     // Whole kilometers are printed, which may cost 8 µs.
     part.compare(`the sum on the card of ${name(c)}, ms`, ours, shown, 0.005 * shown + 0.008);
   }

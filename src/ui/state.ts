@@ -13,7 +13,7 @@ export interface State {
   a: string;
   b: string;
   /** Weather. */
-  sc: WeatherId;
+  weather: WeatherId;
   mode: Mode;
   /** The clock runs, and how fast: 1 is the usual speed. */
   play: boolean;
@@ -25,65 +25,65 @@ export interface State {
   /** First city of a new pair, while the visitor chooses the second one. */
   pick: string | null;
   /** Lane of the race under the mouse. The map dims all others. */
-  look: string | null;
+  lane: string | null;
   /** The open menu. */
   menu: 'from' | 'to' | 'famous' | null;
   /** Mouse on the map in pixels. */
-  ptr: [x: number, y: number] | null;
+  pointer: [x: number, y: number] | null;
   /** Place where the sun stands overhead. */
   sun: { lon: number; lat: number };
   /** Satellites and radio links are shown. */
-  sats: boolean;
-  air: boolean;
+  satellites: boolean;
+  radio: boolean;
   /** The view now, the last choice in each mode, and a choice for this pair only. */
   view: View;
   views: Partial<Record<Mode, View>>;
-  over: View | null;
+  viewOfPair: View | null;
   /** Part of the world in the mode radio. */
   region: Region;
   /** Moment when the message arrived, and how many ms the clock still runs slowly after it. */
-  arr: number;
-  freeze: number;
+  arrivedAt: number;
+  slowLeft: number;
   /** The race shows the side view, and the card shows all details. */
-  deep: boolean;
-  det: boolean;
+  sideView: boolean;
+  details: boolean;
   /** The visitor has turned the globe by hand, so it no longer turns by itself. */
-  own: boolean;
+  turnedByHand: boolean;
   /** The globe shows the far side, where the news arrives last. */
-  far: boolean;
+  farSide: boolean;
   /** Time for the dots on the radio links, which never stop. */
-  rt: number;
+  radioTime: number;
   /** Moment of the last change of weather. */
-  wxT: number;
+  weatherSince: number;
 }
 export const S: State = {
   a: 'nyc',
   b: 'lon',
-  sc: 'clear',
+  weather: 'clear',
   mode: 'trade',
   play: !calm,
   pace: 1,
   t: calm ? 1e9 : 0,
   hover: null,
   pick: null,
-  look: null,
+  lane: null,
   menu: null,
-  ptr: null,
+  pointer: null,
   sun: sunAt(Date.now()),
-  sats: true,
-  air: true,
+  satellites: true,
+  radio: true,
   view: 1,
   views: {},
-  over: null,
+  viewOfPair: null,
   region: 'world',
-  arr: 0,
-  freeze: 0,
-  deep: false,
-  det: false,
-  own: false,
-  far: false,
-  rt: 0,
-  wxT: Number.NEGATIVE_INFINITY,
+  arrivedAt: 0,
+  slowLeft: 0,
+  sideView: false,
+  details: false,
+  turnedByHand: false,
+  farSide: false,
+  radioTime: 0,
+  weatherSince: Number.NEGATIVE_INFINITY,
 };
 
 /** The change from one chain of satellites to the next, between two messages. */
@@ -161,38 +161,38 @@ export interface Live {
   /** The page has started. */
   booted: boolean;
   /** Section that the address names. The page scrolls to it once. */
-  sec: HTMLElement | null;
+  section: HTMLElement | null;
   /** What solve() in update.ts worked out for S. */
   R: Result;
   /** The map has to be drawn again. */
   dirty: boolean;
-  fly: Flight | null;
+  flight: Flight | null;
   /** How long the clock has been waiting at the end, in ms. */
   hold: number;
   /** Pixels of the canvas per pixel of the page. */
   dpr: number;
   /** The arrival time on the map: text, place and the box that it fills. */
-  RES: { s: string; x: number; y: number; b: Box } | null;
+  arrivalLabel: { s: string; x: number; y: number; b: Box } | null;
   /** The map is on the screen. */
   seen: boolean;
   /** Lasers of the satellites: 0 aims at any satellite, 1 keeps a fixed grid. */
-  aim: 0 | 1;
+  laserAim: 0 | 1;
   /** Open tab of the list of radio links. */
-  airTab: string;
+  radioTab: string;
 }
 /** Left, top, width and height in pixels. */
 export type Box = [x: number, y: number, w: number, h: number];
 
 export const live: Live = {
   booted: false,
-  sec: document.getElementById(location.hash.slice(1)),
+  section: document.getElementById(location.hash.slice(1)),
   R: { mode: null, T: 0 },
   dirty: true,
-  fly: null,
+  flight: null,
   hold: 0,
   dpr: 1,
-  RES: null,
+  arrivalLabel: null,
   seen: true,
-  aim: 0,
-  airTab: 'mw',
+  laserAim: 0,
+  radioTab: 'mw',
 };

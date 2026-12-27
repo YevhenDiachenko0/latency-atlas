@@ -1,12 +1,14 @@
 // The side view of the race: each way as a cross-section with land, sea, towers, bounces and the seabed.
 // Heights are not to scale. Only the time axis is.
+
 import { relief } from '../../map/earth.ts';
-import { mast, rack, sat, tower } from '../../map/icons.ts';
-import { MED, SCEN, where } from '../../model/routes.ts';
-import { fmt, num, pre, up } from '../../text/format.ts';
-import { mixed } from '../../text/links.ts';
+import { drawMast, drawRack, drawSatellite, drawTower } from '../../map/icons.ts';
+import { MEDIA, positionAt, WEATHERS } from '../../model/routes.ts';
+import { capital, formatTime, labelBefore, printedMs, valueAndUnit } from '../../text/format.ts';
+import { mixedInWords } from '../../text/links.ts';
 import type { Leg, Route } from '../../types.ts';
 import type { Pen } from '../canvas.ts';
+import { strokeLine } from '../canvas.ts';
 import { FONT } from '../dom.ts';
 import { S } from '../state.ts';
 import {
@@ -19,7 +21,6 @@ import {
   type RadioLane,
   type SatelliteLane,
   strokeCurve,
-  strokeLine,
   type WayLane,
   xAt,
 } from './layout.ts';
@@ -44,8 +45,8 @@ function title(pen: Pen, text: string, x: number, y: number): void {
 /** The time at the end of a lane. It starts at `from` or further right. */
 function drawTime(pen: Pen, race: Race, lane: WayLane, y: number, from = 0): void {
   const x = Math.max(from, xAt(race, lane.r.ms) + 10);
-  const [number, unit] = num(up(lane.r));
-  const label = pre(lane.r);
+  const [number, unit] = valueAndUnit(printedMs(lane.r));
+  const label = labelBefore(lane.r);
   pen.textAlign = 'left';
   pen.fillStyle = lane.dead ? '#7f9bb1' : '#fff';
   pen.font = `600 17px ${FONT}`;
@@ -84,8 +85,8 @@ function centeredText(pen: Pen, text: string, x: number, y: number, color: strin
 function samples(race: Race, r: Route, heightAt: (lon: number, lat: number, land: boolean) => number): Sample[] {
   const list: Sample[] = [];
   const end = xAt(race, r.ms);
-  for (let x = race.L; x <= end; x += STEP) {
-    const { lon, lat } = where(r, ((x - race.L) / (end - race.L)) * r.ms);
+  for (let x = race.left; x <= end; x += STEP) {
+    const { lon, lat } = positionAt(r, ((x - race.left) / (end - race.left)) * r.ms);
     const land = relief.land(lon, lat);
     list.push({ x, y: heightAt(lon, lat, land), land });
   }
@@ -93,18 +94,18 @@ function samples(race: Race, r: Route, heightAt: (lon: number, lat: number, land
 }
 /** The value of the profile that is nearest to x. Undefined if the lane has no width. */
 function profileAt(race: Race, lane: WayLane, x: number): number | undefined {
-  const i = Math.round((x - race.L) / STEP);
+  const i = Math.round((x - race.left) / STEP);
   return lane.profile[Math.max(0, Math.min(lane.profile.length - 1, i))];
 }
 
 /** The numbers on the time axis with a line down through all lanes. */
 export function drawScale(pen: Pen, race: Race): void {
-  const step = niceStep(race.T);
+  const step = niceStep(race.longest);
   pen.font = `450 13px ${FONT}`;
   pen.fillStyle = '#9fc0d8';
   pen.strokeStyle = 'rgba(143,211,255,.13)';
   pen.lineWidth = 1;
-  for (let t = 0; t <= race.T * 1.001; t += step) {
+  for (let t = 0; t <= race.longest * 1.001; t += step) {
     const x = xAt(race, t);
     pen.textAlign = t ? 'center' : 'left';
     // On a phone only every second line has a number.
@@ -115,7 +116,7 @@ export function drawScale(pen: Pen, race: Race): void {
 }
 function scaleText(race: Race, t: number): string {
   if (t === 0) return '0';
-  return race.T < 1 ? `${Math.round(t * 1000)} µs` : `${Number(t.toFixed(2))} ms`;
+  return race.longest < 1 ? `${Math.round(t * 1000)} µs` : `${Number(t.toFixed(2))} ms`;
 }
 
 // ---------- light and satellites
@@ -127,10 +128,10 @@ function drawLight(pen: Pen, race: Race, lane: LightLane): void {
   pen.strokeStyle = '#fff';
   pen.lineWidth = 2;
   pen.globalAlpha = 0.9;
-  strokeLine(pen, race.L, y, xAt(race, lane.r.ms), y);
+  strokeLine(pen, race.left, y, xAt(race, lane.r.ms), y);
   pen.globalAlpha = 1;
-  title(pen, text, race.L, y - 8);
-  drawTime(pen, race, lane, y + 7, race.L + pen.measureText(text).width + 12);
+  title(pen, text, race.left, y - 8);
+  drawTime(pen, race, lane, y + 7, race.left + pen.measureText(text).width + 12);
 }
 
 /** The way up and the way down as a share of the time, drawn for about 700 km each. */
@@ -155,19 +156,19 @@ function drawSatellites(pen: Pen, race: Race, lane: SatelliteLane): void {
   title(
     pen,
     race.small ? 'Laser satellites (simulated)' : 'Laser satellites (simulated), travel time only',
-    race.L,
+    race.left,
     lane.y + 15,
   );
-  pen.strokeStyle = MED.sat.c;
+  pen.strokeStyle = MEDIA.sat.c;
   pen.lineWidth = 1.6;
   pen.beginPath();
-  pen.moveTo(race.L, ground);
+  pen.moveTo(race.left, ground);
   pen.lineTo(xAt(race, ms * climb), top);
   pen.lineTo(xAt(race, ms * (1 - climb)), top);
   pen.lineTo(xAt(race, ms), ground);
   pen.stroke();
   const n = Math.max(1, Math.round((len * (1 - 2 * climb)) / 1900));
-  for (let i = 0; i <= n; i++) sat(pen, xAt(race, ms * (climb + ((1 - 2 * climb) * i) / n)), top, 12);
+  for (let i = 0; i <= n; i++) drawSatellite(pen, xAt(race, ms * (climb + ((1 - 2 * climb) * i) / n)), top, 12);
   drawTime(pen, race, lane, ground);
 }
 
@@ -178,7 +179,7 @@ const groundAt = (race: Race, lane: RadioLane, x: number): number => profileAt(r
 
 /** Height of the message: along the tower tops, in the cable, or bouncing between ground and ionosphere. */
 function radioY(race: Race, lane: RadioLane, t: number): number {
-  const { li, f } = where(lane.r, t);
+  const { li, f } = positionAt(lane.r, t);
   const leg = lane.r.legs[li];
   if (leg.m === 'mw') return groundAt(race, lane, xAt(race, t)) - 23;
   if (leg.m === 'fib') return groundAt(race, lane, xAt(race, t)) + 6;
@@ -190,7 +191,7 @@ function radioY(race: Race, lane: RadioLane, t: number): number {
 }
 
 const timeOf = (legs: Leg[]): number => legs.reduce((sum, leg) => sum + leg.ms, 0);
-const mediumName = (leg: Leg): string => MED[leg.m].n.toLowerCase();
+const mediumName = (leg: Leg): string => MEDIA[leg.m].n.toLowerCase();
 function radioTitle(race: Race, lane: RadioLane): string {
   const { legs, ms } = lane.r;
   if (lane.k === 'wish') return `${laneName(race, lane)}, in theory${lane.dead ? `: ${blockedBy(lane)}` : ''}`;
@@ -198,20 +199,20 @@ function radioTitle(race: Race, lane: RadioLane): string {
   const cable = legs.filter((leg) => leg.m === 'fib');
   const radio = legs.filter((leg) => leg.m !== 'fib');
   const used = [...new Set(radio.map(mediumName))];
-  if (!used.length) return mixed(legs.find((leg) => leg.E.hy)?.E);
+  if (!used.length) return mixedInWords(legs.find((leg) => leg.E.hy)?.E);
   if (timeOf(cable) > ms * 0.5) {
     if (race.small) {
       const short = used.map((name) => name.replace(/microwave | radio/g, ''));
       return `Mostly cable, with ${short.join(' and ')}`;
     }
-    return `Mostly cable, with ${used.join(' and ')} for ${fmt(timeOf(radio))}`;
+    return `Mostly cable, with ${used.join(' and ')} for ${formatTime(timeOf(radio))}`;
   }
   if (!cable.length) return `By ${used.join(', then ')}`;
   const way = legs
     .map((leg) => (leg.m === 'fib' ? 'cable' : mediumName(leg)))
     .filter((name, i, names) => name !== names[i - 1])
     .join(', then ');
-  return way[0].toUpperCase() + way.slice(1);
+  return capital(way);
 }
 
 /** How many samples each point of the land is away from the sea. The ends of the lane do not count as shore. */
@@ -255,12 +256,12 @@ function drawGround(pen: Pen, race: Race, lane: RadioLane): void {
   const bottom = sea + 20;
   const right = xAt(race, lane.r.ms);
   const ground = samples(race, lane.r, (lon, lat, land) =>
-    land ? sea - 3 - Math.min(17, Math.sqrt(Math.max(0, relief.metres(lon, lat))) * 0.36) : sea,
+    land ? sea - 3 - Math.min(17, Math.sqrt(Math.max(0, relief.meters(lon, lat))) * 0.36) : sea,
   );
   softenShores(ground, sea);
   lane.profile = ground.map((sample) => sample.y);
   pen.fillStyle = '#1f6d93';
-  pen.fillRect(race.L, sea, right - race.L, 20);
+  pen.fillRect(race.left, sea, right - race.left, 20);
   pen.fillStyle = '#48697f';
   pen.beginPath();
   let onLand = false;
@@ -279,19 +280,19 @@ function drawShortwave(pen: Pen, race: Race, lane: RadioLane, leg: Leg, x0: numb
   const { r } = lane;
   const top = airTop(lane);
   const right = xAt(race, r.ms);
-  const timeAt = (x: number): number => ((x - race.L) / (right - race.L)) * r.ms;
+  const timeAt = (x: number): number => ((x - race.left) / (right - race.left)) * r.ms;
   fillFade(pen, x0, top, x1 - x0, 20, 'rgba(255,184,119,.62)', 'rgba(255,184,119,0)');
-  pen.strokeStyle = MED.hf.c;
+  pen.strokeStyle = MEDIA.hf.c;
   pen.lineWidth = 2;
   strokeCurve(pen, x0, x1, 1, (x) => radioY(race, lane, timeAt(x)));
-  mast(pen, x0 + 5, groundAt(race, lane, x0 + 5), 22);
-  mast(pen, x1 - 5, groundAt(race, lane, x1 - 5), 22);
+  drawMast(pen, x0 + 5, groundAt(race, lane, x0 + 5), 22);
+  drawMast(pen, x1 - 5, groundAt(race, lane, x1 - 5), 22);
   const hop = (x1 - x0) / leg.hops;
   pen.font = `450 13px ${FONT}`;
   if (hop > pen.measureText(IONOSPHERE_TEXT).width + 40)
     drawPlate(pen, IONOSPHERE_TEXT, x0 + hop / 2, top + 27, '#ffe3c6');
   if (leg.hops > 1 && hop > 90) {
-    const { lon, lat } = where(r, leg.t0 + leg.ms / leg.hops);
+    const { lon, lat } = positionAt(r, leg.t0 + leg.ms / leg.hops);
     const text = relief.land(lon, lat) ? 'bounces off the ground' : 'bounces off the sea';
     pen.font = `450 12px ${FONT}`;
     centeredText(pen, text, x0 + hop, seaLevel(lane) + 10, '#ffe3c6');
@@ -306,20 +307,20 @@ function drawTowers(pen: Pen, race: Race, lane: RadioLane, leg: Leg, x0: number,
     const x = x0 + ((x1 - x0) * i) / n;
     return { x, y: groundAt(race, lane, x) };
   });
-  pen.strokeStyle = MED.mw.c;
+  pen.strokeStyle = MEDIA.mw.c;
   pen.lineWidth = 1.6;
   pen.beginPath();
   pen.moveTo(towers[0].x, towers[0].y - 23);
   for (const { x, y } of towers.slice(1)) pen.lineTo(x, y - 23);
   pen.stroke();
-  for (const { x, y } of towers) tower(pen, x, y, 24);
+  for (const { x, y } of towers) drawTower(pen, x, y, 24);
 }
 function drawBuriedCable(pen: Pen, race: Race, lane: RadioLane, leg: Leg, x0: number, x1: number): void {
-  pen.strokeStyle = MED.fib.c;
+  pen.strokeStyle = MEDIA.fib.c;
   pen.lineWidth = 2;
   strokeCurve(pen, x0, x1, 2, (x) => groundAt(race, lane, x) + 6);
   if (!leg.E.hy) return;
-  pen.strokeStyle = MED.mw.c;
+  pen.strokeStyle = MEDIA.mw.c;
   pen.setLineDash([6, 12]);
   pen.stroke();
   pen.setLineDash([]);
@@ -327,7 +328,7 @@ function drawBuriedCable(pen: Pen, race: Race, lane: RadioLane, leg: Leg, x0: nu
 
 function drawRadio(pen: Pen, race: Race, lane: RadioLane): void {
   const top = airTop(lane);
-  const left = race.L;
+  const left = race.left;
   const right = xAt(race, lane.r.ms);
   pen.globalAlpha = lane.dead ? 0.6 : 1;
   title(pen, radioTitle(race, lane), left, lane.y + 16);
@@ -345,8 +346,8 @@ function drawRadio(pen: Pen, race: Race, lane: RadioLane): void {
     else drawBuriedCable(pen, race, lane, leg, x0, x1);
   }
   pen.restore();
-  rack(pen, left + 1, groundAt(race, lane, left) - 1, 17);
-  rack(pen, right - 1, groundAt(race, lane, right) - 1, 17);
+  drawRack(pen, left + 1, groundAt(race, lane, left) - 1, 17);
+  drawRack(pen, right - 1, groundAt(race, lane, right) - 1, 17);
   pen.globalAlpha = 1;
   drawTime(pen, race, lane, seaLevel(lane) + 2);
 }
@@ -360,7 +361,7 @@ function seabed(race: Race, lane: CableLane): Sample[] {
   const sea = cableSea(lane);
   const depth = cableBottom(lane) - sea - 8;
   const raw = samples(race, lane.r, (lon, lat, land) => {
-    const meters = relief.metres(lon, lat);
+    const meters = relief.meters(lon, lat);
     if (land) return sea - 2 - Math.min(13, Math.sqrt(Math.max(0, meters)) * 0.28);
     return sea + 5 + Math.sqrt(Math.max(0, -meters) / 7000) * depth;
   });
@@ -372,7 +373,7 @@ const cableHeight = ({ y, land }: Sample): number => (land ? y + 5 : y - 1);
 
 function drawSea(pen: Pen, race: Race, lane: CableLane, ground: Sample[]): void {
   const sea = cableSea(lane);
-  const left = race.L;
+  const left = race.left;
   const right = xAt(race, lane.r.ms);
   const bottom = lane.y + lane.h;
   fillFade(pen, left, lane.y + 24, right - left, 18, '#0d2f4d', '#123e60');
@@ -397,7 +398,7 @@ function drawSea(pen: Pen, race: Race, lane: CableLane, ground: Sample[]): void 
 }
 /** The cable with a white dot for each repeater, about 75 km apart and at least 16 pixels. */
 function drawCableLine(pen: Pen, race: Race, lane: CableLane, ground: Sample[]): void {
-  pen.strokeStyle = MED.fib.c;
+  pen.strokeStyle = MEDIA.fib.c;
   pen.lineWidth = 6;
   pen.globalAlpha = 0.25;
   pen.beginPath();
@@ -410,8 +411,8 @@ function drawCableLine(pen: Pen, race: Race, lane: CableLane, ground: Sample[]):
   pen.lineWidth = 2.2;
   pen.stroke();
   pen.fillStyle = '#fff';
-  const spacing = Math.max(16, ((xAt(race, lane.r.ms) - race.L) * 75) / lane.r.len);
-  let next = race.L + spacing;
+  const spacing = Math.max(16, ((xAt(race, lane.r.ms) - race.left) * 75) / lane.r.len);
+  let next = race.left + spacing;
   for (const sample of ground) {
     if (sample.land || sample.x < next) continue;
     pen.beginPath();
@@ -425,11 +426,11 @@ function drawLandings(pen: Pen, race: Race, lane: CableLane, ground: Sample[]): 
   const sea = cableSea(lane);
   const right = xAt(race, lane.r.ms);
   pen.fillStyle = '#071d33';
-  pen.strokeStyle = MED.fib.c;
+  pen.strokeStyle = MEDIA.fib.c;
   pen.lineWidth = 1.6;
   for (let i = 1; i < ground.length; i++) {
     const { x, land } = ground[i];
-    if (land === ground[i - 1].land || x - race.L <= 6 || right - x <= 6) continue;
+    if (land === ground[i - 1].land || x - race.left <= 6 || right - x <= 6) continue;
     pen.beginPath();
     pen.rect(x - 4, sea - 9, 8, 8);
     pen.fill();
@@ -439,15 +440,15 @@ function drawLandings(pen: Pen, race: Race, lane: CableLane, ground: Sample[]): 
 /** Writes the greatest depth under its place, if the sea is deep and the lane is long. */
 function drawDepth(pen: Pen, race: Race, lane: CableLane, ground: Sample[]): void {
   const right = xAt(race, lane.r.ms);
-  const deepest = Math.max(0, ...lane.r.P.map((p) => -relief.metres(p.lon, p.lat)));
-  if (deepest <= 900 || right - race.L <= 300) return;
+  const deepest = Math.max(0, ...lane.r.P.map((p) => -relief.meters(p.lon, p.lat)));
+  if (deepest <= 900 || right - race.left <= 300) return;
   const lowest = ground.reduce((low, sample) => (sample.y > low.y ? sample : low));
-  const x = Math.max(race.L + 70, Math.min(right - 70, lowest.x));
+  const x = Math.max(race.left + 70, Math.min(right - 70, lowest.x));
   pen.font = `450 12px ${FONT}`;
   centeredText(pen, `${(deepest / 1000).toFixed(1)} km deep`, x, lane.y + lane.h - 5, '#dff1fc');
 }
 function drawCable(pen: Pen, race: Race, lane: CableLane): void {
-  const left = race.L;
+  const left = race.left;
   const right = xAt(race, lane.r.ms);
   title(pen, 'By cable', left, lane.y + 17);
   const ground = seabed(race, lane);
@@ -461,8 +462,8 @@ function drawCable(pen: Pen, race: Race, lane: CableLane): void {
   pen.restore();
   drawLandings(pen, race, lane, ground);
   drawDepth(pen, race, lane, ground);
-  rack(pen, left + 1, ground[0].y - 2, 17);
-  rack(pen, right - 1, ground[ground.length - 1].y - 2, 17);
+  drawRack(pen, left + 1, ground[0].y - 2, 17);
+  drawRack(pen, right - 1, ground[ground.length - 1].y - 2, 17);
   drawTime(pen, race, lane, cableBottom(lane) - 6);
 }
 
@@ -484,7 +485,7 @@ export function sideHeight(race: Race, lane: WayLane, t: number): number {
 const AURORA = ['#ff5c8a', '#cfc2ff', '#ffb877'];
 /** What stops the radio, moving over the lane: rain on the towers, and aurora over shortwave. */
 export function drawBadWeather(pen: Pen, race: Race, lane: RadioLane, now: number): void {
-  const weather = SCEN[S.sc];
+  const weather = WEATHERS[S.weather];
   const { legs } = lane.r;
   const top = airTop(lane);
   if (!weather.mw)

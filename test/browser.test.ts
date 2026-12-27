@@ -6,7 +6,7 @@ import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import * as esbuild from 'esbuild';
 import { route } from '../src/model/routes.ts';
-import { tm } from '../src/text/format.ts';
+import { labeledTime } from '../src/text/format.ts';
 import { buildSite } from '../tools/build.ts';
 import { expectNone } from '../tools/expect.ts';
 import { type Chrome, chromeProgram, startChrome, type Tab } from '../tools/pictures/chrome.ts';
@@ -63,16 +63,16 @@ describe('the built page in Google Chrome', { skip }, () => {
   });
 
   test('a route shows its time', async () => {
-    await expectWords(desktop, '#card', tm(route('chi', 'nyc', 'clear')));
+    await expectWords(desktop, '#card', labeledTime(route('chi', 'nyc', 'clear')));
   });
 
   test('rain makes the route slower', async () => {
     await desktop.click('label:has(#sc-rain)');
-    await expectWords(desktop, '#card .lead', tm(route('chi', 'nyc', 'rain')));
+    await expectWords(desktop, '#card .lead', labeledTime(route('chi', 'nyc', 'rain')));
   });
 
   test('the offline file works without a network', async () => {
-    await expectWords(phone, '#foot', tm(route('nyc', 'lon', 'clear')));
+    await expectWords(phone, '#foot', labeledTime(route('nyc', 'lon', 'clear')));
     const asked = phone.requests.filter((address) => !/^(?:file|data|blob):/.test(address));
     expectNone(asked, 'The offline file must carry everything itself. Put this file into it in tools/build.ts.');
   });

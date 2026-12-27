@@ -1,11 +1,19 @@
 // The pages with the full tables: all times, all data centers, all radio links and all cable links.
 import { DATA } from '../../src/data/index.ts';
-import { LIVE, route, straight } from '../../src/model/routes.ts';
-import { satStats } from '../../src/model/satellites.ts';
-import { esc, pre, tm, up } from '../../src/text/format.ts';
-import { bwOf, cityName, path, proof, rate } from '../../src/text/links.ts';
-import { FX } from '../../src/text/sources.ts';
-import { AIR_TABS, airKind, airOrder, airRow, airRows, KIND, linkRank } from '../../src/text/tables.ts';
+import { lightRoute, route, usedLinks } from '../../src/model/routes.ts';
+import { satelliteStats } from '../../src/model/satellites.ts';
+import { escapeHtml, labelBefore, labeledTime, printedMs } from '../../src/text/format.ts';
+import { bandwidthScope, cityName, formatBandwidth, proofLabel, wayInWords } from '../../src/text/links.ts';
+import { factsOf } from '../../src/text/sources.ts';
+import {
+  LINK_ORDERS,
+  linkKind,
+  RADIO_TABS,
+  radioRowHtml,
+  radioRows,
+  radioTab,
+  sortRadioRows,
+} from '../../src/text/tables.ts';
 import type { City, Link, LinkRoute, Medium } from '../../src/types.ts';
 import { keepUnits } from '../units.ts';
 import { type CityPair, sources, WEATHER } from './data.ts';
@@ -42,11 +50,11 @@ function timesCsv(): string {
         from.n,
         to.n,
         threeDecimals(clear.ms),
-        pre(clear).trim() || 'exact',
-        plain(path(clear)),
+        labelBefore(clear).trim() || 'exact',
+        plain(wayInWords(clear)),
         ...badWeather.map((r) => threeDecimals(r.ms)),
-        threeDecimals(straight(from.id, to.id).ms),
-        threeDecimals(satStats(from.id, to.id)?.ms),
+        threeDecimals(lightRoute(from.id, to.id).ms),
+        threeDecimals(satelliteStats(from.id, to.id)?.ms),
       ]);
     }
   }
@@ -54,14 +62,14 @@ function timesCsv(): string {
 }
 
 function timesTable(): string {
-  const head = cities.map((to) => `<th scope="col"><span>${esc(to.n)}</span></th>`);
+  const head = cities.map((to) => `<th scope="col"><span>${escapeHtml(to.n)}</span></th>`);
   const rows = cities.map((from) => {
     const cells = cities.map((to) => {
       if (from === to) return '<td></td>';
       const fastest = route(from.id, to.id, 'clear');
       return `<td class="${mainMedium(fastest)}">${shortTime(fastest.ms)}</td>`;
     });
-    return `<tr><th scope="row">${esc(from.n)}</th>${cells.join('')}</tr>`;
+    return `<tr><th scope="row">${escapeHtml(from.n)}</th>${cells.join('')}</tr>`;
   });
   return `<table class="big"><thead><tr><th scope="col">From</th>${head.join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
@@ -88,7 +96,7 @@ export function dataCentersPage(): Page {
   const sections = regions.map((region) => {
     const here = withExchange.filter((c) => c.r === region);
     if (!here.length) return '';
-    return `<section><h2>${esc(region)}</h2><div class="two">${here.map((c) => market(c.id, told)).join('')}</div></section>`;
+    return `<section><h2>${escapeHtml(region)}</h2><div class="two">${here.map((c) => market(c.id, told)).join('')}</div></section>`;
   });
   return {
     at: 'data-centers',
@@ -102,27 +110,27 @@ export function dataCentersPage(): Page {
 
 // ---------- all links
 
-const inOrder = (links: Link[]): Link[] => [...links].sort(linkRank.top);
-const cables = inOrder(LIVE.filter((link) => KIND(link) === 'fib'));
-const radioLinks = inOrder(LIVE.filter((link) => KIND(link) !== 'fib'));
-const ends = (link: Link): string => `${esc(cityName(link.a))} to ${esc(cityName(link.b))}`;
+const inOrder = (links: Link[]): Link[] => [...links].sort(LINK_ORDERS.top);
+const cables = inOrder(usedLinks.filter((link) => linkKind(link) === 'fib'));
+const radioLinks = inOrder(usedLinks.filter((link) => linkKind(link) !== 'fib'));
+const ends = (link: Link): string => `${escapeHtml(cityName(link.a))} to ${escapeHtml(cityName(link.b))}`;
 
 const MEDIUM: Record<Medium, string> = { mw: 'microwave', hf: 'shortwave', fib: 'cable' };
 
 function linksCsv(): string {
   const rows = [['from', 'to', 'medium', 'one_way_ms', 'label', 'carried_by', 'bandwidth', 'bandwidth_of', 'sources']];
-  for (const link of inOrder(LIVE)) {
-    const known = FX(link);
+  for (const link of inOrder(usedLinks)) {
+    const known = factsOf(link);
     const addresses = once(known?.t?.s, known?.s, known?.b?.s).map((id) => sources.src[id][1]);
     rows.push([
       cityName(link.a),
       cityName(link.b),
       link.hy ? 'radio and cable' : MEDIUM[link.m],
-      threeDecimals(up(link)),
-      proof(link),
+      threeDecimals(printedMs(link)),
+      proofLabel(link),
       keepUnits(known?.n || link.op || ''),
-      rate(link),
-      bwOf(link),
+      formatBandwidth(link),
+      bandwidthScope(link),
       addresses.join(' '),
     ]);
   }
@@ -130,7 +138,7 @@ function linksCsv(): string {
 }
 
 export function cableLinksPage(): Page {
-  const index = cables.map((link, i) => `<a href="#l${i}">${ends(link)} <span>${tm(link)}</span></a>`);
+  const index = cables.map((link, i) => `<a href="#l${i}">${ends(link)} <span>${labeledTime(link)}</span></a>`);
   const articles = cables.map((link, i) => linkArticle(link, ends(link), `l${i}`));
   return {
     at: 'cable-links',
@@ -148,12 +156,12 @@ const withoutButton = (row: string): string =>
 
 /** Radio links that no route uses, one section for each tab of the list on the main page. */
 function otherRadioLinks(): string {
-  const others = airRows().filter((row) => !('r' in row && row.r));
-  const sections = Object.entries(AIR_TABS).map(([kind, title]) => {
-    const inTab = others.filter((row) => airKind(row) === kind);
+  const others = radioRows().filter((row) => !('r' in row && row.r));
+  const sections = Object.entries(RADIO_TABS).map(([kind, title]) => {
+    const inTab = others.filter((row) => radioTab(row) === kind);
     if (!inTab.length) return '';
-    const items: string[] = airOrder(inTab).map(airRow);
-    return `<section><h2>${esc(title)}</h2><ul class="air">${items.map(withoutButton).join('')}</ul></section>`;
+    const items: string[] = sortRadioRows(inTab).map(radioRowHtml);
+    return `<section><h2>${escapeHtml(title)}</h2><ul class="air">${items.map(withoutButton).join('')}</ul></section>`;
   });
   return sections.join('');
 }

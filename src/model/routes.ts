@@ -20,7 +20,7 @@ import type {
   Route,
   WeatherId,
 } from '../types.ts';
-import { AIR, C, dense, drawn, GLASS, km, RE, wrap } from './geometry.ts';
+import { AIR, cableLine, EARTH_RADIUS, GLASS, kmBetween, LIGHT, smoothLine, wrapLongitude } from './geometry.ts';
 
 export interface Weather {
   /** Name. */
@@ -29,7 +29,7 @@ export interface Weather {
   mw: 0 | 1;
   hf: 0 | 1;
 }
-export const SCEN: Record<WeatherId, Weather> = {
+export const WEATHERS: Record<WeatherId, Weather> = {
   clear: { n: 'Clear sky', mw: 1, hf: 1 },
   rain: { n: 'Heavy rain on the towers', mw: 0, hf: 1 },
   storm: { n: 'Solar storm', mw: 1, hf: 0 },
@@ -37,7 +37,7 @@ export const SCEN: Record<WeatherId, Weather> = {
 };
 
 /** Name and color of each medium. */
-export const MED: Record<PathMedium, { n: string; c: string }> = {
+export const MEDIA: Record<PathMedium, { n: string; c: string }> = {
   mw: { n: 'Microwave towers', c: '#ff5c8a' },
   hf: { n: 'Shortwave radio', c: '#ffb877' },
   fib: { n: 'Fiber-optic cable', c: '#8fd3ff' },
@@ -52,13 +52,13 @@ export const city: Record<string, City> = Object.assign(
 );
 
 /** Place of a city or a hub on the map. */
-export function at(id: string): Point {
+export function pointOf(id: string): Point {
   const { lon, lat } = city[id] ?? { lon: DATA.nodes[id][0], lat: DATA.nodes[id][1] };
   return [lon, lat];
 }
 
 /** Name of the place where the computers are. */
-export const place = (id: string): string => (city[id] ? city[id].site || city[id].n : DATA.nodes[id][2]);
+export const placeName = (id: string): string => (city[id] ? city[id].site || city[id].n : DATA.nodes[id][2]);
 
 /** How much longer a real line is than the straight or drawn one. Sea and land were fitted by tools/fit.ts to all cables whose time is known. */
 export const DETOUR = { sea: 1.15, land: 1.51, mw: 1.03, hf: 1.044 };
@@ -73,16 +73,16 @@ const detour = (e: LinkData): number => {
 };
 
 /** All links, also those that no route uses. */
-export const EDGES: Link[] = [];
+export const allLinks: Link[] = [];
 /** For each place the places that it reaches directly, with the link. */
-export const adj: Record<string, [to: string, link: Link][]> = {};
+export const linksFrom: Record<string, [to: string, link: Link][]> = {};
 
 // ---------- from the data to a link
 
 /** The fastest cable between two places that has a path of its own. */
 function cableBetween(p: string, q: string): Link {
   const joins = (e: Link) => (e.a === p && e.b === q) || (e.b === p && e.a === q);
-  const [fastest] = EDGES.filter((e) => !e.stops && !e.hy && e.m === 'fib' && joins(e)).sort((u, v) => u.ms - v.ms);
+  const [fastest] = allLinks.filter((e) => !e.stops && !e.hy && e.m === 'fib' && joins(e)).sort((u, v) => u.ms - v.ms);
   if (!fastest) throw new Error(`links.json: a link stops at ${p} and ${q}, but no cable joins the two`);
   return fastest;
 }
@@ -99,7 +99,7 @@ function pathOverStops(stops: (string | Point)[]): Line {
     const end = stops[to];
     const link =
       to === from + 1 && typeof start === 'string' && typeof end === 'string' ? cableBetween(start, end) : null;
-    const line = link ?? drawn(stops.slice(from, to + 1).map((s) => (typeof s === 'string' ? at(s) : s)));
+    const line = link ?? cableLine(stops.slice(from, to + 1).map((s) => (typeof s === 'string' ? pointOf(s) : s)));
     const length = link ? link.geo : line.cum[line.cum.length - 1];
     const backward = link !== null && link.a !== start;
     const before = cum.length ? cum[cum.length - 1] : 0;
@@ -117,13 +117,13 @@ function pathOverStops(stops: (string | Point)[]): Line {
 
 function pathOf(e: LinkData): Line {
   if (e.stops) return pathOverStops(e.stops);
-  const points = [at(e.a), ...(e.via ?? []), at(e.b)];
-  return e.m === 'fib' ? drawn(points) : dense(points);
+  const points = [pointOf(e.a), ...(e.via ?? []), pointOf(e.b)];
+  return e.m === 'fib' ? cableLine(points) : smoothLine(points);
 }
 
 function join(from: string, to: string, link: Link): void {
-  adj[from] ??= [];
-  adj[from].push([to, link]);
+  linksFrom[from] ??= [];
+  linksFrom[from].push([to, link]);
 }
 
 /** Adds a link to the network. If no time is known, it's calculated from the length. */
@@ -137,7 +137,7 @@ function addLink(e: LinkData, path = pathOf(e), src?: string): void {
   if (!est) len = Math.max(path.km, Math.min(len, ms * speed));
   const link: Link = {
     ...e,
-    i: EDGES.length,
+    i: allLinks.length,
     key: e.id,
     pts: path.pts,
     cum: path.cum,
@@ -149,7 +149,7 @@ function addLink(e: LinkData, path = pathOf(e), src?: string): void {
     off: false,
     src,
   };
-  EDGES.push(link);
+  allLinks.push(link);
   join(link.a, link.b, link);
   if (!link.one) join(link.b, link.a, link);
 }
@@ -175,7 +175,7 @@ function tree(from: string, weatherId: WeatherId): Tree {
   const key = from + weatherId;
   const known = trees.get(key);
   if (known) return known;
-  const weather = SCEN[weatherId];
+  const weather = WEATHERS[weatherId];
   const time: Record<string, number> = { [from]: 0 };
   const prev: Tree['prev'] = {};
   const done = new Set<string>();
@@ -184,7 +184,7 @@ function tree(from: string, weatherId: WeatherId): Tree {
     for (const id in time) if (!done.has(id) && (next === null || time[id] < time[next])) next = id;
     if (next === null) break;
     done.add(next);
-    for (const [to, link] of adj[next] ?? []) {
+    for (const [to, link] of linksFrom[next] ?? []) {
       if (!works(link, weather)) continue;
       const t = time[next] + (link.a === next ? link.ms : link.back);
       if (t < (time[to] ?? Number.POSITIVE_INFINITY)) {
@@ -218,7 +218,7 @@ const isRadio = (legs: NewLeg<LinkLeg>[]): boolean => legs.some((l) => l.m !== '
 function directInstead(chain: NewLeg<LinkLeg>[], ms: number, a: string, b: string, weather: Weather) {
   const calculated = chain.reduce((sum, l) => sum + (l.E.est && l.m === 'fib' ? l.ms : 0), 0) / ms > 0.15;
   const radio = isRadio(chain);
-  const direct = (adj[a] ?? [])
+  const direct = (linksFrom[a] ?? [])
     .filter(([to, link]) => to === b && !link.est && works(link, weather))
     .map(([, link]) => legOver(link, a, b))
     .sort((p, q) => p.ms - q.ms);
@@ -237,11 +237,11 @@ export function route(a: string, b: string, weatherId: WeatherId): LinkRoute {
   if (time[b] === undefined) throw new Error(`No route from ${a} to ${b}`);
   const chain: NewLeg<LinkLeg>[] = [];
   for (let to = b; to !== a; to = prev[to][0]) chain.unshift(legOver(prev[to][1], prev[to][0], to));
-  const direct = directInstead(chain, time[b], a, b, SCEN[weatherId]);
+  const direct = directInstead(chain, time[b], a, b, WEATHERS[weatherId]);
   const legs = direct ? [direct] : chain;
   const est = legs.some((l) => l.E.est || l.E.qt || l.E.ord);
   const sum = legs.length > 1;
-  return shape(legs, {
+  return routeFromLegs(legs, {
     ms: direct ? direct.ms : time[b],
     len: legs.reduce((total, l) => total + l.len, 0),
     air: isRadio(legs),
@@ -254,7 +254,7 @@ export function route(a: string, b: string, weatherId: WeatherId): LinkRoute {
 // ---------- the way of a message, for drawing
 
 /** Height of the layer of the ionosphere that throws shortwave back, in Earth radii. */
-const IONOSPHERE = 300 / RE;
+const IONOSPHERE = 300 / EARTH_RADIUS;
 /** Longest bounce of shortwave and usual distance between two towers, in km. */
 const LONGEST_BOUNCE = 3400;
 const TOWER_DISTANCE = 55;
@@ -270,7 +270,7 @@ const bounce = (share: number, hops: number): number => IONOSPHERE * Math.sin(Ma
 type RouteFacts<L extends Leg> = Omit<Route<L>, 'legs' | 'P'>;
 
 /** Makes a route from its legs: when each leg starts and ends, and points with place, height and time. */
-export function shape<L extends Leg>(newLegs: NewLeg<L>[], more: RouteFacts<L>): Route<L> {
+export function routeFromLegs<L extends Leg>(newLegs: NewLeg<L>[], more: RouteFacts<L>): Route<L> {
   const P: PathPoint[] = [];
   let start = 0;
   const legs = newLegs.map((leg, li) => {
@@ -292,7 +292,7 @@ export function shape<L extends Leg>(newLegs: NewLeg<L>[], more: RouteFacts<L>):
 }
 
 /** Where the message is at time t, between two points of the route. */
-export function where(r: Route, t: number): PathPoint {
+export function positionAt(r: Route, t: number): PathPoint {
   const { P } = r;
   if (t <= 0) return P[0];
   if (t >= r.ms) return P[P.length - 1];
@@ -311,26 +311,41 @@ export function where(r: Route, t: number): PathPoint {
   let alt = 0;
   if (leg.m === 'hf') alt = bounce(f, leg.hops);
   else if (leg.m === 'sat') alt = p.alt + (q.alt - p.alt) * share;
-  return { lon: p.lon + wrap(q.lon - p.lon) * share, lat: p.lat + (q.lat - p.lat) * share, li: q.li, f, t, alt };
+  return {
+    lon: p.lon + wrapLongitude(q.lon - p.lon) * share,
+    lat: p.lat + (q.lat - p.lat) * share,
+    li: q.li,
+    f,
+    t,
+    alt,
+  };
 }
 
 /** A route in one straight line without a link: light, or a radio link that physics would allow. */
 export function straightRoute(m: 'light' | Medium, a: string, b: string, ms: number): Route {
-  const line = dense([at(a), at(b)]);
+  const line = smoothLine([pointOf(a), pointOf(b)]);
   const E: LegPath = { a, b, m, pts: line.pts, cum: line.cum, geo: line.km };
-  return shape([{ from: a, to: b, m, ms, len: line.km, E, rev: false }], { ms, len: line.km });
+  return routeFromLegs([{ from: a, to: b, m, ms, len: line.km, E, rev: false }], { ms, len: line.km });
 }
 /** The limit: light in a vacuum along the shortest way. */
-export const straight = (a: string, b: string): Route => straightRoute('light', a, b, km(at(a), at(b)) / C);
+export const lightRoute = (a: string, b: string): Route =>
+  straightRoute('light', a, b, kmBetween(pointOf(a), pointOf(b)) / LIGHT);
+
+/** The medium that carries the message for most of the time. */
+export function mainMedium({ legs }: LinkRoute): Medium {
+  const time = { mw: 0, hf: 0, fib: 0 };
+  for (const leg of legs) time[leg.m] += leg.ms;
+  return legs.reduce((main, leg) => (time[leg.m] > time[main] ? leg.m : main), legs[0].m);
+}
 
 /** A single link as a route. */
-export const linkRoute = (E: Link): LinkRoute => shape([legOver(E, E.a, E.b)], { ms: E.ms, len: E.len });
+export const linkRoute = (E: Link): LinkRoute => routeFromLegs([legOver(E, E.a, E.b)], { ms: E.ms, len: E.len });
 
 const ofPair = <T>(table: Record<string, T>, a: string, b: string): T | undefined =>
   table[`${a}-${b}`] ?? table[`${b}-${a}`];
 export const noteOf = (a: string, b: string): Note | undefined => ofPair(DATA.notes, a, b);
 /** The time of a pair on an ordinary network, there and back. */
-export const ordinary = (a: string, b: string): OrdinaryTime | undefined => ofPair(DATA.net, a, b);
+export const ordinaryTime = (a: string, b: string): OrdinaryTime | undefined => ofPair(DATA.net, a, b);
 
 // ---------- the network is built once, when the page starts
 
@@ -341,7 +356,7 @@ const PRIVATE_BACKBONE = 'zenp';
 function addOrdinaryLink(a: string, b: string, ms: number, src: string, calculated: LinkRoute): void {
   const pts = calculated.P.map((p): Point => [p.lon, p.lat]);
   const cum = [0];
-  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + km(pts[i - 1], pts[i]));
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + kmBetween(pts[i - 1], pts[i]));
   const geo = calculated.legs.reduce((sum, l) => sum + l.E.geo, 0);
   const atSea = calculated.legs.reduce((sum, l) => sum + l.E.geo * (l.E.sea ?? 0), 0);
   const factor = geo / cum[cum.length - 1];
@@ -370,18 +385,18 @@ function addFasterOrdinaryTimes(): void {
 
 /** A calculated cable steps aside when the same two places have a published or measured time. */
 function dropReplacedCables(): void {
-  for (const id in adj) {
-    const known = new Set(adj[id].filter(([, e]) => e.m === 'fib' && !e.est && !e.hy).map(([to]) => to));
-    adj[id] = adj[id].filter(([to, e]) => !(e.est && e.m === 'fib' && known.has(to)));
+  for (const id in linksFrom) {
+    const known = new Set(linksFrom[id].filter(([, e]) => e.m === 'fib' && !e.est && !e.hy).map(([to]) => to));
+    linksFrom[id] = linksFrom[id].filter(([to, e]) => !(e.est && e.m === 'fib' && known.has(to)));
   }
-  const used = new Set(Object.values(adj).flatMap((list) => list.map(([, link]) => link)));
-  for (const link of EDGES) link.off = !used.has(link);
+  const used = new Set(Object.values(linksFrom).flatMap((list) => list.map(([, link]) => link)));
+  for (const link of allLinks) link.off = !used.has(link);
 }
 
 /** Links without a name in links.json get one from their ends and their medium. */
 function nameLinks(): void {
   const count: Record<string, number> = {};
-  for (const link of EDGES) {
+  for (const link of allLinks) {
     const name = `${link.a}-${link.b}-${link.hy ? 'hy' : link.m}`;
     count[name] = (count[name] ?? 0) + 1;
     link.key = link.id || (count[name] > 1 ? name + count[name] : name);
@@ -395,4 +410,4 @@ trees.clear();
 nameLinks();
 
 /** The links that a route may use. */
-export const LIVE = EDGES.filter((link) => !link.off);
+export const usedLinks = allLinks.filter((link) => !link.off);

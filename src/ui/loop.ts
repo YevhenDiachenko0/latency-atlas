@@ -1,15 +1,15 @@
 // Draws the map again for every frame while it is on the screen.
-import { go, home, stepFly, target } from '../map/camera.ts';
-import { earth, LIT } from '../map/earth.ts';
-import { drawFx } from '../map/effects.ts';
-import { drawNet } from '../map/network.ts';
-import { C, RE, wrap } from '../model/geometry.ts';
-import { at, city, SCEN } from '../model/routes.ts';
+import { flyTo, stepFlight, target, wholeEarth } from '../map/camera.ts';
+import { earth, groundLight } from '../map/earth.ts';
+import { drawEffects } from '../map/effects.ts';
+import { drawStillLayer } from '../map/network.ts';
+import { EARTH_RADIUS, LIGHT, wrapLongitude } from '../model/geometry.ts';
+import { city, pointOf, WEATHERS } from '../model/routes.ts';
 import type { LinkLeg, LinkRoute } from '../types.ts';
 import { calm } from './dom.ts';
 import { drawCoarser } from './layout.ts';
 import { handover, runClock, showClock, showSlowness } from './playback.ts';
-import { drawJfx, J } from './race.ts';
+import { currentRace, drawRaceMessages } from './race.ts';
 import { live, S } from './state.ts';
 import { showSatelliteNews } from './status.ts';
 
@@ -17,11 +17,11 @@ import { showSatelliteNews } from './status.ts';
 
 /** A front of light around a city: its distance from there in radians, its strength and its gain. */
 function lightFront(id: string, distance: number, strength: number, gain: number): void {
-  LIT.lon = city[id].lon;
-  LIT.lat = city[id].lat;
-  LIT.w = distance;
-  LIT.a = strength;
-  LIT.g = gain;
+  groundLight.newsLon = city[id].lon;
+  groundLight.newsLat = city[id].lat;
+  groundLight.newsReach = distance;
+  groundLight.newsLight = strength;
+  groundLight.newsOnGround = gain;
 }
 
 /** The longest leg that rain can stop. */
@@ -37,12 +37,12 @@ let rainyLeg: LinkLeg | null = null;
 /** The ground under towers turns dark while rain blocks them. True if there is such a place. */
 function rainOnTowers(): boolean {
   const { R } = live;
-  if (R.mode !== 'trade' || S.pick || !R.dead || SCEN[S.sc].mw) return false;
+  if (R.mode !== 'trade' || S.pick || !R.dead || WEATHERS[S.weather].mw) return false;
   const leg = longestTowerLeg(R.dead);
   if (leg && leg !== rainyLeg) {
     rainyLeg = leg;
-    LIT.p = at(leg.from);
-    LIT.q = at(leg.to);
+    groundLight.rainFrom = pointOf(leg.from);
+    groundLight.rainTo = pointOf(leg.to);
   }
   return leg !== null;
 }
@@ -55,23 +55,29 @@ function approach(value: number, end: number, dt: number): number {
 
 /** Sets what the news and the weather do to the ground in this frame. True if the Earth has to be drawn again. */
 function lightGround(now: number, dt: number): boolean {
-  const { a, st, ti, rn } = LIT;
-  LIT.a = 0;
+  const { newsLight: a, storm: st, stormTime: ti, rain: rn } = groundLight;
+  groundLight.newsLight = 0;
   if (!calm && S.mode === 'shock') {
     // The front of the news at the speed of light.
-    const distance = (S.t * C) / RE;
+    const distance = (S.t * LIGHT) / EARTH_RADIUS;
     if (distance > 0 && distance < 3) lightFront(S.a, distance, 0.8, 2);
   }
-  if (!calm && S.mode === 'trade' && !S.pick && S.arr) {
+  if (!calm && S.mode === 'trade' && !S.pick && S.arrivedAt) {
     // A short flash around the city where the message has arrived.
-    const share = (now - S.arr) / 1400;
+    const share = (now - S.arrivedAt) / 1400;
     if (share < 1) lightFront(S.b, 0.16 * (1 - (1 - share) ** 3), 0.7 * (1 - share), 0.8);
   }
-  LIT.st = approach(LIT.st, SCEN[S.sc].hf ? 0 : 1, dt);
-  const stormAge = (now - S.wxT) / 4000;
-  if (LIT.st && !calm && stormAge < 1) LIT.ti = 3 * (1 - (1 - stormAge) ** 2);
-  LIT.rn = approach(LIT.rn, rainOnTowers() ? 1 : 0, dt);
-  return LIT.a > 0 || LIT.a !== a || LIT.st !== st || LIT.ti !== ti || LIT.rn !== rn;
+  groundLight.storm = approach(groundLight.storm, WEATHERS[S.weather].hf ? 0 : 1, dt);
+  const stormAge = (now - S.weatherSince) / 4000;
+  if (groundLight.storm && !calm && stormAge < 1) groundLight.stormTime = 3 * (1 - (1 - stormAge) ** 2);
+  groundLight.rain = approach(groundLight.rain, rainOnTowers() ? 1 : 0, dt);
+  return (
+    groundLight.newsLight > 0 ||
+    groundLight.newsLight !== a ||
+    groundLight.storm !== st ||
+    groundLight.stormTime !== ti ||
+    groundLight.rain !== rn
+  );
 }
 
 // ---------- loop
@@ -93,13 +99,13 @@ function checkPace(sinceLast: number): void {
 
 /** The globe turns once with the light, never against the hand of the reader. */
 function followNews(): void {
-  if (S.mode !== 'shock' || !S.view || calm || S.own) return;
+  if (S.mode !== 'shock' || !S.view || calm || S.turnedByHand) return;
   const far = S.t > 33 && S.t < live.R.T * 1.1;
-  if (far === S.far) return;
-  S.far = far;
+  if (far === S.farSide) return;
+  S.farSide = far;
   const { lon, lat } = city[S.a];
-  go(far ? { ...home(), lon: wrap(lon + 165), lat: -lat * 0.2 } : target(), 2200);
-  if (live.fly) live.fly.dip = 0.06;
+  flyTo(far ? { ...wholeEarth(), lon: wrapLongitude(lon + 165), lat: -lat * 0.2 } : target(), 2200);
+  if (live.flight) live.flight.dip = 0.06;
 }
 
 let last = 0;
@@ -113,17 +119,17 @@ export function tick(now: number): void {
   last = now;
   if (!live.seen) return;
   checkPace(sinceLast);
-  if (live.fly) stepFly(dt);
+  if (live.flight) stepFlight(dt);
   if (lightGround(now, dt) || live.dirty) earth.draw(S.sun);
   if (live.dirty) {
-    drawNet();
+    drawStillLayer();
     live.dirty = false;
   }
   runClock(now, dt);
   followNews();
-  if (S.play) S.rt += dt;
-  drawFx(now);
-  if (J) drawJfx();
+  if (S.play) S.radioTime += dt;
+  drawEffects(now);
+  if (currentRace) drawRaceMessages();
   const change = handover();
   showSatelliteNews(change);
   if ((change !== null) !== changing) {

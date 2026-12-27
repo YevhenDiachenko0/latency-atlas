@@ -1,6 +1,6 @@
 // Small drawings of towers, masts, server racks and satellites, for the map and for the race below it.
 // They run for every frame, so they draw straight onto the canvas and keep nothing.
-import { MED } from '../model/routes.ts';
+import { MEDIA } from '../model/routes.ts';
 import type { Pen } from '../ui/canvas.ts';
 
 /** Dark blue inside small marks on the map. */
@@ -9,10 +9,10 @@ export const DARK = '#071d33';
 export const FULL_CIRCLE = 7;
 
 /** A microwave tower with two dishes. Its foot stands at x and y. */
-export function tower(pen: Pen, x: number, y: number, size: number): void {
+export function drawTower(pen: Pen, x: number, y: number, size: number): void {
   const halfWidth = size * 0.2;
   const top = y - size;
-  pen.strokeStyle = MED.mw.c;
+  pen.strokeStyle = MEDIA.mw.c;
   pen.lineWidth = Math.max(0.8, size / 17);
   pen.beginPath();
   pen.moveTo(x - halfWidth, y);
@@ -41,8 +41,8 @@ export function tower(pen: Pen, x: number, y: number, size: number): void {
 }
 
 /** A shortwave antenna. Its foot stands at x and y. */
-export function mast(pen: Pen, x: number, y: number, size: number): void {
-  pen.strokeStyle = MED.hf.c;
+export function drawMast(pen: Pen, x: number, y: number, size: number): void {
+  pen.strokeStyle = MEDIA.hf.c;
   pen.lineWidth = Math.max(1, size / 15);
   pen.beginPath();
   pen.moveTo(x, y);
@@ -57,7 +57,7 @@ export function mast(pen: Pen, x: number, y: number, size: number): void {
 }
 
 /** A cabinet with servers. Its middle stands at x and y. */
-export function rack(pen: Pen, x: number, y: number, size: number): void {
+export function drawRack(pen: Pen, x: number, y: number, size: number): void {
   const width = size * 0.8;
   const left = x - width / 2;
   const top = y - size / 2;
@@ -77,8 +77,8 @@ export function rack(pen: Pen, x: number, y: number, size: number): void {
 }
 
 /** A satellite with two solar panels. Its middle stands at x and y. */
-export function sat(pen: Pen, x: number, y: number, size: number): void {
-  pen.fillStyle = MED.sat.c;
+export function drawSatellite(pen: Pen, x: number, y: number, size: number): void {
+  pen.fillStyle = MEDIA.sat.c;
   pen.fillRect(x - size * 0.16, y - size * 0.2, size * 0.32, size * 0.4);
   // The panels are a little fainter than whatever the caller has set.
   pen.globalAlpha *= 0.8;

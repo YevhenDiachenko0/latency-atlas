@@ -3,21 +3,21 @@
 // Best case: lasers may aim at any satellite in sight. Usual layout in studies: a fixed grid of four neighbors, one in front, one behind and one on each side. Travel time only.
 import times from '../data/satellite-times.json' with { type: 'json' };
 import type { PathPoint, Point, SatelliteRoute, SatelliteStats, Vector } from '../types.ts';
-import { C, EQUATOR, flat, RAD, RE, vec } from './geometry.ts';
-import { at } from './routes.ts';
+import { EARTH_RADIUS, EQUATOR_RADIUS, FLATTENING, LIGHT, RAD, vectorOf } from './geometry.ts';
+import { pointOf } from './routes.ts';
 
 /**
  * One-way times over 40 moments, worked out beforehand by tools/satellite-times.ts:
  * median, lowest, highest, and the median on a fixed grid of lasers.
  */
-export const SATMS: Record<string, number[]> = times;
+export const satelliteTimes: Record<string, number[]> = times;
 
 const PLANES = 72;
 const PER_PLANE = 22;
 const COUNT = PLANES * PER_PLANE;
 /** Height above the equator and distance from the center of the Earth, in km. */
 const HEIGHT = 550;
-const RADIUS = EQUATOR + HEIGHT;
+const RADIUS = EQUATOR_RADIUS + HEIGHT;
 const INCLINATION = 53 * RAD;
 /** How far a plane is staggered against the next one, in parts of the distance between two satellites of one plane. */
 const PHASE = -7;
@@ -51,12 +51,12 @@ const NEIGHBORS = Array.from({ length: COUNT }, (_, i) => {
   return [numberOf(plane, slot + 1), numberOf(plane, slot - 1), numberOf(plane + 1, slot), numberOf(plane - 1, slot)];
 });
 
-export const SAT = {
+export const SATELLITES = {
   /** Number of satellites. */
   n: COUNT,
   /** Distance from the center of the Earth in km, and height in Earth radii. */
   r: RADIUS,
-  up: RADIUS / RE - 1,
+  up: RADIUS / EARTH_RADIUS - 1,
   /** Moment that the map shows, in seconds since the start. */
   t: 0,
   /** Positions at that moment: x, y and z of each satellite, in km. */
@@ -64,7 +64,7 @@ export const SAT = {
 };
 
 /** Writes the positions at a moment into `out`: x, y, z in km, in a frame that turns with the Earth. */
-export function moveSats(seconds: number, out: Float32Array = SAT.xyz): Float32Array {
+export function moveSatellites(seconds: number, out: Float32Array = SATELLITES.xyz): Float32Array {
   const speed = (2 * Math.PI) / PERIOD;
   const spin = EARTH_TURN * seconds;
   const cosI = Math.cos(INCLINATION);
@@ -87,16 +87,16 @@ export function moveSats(seconds: number, out: Float32Array = SAT.xyz): Float32A
   return out;
 }
 
-const ECCENTRICITY_SQ = flat * (2 - flat);
+const ECCENTRICITY_SQ = FLATTENING * (2 - FLATTENING);
 /** A beam stays 80 km above the ground, so two satellites see each other up to about 5,000 km apart. */
-const LOWEST_BEAM = EQUATOR + 80;
+const LOWEST_BEAM = EQUATOR_RADIUS + 80;
 const SIGHT = 2 * Math.sqrt(RADIUS ** 2 - LOWEST_BEAM ** 2);
 
 /** A city on the real, slightly flattened Earth: its place in km from the center, and the direction straight up. */
 function ground(id: string): { place: Vector; up: Vector } {
-  const [lon, lat] = at(id);
-  const up = vec(lon, lat);
-  const N = EQUATOR / Math.sqrt(1 - ECCENTRICITY_SQ * up[2] ** 2);
+  const [lon, lat] = pointOf(id);
+  const up = vectorOf(lon, lat);
+  const N = EQUATOR_RADIUS / Math.sqrt(1 - ECCENTRICITY_SQ * up[2] ** 2);
   return { place: [up[0] * N, up[1] * N, up[2] * N * (1 - ECCENTRICITY_SQ)], up };
 }
 
@@ -150,7 +150,12 @@ function pop(heap: Entry[]): Entry {
  * Shortest path in km at one moment: up, laser hops, down. Lasers aim at any satellite in sight, or keep the fixed grid of four.
  * This is the A* search: it looks first at satellites from which the rest of the way can be short.
  */
-export function satRoute(a: string, b: string, xyz: Float32Array, grid = false): { km: number; ids: number[] } | null {
+export function satelliteRoute(
+  a: string,
+  b: string,
+  xyz: Float32Array,
+  grid = false,
+): { km: number; ids: number[] } | null {
   const target = ground(b);
   const [tx, ty, tz] = target.place;
   const targetRadius = Math.hypot(tx, ty, tz);
@@ -216,28 +221,28 @@ const BEAM_STEP = 300;
 const FEWEST_POINTS = 6;
 
 /** The best chain of satellites, or a given one, as a route to draw. */
-export function satPath(
+export function satellitePath(
   a: string,
   b: string,
-  xyz: Float32Array = SAT.xyz,
+  xyz: Float32Array = SATELLITES.xyz,
   given?: number[] | null,
   grid = false,
 ): SatelliteRoute | null {
-  const ids = given ?? satRoute(a, b, xyz, grid)?.ids;
+  const ids = given ?? satelliteRoute(a, b, xyz, grid)?.ids;
   if (!ids) return null;
-  const start: Point = at(a);
-  const end: Point = at(b);
+  const start: Point = pointOf(a);
+  const end: Point = pointOf(b);
   // Drawn on a round Earth, but measured on the real one: only the two cities differ.
   const onGlobe = ([lon, lat]: Point): Vector => {
-    const [x, y, z] = vec(lon, lat);
-    return [x * RE, y * RE, z * RE];
+    const [x, y, z] = vectorOf(lon, lat);
+    return [x * EARTH_RADIUS, y * EARTH_RADIUS, z * EARTH_RADIUS];
   };
   const places = ids.map((i): Vector => [xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2]]);
   const drawn = [onGlobe(start), ...places, onGlobe(end)];
   const measured = [ground(a).place, ...places, ground(b).place];
   const N = [
     [...start, 0],
-    ...places.map(([x, y, z]) => [Math.atan2(y, x) / RAD, Math.asin(z / RADIUS) / RAD, SAT.up, x, y, z]),
+    ...places.map(([x, y, z]) => [Math.atan2(y, x) / RAD, Math.asin(z / RADIUS) / RAD, SATELLITES.up, x, y, z]),
     [...end, 0],
   ];
 
@@ -259,26 +264,26 @@ export function satPath(
       P.push({
         lon: Math.atan2(y, x) / RAD,
         lat: Math.asin(z / radius) / RAD,
-        alt: radius / RE - 1,
-        t: (km + length * share) / C,
+        alt: radius / EARTH_RADIUS - 1,
+        t: (km + length * share) / LIGHT,
         li: 0,
         f: 0,
       });
     }
     km += length;
   }
-  const ms = km / C;
+  const ms = km / LIGHT;
   const E = { m: 'sat' as const, geo: km, pts: [], cum: [] };
   const leg = { m: 'sat' as const, from: a, to: b, ms, t0: 0, t1: ms, len: km, hops: ids.length, rev: false, E };
   return { ms, len: km, ids, sats: ids.length, N, P, legs: [leg] };
 }
 
 /** The simulated times of a pair of cities. Null below 1,000 km, where satellites have no chance. */
-export function satStats(a: string, b: string): SatelliteStats | null {
-  const times = SATMS[`${a}-${b}`] ?? SATMS[`${b}-${a}`];
+export function satelliteStats(a: string, b: string): SatelliteStats | null {
+  const times = satelliteTimes[`${a}-${b}`] ?? satelliteTimes[`${b}-${a}`];
   if (!times) return null;
   const [ms, lo, hi, grid] = times;
-  return { ms, lo, hi, grid, len: ms * C };
+  return { ms, lo, hi, grid, len: ms * LIGHT };
 }
 
 const LONGEST_WAIT = 60;
@@ -287,8 +292,8 @@ const later = new Float32Array(COUNT * 3);
 export function nextChain(a: string, b: string, seconds: number, ids: number[], grid = false): number {
   const now = ids.join();
   for (let s = 1; s <= LONGEST_WAIT; s++) {
-    moveSats(seconds + s, later);
-    const next = satRoute(a, b, later, grid);
+    moveSatellites(seconds + s, later);
+    const next = satelliteRoute(a, b, later, grid);
     if (next && next.ids.join() !== now) return s;
   }
   return LONGEST_WAIT;

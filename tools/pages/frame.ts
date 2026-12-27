@@ -1,7 +1,7 @@
 // The frame that all extra pages share, and the parts that several of them use: tables, notes and the facts about a link.
-import { esc, tm } from '../../src/text/format.ts';
-import { proof, prov } from '../../src/text/links.ts';
-import { cites } from '../../src/text/sources.ts';
+import { escapeHtml, labeledTime } from '../../src/text/format.ts';
+import { linkEvidence, proofLabel } from '../../src/text/links.ts';
+import { linksByNumber } from '../../src/text/sources.ts';
 import type { Link } from '../../src/types.ts';
 import { keepUnits } from '../units.ts';
 import { mainPage, sources } from './data.ts';
@@ -94,8 +94,8 @@ function dataset(site: Site, page: Page, url: string, file: string): object {
 export function renderPage(site: Site, page: Page): string {
   const url = `${site.address}/${page.at}/`;
   const crumbs = breadcrumbs(site, page, url);
-  const title = esc(page.title);
-  const description = esc(page.description);
+  const title = escapeHtml(page.title);
+  const description = escapeHtml(page.description);
   const bar = TOP_PAGES.map(
     ([at, name]) => `<a href="/${at}/"${at === page.at ? ' aria-current="page"' : ''}>${name}</a>`,
   );
@@ -109,7 +109,7 @@ export function renderPage(site: Site, page: Page): string {
 <meta name="theme-color" content="#071d33">
 ${page.hidden ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="${esc(site.name)}">
+<meta property="og:site_name" content="${escapeHtml(site.name)}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}">
@@ -124,7 +124,7 @@ ${structuredData(page.csv ? [crumbs, dataset(site, page, url, page.csv.file)] : 
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 ${page.icons ? ICONS : ''}
-<nav aria-label="Pages"><a href="/">${esc(site.name)}</a>${bar.join('')}</nav>
+<nav aria-label="Pages"><a href="/">${escapeHtml(site.name)}</a>${bar.join('')}</nav>
 <main id="main">
 ${keepUnits(page.body)}
 </main>
@@ -160,7 +160,7 @@ function noteFor(id: string): { remark: string; from: number[] } {
     if (link) return { remark: '', from: once(link.t?.s, link.s) };
   } else if (sources.fact[id]) {
     const [remark, from] = sources.fact[id];
-    return { remark: `${esc(remark)} `, from };
+    return { remark: `${escapeHtml(remark)} `, from };
   }
   throw new Error(`No source has the name ${id}`);
 }
@@ -189,7 +189,7 @@ export function footnotes(): { mark: (text: string) => string; list: () => strin
       if (!used.length) return '';
       const items = used.map((id, i) => {
         const { remark, from } = noteFor(id);
-        return `<li id="n${i + 1}">${remark}${cites(from)}</li>`;
+        return `<li id="n${i + 1}">${remark}${linksByNumber(from)}</li>`;
       });
       return `<section><h2>Notes</h2><ol class="notes">${items.join('')}</ol></section>`;
     },
@@ -198,7 +198,7 @@ export function footnotes(): { mark: (text: string) => string; list: () => strin
 
 /** One link with its time, its text and its sources. */
 export function linkArticle(link: Link, heading: string, id = ''): string {
-  const label = proof(link);
-  const text = link.op ? `<p>${esc(link.op.replace(/([^.])$/, '$1.'))}</p>` : '';
-  return `<article${id && ` id="${id}"`} class="link"><h3>${heading}</h3><p class="v"><b>${tm(link)}</b> one way <span class="pf ${label.split(' ')[0].toLowerCase()}">${label}</span></p>${text}${prov(link, false)}</article>`;
+  const label = proofLabel(link);
+  const text = link.op ? `<p>${escapeHtml(link.op.replace(/([^.])$/, '$1.'))}</p>` : '';
+  return `<article${id && ` id="${id}"`} class="link"><h3>${heading}</h3><p class="v"><b>${labeledTime(link)}</b> one way <span class="pf ${label.split(' ')[0].toLowerCase()}">${label}</span></p>${text}${linkEvidence(link, false)}</article>`;
 }

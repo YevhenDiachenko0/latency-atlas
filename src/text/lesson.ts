@@ -2,10 +2,10 @@
 // All prices and sizes in the order books are invented. The times are real, and their sources stand on the page.
 
 /** Dollars with two decimals. */
-export const cash = (dollars: number): string =>
+export const formatDollars = (dollars: number): string =>
   dollars.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** A number of shares or futures. */
-export const lot = (count: number): string => count.toLocaleString('en-US');
+export const formatCount = (count: number): string => count.toLocaleString('en-US');
 
 /** ask: an offer to sell. bid: an offer to buy. */
 export type Side = 'ask' | 'bid';
@@ -23,11 +23,11 @@ export type BookRow = [
 ];
 
 /** An order book as a table: sellers above, buyers below. The longest bar stands for `max` and is `wide` percent wide. */
-export function book(rows: BookRow[], max: number, middle: string, unit: string, wide = 100): string {
+export function orderBookTable(rows: BookRow[], max: number, middle: string, unit: string, wide = 100): string {
   const row = ([side, price, size, state = '', note, taken]: BookRow): string => {
     const width = (Math.max(0.03, size / max) * wide).toFixed(1);
     const share = taken ? `;--t:${(taken / size).toFixed(3)}` : '';
-    return `<tr class="${side} ${state}"><th scope="row">${cash(price)}</th><td><i style="width:${width}%${share}"></i><span>${note || lot(size)}</span></td></tr>`;
+    return `<tr class="${side} ${state}"><th scope="row">${formatDollars(price)}</th><td><i style="width:${width}%${share}"></i><span>${note || formatCount(size)}</span></td></tr>`;
   };
   const part = (side: Side): string => {
     const lines = rows.filter((r) => r[0] === side).map(row);
@@ -39,7 +39,7 @@ export function book(rows: BookRow[], max: number, middle: string, unit: string,
 }
 
 /** The spread between the best prices that are left. */
-export function apart(rows: BookRow[]): string {
+export function spreadInWords(rows: BookRow[]): string {
   const prices = (side: Side): number[] => rows.filter((r) => r[0] === side && r[3] !== 'gone').map((r) => r[1]);
   const spread = Math.min(...prices('ask')) - Math.max(...prices('bid'));
   return `spread ${spread.toFixed(2)}`;

@@ -1,9 +1,9 @@
 // The list of radio links: those that our routes use, and those without a place in the routing, such as short hops, planned and retired links.
-import { AIR_TABS, type AirRow, airKind, airOrder, airRow, airRows } from '../text/tables.ts';
+import { RADIO_TABS, type RadioListRow, radioRowHtml, radioRows, radioTab, sortRadioRows } from '../text/tables.ts';
 import { $ } from './dom.ts';
 import { live } from './state.ts';
 
-const ALL = airRows();
+const ALL = radioRows();
 
 /** What to know about the links of a tab. */
 const TAB_NOTES: Record<string, string> = {
@@ -14,22 +14,22 @@ const TAB_NOTES: Record<string, string> = {
 };
 
 /** Draws the list for the open tab. */
-export function airList(): void {
-  $('airtabs').innerHTML = Object.entries(AIR_TABS)
+export function drawRadioList(): void {
+  $('airtabs').innerHTML = Object.entries(RADIO_TABS)
     .map(([tab, name]) => {
-      const count = ALL.filter((row) => airKind(row) === tab).length;
+      const count = ALL.filter((row) => radioTab(row) === tab).length;
       if (!count) return '';
-      return `<button type="button" data-k="${tab}" aria-pressed="${tab === live.airTab}">${name} ${count}</button>`;
+      return `<button type="button" data-k="${tab}" aria-pressed="${tab === live.radioTab}">${name} ${count}</button>`;
     })
     .join('');
-  const rows = airOrder(ALL.filter((row) => airKind(row) === live.airTab));
-  $('airnote').textContent = TAB_NOTES[live.airTab] ?? '';
-  $('airlist').innerHTML = rows.map(airRow).join('');
+  const rows = sortRadioRows(ALL.filter((row) => radioTab(row) === live.radioTab));
+  $('airnote').textContent = TAB_NOTES[live.radioTab] ?? '';
+  $('airlist').innerHTML = rows.map(radioRowHtml).join('');
   $('airlist').classList.remove('all');
   $('airall').textContent = `Show all ${rows.length}`;
   // style.css hides all rows after these until the visitor asks for them.
   $('airall').hidden = rows.length <= (innerWidth <= 560 ? 6 : 8);
-  const count = (state: AirRow['st']) => ALL.filter((row) => row.st === state && row.k !== 'none').length;
+  const count = (state: RadioListRow['st']) => ALL.filter((row) => row.st === state && row.k !== 'none').length;
   $('airsay').textContent =
     `This list holds the radio and laser links that public sources mention. In December 2026 we found ${count('live')} in service or announced. For ${count('old')} more we have only an old time.`;
 }

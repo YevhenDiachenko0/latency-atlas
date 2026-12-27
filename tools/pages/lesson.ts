@@ -1,5 +1,5 @@
 // The lesson of the main page as one text: one price move step by step, with both order books.
-import { apart, book, STEPS } from '../../src/text/lesson.ts';
+import { orderBookTable, STEPS, spreadInWords } from '../../src/text/lesson.ts';
 import { mainPage } from './data.ts';
 import { footnotes, type Page } from './frame.ts';
 
@@ -33,8 +33,8 @@ export function lessonPage(): Page {
   const notes = footnotes();
   const lead = notes.mark(firstWords(story));
   const steps = STEPS.map((step) => {
-    const chicago = book(step.c, LARGEST.chicago, apart(step.c), 'futures');
-    const newJersey = book(step.n, LARGEST.newJersey, apart(step.n), 'shares');
+    const chicago = orderBookTable(step.c, LARGEST.chicago, spreadInWords(step.c), 'futures');
+    const newJersey = orderBookTable(step.n, LARGEST.newJersey, spreadInWords(step.n), 'shares');
     return `<section class="step"><div class="text"><h2>${step.h}</h2>${notes.mark(step.p)}</div><div class="books"><figure><figcaption>Chicago, a future on the S&amp;P 500</figcaption>${chicago}</figure><figure><figcaption>New Jersey, a fund on the same index</figcaption>${newJersey}</figure></div></section>`;
   });
   const blocks = lastBlocks(story).map(

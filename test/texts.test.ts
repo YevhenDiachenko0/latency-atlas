@@ -1,8 +1,8 @@
 // Checks every text that a visitor can read: its figures agree with the data, and its language is plain.
 import test, { type TestContext } from 'node:test';
-import { AIR, ang, C, GLASS, gc, km } from '../src/model/geometry.ts';
-import { at, EDGES, route } from '../src/model/routes.ts';
-import { satStats } from '../src/model/satellites.ts';
+import { AIR, angleBetween, GLASS, greatCircle, kmBetween, LIGHT } from '../src/model/geometry.ts';
+import { allLinks, pointOf, route } from '../src/model/routes.ts';
+import { satelliteStats } from '../src/model/satellites.ts';
 import type { Point, SatelliteStats } from '../src/types.ts';
 import { expectNone } from '../tools/expect.ts';
 import { oneLine, pageTexts, paragraphs, programs } from '../tools/texts.ts';
@@ -17,16 +17,17 @@ function known<T>(value: T | null | undefined, what: string): T {
   return value;
 }
 function linkTime(key: string): number {
-  const link = EDGES.find((one) => one.key === key);
+  const link = allLinks.find((one) => one.key === key);
   return known(link, `link ${key}`).ms;
 }
-const satellites = (a: string, b: string): SatelliteStats => known(satStats(a, b), `satellite times for ${a}-${b}`);
-const distance = (a: string, b: string): number => km(at(a), at(b));
+const satellites = (a: string, b: string): SatelliteStats =>
+  known(satelliteStats(a, b), `satellite times for ${a}-${b}`);
+const distance = (a: string, b: string): number => kmBetween(pointOf(a), pointOf(b));
 
 /** The highest latitude on the shortest path between two cities. */
 function northernmost(a: string, b: string): number {
-  const steps = Math.ceil(ang(at(a), at(b)) * 1000);
-  return Math.max(...gc(at(a), at(b), steps).map(([, latitude]) => latitude));
+  const steps = Math.ceil(angleBetween(pointOf(a), pointOf(b)) * 1000);
+  return Math.max(...greatCircle(pointOf(a), pointOf(b), steps).map(([, latitude]) => latitude));
 }
 
 /** A data center on the map of New Jersey. The numbers stand in the program that draws the map: latitude, longitude, name. */
@@ -60,7 +61,7 @@ function figures(): Figure[] {
     // the lesson
     ['radio towers, just under 4 ms', 4, towers, 0.01],
     ['fiber-optic cable, 7.35 ms', 7.35, cable, 0.006],
-    ['because light needs about 3.97 ms for the shortest path', 3.97, distance('chi', 'nyc') / C, 0.005],
+    ['because light needs about 3.97 ms for the shortest path', 3.97, distance('chi', 'nyc') / LIGHT, 0.005],
     ['A firm with only the cable is more than 3 ms late', 3.34, cable - towers, 0.34],
     // speed
     ['about 5,550 km', 5550, atlantic, 40],
@@ -71,7 +72,7 @@ function figures(): Figure[] {
     ['204.2 km per millisecond', 204.2, GLASS, 0.05],
     ['promises under 25 ms for this trip', 25, linkTime('nyc-lon-hf'), 0.001],
     // short links
-    ['within 56 km of each other', 56, km(dataCenter('Mahwah'), dataCenter('Carteret')), 1],
+    ['within 56 km of each other', 56, kmBetween(dataCenter('Mahwah'), dataCenter('Carteret')), 1],
     // satellites
     ['London to Johannesburg takes 45.6 ms instead of 34.2', 45.6, satellites('lon', 'jnb').grid, 0.05],
     ['London to Johannesburg takes 45.6 ms instead of 34.2', 34.2, satellites('lon', 'jnb').ms, 0.05],

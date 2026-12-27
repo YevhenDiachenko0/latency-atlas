@@ -1,6 +1,6 @@
 // The clock that everything moving on the map follows. It counts milliseconds, but runs far slower than real time.
-import { HAND, sky } from '../map/effects.ts';
-import { ico } from '../text/format.ts';
+import { HANDOVER_MS, moveSky } from '../map/effects.ts';
+import { iconSvg } from '../text/format.ts';
 import { $, calm } from './dom.ts';
 import { type Handover, live, S, type TradeResult } from './state.ts';
 
@@ -40,8 +40,8 @@ export function keepClock(): void {
 /** Stops the clock at a time that the visitor has chosen. */
 export function stopClockAt(t: number): void {
   S.t = Math.max(0, Math.min(live.R.T, t));
-  S.freeze = 0;
-  S.arr = 0;
+  S.slowLeft = 0;
+  S.arrivedAt = 0;
   live.hold = 0;
   endHandover();
   if (!S.play) return;
@@ -62,7 +62,7 @@ export function nextSpeed(): void {
 }
 
 export function showPlayButtons(): void {
-  $('play').innerHTML = ico(S.play ? 'pause' : 'play', 'currentColor');
+  $('play').innerHTML = iconSvg(S.play ? 'pause' : 'play', 'currentColor');
   $('play').setAttribute('aria-label', S.play ? 'Pause' : 'Play');
   $('pace').textContent = `Speed: ${SPEEDS[speedNow()][1]}`;
   showSlowness();
@@ -85,35 +85,35 @@ export function showSlowness(): void {
 /** Notices the arrival of the fastest message. If a cable is still on its way, the clock almost stops for a moment. */
 function noticeArrival(R: TradeResult, step: number, now: number): void {
   if (S.t >= R.best.ms || S.t + step < R.best.ms) return;
-  S.arr = now;
-  if (R.best !== R.glass) S.freeze = FREEZE;
+  S.arrivedAt = now;
+  if (R.best !== R.glass) S.slowLeft = FREEZE;
 }
 
 /** Moves the clock on by one frame. `now` is the time of the frame and `dt` the time since the last one, in ms. */
 export function runClock(now: number, dt: number): void {
   if (!S.play || S.pick) return;
   // The message waits until the camera is more than half way there.
-  if (live.fly && live.fly.t < 0.55 && S.t === 0) return;
+  if (live.flight && live.flight.t < 0.55 && S.t === 0) return;
   const { R } = live;
   if (S.t < pastEnd()) {
     let step = (dt / runTime()) * R.T;
     if (R.mode === 'trade') noticeArrival(R, step, now);
-    if (S.freeze > 0) {
-      S.freeze -= dt;
+    if (S.slowLeft > 0) {
+      S.slowLeft -= dt;
       step *= 0.05;
     }
     S.t += step;
   } else {
     live.hold += dt;
-    const satellites = S.sats && R.mode === 'trade' && R.live && !calm;
-    if (live.hold > (satellites ? HAND : PAUSE)) {
+    const satellites = S.satellites && R.mode === 'trade' && R.live && !calm;
+    if (live.hold > (satellites ? HANDOVER_MS : PAUSE)) {
       S.t = 0;
-      S.arr = 0;
+      S.arrivedAt = 0;
       live.hold = 0;
       endHandover();
     }
   }
-  sky();
+  moveSky();
 }
 
 function clockText(): string {

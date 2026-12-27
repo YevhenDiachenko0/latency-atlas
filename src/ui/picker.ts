@@ -1,17 +1,17 @@
 // The menu over the map: a list of all cities with a search, or a list of routes to try.
+
 import { DATA } from '../data/index.ts';
 import { otherNames } from '../data/other-names.ts';
-import { city, MED, route } from '../model/routes.ts';
-import { esc, num, pre, tm, up } from '../text/format.ts';
-import { path } from '../text/links.ts';
+import { city, MEDIA, mainMedium, route } from '../model/routes.ts';
+import { capital, escapeHtml, labelBefore, labeledTime, printedMs, valueAndUnit } from '../text/format.ts';
+import { wayInWords } from '../text/links.ts';
 import type { City, LinkRoute } from '../types.ts';
 import { pickCity, setPair, showPair, unpick } from './choose.ts';
 import { $, find } from './dom.ts';
 import { closest, onClick } from './input/event.ts';
 import { hideTip } from './input/tip.ts';
 import { S, type State } from './state.ts';
-import { capital } from './status.ts';
-import { mainMedium, wx } from './update.ts';
+import { weatherNow } from './update.ts';
 
 /** The menu for the first city, for the second one, or for routes to try. Each has the name of its button. */
 type Menu = NonNullable<State['menu']>;
@@ -39,7 +39,7 @@ const EAST_ASIA = ['tyo', 'osa', 'sel', 'pus', 'pek', 'cgo', 'sha', 'can', 'szx'
 const USUAL = ['nyc', 'lon', 'chi', 'fra', 'tyo', 'sin', 'hkg', 'ams'];
 
 /** Text for the search: small letters without accents, words with one space between them. */
-export const plain = (text: string): string =>
+export const searchText = (text: string): string =>
   text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -49,22 +49,22 @@ export const plain = (text: string): string =>
 
 // ---------- what the menu shows
 
-const colorOf = (r: LinkRoute): string => MED[mainMedium(r)].c;
+const colorOf = (r: LinkRoute): string => MEDIA[mainMedium(r)].c;
 
 /** A row of the routes to try, with its remark, or with the way that is left in this weather. */
 function routeRow(pair: string): string {
   const [a, b] = pair.split('-');
-  const r = route(a, b, wx());
-  const remark = wx() === 'clear' ? esc(ROUTES_TO_TRY[pair] ?? '') : capital(path(r));
-  return `<button type="button" class="c" data-p="${pair}"><span>${esc(city[a].n)} to ${esc(city[b].n)}<small>${remark}</small></span><i style="--c:${colorOf(r)}">${tm(r)}</i></button>`;
+  const r = route(a, b, weatherNow());
+  const remark = weatherNow() === 'clear' ? escapeHtml(ROUTES_TO_TRY[pair] ?? '') : capital(wayInWords(r));
+  return `<button type="button" class="c" data-p="${pair}"><span>${escapeHtml(city[a].n)} to ${escapeHtml(city[b].n)}<small>${remark}</small></span><i style="--c:${colorOf(r)}">${labeledTime(r)}</i></button>`;
 }
 
 const SIGNS: Partial<Record<string, string>> = { about: '~', under: '&lt;' };
 /** A time as short as possible. Milliseconds have no unit here. */
 function shortTime(r: LinkRoute): string {
-  const sign = SIGNS[pre(r).trim()] ?? '';
+  const sign = SIGNS[labelBefore(r).trim()] ?? '';
   const unit = r.ms < 0.995 ? ' µs' : '';
-  return `<i style="--c:${colorOf(r)}">${sign}${num(up(r))[0]}${unit}</i>`;
+  return `<i style="--c:${colorOf(r)}">${sign}${valueAndUnit(printedMs(r))[0]}${unit}</i>`;
 }
 
 function regionOf(c: City): string {
@@ -74,7 +74,7 @@ function regionOf(c: City): string {
 
 /** All that the search looks through besides the name of the city. */
 function searchWords(c: City): string {
-  return plain([otherNames[c.id] ?? '', c.site ?? '', ...c.dc.flat(), ...c.firms].join(' '));
+  return searchText([otherNames[c.id] ?? '', c.site ?? '', ...c.dc.flat(), ...c.firms].join(' '));
 }
 
 /** The search, a few buttons and the list of all cities. In the mode shock there is only one city, so there are no times. */
@@ -83,20 +83,20 @@ function cityList(menu: CityMenu): string {
   const current = menu === 'from' ? S.a : S.b;
   const other = menu === 'from' ? S.b : S.pick || S.a;
   const way = menu === 'from' ? 'to' : 'from';
-  const routeWith = (id: string) => (menu === 'from' ? route(id, other, wx()) : route(other, id, wx()));
+  const routeWith = (id: string) => (menu === 'from' ? route(id, other, weatherNow()) : route(other, id, weatherNow()));
 
   const row = (c: City): string => {
     const mark = c.id === current ? 'aria-current="true"' : '';
     const time = single || c.id === other ? '' : shortTime(routeWith(c.id));
-    return `<button type="button" class="c" data-c="${c.id}" ${mark} data-n="${esc(plain(c.n))}" data-s="${esc(searchWords(c))}"><span>${esc(c.n)}</span>${time}</button>`;
+    return `<button type="button" class="c" data-c="${c.id}" ${mark} data-n="${escapeHtml(searchText(c.n))}" data-s="${escapeHtml(searchWords(c))}"><span>${escapeHtml(c.n)}</span>${time}</button>`;
   };
   const column = (region: string): string => {
     const cities = DATA.cities.filter((c) => regionOf(c) === region).sort((p, q) => p.n.localeCompare(q.n));
-    return `<div class="r"><h2>${esc(region)}</h2>${cities.map(row).join('')}</div>`;
+    return `<div class="r"><h2>${escapeHtml(region)}</h2>${cities.map(row).join('')}</div>`;
   };
   const usual = (): string =>
     USUAL.filter((id) => id !== other)
-      .map((id) => `<button type="button" data-u="${id}">${esc(city[id].n)}</button>`)
+      .map((id) => `<button type="button" data-u="${id}">${escapeHtml(city[id].n)}</button>`)
       .join('');
   const fastest = (): string => {
     const buttons = DATA.cities
@@ -104,15 +104,15 @@ function cityList(menu: CityMenu): string {
       .map((c) => ({ c, r: routeWith(c.id) }))
       .sort((p, q) => p.r.ms - q.r.ms)
       .slice(0, 5)
-      .map(({ c, r }) => `<button type="button" data-u="${c.id}">${esc(c.n)} ${shortTime(r)}</button>`);
-    return `<span>Fastest ${way} ${esc(city[other].n)}</span>${buttons.join('')}`;
+      .map(({ c, r }) => `<button type="button" data-u="${c.id}">${escapeHtml(c.n)} ${shortTime(r)}</button>`);
+    return `<span>Fastest ${way} ${escapeHtml(city[other].n)}</span>${buttons.join('')}`;
   };
 
   const search =
     '<input type="search" id="pq" placeholder="City, country, exchange or company" aria-label="Find a city, country, exchange or company" autocomplete="off" spellcheck="false">';
   const explanation = single
     ? ''
-    : `<p class="say">Fastest working route ${way} ${esc(city[other].n)}, one way in ms. “~” means about, “&lt;” means under.</p>`;
+    : `<p class="say">Fastest working route ${way} ${escapeHtml(city[other].n)}, one way in ms. “~” means about, “&lt;” means under.</p>`;
   const buttons = single || innerWidth < 961 ? usual() : fastest();
   return `${search}${explanation}<p class="usual">${buttons}</p><div class="cols">${REGIONS.map(column).join('')}</div><p class="none" hidden>Nothing found. Try a country, such as Japan.</p>`;
 }
@@ -195,7 +195,7 @@ function visibleRows(): HTMLElement[] {
 
 function search(event: Event): void {
   if (!(event.target instanceof HTMLInputElement)) return;
-  const text = plain(event.target.value);
+  const text = searchText(event.target.value);
   const box = $('picker');
   const rows = [...box.querySelectorAll<HTMLElement>('[data-c]')];
   // If the text starts a name, other cities count only if a word of their name starts with it too.

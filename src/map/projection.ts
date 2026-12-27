@@ -1,6 +1,6 @@
 // The camera and the projection that every layer of the map shares.
 // Two views, blended by cam.m: 0 is the flat Equal Earth map, 1 is the globe.
-import { RAD, wrap } from '../model/geometry.ts';
+import { RAD, wrapLongitude } from '../model/geometry.ts';
 
 /** Where the camera looks. */
 export interface Aim {
@@ -44,13 +44,13 @@ const A2 = -0.081106;
 const A3 = 0.000893;
 const A4 = 0.003796;
 const M = Math.sqrt(3) / 2;
-export function eeY(lat: number): number {
+export function equalEarthY(lat: number): number {
   const t = Math.asin(M * Math.sin(lat));
   const t2 = t * t;
   const t6 = t2 * t2 * t2;
   return t * (A1 + A2 * t2 + t6 * (A3 + A4 * t2));
 }
-export function eeX(lon: number, lat: number): number {
+export function equalEarthX(lon: number, lat: number): number {
   const t = Math.asin(M * Math.sin(lat));
   const t2 = t * t;
   const t6 = t2 * t2 * t2;
@@ -62,7 +62,7 @@ export function eeX(lon: number, lat: number): number {
  * It runs thousands of times for every frame, so it writes into `out` and makes no new object.
  */
 export function project(lon: number, lat: number, alt: number, out: Spot): Spot {
-  const dl = wrap(lon - cam.lon) * RAD;
+  const dl = wrapLongitude(lon - cam.lon) * RAD;
   const la = lat * RAD;
   const la0 = cam.lat * RAD;
   const { m, k } = cam;
@@ -72,8 +72,8 @@ export function project(lon: number, lat: number, alt: number, out: Spot): Spot 
   let globeY = 0;
   let visible = 1;
   if (m < 1) {
-    flatX = eeX(dl, la);
-    flatY = eeY(la) - eeY(la0) + alt * 1.15;
+    flatX = equalEarthX(dl, la);
+    flatY = equalEarthY(la) - equalEarthY(la0) + alt * 1.15;
   }
   if (m > 0) {
     const r = 1 + alt;

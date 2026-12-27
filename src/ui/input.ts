@@ -26,7 +26,7 @@ function giveUp(event: KeyboardEvent): void {
   else unpick();
 }
 
-export function inputs(): void {
+export function connectInputs(): void {
   mapInput();
   buttonInput();
   menuInput();

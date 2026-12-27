@@ -182,7 +182,7 @@ function drawTriangle(triangle: Triangle): void {
 }
 
 /** Draws both maps. Coast and rivers appear once geo.js has loaded. */
-export function metro(): void {
+export function drawTriangles(): void {
   drawTriangle(NEW_JERSEY);
   drawTriangle(LONDON);
 }

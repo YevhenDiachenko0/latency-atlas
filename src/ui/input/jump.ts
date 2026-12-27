@@ -29,7 +29,7 @@ function offerWayBack(): void {
  * Scrolls up to the map. Every place further down the page calls it with `true`.
  * The card calls it without, because on a wide window the card stands beside the map and nothing has to move.
  */
-export function toStage(fromBelow = false): void {
+export function scrollToMap(fromBelow = false): void {
   if (!fromBelow && wide.matches) return;
   offerWayBack();
   $('hero').scrollIntoView({ behavior });
@@ -41,11 +41,11 @@ function showLesson(button: HTMLElement): void {
   const { pair, sc: weather } = button.dataset;
   if (!pair || !isWeather(weather)) return;
   showPair(pair);
-  S.sc = weather;
-  S.wxT = performance.now() + 700;
+  S.weather = weather;
+  S.weatherSince = performance.now() + 700;
   update();
   showTimes();
-  toStage(true);
+  scrollToMap(true);
 }
 
 export function jumpInput(): void {
@@ -54,12 +54,12 @@ export function jumpInput(): void {
       const pair = closest(event, '[data-p]')?.dataset.p;
       if (!pair) return;
       showPair(pair);
-      toStage(true);
+      scrollToMap(true);
     });
   }
   onClick('airmap', () => {
     setMode('radio');
-    toStage(true);
+    scrollToMap(true);
   });
   document.addEventListener('click', (event) => {
     const button = closest(event, '.try');

@@ -2,10 +2,10 @@
 //   node tools/pair.ts nyc-lon chi-nyc    prints these pairs
 //   node tools/pair.ts                    prints the names of all remarks that a text can cite as {name}
 // test/pairs.test.ts compares every number in pages/pairs.json with this text.
-import { city, EDGES, noteOf, ordinary, route, SCEN, straight } from '../src/model/routes.ts';
-import { satStats } from '../src/model/satellites.ts';
-import { fmt, kmf, tm } from '../src/text/format.ts';
-import { cityName, path, proof, prov } from '../src/text/links.ts';
+import { allLinks, city, lightRoute, noteOf, ordinaryTime, route, WEATHERS } from '../src/model/routes.ts';
+import { satelliteStats } from '../src/model/satellites.ts';
+import { formatKm, formatTime, labeledTime } from '../src/text/format.ts';
+import { cityName, linkEvidence, proofLabel, wayInWords } from '../src/text/links.ts';
 import type { Link, WeatherId } from '../src/types.ts';
 import { type PairText, sources, WEATHER } from './pages/data.ts';
 import { plain } from './pages/frame.ts';
@@ -21,32 +21,32 @@ const asText = (html: string): string =>
   );
 
 function limits(a: string, b: string): string {
-  const light = straight(a, b);
-  const satellites = satStats(a, b);
-  const network = ordinary(a, b);
+  const light = lightRoute(a, b);
+  const satellites = satelliteStats(a, b);
+  const network = ordinaryTime(a, b);
   const parts = [
-    `Straight distance ${kmf(light.len)} km. Light limit ${fmt(light.ms)} one way.`,
+    `Straight distance ${formatKm(light.len)} km. Light limit ${formatTime(light.ms)} one way.`,
     satellites
-      ? `Simulated satellites about ${fmt(satellites.ms)}.`
+      ? `Simulated satellites about ${formatTime(satellites.ms)}.`
       : 'No satellites: the trip is shorter than 1,000 km.',
   ];
   if (network) {
     const [ms, , farEnd] = network;
     const remark = farEnd ? ` (${farEnd})` : '';
-    parts.push(`An ordinary network needs ${fmt(ms / 2)} one way, ${ms} ms there and back${remark}.`);
+    parts.push(`An ordinary network needs ${formatTime(ms / 2)} one way, ${ms} ms there and back${remark}.`);
   }
   return parts.join(' ');
 }
 
 function routeLine(from: string, to: string, weather: WeatherId): string {
   const fastest = route(from, to, weather);
-  const legs = fastest.legs.map(({ E, ms }) => `${E.key}: ${tm({ ...E, ms })}, ${proof(E)}`);
-  const name = `${city[from].n} to ${city[to].n}, ${SCEN[weather].n.toLowerCase()}`;
-  return `${name}: ${tm(fastest)} ${plain(path(fastest))} [${legs.join(' + ')}]`;
+  const legs = fastest.legs.map(({ E, ms }) => `${E.key}: ${labeledTime({ ...E, ms })}, ${proofLabel(E)}`);
+  const name = `${city[from].n} to ${city[to].n}, ${WEATHERS[weather].n.toLowerCase()}`;
+  return `${name}: ${labeledTime(fastest)} ${plain(wayInWords(fastest))} [${legs.join(' + ')}]`;
 }
 
 const linkText = (link: Link, heading: string): string =>
-  `\n## ${heading}, ${tm(link)}, ${proof(link)}\nCard: ${link.op ?? ''}\n${asText(prov(link, false)).trim()}`;
+  `\n## ${heading}, ${labeledTime(link)}, ${proofLabel(link)}\nCard: ${link.op ?? ''}\n${asText(linkEvidence(link, false)).trim()}`;
 
 function cityText(id: string): string {
   const c = city[id];
@@ -75,7 +75,7 @@ export function factSheet(a: string, b: string): string {
   if (note) lines.push(`Remark on the page: ${asText(note[0])}`);
   for (const link of used) lines.push(linkText(link, `Link ${link.key}: ${cityName(link.a)} to ${cityName(link.b)}`));
   const joins = (link: Link) => (link.a === a && link.b === b) || (link.a === b && link.b === a);
-  for (const link of EDGES)
+  for (const link of allLinks)
     if (joins(link) && !used.has(link)) lines.push(linkText(link, `Also between them: ${link.key}`));
   return [...lines, cityText(a), cityText(b)].join('\n');
 }

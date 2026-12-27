@@ -1,7 +1,7 @@
 // Satellites against the best route we know, for an extra delay that the visitor chooses.
 import { city, route } from '../model/routes.ts';
-import { SATMS, satStats } from '../model/satellites.ts';
-import { esc, fmt, rough, tm } from '../text/format.ts';
+import { satelliteStats, satelliteTimes } from '../model/satellites.ts';
+import { escapeHtml, formatTime, isApproximate, labeledTime } from '../text/format.ts';
 import type { LinkRoute, Medium } from '../types.ts';
 import { $ } from './dom.ts';
 import { live } from './state.ts';
@@ -29,7 +29,7 @@ interface Rivals {
 }
 let allPairs: Rivals[] | null = null;
 function rivals(): Rivals[] {
-  allPairs ??= Object.entries(SATMS).map(([pair, [free, , , grid]]) => {
+  allPairs ??= Object.entries(satelliteTimes).map(([pair, [free, , , grid]]) => {
     const [a, b] = pair.split('-');
     return { free, grid, ground: route(a, b, 'clear').ms };
   });
@@ -37,7 +37,7 @@ function rivals(): Rivals[] {
 }
 /** How many pairs of cities would be faster by satellite with this extra delay. */
 const satelliteWins = (delay: number): number =>
-  rivals().filter(({ free, grid, ground }) => (live.aim ? grid : free) + delay < ground).length;
+  rivals().filter(({ free, grid, ground }) => (live.laserAim ? grid : free) + delay < ground).length;
 
 const whole = (n: number): string => n.toLocaleString('en-GB');
 
@@ -52,8 +52,8 @@ function difference(ground: LinkRoute, satellite: number): string {
   let sign = '';
   // The time on the ground may be an upper limit: then the satellites win by at most this much, or lose by at least this much.
   if (ground.lim) sign = ahead > 0 ? 'up to ' : 'at least ';
-  else if (rough(ground)) sign = 'about ';
-  return `${sign}${fmt(Math.abs(ahead))} ${ahead > 0 ? 'faster' : 'slower'}`;
+  else if (isApproximate(ground)) sign = 'about ';
+  return `${sign}${formatTime(Math.abs(ahead))} ${ahead > 0 ? 'faster' : 'slower'}`;
 }
 
 interface Example {
@@ -69,10 +69,10 @@ interface Example {
 function examples(): Example[] {
   return EXAMPLES.flatMap((pair) => {
     const [a, b] = pair.split('-');
-    const times = satStats(a, b);
+    const times = satelliteStats(a, b);
     if (!times) return [];
     const ground = route(a, b, 'clear');
-    const satellite = live.aim ? times.grid : times.ms;
+    const satellite = live.laserAim ? times.grid : times.ms;
     const longest = Math.max(ground.ms, satellite + LONGEST_DELAY, times.grid + LONGEST_DELAY);
     return [{ pair, a, b, ground, satellite, longest }];
   });
@@ -85,7 +85,7 @@ function duelRow({ pair, a, b, ground, satellite }: Example, delay: number, long
     .map((leg) => `<i style="--f:${leg.ms / longest};background:${leg.E.hy ? MIXED : COLOR[leg.m]}"></i>`)
     .join('');
   const gap = wins ? `<i class="gap" style="--f:${(ground.ms - satellite - delay) / longest}"></i>` : '';
-  return `<li class="${wins ? 'win' : ''}"><button type="button" data-p="${pair}">${esc(city[a].n)} to ${esc(city[b].n)}</button><span class="ld">${difference(ground, total)}</span><div><p>${legs}<b>${tm(ground)}</b> ${byWhat(ground)}</p><p class="s"><i style="--f:${satellite / longest}"></i><i class="x" style="--f:${delay / longest}"></i>${gap}<b>${fmt(total)}</b> by satellite, simulated</p></div></li>`;
+  return `<li class="${wins ? 'win' : ''}"><button type="button" data-p="${pair}">${escapeHtml(city[a].n)} to ${escapeHtml(city[b].n)}</button><span class="ld">${difference(ground, total)}</span><div><p>${legs}<b>${labeledTime(ground)}</b> ${byWhat(ground)}</p><p class="s"><i style="--f:${satellite / longest}"></i><i class="x" style="--f:${delay / longest}"></i>${gap}<b>${formatTime(total)}</b> by satellite, simulated</p></div></li>`;
 }
 
 /** Shows how much extra delay satellites can afford. */

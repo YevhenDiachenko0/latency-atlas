@@ -1,8 +1,8 @@
 // Works out the fastest route for every ordered pair of cities in every kind of weather, and checks what must be true for all of them.
 import test from 'node:test';
 import { DATA } from '../src/data/index.ts';
-import { C, km } from '../src/model/geometry.ts';
-import { at, city, route, SCEN } from '../src/model/routes.ts';
+import { kmBetween, LIGHT } from '../src/model/geometry.ts';
+import { city, pointOf, route, WEATHERS } from '../src/model/routes.ts';
 import type { LinkLeg, WeatherId } from '../src/types.ts';
 import { expectNone } from '../tools/expect.ts';
 
@@ -17,7 +17,7 @@ const ROUNDING = 1e-6;
 const cities = Object.keys(city);
 const pairs = cities.flatMap((from) => cities.filter((to) => to !== from).map((to) => [from, to] as const));
 // The keys of a Record<WeatherId, …> are weathers.
-const weathers = Object.keys(SCEN) as WeatherId[];
+const weathers = Object.keys(WEATHERS) as WeatherId[];
 
 /** Each route is worked out once. All checks below only look times up. */
 const trips = Object.fromEntries(
@@ -38,7 +38,7 @@ function trip(from: string, to: string, weather: WeatherId): Trip {
 }
 
 const say = (ms: number): string => `${ms.toFixed(2)} ms`;
-const inWeather = (id: WeatherId): string => `in the weather “${SCEN[id].n}”`;
+const inWeather = (id: WeatherId): string => `in the weather “${WEATHERS[id].n}”`;
 const sayLegs = (legs: LinkLeg[]): string => legs.map((leg) => `${leg.E.key} ${say(leg.ms)}`).join(' + ');
 const sum = (legs: LinkLeg[]): number => legs.reduce((total, leg) => total + leg.ms, 0);
 
@@ -69,7 +69,7 @@ test('every city reaches every other city, leg by leg without a gap', () => {
 test('no route is faster than light', () => {
   const tooFast: string[] = [];
   for (const [from, to] of pairs) {
-    const light = km(at(from), at(to)) / C;
+    const light = kmBetween(pointOf(from), pointOf(to)) / LIGHT;
     // One kind of weather is enough to name the pair.
     const weather = weathers.find((id) => trip(from, to, id).ms < light - ROUNDING);
     if (!weather) continue;

@@ -1,5 +1,5 @@
 // The Earth: WebGL2 draws the ground with day, night, news and weather. The heights of the ground serve the side view of the race.
-import { RAD, vec } from '../model/geometry.ts';
+import { RAD, vectorOf } from '../model/geometry.ts';
 import type { Point, Vector } from '../types.ts';
 import { cam } from './projection.ts';
 import { type CAMERA, EARTH, HALO } from './shaders.ts';
@@ -7,20 +7,31 @@ import { type CAMERA, EARTH, HALO } from './shaders.ts';
 /** What the news and the weather do to the ground. The loop changes this one object for every frame. */
 interface GroundLight {
   /** The news: where it starts, how far it is in radians, how bright it is, and how much it lights the sea. */
-  lon: number;
-  lat: number;
-  w: number;
-  a: number;
-  g: number;
+  newsLon: number;
+  newsLat: number;
+  newsReach: number;
+  newsLight: number;
+  newsOnGround: number;
   /** Solar storm, 0 to 1, and the time that moves its aurora. */
-  st: number;
-  ti: number;
+  storm: number;
+  stormTime: number;
   /** Heavy rain, 0 to 1, and the two ends of the blocked towers. */
-  rn: number;
-  p: Point | null;
-  q: Point | null;
+  rain: number;
+  rainFrom: Point | null;
+  rainTo: Point | null;
 }
-export const LIT: GroundLight = { lon: 0, lat: 0, w: 0, a: 0, g: 2, st: 0, ti: 0, rn: 0, p: null, q: null };
+export const groundLight: GroundLight = {
+  newsLon: 0,
+  newsLat: 0,
+  newsReach: 0,
+  newsLight: 0,
+  newsOnGround: 2,
+  storm: 0,
+  stormTime: 0,
+  rain: 0,
+  rainFrom: null,
+  rainTo: null,
+};
 
 type Sun = { lon: number; lat: number };
 
@@ -166,8 +177,8 @@ function drawHalo(gl: WebGL2RenderingContext, { halo, canvas }: Parts, sun: Sun)
 
 /** Heavy rain between two places: the ground along the great circle that joins them turns dark. */
 function setRain(gl: WebGL2RenderingContext, at: Places<EarthUniform>, from: Point, to: Point): void {
-  const a = vec(from[0], from[1]);
-  const b = vec(to[0], to[1]);
+  const a = vectorOf(from[0], from[1]);
+  const b = vectorOf(to[0], to[1]);
   const crossX = a[1] * b[2] - a[2] * b[1];
   const crossY = a[2] * b[0] - a[0] * b[2];
   const crossZ = a[0] * b[1] - a[1] * b[0];
@@ -189,15 +200,16 @@ function drawGround(gl: WebGL2RenderingContext, parts: Parts, textures: Textures
   setCamera(gl, at);
   gl.uniform2f(at.look, cam.lon * RAD, cam.lat * RAD);
   gl.uniform2f(at.turn, Math.cos(cam.r), Math.sin(cam.r));
-  setVector(gl, at.sun, vec(sun.lon, sun.lat));
-  setVector(gl, at.newsFrom, vec(LIT.lon, LIT.lat));
-  gl.uniform1f(at.newsReach, LIT.w);
-  gl.uniform1f(at.newsLight, LIT.a);
-  gl.uniform1f(at.newsGround, LIT.g);
-  gl.uniform1f(at.storm, LIT.st);
-  gl.uniform1f(at.stormTime, LIT.ti);
-  gl.uniform1f(at.rain, LIT.rn);
-  if (LIT.rn && LIT.p && LIT.q) setRain(gl, at, LIT.p, LIT.q);
+  setVector(gl, at.sun, vectorOf(sun.lon, sun.lat));
+  setVector(gl, at.newsFrom, vectorOf(groundLight.newsLon, groundLight.newsLat));
+  gl.uniform1f(at.newsReach, groundLight.newsReach);
+  gl.uniform1f(at.newsLight, groundLight.newsLight);
+  gl.uniform1f(at.newsGround, groundLight.newsOnGround);
+  gl.uniform1f(at.storm, groundLight.storm);
+  gl.uniform1f(at.stormTime, groundLight.stormTime);
+  gl.uniform1f(at.rain, groundLight.rain);
+  if (groundLight.rain && groundLight.rainFrom && groundLight.rainTo)
+    setRain(gl, at, groundLight.rainFrom, groundLight.rainTo);
   for (let unit = 0; unit < TEXTURES.length; unit++) {
     const [name, uniform] = TEXTURES[unit];
     gl.activeTexture(gl.TEXTURE0 + unit);
@@ -214,10 +226,10 @@ let parts: Parts | null = null;
 
 export const earth = {
   /** The first pictures are there, so the Earth can be drawn. */
-  ok: false,
+  ready: false,
   /** Null if the browser has no WebGL2. The page then shows coasts as lines. */
   gl: null as WebGL2RenderingContext | null,
-  tex: {} as Textures,
+  textures: {} as Textures,
 
   /** Prepares the graphics card, and says if the browser has WebGL2. It runs again when the browser has lost and restored the context. */
   init(canvas: HTMLCanvasElement): boolean {
@@ -228,12 +240,12 @@ export const earth = {
   },
 
   /** Puts a picture on the globe. A sharper one replaces the first one. */
-  setTex(name: TextureName, picture: ImageBitmap): void {
+  setPicture(name: TextureName, picture: ImageBitmap): void {
     const { gl } = this;
     if (!gl) return;
-    const old = this.tex[name];
+    const old = this.textures[name];
     const texture = gl.createTexture();
-    this.tex[name] = texture;
+    this.textures[name] = texture;
     if (old) gl.deleteTexture(old);
     const sharper = gl.getExtension('EXT_texture_filter_anisotropic');
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -249,14 +261,14 @@ export const earth = {
   /** Draws one frame. The camera and LIT are shared objects, so a frame needs hardly any new ones. */
   draw(sun: Sun): void {
     const { gl } = this;
-    if (!this.ok || !gl || !parts) return;
+    if (!this.ready || !gl || !parts) return;
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (cam.m > 0.01) drawHalo(gl, parts, sun);
-    drawGround(gl, parts, this.tex, sun);
+    drawGround(gl, parts, this.textures, sun);
   },
 };
 
@@ -270,22 +282,22 @@ const COAST = 127.5;
 /** Heights and coasts at any place, read from the same small pictures that the globe shows first. */
 export const relief = {
   /** Size of the samples: one for every 0.18 degrees. */
-  w: 2048,
-  h: 1024,
+  width: 2048,
+  height: 1024,
   /** Heights and coasts. Null until the pictures have loaded. */
-  e: null as Samples,
-  c: null as Samples,
+  heights: null as Samples,
+  coasts: null as Samples,
 
   /** Takes the samples out of a picture. */
   read(picture: ImageBitmap): Uint8Array {
     const canvas = document.createElement('canvas');
-    canvas.width = this.w;
-    canvas.height = this.h;
+    canvas.width = this.width;
+    canvas.height = this.height;
     const pen = canvas.getContext('2d', { willReadFrequently: true });
     if (!pen) throw new Error('This browser cannot read a picture');
-    pen.drawImage(picture, 0, 0, this.w, this.h);
-    const { data } = pen.getImageData(0, 0, this.w, this.h);
-    const samples = new Uint8Array(this.w * this.h);
+    pen.drawImage(picture, 0, 0, this.width, this.height);
+    const { data } = pen.getImageData(0, 0, this.width, this.height);
+    const samples = new Uint8Array(this.width * this.height);
     // The picture is gray, so red says it all.
     for (let i = 0; i < samples.length; i++) samples[i] = data[i * 4];
     return samples;
@@ -294,7 +306,7 @@ export const relief = {
   /** The value at a place, blended from the four samples around it. */
   at(samples: Samples, lon: number, lat: number): number {
     if (!samples) return 127;
-    const { w, h } = this;
+    const { width: w, height: h } = this;
     const x = (((lon + 180) / 360 + 1) % 1) * w - 0.5;
     const y = ((90 - lat) / 180) * h - 0.5;
     const column = Math.floor(x);
@@ -310,12 +322,12 @@ export const relief = {
   },
 
   land(lon: number, lat: number): boolean {
-    return this.at(this.c, lon, lat) > COAST;
+    return this.at(this.coasts, lon, lat) > COAST;
   },
 
   /** Meters above the sea. Below zero is the depth of the sea. The picture has finer steps near the coast, hence the square. */
-  metres(lon: number, lat: number): number {
-    const share = (this.at(this.e, lon, lat) - COAST) / 127;
+  meters(lon: number, lat: number): number {
+    const share = (this.at(this.heights, lon, lat) - COAST) / 127;
     return share < 0 ? -(share ** 2) * 8000 : share ** 2 * 6500;
   },
 };

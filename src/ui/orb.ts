@@ -1,9 +1,9 @@
 // The small globe of the section on satellites: messages from London to Johannesburg over lasers and through the cable.
 // It has its own simple projection, because the camera of the map looks elsewhere.
-import { VEC } from '../map/land.ts';
+import { mapLines } from '../map/land.ts';
 import { RAD } from '../model/geometry.ts';
-import { route, where } from '../model/routes.ts';
-import { moveSats, nextChain, SAT, satPath, satStats } from '../model/satellites.ts';
+import { positionAt, route } from '../model/routes.ts';
+import { moveSatellites, nextChain, SATELLITES, satellitePath, satelliteStats } from '../model/satellites.ts';
 import type { PathPoint, Point, Route, SatelliteRoute } from '../types.ts';
 import { penOf } from './canvas.ts';
 import { $, calm } from './dom.ts';
@@ -82,7 +82,7 @@ function disk(x: number, y: number, radius: number, color: string): void {
 }
 /** The message on its way. Before the start it waits at the first city, and after the arrival it stays at the second one. */
 function drawMessage(r: Route, time: number, color: string): void {
-  const p = where(r, Math.max(0, Math.min(r.ms, time)));
+  const p = positionAt(r, Math.max(0, Math.min(r.ms, time)));
   toCanvas(p.lon, p.lat, p.alt);
   disk(spot.x, spot.y, 8, color);
   disk(spot.x, spot.y, 4, '#fff');
@@ -90,11 +90,11 @@ function drawMessage(r: Route, time: number, color: string): void {
 /** All satellites behind the globe, or all in front of it. */
 function drawSatellites(behind: boolean): void {
   pen.fillStyle = behind ? LASER_BEHIND : LASER;
-  for (let i = 0; i < SAT.n; i++) {
+  for (let i = 0; i < SATELLITES.n; i++) {
     const x = xyz[i * 3];
     const y = xyz[i * 3 + 1];
     const z = xyz[i * 3 + 2];
-    toCanvas(Math.atan2(y, x) / RAD, Math.asin(z / SAT.r) / RAD, SAT.up);
+    toCanvas(Math.atan2(y, x) / RAD, Math.asin(z / SATELLITES.r) / RAD, SATELLITES.up);
     if (spot.z < 0 === behind) pen.fillRect(spot.x - 1.2, spot.y - 1.2, 2.4, 2.4);
   }
 }
@@ -109,16 +109,16 @@ const MOVING = 0.7;
 
 /** Moment of the simulation in seconds, and the positions of the satellites at that moment. */
 let moment = 1200;
-const xyz = new Float32Array(SAT.n * 3);
+const xyz = new Float32Array(SATELLITES.n * 3);
 let chain: SatelliteRoute | null = null;
 /** The setting of the lasers for which the chain was found. */
-let aim = live.aim;
+let aim = live.laserAim;
 /** Time since the last start of the messages, in ms on the screen. */
 let clock = 0;
 /** The change that runs now: where it starts, how many seconds it takes in the simulation, and the old chain. */
 let change: { start: number; seconds: number; ids: number[]; done: boolean } | null = null;
 
-const quickest = (): SatelliteRoute | null => satPath(FROM, TO, xyz, null, aim === 1);
+const quickest = (): SatelliteRoute | null => satellitePath(FROM, TO, xyz, null, aim === 1);
 
 function moveSky(old: SatelliteRoute): void {
   change ??= {
@@ -130,8 +130,8 @@ function moveSky(old: SatelliteRoute): void {
   const share = Math.min(1, (clock - FLIGHT) / CHANGE / MOVING);
   const smooth = share * share * (3 - 2 * share);
   moment = change.start + change.seconds * smooth;
-  moveSats(moment, xyz);
-  if (share < 1) chain = satPath(FROM, TO, xyz, change.ids);
+  moveSatellites(moment, xyz);
+  if (share < 1) chain = satellitePath(FROM, TO, xyz, change.ids);
   else if (!change.done) {
     change.done = true;
     chain = quickest();
@@ -143,9 +143,9 @@ function moveSky(old: SatelliteRoute): void {
 }
 
 function stepSky(passed: number): void {
-  if (!chain) moveSats(moment, xyz);
-  if (!chain || live.aim !== aim) {
-    aim = live.aim;
+  if (!chain) moveSatellites(moment, xyz);
+  if (!chain || live.laserAim !== aim) {
+    aim = live.laserAim;
     chain = quickest();
     change = null;
     clock = 0;
@@ -158,7 +158,7 @@ function stepSky(passed: number): void {
 
 const cable = route(FROM, TO, 'both');
 /** Usual times over satellites, with free lasers and with a fixed grid. The simulation has this pair, so there is always a time. */
-const { ms: free, grid } = satStats(FROM, TO) ?? { ms: cable.ms, grid: cable.ms };
+const { ms: free, grid } = satelliteStats(FROM, TO) ?? { ms: cable.ms, grid: cable.ms };
 /** A flight shows a little more than the longest time, with 20 ms of extra delay. */
 const LONGEST = Math.max(cable.ms, grid + 20) * 1.12;
 
@@ -180,7 +180,7 @@ function drawFrame(passed: number): void {
   stepSky(passed);
   drawSatellites(true);
   disk(size / 2, size / 2, size * RADIUS, GLOBE);
-  if (VEC) for (const line of VEC.c) drawCoast(line.p);
+  if (mapLines) for (const line of mapLines.c) drawCoast(line.p);
   drawSatellites(false);
   drawPath(cable.P, CABLE, 3);
   if (chain) {
@@ -209,7 +209,7 @@ function tick(now: number): void {
 }
 
 /** Draws the globe while it is on the screen. */
-export function orb(): void {
+export function startOrb(): void {
   new IntersectionObserver((entries) => {
     const visible = entries[entries.length - 1].isIntersecting;
     if (visible && !seen) {

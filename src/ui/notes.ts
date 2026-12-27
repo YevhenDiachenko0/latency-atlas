@@ -1,9 +1,9 @@
 // The small dark boxes: the number after a statement opens its sources, and a trading word opens its meaning.
 // Also the list of sources at the end of each part of the page.
 import { facts } from '../data/facts.ts';
-import { esc } from '../text/format.ts';
+import { escapeHtml } from '../text/format.ts';
 import { STEPS } from '../text/lesson.ts';
-import { allSrc } from '../text/sources.ts';
+import { allSources } from '../text/sources.ts';
 import type { Facts, LinkFacts, Source } from '../types.ts';
 import { $ } from './dom.ts';
 
@@ -57,7 +57,7 @@ function evidence(names: string, all: Facts): Evidence {
 }
 
 /** Puts a number that opens the sources behind each statement. Before the sources have loaded it does nothing. */
-export function mark(root: Element): void {
+export function numberNotes(root: Element): void {
   const all = facts();
   if (!all) return;
   for (const note of root.querySelectorAll<HTMLElement>('sup[data-f]')) {
@@ -92,13 +92,13 @@ function joinToLastWord(note: HTMLElement): void {
 }
 
 /** Numbers all notes on the page and fills the lists of sources. Runs once, when the sources have loaded. */
-export function notes(): void {
+export function showAllNotes(): void {
   const all = facts();
   if (!all) return;
-  mark(document.body);
+  numberNotes(document.body);
   for (const list of document.querySelectorAll<HTMLElement>('details.cites')) fillSourceList(list, all);
   const title = $('srcs').previousElementSibling;
-  if (title) title.textContent = `All sources, A to Z: ${allSrc().size.toLocaleString('en-GB')}`;
+  if (title) title.textContent = `All sources, A to Z: ${allSources().size.toLocaleString('en-GB')}`;
 }
 function fillSourceList(list: HTMLElement, all: Facts): void {
   const names = notesOf(partOf(list));
@@ -117,10 +117,10 @@ function fillSourceList(list: HTMLElement, all: Facts): void {
     const links = sources.map(([title, url]) => {
       const earlier = firstNote.get(url);
       if (!earlier) firstNote.set(url, number);
-      const text = earlier ? `as in note ${earlier}` : esc(title);
-      return `<a href="${esc(url)}" title="${esc(title)}" target="_blank" rel="noopener">${text}</a>`;
+      const text = earlier ? `as in note ${earlier}` : escapeHtml(title);
+      return `<a href="${escapeHtml(url)}" title="${escapeHtml(title)}" target="_blank" rel="noopener">${text}</a>`;
     });
-    return `<li value="${number}">${links.join('; ') || esc(remarks[0])}</li>`;
+    return `<li value="${number}">${links.join('; ') || escapeHtml(remarks[0])}</li>`;
   });
   list.innerHTML = `<summary>Sources for this part: ${firstNote.size}</summary><ol>${rows.join('')}</ol>`;
 }
@@ -147,9 +147,9 @@ function openNote(button: HTMLElement): void {
   const names = button.parentElement?.dataset.f;
   if (!all || !names) return;
   const { remarks, sources } = evidence(names, all);
-  const words = remarks.map((remark) => `<p>${esc(remark)}</p>`);
+  const words = remarks.map((remark) => `<p>${escapeHtml(remark)}</p>`);
   const links = sources.map(
-    ([title, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a></li>`,
+    ([title, url]) => `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(title)}</a></li>`,
   );
   showBox(
     button,

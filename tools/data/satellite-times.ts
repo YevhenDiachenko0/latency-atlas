@@ -3,9 +3,9 @@
 import { availableParallelism } from 'node:os';
 import { parentPort, workerData } from 'node:worker_threads';
 import { places } from '../../src/data/places.ts';
-import { C, km } from '../../src/model/geometry.ts';
-import { at } from '../../src/model/routes.ts';
-import { moveSats, SAT, satRoute } from '../../src/model/satellites.ts';
+import { kmBetween, LIGHT } from '../../src/model/geometry.ts';
+import { pointOf } from '../../src/model/routes.ts';
+import { moveSatellites, SATELLITES, satelliteRoute } from '../../src/model/satellites.ts';
 import { inThread } from './thread.ts';
 
 /** satellite-times.json: median, lowest and highest time in ms, and the median on a fixed grid of lasers, for a pair such as nyc-lon. */
@@ -21,14 +21,14 @@ const FEWEST = 20;
 /** Gravity of the Earth in km³/s², as in src/model/satellites.ts. */
 const GRAVITY = 398600.4418;
 /** Seconds that a satellite needs for one orbit. */
-const ORBIT = 2 * Math.PI * Math.sqrt(SAT.r ** 3 / GRAVITY);
+const ORBIT = 2 * Math.PI * Math.sqrt(SATELLITES.r ** 3 / GRAVITY);
 /** Seconds between two moments. All 40 together cover about one orbit. */
 const STEP = (ORBIT / MOMENTS) * 1.07;
 
 let sky: Float32Array[] | undefined;
 /** Places of all satellites at the 40 moments. */
 function moments(): Float32Array[] {
-  sky ??= Array.from({ length: MOMENTS }, (_, i) => moveSats(i * STEP, new Float32Array(SAT.n * 3)));
+  sky ??= Array.from({ length: MOMENTS }, (_, i) => moveSatellites(i * STEP, new Float32Array(SATELLITES.n * 3)));
   return sky;
 }
 
@@ -39,7 +39,7 @@ export function farPairs(): Pair[] {
   const ids = places.map(({ id }) => id);
   return ids
     .flatMap((from, i) => ids.slice(i + 1).map((to): Pair => [from, to]))
-    .filter(([from, to]) => km(at(from), at(to)) >= SHORTEST);
+    .filter(([from, to]) => kmBetween(pointOf(from), pointOf(to)) >= SHORTEST);
 }
 
 function median(sorted: number[]): number {
@@ -50,8 +50,8 @@ function median(sorted: number[]): number {
 /** Times at all moments that have a path, the shortest first. */
 function sortedTimes([from, to]: Pair, grid: boolean): number[] {
   return moments()
-    .flatMap((xyz) => satRoute(from, to, xyz, grid) ?? [])
-    .map((path) => path.km / C)
+    .flatMap((xyz) => satelliteRoute(from, to, xyz, grid) ?? [])
+    .map((path) => path.km / LIGHT)
     .sort((p, q) => p - q);
 }
 

@@ -1,11 +1,11 @@
 // The buttons around the map and the race.
-import { frame } from '../../map/camera.ts';
-import { measureUI } from '../../map/names.ts';
-import { card } from '../card.ts';
+import { flyToTarget } from '../../map/camera.ts';
+import { measureMapPanels } from '../../map/names.ts';
+import { drawCard } from '../card.ts';
 import { isWeather, setMode, setPair, setView, setWeather, toggleRadio, toggleSatellites } from '../choose.ts';
 import { $, save, wide } from '../dom.ts';
 import { nextSpeed, togglePlay } from '../playback.ts';
-import { drawJourney } from '../race.ts';
+import { drawRace } from '../race.ts';
 import { S } from '../state.ts';
 import { closest, focusOn, onClick } from './event.ts';
 
@@ -25,15 +25,15 @@ function toggleDrawer(): void {
 
 /** The race as thin lines or as a view from the side. On wide windows there is no room for that beside the open card. */
 function toggleSideView(): void {
-  S.deep = !S.deep;
-  save('deep', Number(S.deep));
-  if (S.deep && S.det && wide.matches) {
-    S.det = false;
-    card();
+  S.sideView = !S.sideView;
+  save('deep', Number(S.sideView));
+  if (S.sideView && S.details && wide.matches) {
+    S.details = false;
+    drawCard();
   }
-  drawJourney();
-  measureUI();
-  if (wide.matches) frame(500);
+  drawRace();
+  measureMapPanels();
+  if (wide.matches) flyToTarget(500);
 }
 
 /** The weather buttons under the map (wx) and above the table of times (wxt). */

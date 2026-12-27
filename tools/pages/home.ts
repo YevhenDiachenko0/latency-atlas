@@ -1,5 +1,5 @@
 // What the public main page has in addition: its address, facts for search engines and links to the extra pages.
-import { esc } from '../../src/text/format.ts';
+import { escapeHtml } from '../../src/text/format.ts';
 import { type CityPair, cityPairs } from './data.ts';
 import { type Site, structuredData, TOP_PAGES } from './frame.ts';
 
@@ -23,7 +23,7 @@ export function publicHome(html: string, { address, name }: Site): string {
   });
   const about = `<link rel="canonical" href="${address}/">
 <meta property="og:url" content="${address}/">
-<meta property="og:site_name" content="${esc(name)}">
+<meta property="og:site_name" content="${escapeHtml(name)}">
 `;
   const icons = `<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">

@@ -1,7 +1,7 @@
 // The simulated satellites, built a second time from the text. second-calculation.test.ts explains why.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { moveSats, satRoute } from '../src/model/satellites.ts';
+import { moveSatellites, satelliteRoute } from '../src/model/satellites.ts';
 import type { Point } from '../src/types.ts';
 import { cityIds, cityPairs, nameOf, pairName, pointOf, satelliteTimes } from './second-calculation/data.ts';
 import { distance, LIGHT, radians } from './second-calculation/earth.ts';
@@ -81,9 +81,9 @@ test('the chains of satellites that the page draws', (t) => {
   for (const pair of ['nyc-lon', 'lon-jnb', 'nyc-tyo', 'chi-nyc']) {
     const [a, b] = pair.split('-');
     for (let moment = 0; moment < MOMENTS.length; moment += 4) {
-      const positions = moveSats(MOMENTS[moment], new Float32Array(COUNT * 3));
+      const positions = moveSatellites(MOMENTS[moment], new Float32Array(COUNT * 3));
       for (const aim of [BEST_CASE, GRID]) {
-        const drawn = satRoute(a, b, positions, aim === GRID);
+        const drawn = satelliteRoute(a, b, positions, aim === GRID);
         const km = chains.km[placeOf(pair, aim, moment)];
         part.compare(`${pairName(pair)}, moment ${moment}, aim ${aim}, km`, km, drawn?.km ?? Number.NaN, 0.05);
       }

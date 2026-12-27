@@ -4,10 +4,10 @@ import path from 'node:path';
 import test from 'node:test';
 import { setFacts } from '../src/data/facts.ts';
 import { DATA } from '../src/data/index.ts';
-import { C, GLASS, km } from '../src/model/geometry.ts';
-import { at, EDGES, LIVE } from '../src/model/routes.ts';
-import { proof } from '../src/text/links.ts';
-import { srcOf } from '../src/text/sources.ts';
+import { GLASS, kmBetween, LIGHT } from '../src/model/geometry.ts';
+import { allLinks, pointOf, usedLinks } from '../src/model/routes.ts';
+import { proofLabel } from '../src/text/links.ts';
+import { sourceByName } from '../src/text/sources.ts';
 import type { Facts, Link } from '../src/types.ts';
 import { expectNone } from '../tools/expect.ts';
 
@@ -21,12 +21,12 @@ const ROUNDING = 0.006;
 const LONGEST_QUOTE = 15;
 
 const say = (ms: number): string => `${ms.toFixed(3)} ms`;
-const distance = (link: Link): number => km(at(link.a), at(link.b));
+const distance = (link: Link): number => kmBetween(pointOf(link.a), pointOf(link.b));
 const isPlainCable = (link: Link): boolean => link.m === 'fib' && !link.hy;
 const list = (value: string | string[] | undefined): string[] => (value === undefined ? [] : [value].flat());
 
 /** A link without a record is a mistake that the first test finds. All others leave it out. */
-const withRecord = LIVE.flatMap((link) => {
+const withRecord = usedLinks.flatMap((link) => {
   const record = facts.links[link.key];
   return record ? [{ link, record }] : [];
 });
@@ -34,7 +34,7 @@ const withRecord = LIVE.flatMap((link) => {
 // ---------- sources and evidence
 
 test('every link has a record in facts.json', () => {
-  const missing = LIVE.filter((link) => !facts.links[link.key]);
+  const missing = usedLinks.filter((link) => !facts.links[link.key]);
   expectNone(
     missing.map((link) => `${link.key}, ${say(link.ms)}`),
     `Add its path and its sources. ${IN_RESEARCH}`,
@@ -72,7 +72,7 @@ test('every link has the label that fits its evidence', () => {
   };
   const wrong = withRecord.flatMap(({ link, record }) => {
     const kind = record.t?.k ?? 'calculated';
-    const label = proof(link);
+    const label = proofLabel(link);
     return LABELS[kind] === label ? [] : [`${link.key}: labeled “${label}”, but the evidence is of the kind “${kind}”`];
   });
   expectNone(
@@ -111,11 +111,13 @@ test(`no quote from a source is longer than ${LONGEST_QUOTE} words`, () => {
 
 test('every short name of a source is known, and every known one is used', () => {
   const used = new Map<string, string>();
-  for (const link of EDGES) for (const name of list(link.src)) used.set(name, `link ${link.key}`);
+  for (const link of allLinks) for (const name of list(link.src)) used.set(name, `link ${link.key}`);
   for (const [pair, [, name]] of Object.entries(DATA.net)) used.set(name, `ordinary network ${pair}`);
   for (const [pair, [, names]] of Object.entries(DATA.notes))
     for (const name of list(names)) used.set(name, `note ${pair}`);
-  const unknown = [...used].filter(([name]) => !srcOf(name)).map(([name, where]) => `${where}: no source “${name}”`);
+  const unknown = [...used]
+    .filter(([name]) => !sourceByName(name))
+    .map(([name, where]) => `${where}: no source “${name}”`);
   const unused = Object.keys(DATA.src).filter((name) => !used.has(name));
   expectNone(
     [...unknown, ...unused.map((name) => `src/data/sources.ts: nothing uses “${name}”`)],
@@ -127,15 +129,15 @@ test('every short name of a source is known, and every known one is used', () =>
 
 test('no link is faster than light', () => {
   const fastest = (link: Link): number => Math.min(link.ms, link.back);
-  const tooFast = EDGES.filter((link) => fastest(link) < distance(link) / C);
+  const tooFast = allLinks.filter((link) => fastest(link) < distance(link) / LIGHT);
   expectNone(
-    tooFast.map((link) => `${link.key}: ${say(fastest(link))}, but light needs ${say(distance(link) / C)}`),
+    tooFast.map((link) => `${link.key}: ${say(fastest(link))}, but light needs ${say(distance(link) / LIGHT)}`),
     `The time or a place is wrong. Perhaps the time is less than half of the time there and back. ${IN_RESEARCH}`,
   );
 });
 
 test('no cable is faster than light in glass', () => {
-  const tooFast = EDGES.filter((link) => isPlainCable(link) && link.ms < distance(link) / GLASS);
+  const tooFast = allLinks.filter((link) => isPlainCable(link) && link.ms < distance(link) / GLASS);
   expectNone(
     tooFast.map((link) => `${link.key}: ${say(link.ms)}, but a straight fiber needs ${say(distance(link) / GLASS)}`),
     `A part of this link is probably radio, or the time is wrong. ${IN_RESEARCH}`,
@@ -143,7 +145,7 @@ test('no cable is faster than light in glass', () => {
 });
 
 test('no cable is drawn longer than its time allows', () => {
-  const tooLong = EDGES.filter((link) => isPlainCable(link) && !link.est && link.ms < link.geo / GLASS);
+  const tooLong = allLinks.filter((link) => isPlainCable(link) && !link.est && link.ms < link.geo / GLASS);
   expectNone(
     tooLong.map(
       (link) =>
@@ -156,7 +158,7 @@ test('no cable is drawn longer than its time allows', () => {
 test('no measurement on an ordinary network is faster than light in glass', () => {
   const tooFast = Object.entries(DATA.net).flatMap(([pair, [thereAndBack, source]]) => {
     const [a, b] = pair.split('-');
-    const light = (km(at(a), at(b)) / GLASS) * 2;
+    const light = (kmBetween(pointOf(a), pointOf(b)) / GLASS) * 2;
     return thereAndBack < light
       ? [`${pair}: ${source} measured ${say(thereAndBack)} there and back, but a straight fiber needs ${say(light)}`]
       : [];

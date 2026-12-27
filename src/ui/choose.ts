@@ -1,6 +1,6 @@
 // Everything that the visitor can choose: cities, mode, view, weather and layers. Each function changes S and shows the result.
-import { frame } from '../map/camera.ts';
-import { SCEN } from '../model/routes.ts';
+import { flyToTarget } from '../map/camera.ts';
+import { WEATHERS } from '../model/routes.ts';
 import type { Mode, WeatherId } from '../types.ts';
 import { startNewsIn } from './address.ts';
 import { save, saved } from './dom.ts';
@@ -19,9 +19,9 @@ export function restoreChoices(): void {
     const view = saved(`view-${mode}`) ?? (mode === 'trade' ? saved('view') : null);
     if (view !== null) S.views[mode] = Number(view) ? 1 : 0;
   }
-  S.sats = saved('sats') !== '0';
-  S.deep = saved('deep') === '1';
-  S.air = saved('air') !== '0';
+  S.satellites = saved('sats') !== '0';
+  S.sideView = saved('deep') === '1';
+  S.radio = saved('air') !== '0';
 }
 
 /** Shows one message from a to b. */
@@ -30,7 +30,7 @@ export function setPair(a: string, b: string): void {
   S.mode = 'trade';
   S.a = a;
   S.b = b;
-  S.over = null;
+  S.viewOfPair = null;
   update();
 }
 /** The same for a pair as the buttons of the page name it, such as nyc-lon. */
@@ -42,7 +42,7 @@ export function showPair(pair: string): void {
 /** Forgets what the visitor chose for one pair or one part of the world. */
 export function startMode(): void {
   S.region = 'world';
-  S.over = null;
+  S.viewOfPair = null;
 }
 export function setMode(mode: Mode): void {
   if (mode === S.mode) return;
@@ -53,37 +53,37 @@ export function setMode(mode: Mode): void {
 
 /** Globe or flat map. The choice stays for this mode. For cities that are too far apart for the globe it counts only once. */
 export function setView(view: View): void {
-  if (farApart()) S.over = view;
+  if (farApart()) S.viewOfPair = view;
   else {
     S.views[S.mode] = view;
-    S.over = null;
+    S.viewOfPair = null;
     save(`view-${S.mode}`, view);
   }
   chooseView();
-  frame(1700);
+  flyToTarget(1700);
 }
 
 /** Checks the name of a weather that a button carries. */
-export const isWeather = (id: string | undefined): id is WeatherId => id !== undefined && id in SCEN;
+export const isWeather = (id: string | undefined): id is WeatherId => id !== undefined && id in WEATHERS;
 export function setWeather(weather: WeatherId): void {
-  S.sc = weather;
-  S.wxT = performance.now();
+  S.weather = weather;
+  S.weatherSince = performance.now();
   refresh();
   restartClock();
   showTimes();
 }
 
 export function toggleRadio(): void {
-  S.air = !S.air;
-  save('air', Number(S.air));
+  S.radio = !S.radio;
+  save('air', Number(S.radio));
   live.hold = 0;
   refresh();
   showTimes();
   keepClock();
 }
 export function toggleSatellites(): void {
-  S.sats = !S.sats;
-  save('sats', Number(S.sats));
+  S.satellites = !S.satellites;
+  save('sats', Number(S.satellites));
   live.hold = 0;
   refresh();
   keepClock();

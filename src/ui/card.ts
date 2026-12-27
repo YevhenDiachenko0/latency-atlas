@@ -7,9 +7,9 @@ import { $ } from './dom.ts';
 import { live, S } from './state.ts';
 
 /** Draws the card and the weather buttons above the map from live.R. */
-export function card(): void {
+export function drawCard(): void {
   const { R } = live;
-  $('card').classList.toggle('open', S.det);
+  $('card').classList.toggle('open', S.details);
   if (R.mode === 'trade') {
     const inAllWeather = routesInAllWeather();
     $('wx').innerHTML = weatherButtons(inAllWeather);

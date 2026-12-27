@@ -1,15 +1,14 @@
 // Where the controls stand on wide and narrow windows, and how large the canvases are.
-import { frame, target } from '../map/camera.ts';
-import { measureUI } from '../map/names.ts';
+import { flyToTarget, target } from '../map/camera.ts';
+import { measureMapPanels } from '../map/names.ts';
 import { cam } from '../map/projection.ts';
-import { fcv, gcv, ncv } from './canvas.ts';
-import { card } from './card.ts';
+import { earthCanvas, effectsCanvas, networkCanvas } from './canvas.ts';
+import { drawCard } from './card.ts';
 import { $, wide } from './dom.ts';
-import { racePlan } from './input/slider.ts';
 import { storyRoom } from './lesson.ts';
-import { tokyo } from './metro/tokyo.ts';
-import { metro } from './metro/triangles.ts';
-import { drawJourney } from './race.ts';
+import { drawTokyo } from './metro/tokyo.ts';
+import { drawTriangles } from './metro/triangles.ts';
+import { currentRace, drawRace } from './race.ts';
 import { live, S } from './state.ts';
 import { showStatus } from './status.ts';
 
@@ -37,14 +36,14 @@ export function fitStage(force = false): void {
   live.dpr = density;
   cam.w = width;
   cam.h = height;
-  for (const canvas of [gcv, ncv, fcv]) {
+  for (const canvas of [earthCanvas, networkCanvas, effectsCanvas]) {
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
   }
   // When the page starts there is nothing to draw yet.
   if (live.R.mode) {
-    drawJourney();
-    measureUI();
+    drawRace();
+    measureMapPanels();
     if (!same) aimAgain();
   }
   live.dirty = true;
@@ -52,7 +51,7 @@ export function fitStage(force = false): void {
 /** The same view for another size, at once or as the new end of a flight. */
 function aimAgain(): void {
   const aim = target();
-  if (live.fly) Object.assign(live.fly.to, aim);
+  if (live.flight) Object.assign(live.flight.to, aim);
   else Object.assign(cam, { m: S.view, r: 0 }, aim);
 }
 
@@ -68,23 +67,22 @@ export function drawCoarser(): boolean {
 export function watchLayout(): void {
   wide.addEventListener('change', () => {
     arrange();
-    card();
+    drawCard();
     showStatus();
-    drawJourney();
-    measureUI();
-    frame(1);
+    drawRace();
+    measureMapPanels();
+    flyToTarget(1);
   });
   matchMedia('(max-width:560px)').addEventListener('change', () => {
-    metro();
-    tokyo();
+    drawTriangles();
+    drawTokyo();
   });
   new ResizeObserver(() => {
     fitStage();
     storyRoom();
   }).observe($('stage'));
   new ResizeObserver(() => {
-    const plan = racePlan();
-    if (plan && $('jbox').clientWidth !== plan.w) drawJourney();
+    if (currentRace && $('jbox').clientWidth !== currentRace.w) drawRace();
   }).observe($('jbox'));
   new IntersectionObserver((entries) => {
     live.seen = entries.some((entry) => entry.isIntersecting);

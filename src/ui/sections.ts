@@ -1,23 +1,23 @@
 // Starts all sections below the map, one after the other.
 import { DETOUR, FIT } from '../model/routes.ts';
-import { esc } from '../text/format.ts';
-import { allSrc } from '../text/sources.ts';
-import { bandwidth } from './bandwidth.ts';
+import { escapeHtml } from '../text/format.ts';
+import { allSources } from '../text/sources.ts';
+import { startBandwidth } from './bandwidth.ts';
 import { buttonsOf, onButton } from './buttons.ts';
 import { mediaRace, timeScale } from './charts.ts';
-import { costs } from './costs.ts';
+import { startCosts } from './costs.ts';
 import { $, press } from './dom.ts';
-import { toStage } from './input/jump.ts';
-import { lesson } from './lesson.ts';
-import { tokyo } from './metro/tokyo.ts';
-import { metro } from './metro/triangles.ts';
+import { scrollToMap } from './input/jump.ts';
+import { startLesson } from './lesson.ts';
+import { drawTokyo } from './metro/tokyo.ts';
+import { drawTriangles } from './metro/triangles.ts';
 import { gloss } from './notes.ts';
-import { orb } from './orb.ts';
-import { airList } from './radio.ts';
-import { ledger, ledgers } from './sources.ts';
+import { startOrb } from './orb.ts';
+import { drawRadioList } from './radio.ts';
+import { connectLinkList, drawLinkList } from './sources.ts';
 import { satelliteDuel } from './space.ts';
 import { live } from './state.ts';
-import { gridKeys } from './times.ts';
+import { timesInput } from './times.ts';
 
 const percent = (factor: number): number => Math.round((factor - 1) * 100);
 /** The numbers in the text about calculated times come from the calculation itself. */
@@ -43,13 +43,13 @@ function radioLists(): void {
       .querySelector<HTMLElement>(`li:nth-child(${firstNewRow}) :is(button,a)`)
       ?.focus({ preventScroll: true });
   };
-  airList();
+  drawRadioList();
   onButton($('airtabs'), ({ dataset }) => {
-    live.airTab = dataset.k ?? live.airTab;
+    live.radioTab = dataset.k ?? live.radioTab;
     // The list draws its tabs anew, so the open one gets the focus back.
-    airList();
+    drawRadioList();
     buttonsOf($('airtabs'))
-      .find((button) => button.dataset.k === live.airTab)
+      .find((button) => button.dataset.k === live.radioTab)
       ?.focus({ preventScroll: true });
   });
 }
@@ -94,9 +94,12 @@ function flareDots(): void {
 function sourceList(): void {
   $('allsrc').ontoggle = () => {
     if ($('srcs').children.length) return;
-    $('srcs').innerHTML = [...allSrc()]
+    $('srcs').innerHTML = [...allSources()]
       .sort(([, p], [, q]) => p.localeCompare(q, 'en', { numeric: true }))
-      .map(([url, title]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a></li>`)
+      .map(
+        ([url, title]) =>
+          `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(title)}</a></li>`,
+      )
       .join('');
   };
 }
@@ -104,7 +107,7 @@ function sourceList(): void {
 function satellites(): void {
   $('lag').oninput = satelliteDuel;
   onButton($('aim'), (chosen) => {
-    live.aim = chosen.dataset.n === '1' ? 1 : 0;
+    live.laserAim = chosen.dataset.n === '1' ? 1 : 0;
     for (const button of buttonsOf($('aim'))) press(button, button === chosen);
     satelliteDuel();
   });
@@ -153,29 +156,29 @@ function contents(): void {
   bar.addEventListener('focusin', () => bar.classList.remove('away'));
   $('tomap').onclick = (event) => {
     event.preventDefault();
-    toStage(true);
+    scrollToMap(true);
   };
 }
 
 /** Fills all sections below the map. */
-export function below(): void {
+export function startSections(): void {
   fillInFit();
   radioLists();
   rainChart();
   flareDots();
   sourceList();
   satellites();
-  metro();
-  tokyo();
+  drawTriangles();
+  drawTokyo();
   mediaRace();
   timeScale();
-  orb();
-  gridKeys();
-  ledgers();
-  ledger();
-  lesson();
-  costs();
-  bandwidth();
+  startOrb();
+  timesInput();
+  connectLinkList();
+  drawLinkList();
+  startLesson();
+  startCosts();
+  startBandwidth();
   for (const text of document.querySelectorAll(WITH_WORDS)) gloss(text);
   contents();
 }

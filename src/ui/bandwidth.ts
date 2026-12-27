@@ -1,10 +1,11 @@
 // How long a message of a given size needs to get into each kind of link.
-import { MED, route } from '../model/routes.ts';
-import { tm } from '../text/format.ts';
+
+import { MEDIA, route } from '../model/routes.ts';
+import { capital, labeledTime } from '../text/format.ts';
 import type { PathMedium } from '../types.ts';
 import { buttonsOf, onButton } from './buttons.ts';
 import { $, press } from './dom.ts';
-import { mark } from './notes.ts';
+import { numberNotes } from './notes.ts';
 
 interface Rate {
   name: string;
@@ -116,20 +117,20 @@ function rateRow({ name, what, bits, text, medium, sources }: Rate): string {
   const lines = SCALE_LINES.map((x) => `<u style="--x:${x}"></u>`).join('');
   const bar = `<i style="--n:${place.toFixed(3)};width:calc((100% - 92px)*${(place / SCALE_WIDTH).toFixed(4)})"></i>`;
   const time = duration(chosen.bits / (bits > MANY_COLORS ? ONE_COLOR : bits));
-  return `<li style="--c:${MED[medium].c}"><b>${name}</b><small>${what}<sup data-f="${sources}"></sup></small><span class="rt">${lines}${bar}<em>${text}</em></span><span class="tt">${time}</span></li>`;
+  return `<li style="--c:${MEDIA[medium].c}"><b>${name}</b><small>${what}<sup data-f="${sources}"></sup></small><span class="rt">${lines}${bar}<em>${text}</em></span><span class="tt">${time}</span></li>`;
 }
 
 function show(): void {
   for (const button of buttonsOf($('msgs'))) press(button, button.dataset.k === chosen.id);
   $('rates').innerHTML = RATES.map(rateRow).join('');
-  mark($('rates'));
+  numberNotes($('rates'));
 }
 
-export function bandwidth(): void {
-  $('aft-hf').textContent = tm(route('chi', 'lon', 'clear'));
-  $('aft-fib').textContent = tm(route('chi', 'lon', 'both'));
+export function startBandwidth(): void {
+  $('aft-hf').textContent = labeledTime(route('chi', 'lon', 'clear'));
+  $('aft-fib').textContent = labeledTime(route('chi', 'lon', 'both'));
   $('msgs').innerHTML = MESSAGES.map(
-    ({ id, text }) => `<button type="button" data-k="${id}">${text[0].toUpperCase()}${text.slice(1)}</button>`,
+    ({ id, text }) => `<button type="button" data-k="${id}">${capital(text)}</button>`,
   ).join('');
   onButton($('msgs'), (button) => {
     chosen = MESSAGES.find(({ id }) => id === button.dataset.k) ?? chosen;

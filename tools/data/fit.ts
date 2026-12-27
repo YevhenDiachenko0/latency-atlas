@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { parentPort, workerData } from 'node:worker_threads';
 import { GLASS } from '../../src/model/geometry.ts';
-import { EDGES } from '../../src/model/routes.ts';
+import { allLinks } from '../../src/model/routes.ts';
 import type { Link } from '../../src/types.ts';
 
 const WIDTH = 8192;
@@ -145,9 +145,9 @@ function describe(cables: Cable[], factors: Factors, error: number): string[] {
 
 function fitCables({ mask: file, unconfirmed }: FitTask): FitResult {
   const mask = readMask(file);
-  const cables = EDGES.filter(({ m }) => m === 'fib').map(
-    (link): Cable => ({ link, length: link.geo, atSea: kmAtSea(link, mask) }),
-  );
+  const cables = allLinks
+    .filter(({ m }) => m === 'fib')
+    .map((link): Cable => ({ link, length: link.geo, atSea: kmAtSea(link, mask) }));
   const known = cables.filter(({ link }) => !link.est && !link.hy && !unconfirmed.includes(link.key));
   const { factors, error } = bestFactors(known);
   const ratios = known.map((cable) => ratio(cable, factors)).sort((p, q) => p - q);

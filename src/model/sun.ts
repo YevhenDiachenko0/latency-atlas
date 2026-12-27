@@ -1,4 +1,4 @@
-import { RAD, wrap } from './geometry.ts';
+import { RAD, wrapLongitude } from './geometry.ts';
 
 /** Where the sun stands straight overhead at a moment, given in ms since 1970. Accurate to about a hundredth of a degree. */
 export function sunAt(time: number): { lon: number; lat: number } {
@@ -10,5 +10,5 @@ export function sunAt(time: number): { lon: number; lat: number } {
   const lat = Math.asin(Math.sin(tilt) * Math.sin(longitude)) / RAD;
   const rightAscension = Math.atan2(Math.cos(tilt) * Math.sin(longitude), Math.cos(longitude)) / RAD;
   const siderealAngle = ((18.697374558 + 24.06570982441908 * days) % 24) * 15;
-  return { lon: wrap(rightAscension - siderealAngle), lat };
+  return { lon: wrapLongitude(rightAscension - siderealAngle), lat };
 }

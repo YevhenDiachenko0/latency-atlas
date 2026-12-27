@@ -1,15 +1,15 @@
 // Cities, their names and all other words on the map. Each word takes a place where it covers no panel, no route and no other word.
 // Most words are only placed here. effects.ts writes them above the moving layer.
 import { DATA } from '../data/index.ts';
-import { wrap } from '../model/geometry.ts';
-import { SCEN, where, works } from '../model/routes.ts';
-import { tm } from '../text/format.ts';
+import { wrapLongitude } from '../model/geometry.ts';
+import { positionAt, WEATHERS, works } from '../model/routes.ts';
+import { labeledTime } from '../text/format.ts';
 import type { City, Leg, PathPoint, Route } from '../types.ts';
-import { glow, o1, type Pen } from '../ui/canvas.ts';
+import { glow, type Pen, sharedSpot } from '../ui/canvas.ts';
 import { $, FONT, wide } from '../ui/dom.ts';
 import { type Box, live, S, type TradeResult } from '../ui/state.ts';
-import { wishDead } from '../ui/update.ts';
-import { DARK, FULL_CIRCLE, rack } from './icons.ts';
+import { wishBlocked } from '../ui/update.ts';
+import { DARK, drawRack, FULL_CIRCLE } from './icons.ts';
 import { cam, project } from './projection.ts';
 
 /** effects.ts writes the arrival time in the same font. */
@@ -32,19 +32,20 @@ export interface Label {
 }
 
 /** All words of the last drawing. */
-export let LAB: Label[] = [];
+export let mapLabels: Label[] = [];
 /** The dots of all cities in the last drawing, so that the mouse finds them. */
-export let hits: [id: string, x: number, y: number][] = [];
+export let cityDots: [id: string, x: number, y: number][] = [];
 /** The panels that cover the map. */
-export let UI: Box[] = [];
+export let mapPanels: Box[] = [];
 
 // ---------- boxes
 
 /** True if two boxes cover each other. */
-export const hit = (a: Box, b: Box): boolean =>
+export const overlap = (a: Box, b: Box): boolean =>
   a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
-const hitsAny = (box: Box, others: Box[]): boolean => others.some((other) => hit(box, other));
-const countHits = (box: Box, others: Box[]): number => others.reduce((n, other) => (hit(box, other) ? n + 1 : n), 0);
+const hitsAny = (box: Box, others: Box[]): boolean => others.some((other) => overlap(box, other));
+const countHits = (box: Box, others: Box[]): number =>
+  others.reduce((n, other) => (overlap(box, other) ? n + 1 : n), 0);
 const around = (x: number, y: number, half: number): Box => [x - half, y - half, half * 2, half * 2];
 
 /** Area in square pixels that a box shares with the others. */
@@ -59,23 +60,23 @@ function sharedArea(box: Box, others: Box[]): number {
 }
 
 /** Looks where the panels stand now. */
-export function measureUI(): void {
+export function measureMapPanels(): void {
   const stage = $('stage').getBoundingClientRect();
   const beside = wide.matches;
   const panels = ['brand', 'rtitle', 'ask', 'mode', 'hint', ...(beside ? ['journey', 'tools', 'card'] : [])];
-  UI = panels
+  mapPanels = panels
     .map((id): Box => {
       const panel = $(id).getBoundingClientRect();
       return [panel.left - stage.left - 6, panel.top - stage.top - 4, panel.width + 12, panel.height + 8];
     })
     .filter((box) => box[2] > 12);
   const head = $('head').getBoundingClientRect();
-  UI.push([0, 0, head.right - stage.left + 12, head.bottom - stage.top + 8]);
+  mapPanels.push([0, 0, head.right - stage.left + 12, head.bottom - stage.top + 8]);
   if (!beside) return;
-  UI.push([0, stage.height - 44, stage.width, 44]);
+  mapPanels.push([0, stage.height - 44, stage.width, 44]);
   // The line above the race that says how far the satellites have moved.
   if (S.mode === 'trade' && live.R.mode === 'trade' && live.R.sat) {
-    UI.push([14, $('journey').getBoundingClientRect().top - stage.top - 46, 370, 40]);
+    mapPanels.push([14, $('journey').getBoundingClientRect().top - stage.top - 46, 370, 40]);
   }
 }
 
@@ -106,9 +107,9 @@ interface Dot {
 export function drawNames(pen: Pen): void {
   const R = live.R;
   const dots = visibleCities();
-  const room: Room = { taken: UI.slice(), dots: [], routes: [], light: new Set(), satellites: [] };
-  hits = [];
-  LAB = [];
+  const room: Room = { taken: mapPanels.slice(), dots: [], routes: [], light: new Set(), satellites: [] };
+  cityDots = [];
+  mapLabels = [];
   for (const { x, y, rank } of dots) {
     if (rank === 0) room.taken.push(around(x, y, 12));
     else room.dots.push(around(x, y, 4));
@@ -118,7 +119,7 @@ export function drawNames(pen: Pen): void {
     for (const note of weatherNotes(R)) placeNote(pen, note, room);
   }
   for (const dot of dots) {
-    hits.push([dot.city.id, dot.x, dot.y]);
+    cityDots.push([dot.city.id, dot.x, dot.y]);
     drawDot(pen, dot);
     placeName(pen, dot, room);
   }
@@ -130,8 +131,8 @@ export function drawNames(pen: Pen): void {
 /** Adds a box around each visible point. */
 function addBoxes(boxes: Box[], points: PathPoint[], lift: number, half: number): void {
   for (const p of points) {
-    project(p.lon, p.lat, p.alt * lift, o1);
-    if (o1.v) boxes.push(around(o1.x, o1.y, half));
+    project(p.lon, p.lat, p.alt * lift, sharedSpot);
+    if (sharedSpot.v) boxes.push(around(sharedSpot.x, sharedSpot.y, half));
   }
 }
 
@@ -141,11 +142,11 @@ function followRoute(route: Route, lift: number): Box[] {
   let lastX = -99;
   let lastY = -99;
   for (const p of route.P) {
-    project(p.lon, p.lat, p.alt * lift, o1);
-    if (!o1.v || Math.hypot(o1.x - lastX, o1.y - lastY) <= 11) continue;
-    boxes.push(around(o1.x, o1.y, 5));
-    lastX = o1.x;
-    lastY = o1.y;
+    project(p.lon, p.lat, p.alt * lift, sharedSpot);
+    if (!sharedSpot.v || Math.hypot(sharedSpot.x - lastX, sharedSpot.y - lastY) <= 11) continue;
+    boxes.push(around(sharedSpot.x, sharedSpot.y, 5));
+    lastX = sharedSpot.x;
+    lastY = sharedSpot.y;
   }
   return boxes;
 }
@@ -160,8 +161,8 @@ function keepOffRoutes(R: TradeResult, room: Room): void {
   R.first ??= R.live;
   addBoxes(room.satellites, R.first.P, 1, 6);
   for (const [lon, lat, alt] of R.first.N.slice(1, -1)) {
-    project(lon, lat, alt, o1);
-    if (o1.v) room.satellites.push([o1.x - 20, o1.y - 9, 40, 18]);
+    project(lon, lat, alt, sharedSpot);
+    if (sharedSpot.v) room.satellites.push([sharedSpot.x - 20, sharedSpot.y - 9, 40, 18]);
   }
 }
 
@@ -190,13 +191,13 @@ function visibleCities(): Dot[] {
   const { ends, must } = importantCities();
   const dots: Dot[] = [];
   for (const city of DATA.cities) {
-    project(city.lon, city.lat, 0, o1);
-    const { x, y } = o1;
-    if (!o1.v || x <= -20 || x >= cam.w + 20 || y <= -20 || y >= cam.h + 20) continue;
+    project(city.lon, city.lat, 0, sharedSpot);
+    const { x, y } = sharedSpot;
+    if (!sharedSpot.v || x <= -20 || x >= cam.w + 20 || y <= -20 || y >= cam.h + 20) continue;
     let rank = city.tier;
     if (ends.includes(city.id)) rank = 0;
     else if (must.has(city.id)) rank = 0.5;
-    if (rank === 0 || !hitsAny(around(x, y, 3), UI)) dots.push({ city, x, y, rank });
+    if (rank === 0 || !hitsAny(around(x, y, 3), mapPanels)) dots.push({ city, x, y, rank });
   }
   return dots.sort((p, q) => p.rank - q.rank);
 }
@@ -215,7 +216,7 @@ function drawDot(pen: Pen, dot: Dot): void {
     pen.arc(x, y, 10, 0, FULL_CIRCLE);
     pen.fill();
     pen.stroke();
-    rack(pen, x, y, 10);
+    drawRack(pen, x, y, 10);
     return;
   }
   const radius = city.tier === 1 ? 3.2 : 2.4;
@@ -251,11 +252,11 @@ function sidesOf(x: number, y: number, width: number, size: number, gap: number)
 /** At the two cities of a route the name stands away from the route, and rather below than above where a tower or an antenna stands. */
 function sortAwayFrom(route: Route, sides: Side[], { city, x, y }: Dot): void {
   const atStart = city.id === S.a;
-  const p = where(route, route.ms * (atStart ? 0.12 : 0.88));
+  const p = positionAt(route, route.ms * (atStart ? 0.12 : 0.88));
   const radio = route.legs[atStart ? 0 : route.legs.length - 1].m !== 'fib';
-  project(p.lon, p.lat, 0, o1);
-  const dx = o1.x - x;
-  const dy = o1.y - y;
+  project(p.lon, p.lat, 0, sharedSpot);
+  const dx = sharedSpot.x - x;
+  const dy = sharedSpot.y - y;
   const length = Math.hypot(dx, dy) || 1;
   const cost = ({ sideX, sideY }: Side): number => {
     const towardsRoute = (sideX * dx + sideY * dy) / length;
@@ -332,12 +333,12 @@ function placeName(pen: Pen, dot: Dot, room: Room): void {
     end,
     b: [spot.x - 4, spot.y - size - 2, width + 8, size + 9],
   };
-  LAB.push(label);
+  mapLabels.push(label);
   if (end && R.mode === 'trade' && city.id === S.b) {
     // The arrival time appears here later. An empty label keeps its place free.
-    const box = placeArrival(pen, tm(R.best), label, x, y);
+    const box = placeArrival(pen, labeledTime(R.best), label, x, y);
     room.taken.push(box);
-    LAB.push({ n: '', x: 0, y: 0, font, col: '#fff', b: box });
+    mapLabels.push({ n: '', x: 0, y: 0, font, col: '#fff', b: box });
   }
 }
 
@@ -353,8 +354,8 @@ function placeArrival(pen: Pen, text: string, name: Label, dotX: number, dotY: n
   const beyond = name.y < dotY - 6 ? -19 : 19;
   const boxAt = ([x, y]: number[]): Box => [x - 4, y - 14, width + 8, 18];
   const taken: Box[] = [
-    ...UI,
-    ...LAB.filter((label) => label !== name).map((label) => label.b),
+    ...mapPanels,
+    ...mapLabels.filter((label) => label !== name).map((label) => label.b),
     [name.b[0], name.b[1] + 4, name.b[2], name.b[3] - 8],
     around(dotX, dotY, 11),
   ];
@@ -369,7 +370,7 @@ function placeArrival(pen: Pen, text: string, name: Label, dotX: number, dotY: n
   const free = places.find((place) => place[1] > 16 && place[1] < cam.h - 6 && !hitsAny(boxAt(place), taken));
   const [x, y] = free ?? places[0];
   const box = boxAt([x, y]);
-  live.RES = { s: text, x, y, b: box };
+  live.arrivalLabel = { s: text, x, y, b: box };
   return box;
 }
 
@@ -391,21 +392,21 @@ function longest(legs: Leg[]): Leg | undefined {
 
 /** The longest blocked leg of each kind, shortwave that works in the rain, and the radio link that exists only in theory. */
 function weatherNotes(R: TradeResult): WeatherNote[] {
-  if (S.pick || !S.air) return [];
+  if (S.pick || !S.radio) return [];
   const notes: WeatherNote[] = [];
   if (R.dead) {
-    const blocked = R.dead.legs.filter((leg) => !works(leg.E, SCEN[S.sc]));
+    const blocked = R.dead.legs.filter((leg) => !works(leg.E, WEATHERS[S.weather]));
     const shortwave = longest(blocked.filter((leg) => leg.m === 'hf'));
     const towers = longest(blocked.filter((leg) => leg.m === 'mw' || leg.E.hy));
     if (shortwave) notes.push({ route: R.dead, leg: shortwave, text: 'storm blocks shortwave', blocked: true });
     if (towers) notes.push({ route: R.dead, leg: towers, text: 'rain blocks the towers', blocked: true });
   }
-  if (S.sc === 'rain') {
+  if (S.weather === 'rain') {
     const shortwave = longest(R.best.legs.filter((leg) => leg.m === 'hf'));
     if (shortwave) notes.push({ route: R.best, leg: shortwave, text: 'shortwave passes through rain', blocked: false });
   }
   if (R.wish && R.wish.legs[0].m === 'hf') {
-    const text = wishDead(R.wish) ? 'shortwave, in theory: storm blocks it' : 'shortwave, in theory';
+    const text = wishBlocked(R.wish) ? 'shortwave, in theory: storm blocks it' : 'shortwave, in theory';
     notes.push({ route: R.wish, leg: R.wish.legs[0], text, blocked: false });
   }
   return notes;
@@ -421,10 +422,10 @@ function placeNote(pen: Pen, { route, leg, text, blocked }: WeatherNote, room: R
   const width = pen.measureText(text).width;
   let best = { cost: Number.POSITIVE_INFINITY, x: 0, y: 0, textX: 0, textY: 0 };
   for (const share of ALONG_LEG) {
-    const p = where(route, leg.t0 + leg.ms * share);
-    project(p.lon, p.lat, p.alt, o1);
-    if (!o1.v) continue;
-    const { x, y } = o1;
+    const p = positionAt(route, leg.t0 + leg.ms * share);
+    project(p.lon, p.lat, p.alt, sharedSpot);
+    if (!sharedSpot.v) continue;
+    const { x, y } = sharedSpot;
     if (hitsAny(around(x, y, 9), room.taken)) continue;
     for (const [textX, textY] of [
       [x + 15, y + 4],
@@ -452,7 +453,7 @@ function placeNote(pen: Pen, { route, leg, text, blocked }: WeatherNote, room: R
     room.taken.push(around(x, y, 10));
   }
   room.taken.push([textX - 4, textY - 13, width + 8, 18]);
-  LAB.push({ n: text, x: textX, y: textY, font, col: color, b: [textX - 4, textY - 14, width + 8, 20] });
+  mapLabels.push({ n: text, x: textX, y: textY, font, col: color, b: [textX - 4, textY - 14, width + 8, 20] });
 }
 
 function drawCross(pen: Pen, x: number, y: number, color: string): void {
@@ -481,9 +482,9 @@ const ALONG_LIGHT = [...ALONG_LEG, 0.18, 0.82, 0.3, 0.7, 0.22, 0.78];
 function gapBesideLight({ light, glass, best }: TradeResult): number {
   let sum = 0;
   for (const share of [0.25, 0.5, 0.75]) {
-    const p = where(light, light.ms * share);
-    project(p.lon, p.lat, 0, o1);
-    const { x, y } = o1;
+    const p = positionAt(light, light.ms * share);
+    project(p.lon, p.lat, 0, sharedSpot);
+    const { x, y } = sharedSpot;
     sum += Math.min(1e9, distanceTo(glass, 0, x, y), distanceTo(best, 1, x, y)) / 3;
   }
   return sum;
@@ -491,8 +492,8 @@ function gapBesideLight({ light, glass, best }: TradeResult): number {
 function distanceTo(route: Route, lift: number, x: number, y: number): number {
   let nearest = Number.POSITIVE_INFINITY;
   for (const p of route.P) {
-    project(p.lon, p.lat, p.alt * lift, o1);
-    if (o1.v) nearest = Math.min(nearest, Math.hypot(o1.x - x, o1.y - y));
+    project(p.lon, p.lat, p.alt * lift, sharedSpot);
+    if (sharedSpot.v) nearest = Math.min(nearest, Math.hypot(sharedSpot.x - x, sharedSpot.y - y));
   }
   return nearest;
 }
@@ -526,13 +527,13 @@ function placeLight(pen: Pen, R: TradeResult, room: Room): void {
     return lightIsNearest(x + width / 2, y - 4, room);
   };
   for (const share of ALONG_LIGHT) {
-    const p = where(R.light, R.light.ms * share);
-    project(p.lon, p.lat, 0, o1);
-    if (!o1.v) continue;
-    const right = o1.x + 9;
-    const left = o1.x - width - 9;
-    const above = o1.y - 8;
-    const below = o1.y + 18;
+    const p = positionAt(R.light, R.light.ms * share);
+    project(p.lon, p.lat, 0, sharedSpot);
+    if (!sharedSpot.v) continue;
+    const right = sharedSpot.x + 9;
+    const left = sharedSpot.x - width - 9;
+    const above = sharedSpot.y - 8;
+    const below = sharedSpot.y + 18;
     const spot = [
       [right, above],
       [left, above],
@@ -542,7 +543,7 @@ function placeLight(pen: Pen, R: TradeResult, room: Room): void {
     if (!spot) continue;
     const [x, y] = spot;
     room.taken.push([x, y - 12, width, 16]);
-    LAB.push({ n: text, x, y, font, col: 'rgba(255,255,255,.82)', b: [x - 3, y - 13, width + 6, 18] });
+    mapLabels.push({ n: text, x, y, font, col: 'rgba(255,255,255,.82)', b: [x - 3, y - 13, width + 6, 18] });
     return;
   }
 }
@@ -585,10 +586,10 @@ function drawSeas(pen: Pen, room: Room): void {
   // Older Safari knows no letter spacing. The names are only narrower there.
   if ('letterSpacing' in pen) pen.letterSpacing = '2px';
   for (const { name, lon, lat, globeLat, notNear } of SEAS) {
-    if (onGlobe && notNear !== undefined && Math.abs(wrap(cam.lon - notNear)) < 65) continue;
-    project(lon, onGlobe ? (globeLat ?? lat) : lat, 0, o1);
-    if (!o1.v) continue;
-    const { x, y } = o1;
+    if (onGlobe && notNear !== undefined && Math.abs(wrapLongitude(cam.lon - notNear)) < 65) continue;
+    project(lon, onGlobe ? (globeLat ?? lat) : lat, 0, sharedSpot);
+    if (!sharedSpot.v) continue;
+    const { x, y } = sharedSpot;
     if (written[name]?.some((other) => Math.abs(other - x) < 420)) continue;
     const width = pen.measureText(name).width + 24;
     if (x - width / 2 < 0 || x + width / 2 > cam.w) continue;

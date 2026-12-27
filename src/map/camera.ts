@@ -1,11 +1,11 @@
 // Decides where the camera looks: at a route, at a part of the world or at the whole Earth. It also flies there.
-import { ang, RAD, vec, wrap } from '../model/geometry.ts';
-import { at, city } from '../model/routes.ts';
+import { angleBetween, RAD, vectorOf, wrapLongitude } from '../model/geometry.ts';
+import { city, pointOf } from '../model/routes.ts';
 import type { Point } from '../types.ts';
-import { o1 } from '../ui/canvas.ts';
+import { sharedSpot } from '../ui/canvas.ts';
 import { $, calm, wide } from '../ui/dom.ts';
 import { live, type Region, S } from '../ui/state.ts';
-import { type Aim, cam, eeX, eeY, project } from './projection.ts';
+import { type Aim, cam, equalEarthX, equalEarthY, project } from './projection.ts';
 
 /** A point that has to be in the picture. The points of a route have this form too. */
 interface MapPoint {
@@ -52,12 +52,12 @@ function edgesOf(points: MapPoint[], lon: number, lat: number, m: number, r: num
   Object.assign(cam, { lon, lat, m, r, k: 1, ox: 0, oy: 0, cx: 0, cy: 0 });
   const edges = { left: 1e9, right: -1e9, top: 1e9, bottom: -1e9 };
   for (const point of points) {
-    project(point.lon, point.lat, point.alt, o1);
-    if (!o1.v) continue;
-    edges.left = Math.min(edges.left, o1.x);
-    edges.right = Math.max(edges.right, o1.x);
-    edges.top = Math.min(edges.top, o1.y);
-    edges.bottom = Math.max(edges.bottom, o1.y);
+    project(point.lon, point.lat, point.alt, sharedSpot);
+    if (!sharedSpot.v) continue;
+    edges.left = Math.min(edges.left, sharedSpot.x);
+    edges.right = Math.max(edges.right, sharedSpot.x);
+    edges.top = Math.min(edges.top, sharedSpot.y);
+    edges.bottom = Math.max(edges.bottom, sharedSpot.y);
   }
   Object.assign(cam, before);
   return edges;
@@ -78,7 +78,7 @@ function latitudeAt(y: number, lowest = -90, highest = 90): number {
   let high = highest;
   for (let i = 0; i < 30; i++) {
     const middle = (low + high) / 2;
-    if (eeY(middle * RAD) < y) low = middle;
+    if (equalEarthY(middle * RAD) < y) low = middle;
     else high = middle;
   }
   return low;
@@ -92,7 +92,7 @@ function fitMap(points: MapPoint[], room: Room, largest: number): Aim {
   let south = 90;
   let north = -90;
   for (const point of points) {
-    lon += wrap(point.lon - lon);
+    lon += wrapLongitude(point.lon - lon);
     west = Math.min(west, lon);
     east = Math.max(east, lon);
     south = Math.min(south, point.lat);
@@ -102,11 +102,11 @@ function fitMap(points: MapPoint[], room: Room, largest: number): Aim {
     west = -170;
     east = 190;
   }
-  const middleLon = wrap((west + east) / 2);
+  const middleLon = wrapLongitude((west + east) / 2);
   const middleLat = (south + north) / 2;
   const edges = edgesOf(points, middleLon, middleLat, 0, 0);
   const k = scaleFor(edges, room, largest) * 0.93;
-  const middleY = -(edges.top + edges.bottom) / 2 + eeY(middleLat * RAD);
+  const middleY = -(edges.top + edges.bottom) / 2 + equalEarthY(middleLat * RAD);
   return {
     lon: middleLon,
     lat: latitudeAt(middleY, -80, 80),
@@ -122,14 +122,14 @@ function fitMap(points: MapPoint[], room: Room, largest: number): Aim {
 function fitGlobe(points: MapPoint[], room: Room, largest: number, tilt: number): Aim {
   const sum = [0, 0, 0];
   for (const point of points) {
-    const [x, y, z] = vec(point.lon, point.lat);
+    const [x, y, z] = vectorOf(point.lon, point.lat);
     sum[0] += x;
     sum[1] += y;
     sum[2] += z;
   }
   const middle: Point = [Math.atan2(sum[1], sum[0]) / RAD, Math.atan2(sum[2], Math.hypot(sum[0], sum[1])) / RAD];
   let farthest = 0;
-  for (const point of points) farthest = Math.max(farthest, ang(middle, [point.lon, point.lat]) / RAD);
+  for (const point of points) farthest = Math.max(farthest, angleBetween(middle, [point.lon, point.lat]) / RAD);
   // The camera looks from the south, so that heights show. Longer routes get a stronger tilt.
   const lean = tilt + (S.mode === 'trade' ? 26 * clamp((farthest - 6) / 9, 0, 1) : 0);
   const lat = Math.max(-60, middle[1] - clamp(lean, 0, 72 - farthest));
@@ -167,7 +167,7 @@ function fit(points: MapPoint[], tilt = 22): Aim {
 // ---------- the views to choose from
 
 /** The view of the whole Earth. */
-export function home(): Aim {
+export function wholeEarth(): Aim {
   const { left, width, height, cx, cy } = freeRoom();
   if (S.view) return { r: 0, lon: cam.lon, lat: 24, k: Math.min(width * 0.47, height * 0.56), ox: 0, oy: 0, cx, cy };
   // On wide screens the flat map may slide a little under the card, where only the Pacific is.
@@ -211,13 +211,13 @@ function routePoints(): MapPoint[] {
       for (let i = 0; i < route.P.length; i += 3) points.push(route.P[i]);
     }
   }
-  points.push(onGround(at(S.a)), onGround(at(S.b)));
+  points.push(onGround(pointOf(S.a)), onGround(pointOf(S.b)));
   return points;
 }
 
 /** The globe from the north, where most radio links are. */
 function radioGlobe(): Aim {
-  const aim = { ...home(), lon: -78, lat: 58 };
+  const aim = { ...wholeEarth(), lon: -78, lat: 58 };
   if (wide.matches) return { ...aim, k: aim.k * 0.94, cy: aim.cy + 22 };
   if (cam.w > 500) return { ...aim, k: aim.k * 0.9, cy: aim.cy + 18 };
   return aim;
@@ -227,18 +227,18 @@ function radioGlobe(): Aim {
 export function target(): Aim {
   if (S.mode === 'trade') return fit(routePoints());
   if (S.mode === 'radio' && S.region !== 'world') return fit(REGIONS[S.region].map(onGround), 10);
-  if (!S.view) return home();
+  if (!S.view) return wholeEarth();
   if (S.mode === 'radio') return radioGlobe();
   const { lon, lat } = city[S.a];
-  return { ...home(), lon, lat: lat * 0.5 };
+  return { ...wholeEarth(), lon, lat: lat * 0.5 };
 }
 
 // ---------- the flight
 
 /** Starts a flight. With reduced motion it's over at once. */
-export function go(to: Aim, ms = 1500): void {
-  const distance = Math.hypot(wrap(to.lon - cam.lon), to.lat - cam.lat);
-  live.fly = {
+export function flyTo(to: Aim, ms = 1500): void {
+  const distance = Math.hypot(wrapLongitude(to.lon - cam.lon), to.lat - cam.lat);
+  live.flight = {
     from: { ...cam },
     to: { m: S.view, ...to },
     t: 0,
@@ -246,19 +246,19 @@ export function go(to: Aim, ms = 1500): void {
     dip: Math.min(0.55, distance / 260),
   };
 }
-export const frame = (ms?: number): void => go(target(), ms);
+export const flyToTarget = (ms?: number): void => flyTo(target(), ms);
 
 /** Slow at the start and at the end. */
 const ease = (t: number): number => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** Moves the camera on by `dt` ms. It runs for every frame of a flight and makes no new objects. */
-export function stepFly(dt: number): void {
-  const flight = live.fly;
+export function stepFlight(dt: number): void {
+  const flight = live.flight;
   if (!flight) return;
   const { from, to } = flight;
   flight.t = Math.min(1, flight.t + dt / flight.ms);
   const e = ease(flight.t);
-  cam.lon = wrap(from.lon + wrap(to.lon - from.lon) * e);
+  cam.lon = wrapLongitude(from.lon + wrapLongitude(to.lon - from.lon) * e);
   cam.lat = from.lat + (to.lat - from.lat) * e;
   cam.ox = from.ox + (to.ox - from.ox) * e;
   cam.oy = from.oy + (to.oy - from.oy) * e;
@@ -270,7 +270,7 @@ export function stepFly(dt: number): void {
   const logFrom = Math.log(from.k);
   const logScale = logFrom + (Math.log(to.k) - logFrom) * e;
   cam.k = Math.exp(logScale) * (1 - flight.dip * Math.sin(Math.PI * e));
-  if (flight.t >= 1) live.fly = null;
+  if (flight.t >= 1) live.flight = null;
   live.dirty = true;
 }
 
@@ -279,8 +279,8 @@ export function unproject(x: number, y: number): Point | null {
   const right = (x - cam.cx) / cam.k + cam.ox * cam.m;
   const up = -(y - cam.cy) / cam.k + cam.oy * cam.m;
   if (cam.m <= 0.5) {
-    const lat = latitudeAt(up + eeY(cam.lat * RAD));
-    return [wrap(cam.lon + right / eeX(1, lat * RAD) / RAD), lat];
+    const lat = latitudeAt(up + equalEarthY(cam.lat * RAD));
+    return [wrapLongitude(cam.lon + right / equalEarthX(1, lat * RAD) / RAD), lat];
   }
   const cosR = Math.cos(cam.r);
   const sinR = Math.sin(cam.r);
@@ -291,5 +291,5 @@ export function unproject(x: number, y: number): Point | null {
   const c = Math.sqrt(1 - square);
   const lat0 = cam.lat * RAD;
   const lon = cam.lon + Math.atan2(a, c * Math.cos(lat0) - b * Math.sin(lat0)) / RAD;
-  return [wrap(lon), Math.asin(c * Math.sin(lat0) + b * Math.cos(lat0)) / RAD];
+  return [wrapLongitude(lon), Math.asin(c * Math.sin(lat0) + b * Math.cos(lat0)) / RAD];
 }

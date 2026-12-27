@@ -13,8 +13,8 @@
 //
 // If a test fails, either a number is wrong, or a sentence was reworded. Then change its pattern in the test too.
 import test from 'node:test';
-import { km } from '../src/model/geometry.ts';
-import { EDGES, at as pagePointOf, straight } from '../src/model/routes.ts';
+import { kmBetween } from '../src/model/geometry.ts';
+import { allLinks, lightRoute, pointOf as pagePointOf } from '../src/model/routes.ts';
 import { cityPairs, detour, fit, nameOf, pointOf } from './second-calculation/data.ts';
 import { bestFit, confirmedCables, eightOfTen } from './second-calculation/detours.ts';
 import { distance, LIGHT, shortestWayInHalves } from './second-calculation/earth.ts';
@@ -34,8 +34,8 @@ test('distances between all pairs of cities, and the time of light', (t) => {
   for (const [a, b] of cityPairs) {
     const ours = distance(pointOf(a), pointOf(b));
     const name = `${nameOf(a)} to ${nameOf(b)}`;
-    part.compare(`${name}, km`, ours, km(pagePointOf(a), pagePointOf(b)), 0.05);
-    part.compare(`${name}, ms of light`, ours / LIGHT, straight(a, b).ms, 0.001);
+    part.compare(`${name}, km`, ours, kmBetween(pagePointOf(a), pagePointOf(b)), 0.05);
+    part.compare(`${name}, ms of light`, ours / LIGHT, lightRoute(a, b).ms, 0.001);
     if (ours < 19000) continue;
     secondMethod = Math.max(secondMethod, Math.abs(shortestWayInHalves(pointOf(a), pointOf(b)) - ours));
   }
@@ -45,8 +45,8 @@ test('distances between all pairs of cities, and the time of light', (t) => {
 
 test('drawn paths and times of all links', (t) => {
   const part = new Part();
-  const page = new Map(EDGES.map((link) => [link.id, link]));
-  part.compare('number of links', connections.length, EDGES.length, 0);
+  const page = new Map(allLinks.map((link) => [link.id, link]));
+  part.compare('number of links', connections.length, allLinks.length, 0);
   for (const { id, a, b, drawn, length, ms, back, calculated } of connections) {
     const link = page.get(id);
     const name = `${nameOf(a)} to ${nameOf(b)} (${id})`;
