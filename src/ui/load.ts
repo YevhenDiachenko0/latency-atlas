@@ -160,5 +160,9 @@ async function showMap(): Promise<void> {
     console.error(error);
     return;
   }
-  sharpen().catch((error) => console.warn('The sharper map did not load', error));
+  sharpen()
+    .catch((error) => console.warn('The sharper map did not load', error))
+    .finally(() => {
+      live.loaded = true;
+    });
 }

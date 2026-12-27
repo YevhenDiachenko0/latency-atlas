@@ -43,10 +43,15 @@ function aimAgain(): void {
 
 /** Draws with fewer pixels, for a device that can't keep up. False if that is no longer possible. */
 export function drawCoarser(): boolean {
-  if (sharpest <= 1 || devicePixelRatio <= 1) return false;
-  sharpest -= 0.5;
+  if (live.dpr <= 1) return false;
+  sharpest = Math.max(1, live.dpr - 0.5);
   fitStage(true);
   return true;
+}
+/** Takes the last step to fewer pixels back. */
+export function drawSharper(): void {
+  sharpest += 0.5;
+  fitStage(true);
 }
 
 /** Redraws what depends on the size of the window, and notices whether the map is on the screen. */

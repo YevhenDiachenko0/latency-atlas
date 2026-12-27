@@ -8,7 +8,7 @@ import { city, pointOf, WEATHERS } from '../model/routes.ts';
 import type { LinkLeg, LinkRoute } from '../types.ts';
 import { calm } from './dom.ts';
 import { awake, wake } from './frames.ts';
-import { drawCoarser } from './layout.ts';
+import { drawCoarser, drawSharper } from './layout.ts';
 import { handover, runClock, showClock, showSlowness } from './playback.ts';
 import { currentRace, drawRaceMessages } from './race.ts';
 import { live, S } from './state.ts';
@@ -86,13 +86,28 @@ function lightGround(now: number, dt: number): boolean {
 /** Usual time between two frames in ms, and the number of frames that it covers. */
 let usual = 16;
 let frames = 0;
+/** The usual time before the last step to fewer pixels, until it's clear whether that step has helped. */
+let slowest = 0;
+/** Fewer pixels don't help on this device. */
+let hopeless = false;
 /** Lowers the resolution when a device can't keep up. */
-function checkPace(sinceLast: number): void {
+function checkPace(now: number, sinceLast: number): void {
+  // At the start the page is slow because it loads, and a map with fewer pixels would stay blurry for nothing.
+  if (hopeless || (!live.loaded && now < 10_000)) return;
   // A long gap says nothing about the device: the page was in the background.
   if (sinceLast > 90) return;
   usual += (sinceLast - usual) * 0.04;
   frames++;
-  if (frames > 90 && usual > 27 && drawCoarser()) {
+  if (frames <= 90) return;
+  if (slowest && usual > slowest * 0.9) {
+    // The pixels are not the reason. A phone that saves power shows only 30 frames a second, for example.
+    hopeless = true;
+    drawSharper();
+    return;
+  }
+  slowest = 0;
+  if (usual > 27 && drawCoarser()) {
+    slowest = usual;
     frames = 0;
     usual = 16;
   }
@@ -119,7 +134,7 @@ export function tick(now: number): void {
   const dt = Math.min(60, sinceLast);
   last = null;
   if (!live.seen) return;
-  checkPace(sinceLast);
+  checkPace(now, sinceLast);
   if (live.flight) stepFlight(dt);
   const changedLight = lightGround(now, dt);
   if (changedLight || live.dirty) earth.draw(S.sun);

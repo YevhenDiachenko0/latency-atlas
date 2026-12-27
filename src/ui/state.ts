@@ -174,6 +174,8 @@ export interface Live {
   arrivalLabel: { s: string; x: number; y: number; b: Box } | null;
   /** The map is on the screen. */
   seen: boolean;
+  /** Everything that loads after the start is there. */
+  loaded: boolean;
 }
 /** Left, top, width and height in pixels. */
 export type Box = [x: number, y: number, w: number, h: number];
@@ -194,4 +196,5 @@ export const live: Live = {
   dpr: 1,
   arrivalLabel: null,
   seen: true,
+  loaded: false,
 };
