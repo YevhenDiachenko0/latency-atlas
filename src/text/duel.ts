@@ -4,7 +4,7 @@ import { city, route } from '../model/routes.ts';
 import { satelliteStats } from '../model/satellites.ts';
 import type { LinkRoute, Medium } from '../types.ts';
 import { escapeHtml, formatTime, isApproximate, labeledTime, printedMs, valueAndUnit } from './format.ts';
-import { MAP } from './pages.ts';
+import { routeAddress } from './pages.ts';
 
 /** Pairs of cities that the section shows as examples. */
 const EXAMPLES = ['lon-jnb', 'nyc-tyo', 'nyc-lon', 'chi-nyc'];
@@ -70,14 +70,14 @@ function examples(aim: Aim): Example[] {
   });
 }
 
-function duelRow({ pair, a, b, ground, satellite }: Example, delay: number, longest: number): string {
+function duelRow({ a, b, ground, satellite }: Example, delay: number, longest: number): string {
   const total = satellite + delay;
   const wins = total < ground.ms;
   const legs = ground.legs
     .map((leg) => `<i style="--f:${leg.ms / longest};background:${leg.E.hy ? MIXED : COLOR[leg.m]}"></i>`)
     .join('');
   const gap = wins ? `<i class="gap" style="--f:${(ground.ms - satellite - delay) / longest}"></i>` : '';
-  return `<li class="${wins ? 'win' : ''}"><a href="${MAP}#${pair}">${escapeHtml(city[a].n)} to ${escapeHtml(city[b].n)}</a><span class="ld">${difference(ground, total)}</span><div><p>${legs}<b>${labeledTime(ground)}</b> ${byWhat(ground)}</p><p class="s"><i style="--f:${satellite / longest}"></i><i class="x" style="--f:${delay / longest}"></i>${gap}<b>${formatTime(total)}</b> by satellite, simulated</p></div></li>`;
+  return `<li class="${wins ? 'win' : ''}"><a href="${routeAddress(a, b)}">${escapeHtml(city[a].n)} to ${escapeHtml(city[b].n)}</a><span class="ld">${difference(ground, total)}</span><div><p>${legs}<b>${labeledTime(ground)}</b> ${byWhat(ground)}</p><p class="s"><i style="--f:${satellite / longest}"></i><i class="x" style="--f:${delay / longest}"></i>${gap}<b>${formatTime(total)}</b> by satellite, simulated</p></div></li>`;
 }
 
 /** The examples as bars, one row for each pair of cities. */

@@ -227,3 +227,31 @@ export const presets: string[] = [
   'lon-jnb',
   'kyi-lon',
 ];
+
+/**
+ * The routes between the main trading centers that people look for. Each has a page of its own, such as /new-york-to-london/.
+ * One page for both directions. To add a route, write it here. Choose only routes with a published time, because Google counts many pages that say little as spam.
+ */
+export const majorRoutes: string[] = [
+  'nyc-lon',
+  'nyc-fra',
+  'nyc-tor',
+  'nyc-sao',
+  'nyc-tyo',
+  'nyc-hkg',
+  'nyc-sin',
+  'chi-nyc',
+  'chi-lon',
+  'chi-tyo',
+  'lon-fra',
+  'lon-ams',
+  'lon-zrh',
+  'lon-mil',
+  'lon-tyo',
+  'lon-hkg',
+  'lon-sin',
+  'hkg-tyo',
+  'hkg-sin',
+  'hkg-sha',
+  'sin-tyo',
+];

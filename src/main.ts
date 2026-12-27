@@ -2,7 +2,7 @@
 import { setFacts } from './data/facts.ts';
 import { moveSatellites } from './model/satellites.ts';
 import { sunAt } from './model/sun.ts';
-import { readAddress } from './ui/address.ts';
+import { ownRoute, readAddress } from './ui/address.ts';
 import { restoreChoices } from './ui/choose.ts';
 import { nextFrame, startFrames, wait } from './ui/frames.ts';
 import { connectInputs } from './ui/input.ts';
@@ -22,6 +22,7 @@ function moveSun(): void {
 
 // What to show
 restoreChoices();
+readAddress(ownRoute);
 readAddress();
 chooseView();
 // Only the offline file has the sources already.

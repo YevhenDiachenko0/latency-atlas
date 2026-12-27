@@ -1,5 +1,5 @@
 // Each page keeps its place for this tab of the browser, so that the way back leads to the same route on the map or to the same part of the deck.
-const ROUTE = 'atlas-address';
+const ROUTE = 'atlas-route';
 const PART = 'atlas-part';
 
 /** What was kept, or nothing if the browser forbids it. */
@@ -18,7 +18,7 @@ function keep(key: string, address: string): void {
   }
 }
 
-/** The address of the last choice on the map, such as #chi-nyc-rain. */
+/** The address of the last choice on the map, such as /new-york-to-london/ or /#radio. */
 export const lastRoute = (): string => read(ROUTE);
 export const keepRoute = (address: string): void => keep(ROUTE, address);
 

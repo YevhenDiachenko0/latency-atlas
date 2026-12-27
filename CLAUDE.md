@@ -44,7 +44,7 @@ The goal: simple, important, interesting, informative. Never clever.
 
 ## Code
 
-- Two pages and no more: the map in `src/index.html`, everything else in `src/deck.html`. The last lines of both stand in `src/footer.html`.
+- Two pages and no more: the map in `src/index.html`, everything else in `src/deck.html`. The last lines of both stand in `src/footer.html`. The build writes the map once more for each route in `majorRoutes` (`src/data/places.ts`), so that search engines find it. No list of these pages on the site.
 - Our code has no libraries, no web fonts, no requests to other servers and no cookies. Keep it like that. Cloudflare adds its Web Analytics script on the live site.
 - TypeScript, strict. No `any`, no `!`, no ignored errors. Every file starts with a line that says what it does.
 - Facts go into `src/data/`, calculations into `src/model/`, words into `src/text/`. These three never touch the page. Drawing goes into `src/map/`, controls of the map into `src/ui/`, the parts of the deck into `src/deck/`.

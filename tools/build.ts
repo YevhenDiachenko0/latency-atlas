@@ -8,8 +8,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { escapeHtml } from '../src/text/format.ts';
+import { ROUTE_PAGES } from '../src/text/pages.ts';
 import { entryPoints, options, root } from './bundle.ts';
-import { type PageFile, readPage } from './page.ts';
+import { lostPage, readPages } from './page.ts';
 import { privateText } from './private.ts';
 import { findChanges, publicPage, redirects, robots, sitemap } from './search.ts';
 
@@ -49,9 +50,9 @@ const inStyle = (css: string): string => `<style>${css}</style>`;
 const inScript = (code: string): string => `<script>${code.replace(/<\/script/gi, '<\\/script')}</script>`;
 
 /** Links to the styles of a page, all in a row. */
-const STYLES = /(?:<link rel="stylesheet" href="(?:\.\.\/)?style\/\w+\.css">\n?)+/;
+const STYLES = /(?:<link rel="stylesheet" href="\/style\/\w+\.css">\n?)+/;
 /** The script of a page at its end. */
-const SCRIPT = /<script src="((?:\.\.\/)?)(map|deck)\.js"><\/script>/;
+const SCRIPT = /<script src="\/(map|deck)\.js"><\/script>/;
 
 /** The names of scripts and pictures on the public site: map.js is there as map.1a2b3c4d.js. The part in the middle is a hash of the contents. */
 type PublicNames = Record<string, string>;
@@ -75,7 +76,7 @@ const longCaching = (names: PublicNames): string =>
 function usePublicNames(html: string, names: PublicNames): string {
   return html
     .replace(
-      /((?:(?:src|href)=|fetch\()"(?:\.\.\/)?)([\w-]+\.(?:js|webp))(?=")/g,
+      /((?:(?:src|href)=|fetch\()"\/)([\w-]+\.(?:js|webp))(?=")/g,
       (_, start, file) => `${start}${names[file] ?? file}`,
     )
     .replace(/<script src=/, (tag) => `${inScript(`window.NAMES=${JSON.stringify(names)}`)}\n${tag}`);
@@ -92,17 +93,17 @@ const ASK_AGAIN = [
  * The map waits for these pictures, so the page asks for them while its script is still on the way. src/ui/load.ts takes the answers.
  * A preload link would be simpler, but Safari doesn't use it for a picture that a script fetches, and loads the picture twice.
  */
-const EARLY = ['sdf-s', 'elev-s', 'night-s'].map((name) => `"${name}":fetch("${name}.webp",{priority:"low"})`).join();
+const EARLY = ['sdf-s', 'elev-s', 'night-s'].map((name) => `"${name}":fetch("/${name}.webp",{priority:"low"})`).join();
 /** Puts the styles into the page, so that it needs only one more file to start. If that file gets lost on the way, the page asks for it again. */
 function finish(html: string, files: Bundle): string {
   const styles = [...(STYLES.exec(html)?.[0].matchAll(/style\/\w+\.css/g) ?? [])].map(([file]) => files[file]);
   if (!styles.length) throw new Error('A page has lost its styles');
-  const [, up, name] = SCRIPT.exec(html) ?? [];
-  const early = name ? `<link rel="preload" href="${up}${name}.js" as="script">\n` : '';
+  const [, name] = SCRIPT.exec(html) ?? [];
+  const early = name ? `<link rel="preload" href="/${name}.js" as="script">\n` : '';
   const pictures = name === 'map' ? `${inScript(`window.EARLY={${EARLY}}`)}\n` : '';
   return html
     .replace(STYLES, () => `${inStyle(styles.join(''))}\n${early}`)
-    .replace(SCRIPT, `${pictures}<script src="$1$2.js" onerror="${ASK_AGAIN}"></script>`);
+    .replace(SCRIPT, `${pictures}<script src="/$1.js" onerror="${ASK_AGAIN}"></script>`);
 }
 
 /** The map and the deck in one file. It needs no preview and no preloading, and it carries its pictures as text. */
@@ -126,9 +127,10 @@ function offlinePage(map: string, deck: string, files: Bundle, pictures: string[
     .replace(/<script>[\s\S]*?<\/script>\n/, '')
     .replace(/<link rel="preload"[^>]*>\n/g, '')
     .replace(/<meta (property="og:|name="twitter:)[^>]*>\n/g, '')
-    .replace(/href="(?:\.\.|how-it-works)\/#/g, 'href="#')
-    .replaceAll('href="../"', 'href="#hero"')
-    .replaceAll('href="how-it-works/"', 'href="#story"')
+    .replace(/href="\/(?:[\w-]+\/)?#/g, 'href="#')
+    .replaceAll('href="/"', 'href="#hero"')
+    .replaceAll('href="/how-it-works/"', 'href="#story"')
+    .replace(/href="\/([\w-]+)\/"/g, (_, name: string) => `href="#${ROUTE_PAGES.get(name)}"`)
     .replace(STYLES, () => inStyle(styles.join('')))
     .replace(SCRIPT, () => scripts.map(inScript).join('\n'));
 }
@@ -150,11 +152,11 @@ function stopAtPrivateText(folder: string, offlineFile: string): void {
 export async function buildSite({ folder, offlineFile, site, name }: BuildTarget): Promise<void> {
   const address = publicAddress(site);
   const siteName = name?.trim() || OWN_NAME;
-  const read = (file: PageFile): string => readPage(file).replaceAll(OWN_NAME, () => escapeHtml(siteName));
-  const map = read('index.html');
-  const deck = read('deck.html');
+  const rename = (html: string): string => html.replaceAll(OWN_NAME, () => escapeHtml(siteName));
+  const pages = readPages().map(({ at, html }) => ({ at, html: rename(html) }));
+  const [map, deck] = pages;
   const files = await bundle();
-  const pictures = fs.readdirSync(source('')).filter((file) => file.endsWith('.webp') && file !== 'still.webp');
+  const pictures = fs.readdirSync(source('')).filter((file) => file.endsWith('.webp'));
 
   fs.rmSync(folder, { recursive: true, force: true });
   const write = (file: string, text: string): void => {
@@ -165,10 +167,6 @@ export async function buildSite({ folder, offlineFile, site, name }: BuildTarget
   const scripts = ['map.js', 'deck.js', 'facts.js', 'geo.js'];
   for (const file of scripts) write(file, files[file]);
   for (const file of [...pictures, 'preview.jpg']) fs.copyFileSync(source(file), path.join(folder, file));
-  const pages = [
-    { at: '', html: map },
-    { at: 'how-it-works', html: deck },
-  ];
   const names = address ? renameFiles(folder, [...scripts, ...pictures]) : {};
   for (const page of pages) {
     const html = address
@@ -178,7 +176,7 @@ export async function buildSite({ folder, offlineFile, site, name }: BuildTarget
   }
   if (address) {
     const changes = findChanges(pages);
-    write('404.html', finish(read('404.html'), files));
+    write('404.html', finish(rename(lostPage()), files));
     write('sitemap.xml', sitemap(address, pages, changes));
     write('changed.json', JSON.stringify(changes));
     write('robots.txt', robots(address));
@@ -186,7 +184,7 @@ export async function buildSite({ folder, offlineFile, site, name }: BuildTarget
     write('_headers', longCaching(names));
     fs.copyFileSync(source('icon-192.png'), path.join(folder, 'icon-192.png'));
   }
-  fs.writeFileSync(offlineFile, offlinePage(map, deck, files, pictures));
+  fs.writeFileSync(offlineFile, offlinePage(map.html, deck.html, files, pictures));
   stopAtPrivateText(folder, offlineFile);
 }
 

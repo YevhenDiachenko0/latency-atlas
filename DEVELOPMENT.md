@@ -1,6 +1,6 @@
 # Development
 
-A static site with two pages: the map, and a deck at `/how-it-works/` with the lessons, the tables, the glossary, the sources and the method. It needs no server code, sets no cookies and loads nothing from other websites. Only Cloudflare adds its Web Analytics script on the live site.
+A static site with two pages: the map, and a deck at `/how-it-works/` with the lessons, the tables, the glossary, the sources and the method. Each major route has an address of its own, such as `/new-york-to-london/`. It's the same map, opened on that route. The site needs no server code, sets no cookies and loads nothing from other websites. Only Cloudflare adds its Web Analytics script on the live site.
 
 ## Commands
 
@@ -14,13 +14,13 @@ npm run dev
 | Command            | What it does                                                                             |
 | ------------------ | ---------------------------------------------------------------------------------------- |
 | `npm ci`           | Installs the four tools that `NOTICE.md` names. None of them is part of the page         |
-| `npm run dev`      | Shows both pages and loads them again after every change                                 |
+| `npm run dev`      | Shows all pages and loads them again after every change                                  |
 | `npm run check`    | Checks types, code style and the order of imports. `npm run fix` repairs style and order |
 | `npm test`         | Runs all tests, about 6 seconds                                                          |
 | `npm run data`     | Makes the data files of the page from `research/` and prints what changed                |
-| `npm run build`    | Makes `site/` for the web and `latency-atlas-offline.html`, both pages in one file       |
+| `npm run build`    | Makes `site/` for the web and `latency-atlas-offline.html`, map and deck in one file     |
 | `npm run serve`    | Shows `site/` at `http://127.0.0.1:8080`                                                 |
-| `npm run pictures` | Records the pictures of the README, the preview for other sites and the still Earth      |
+| `npm run pictures` | Records the pictures of the README, the preview for other sites and the still Earths     |
 
 ## Folders
 
@@ -43,7 +43,7 @@ npm run dev
 
 The map draws a frame only when something asks for one. After a change that the map has to show, set `live.dirty` (`src/ui/state.ts`). For something that moves on its own, call `wake()` (`src/ui/frames.ts`) in every frame until it stands still.
 
-The Earth comes in four steps: a still picture inside the page (`src/still.webp`), a small Earth inside the script (`src/data/first-earth.webp`), the pictures `src/*-s.webp`, and the sharp ones `src/*-l.webp`. The map gets ready unseen in front of the still picture and then fades in once. Later pictures and lines wait until nobody moves the map, and then fade in too (`src/ui/load.ts`). If you change one of the pictures `-s`, run `node tools/pictures/first-earth.ts` and then `npm run pictures`.
+The Earth comes in four steps: a still picture inside the page (`src/stills/`, one for each part of the world, chosen in `src/map/stills.ts`), a small Earth inside the script (`src/data/first-earth.webp`), the pictures `src/*-s.webp`, and the sharp ones `src/*-l.webp`. The map gets ready unseen in front of the still picture and then fades in once. Later pictures and lines wait until nobody moves the map, and then fade in too (`src/ui/load.ts`). If you change one of the pictures `-s`, run `node tools/pictures/first-earth.ts` and then `npm run pictures`.
 
 ## Change a number
 
@@ -53,16 +53,20 @@ The Earth comes in four steps: a still picture inside the page (`src/still.webp`
 
 After a new cable, run `npm run data -- --mask <file>`. It works out how much of the cable lies in the sea and how long a detour cables usually make. The mask of land and sea isn't in this repository: 8,192 by 4,096 pixels with one byte each, 0 for sea. After a new city, run `npm run data -- --satellites`. It takes some minutes.
 
+## Add a page for a route
+
+Write the two cities into `majorRoutes` in `src/data/places.ts`. The build makes the page and its line in the sitemap, and leads the way back, such as `/london-to-new-york/`, to the same page. The table of times on the deck links to it, if it has both cities. Add only routes with a published time that people look for, because Google counts many pages that say little as spam.
+
 ## Tests
 
 | File                          | What it checks                                                                                                                        |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `browser.test.ts`             | Both pages and the offline file open in Chrome without an error, lead to each other, and fit a phone of 320 pixels                    |
+| `browser.test.ts`             | The pages and the offline file open in Chrome without an error, lead to each other, and fit a phone of 320 pixels                     |
 | `routes.test.ts`              | Routes for all pairs of cities in four kinds of weather. None may be faster than light, and bad weather may never make a route faster |
 | `links.test.ts`               | Missing sources, unused sources, times that don't fit their records                                                                   |
 | `generated.test.ts`           | The data files of the page agree with `research/`                                                                                     |
 | `texts.test.ts`               | Figures in the texts against the data, filler, clichés and British spelling                                                           |
-| `pages.test.ts`               | Links between the map and the deck, and addresses of pages that are gone                                                              |
+| `pages.test.ts`               | Links between the pages, addresses of pages that are gone, and the times and sources on the page of each major route                  |
 | `private.test.ts`             | Words from `private-words.txt` and paths of a computer in any file                                                                    |
 | `publish.test.ts`             | The upload to Cloudflare, against a server on your computer that answers like it                                                      |
 | `second-calculation*.test.ts` | Calculates the sums, routes and satellite times again from the text of the page, without the code of the page                         |
@@ -81,7 +85,7 @@ The page describes three rules in words. These are their limits:
 
 ## Put it online
 
-`SITE=https://example.org npm run build` writes the public address into both pages and adds the files for search engines, `404.html` for wrong addresses, `_redirects`, which leads the addresses of removed pages to the map or the deck, and `_headers`, which lets browsers keep scripts and pictures for a year. That is safe, because there every file has a hash of its contents in its name, such as `map.1a2b3c4d.js`, so a changed file gets a new name. Then copy `site/` to any static web host. On a host that doesn't know `_headers`, give the same files a long cache time and the pages a short one.
+`SITE=https://example.org npm run build` writes the public address into all pages and adds the files for search engines, `404.html` for wrong addresses, `_redirects`, which leads the addresses of removed pages to those that took their place, and `_headers`, which lets browsers keep scripts and pictures for a year. That is safe, because there every file has a hash of its contents in its name, such as `map.1a2b3c4d.js`, so a changed file gets a new name. Then copy `site/` to any static web host. On a host that doesn't know `_headers`, give the same files a long cache time and the pages a short one.
 
 `NAME="Another name"` in front of the command changes the name of the site.
 

@@ -61,6 +61,9 @@ function solveTrade(): TradeResult {
   const cut = clear.legs.some((l) => !works(l.E, WEATHERS[S.weather]));
   return {
     mode: 'trade',
+    a,
+    b,
+    weather: S.weather,
     medium,
     kinds: kindsBetween(a, b),
     T: Math.max(light.ms, sat?.ms ?? 0, wanted?.ms ?? 0, S.actual ? Math.max(cable?.ms ?? 0, best.ms) : 0),
@@ -178,8 +181,8 @@ export function refresh(): void {
   writeAddress(false);
 }
 
-/** Shows other cities or another mode: the card and the clock start from the beginning, and the camera flies there. */
-export function update(): void {
+/** Shows other cities or another mode: the card and the clock start from the beginning, and the camera flies there. The choice becomes a step in the history, unless it comes from there. */
+export function update(newStep = live.booted): void {
   show();
   hideTip();
   $('card').scrollTop = 0;
@@ -187,5 +190,5 @@ export function update(): void {
   S.turnedByHand = false;
   S.farSide = false;
   flyToTarget(1500);
-  writeAddress(live.booted);
+  writeAddress(newStep);
 }

@@ -15,14 +15,14 @@
 <meta property="og:image:alt" content="A globe at night with two routes from New York to Tokyo: towers and shortwave radio, and cable. A dashed line shows the light limit.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23071d33'/%3E%3Cpath d='M5 20Q16 2 27 20' fill='none' stroke='%23ff5c8a' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../style/base.css">
-<link rel="stylesheet" href="../style/deck.css">
+<link rel="stylesheet" href="/style/base.css">
+<link rel="stylesheet" href="/style/deck.css">
 </head>
 <body data-page="deck">
 <!-- icons.svg -->
 <main id="deck">
 <a class="skip" href="#story">Skip to the text</a>
-<nav id="toc" aria-label="On this page"><a href="../" id="tomap"><svg class="i" aria-hidden="true"><use href="#i-web"/></svg>The map</a><a href="#story">Fast trading</a><a href="#cost">Trading costs</a><a href="#millisecond">Time scale</a><a href="#media">Speed</a><a href="#hubs">Times</a><a href="#bandwidth">Bandwidth</a><a href="#weather">Weather</a><a href="#metro">Short links</a><a href="#air">Radio links</a><a href="#space">Satellites</a><a class="part" href="#words">Glossary</a><a href="#links">Sources</a><a href="#how">Method</a></nav>
+<nav id="toc" aria-label="On this page"><a href="/" id="tomap"><svg class="i" aria-hidden="true"><use href="#i-web"/></svg>The map</a><a href="#story">Fast trading</a><a href="#cost">Trading costs</a><a href="#millisecond">Time scale</a><a href="#media">Speed</a><a href="#hubs">Times</a><a href="#bandwidth">Bandwidth</a><a href="#weather">Weather</a><a href="#metro">Short links</a><a href="#air">Radio links</a><a href="#space">Satellites</a><a class="part" href="#words">Glossary</a><a href="#links">Sources</a><a href="#how">Method</a></nav>
 
 <section class="band story" id="story">
   <p class="site">Markets in Milliseconds</p>
@@ -34,7 +34,7 @@
     <div class="mid"><div id="road"></div><div id="duelers" aria-hidden="true"><p class="ft"><b>Fast trader</b> <span>buy at $500.02 or less</span></p><p class="mm"><b>Market maker</b> <span>cancel my offers</span></p></div></div>
     <figure class="bk"><figcaption><b>New Jersey</b>, a fund on the same index</figcaption><div id="bk-nj"></div></figure>
   </div>
-  <div class="st"><div id="st-n" role="group" aria-label="Steps"></div><ol id="st-p" aria-live="polite"></ol><div class="go"><button type="button" id="st-back">Back</button><button type="button" id="st-next">Next step</button></div><a class="see" href="../#chi-nyc">Show on map</a></div>
+  <div class="st"><div id="st-n" role="group" aria-label="Steps"></div><ol id="st-p" aria-live="polite"></ol><div class="go"><button type="button" id="st-back">Back</button><button type="button" id="st-next">Next step</button></div><a class="see" href="/chicago-to-new-york/">Show on map</a></div>
   <div class="trio two"><div><h3>Profit per race</h3><p>In a race, fast firms try to trade at an old price before the firm that offers it can change it. In a study of London shares in 2015, the average race was worth only about £2.<sup data-f="race-total"></sup> But the average share among London’s 100 largest companies had 537 races a day, about one a minute.<sup data-f="race-count"></sup> Six firms won 82% of these races.<sup data-f="few-firms"></sup></p></div><div><h3>Faster firms</h3><p>As firms got faster, the moments when prices in Chicago and New Jersey didn’t match became shorter: typically 97 milliseconds in 2005 and 7 in 2011. The profit on each contract stayed about the same.<sup data-f="arms-race"></sup></p></div></div>
   <details class="cites"></details>
 </section>
@@ -97,7 +97,7 @@
     <div id="fade"></div>
     <p>That’s one reason why long tower lines in the US mostly use 6 and 11 GHz.<sup data-f="rain-cell-example db-meaning why-low-freq"></sup></p>
         <p>The map shows the worst case: rain blocks every tower. But between Chicago and New Jersey many tower networks run side by side. In three weeks of March 2019 at least one worked in every 15 minutes of market hours.<sup data-f="corridor-always-up"></sup></p>
-    <a class="try" href="../#chi-nyc-rain">Show rain on map</a>
+    <a class="try" href="/chicago-to-new-york/#chi-nyc-rain">Show rain on map</a>
     <details class="cites"></details></div>
   <div class="sunny"><h2>Solar storms</h2>
     <p>Solar storms can stop shortwave radio. New York to London then takes 29.5 ms by cable instead of under 25 ms by shortwave.<sup data-f="link:nyc-lon-fib link:nyc-lon-hf"></sup></p>
@@ -105,7 +105,7 @@
     <dl><div><dt>M5 flare</dt><dd><b>tens of minutes</b> of limited radio blackout, about 350 times in an 11-year cycle of the sun<sup data-f="scale-r2"></sup></dd></div><div><dt>X1 flare, twice as strong</dt><dd><b>about an hour</b> over a wide area, about 175 times<sup data-f="scale-r3"></sup></dd></div><div><dt>X10 flare, ten times as strong as X1</dt><dd><b>one to two hours</b> over most of the daylight side, about 8 times<sup data-f="scale-r4"></sup></dd></div></dl><p class="dots">One dot is one flare.</p>
     <p>In a magnetic storm, matter from the sun disturbs the Earth’s magnetic field.<sup data-f="gstorm-mechanism"></sup> Shortwave can then be weak or unreliable for a day or more, especially on routes that run far north, such as Chicago to Tokyo.<sup data-f="gstorm-polar route-latitudes"></sup></p>
     <p>Shortwave also depends on the time of day.<sup data-f="hf-window hf-predawn"></sup> For July 2024 the operator Raft writes that Chicago to Tokyo worked about 12 hours a day, but its table shows about 6.<sup data-f="hf-availability"></sup></p>
-    <p>The map shows the worst case: a solar storm blocks all shortwave.</p><a class="try" href="../#chi-tyo-storm">Show solar storm on map</a>
+    <p>The map shows the worst case: a solar storm blocks all shortwave.</p><a class="try" href="/chicago-to-tokyo/#chi-tyo-storm">Show solar storm on map</a>
     <details class="cites"></details></div>
 </section>
 
@@ -120,7 +120,7 @@
 <section class="band air" id="air">
   <header><h2>Radio links</h2><p class="lede" id="airsay"></p></header>
   <div class="who"><h3>Owners and customers</h3><p>Some large trading firms run their own towers. Others rent part of a network from an operator such as McKay Brothers, Anova or Raft.<sup data-f="who-buys"></sup> Firms rarely announce their own lines, but in the US and Japan their towers are in public license records, sometimes under another name.<sup data-f="tower-tight"></sup></p></div>
-  <div class="tabs"><a id="airmap" href="../#radio">All links on map</a><div class="seg" id="airtabs" role="group" aria-label="Kind of radio link"></div></div>
+  <div class="tabs"><a id="airmap" href="/#radio">All links on map</a><div class="seg" id="airtabs" role="group" aria-label="Kind of radio link"></div></div>
   <p id="airnote" class="fine">A row opens the fastest route between the two cities on the map. It can use another link.</p>
   <ul id="airlist"></ul>
   <button type="button" id="airall" hidden>Show all</button>
@@ -210,6 +210,6 @@
 <div id="fn" popover role="dialog" aria-label="Sources of this statement"></div>
 </main>
 <!-- footer.html -->
-<script src="../deck.js"></script>
+<script src="/deck.js"></script>
 </body>
 </html>
