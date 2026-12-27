@@ -44,9 +44,11 @@ const TITLES: Record<MediumChoice, string> = {
   hf: 'Shortwave links',
   fib: 'Cable links',
 };
+/** What the colors of the lines mean. */
+const COLORS = `<span class="colors"><span class="mw"><i class="line"></i>Microwave</span> <span class="hf"><i class="line"></i>Shortwave</span> <span class="fib"><i class="line"></i>Cable</span></span>`;
 const ON_SALE = 'Operators sell or have announced every link shown here.';
 
-/** What the links have in common, or what the weather does to them. */
+/** What the colors mean, what the links have in common, or what the weather does to them. */
 function sentence({ medium }: RadioResult): string {
   const weather = weatherFor(medium);
   if (medium === 'fib') {
@@ -55,7 +57,7 @@ function sentence({ medium }: RadioResult): string {
   }
   if (weather !== 'clear') return `${WORST_CASE[weather]} ${medium === 'all' ? STILL_WORKS[weather] : ''}`.trim();
   if (medium === 'hf') return ON_SALE;
-  if (medium === 'all') return 'Most use only cable, a few use radio.';
+  if (medium === 'all') return COLORS;
   return `Some are part cable. ${ON_SALE}`;
 }
 

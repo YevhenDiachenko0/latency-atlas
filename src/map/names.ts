@@ -247,8 +247,13 @@ export function drawChosen(pen: Pen, x: number, y: number): void {
   drawRack(pen, x, y, 10);
 }
 
+/** Color of the names that aren't about the route. */
+const QUIET = '#b4c9d9';
 /** Color of a city that the news hasn't reached. */
 export const WAITING = '#9db4c6';
+
+/** Between two cities the others only show where a tap finds them. They light up while the visitor chooses. */
+const isQuiet = (dot: Dot): boolean => S.mode === 'trade' && !S.pick && dot.rank >= 1 && !isHot(dot);
 
 function drawDot(pen: Pen, dot: Dot): void {
   const { city, x, y, rank } = dot;
@@ -269,11 +274,13 @@ function drawDot(pen: Pen, dot: Dot): void {
     pen.stroke();
     return;
   }
-  glow(pen, x, y, radius * 4, '#ffffff');
+  if (isQuiet(dot)) pen.globalAlpha = 0.75;
+  else glow(pen, x, y, radius * 4, '#ffffff');
   pen.fillStyle = '#fff';
   pen.beginPath();
   pen.arc(x, y, isHot(dot) ? 5 : radius, 0, FULL_CIRCLE);
   pen.fill();
+  pen.globalAlpha = 1;
 }
 
 /** A possible place for a name, and the side of the dot on which it stands: -1 is left or above, 1 is right or below. Corners have 0.7. */
@@ -357,7 +364,8 @@ function placeName(pen: Pen, dot: Dot, room: Room): void {
   const { city, x, y, rank } = dot;
   const R = live.R;
   const end = rank === 0;
-  const large = city.tier === 1;
+  const quiet = isQuiet(dot);
+  const large = city.tier === 1 && !quiet;
   const hot = isHot(dot);
   if (rank === 3 && cam.k < NAMES_OF_SMALL_CITIES && !hot) return;
   let size = large ? 13 : 12;
@@ -403,7 +411,7 @@ function placeName(pen: Pen, dot: Dot, room: Room): void {
     x: spot.x,
     y: spot.y,
     font,
-    col: hot || large ? '#fff' : '#d3e5f3',
+    col: hot || large ? '#fff' : quiet ? QUIET : '#d3e5f3',
     end,
     b: [spot.x - 4, spot.y - size - 2, width + 8, size + 9],
   };

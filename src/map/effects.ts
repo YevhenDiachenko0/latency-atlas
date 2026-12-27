@@ -23,6 +23,7 @@ import { wishBlocked } from '../ui/update.ts';
 import { drawSatellite } from './icons.ts';
 import { crossesMapEdge, IN_THEORY, NO_DASH, trace } from './lines.ts';
 import { cityDots, drawCross, mapLabels, mapPanels, overlap, seaLabels, spaceLetters } from './names.ts';
+import { networkShown } from './network.ts';
 import { drawNews, nameColor } from './news.ts';
 import { cam, project } from './projection.ts';
 import { fade, isMoving, moveWords, type Word } from './steady.ts';
@@ -473,7 +474,7 @@ function drawRadio(pen: Pen, R: RadioResult): void {
     // Many cables lie close together, so their dots are smaller.
     const largest = R.medium === 'fib' ? 0.6 : 1;
     const t = (S.radioTime / 110 + r.o) % (r.ms + 5);
-    drawMessage(pen, r, t, MEDIA[E.hy ? 'fib' : E.m].c, 1, Math.min(largest, pixels / 135));
+    drawMessage(pen, r, t, MEDIA[E.hy ? 'fib' : E.m].c, 1, Math.min(largest, pixels / 135) * networkShown());
   }
 }
 

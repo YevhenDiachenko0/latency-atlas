@@ -3,7 +3,9 @@ import { EARTH_RADIUS } from '../model/geometry.ts';
 import { allLinks, isChosen, MEDIA, positionAt, WEATHERS, works } from '../model/routes.ts';
 import type { Leg, PathPoint, Route } from '../types.ts';
 import { networkPen, type Pen, sharedSpot } from '../ui/canvas.ts';
-import { live, type RadioResult, S, type TradeResult } from '../ui/state.ts';
+import { calm } from '../ui/dom.ts';
+import { live, type RadioResult, S, type ShockResult, type TradeResult } from '../ui/state.ts';
+import { isHeld } from '../ui/still.ts';
 import { wishBlocked } from '../ui/update.ts';
 import { relief } from './earth.ts';
 import { DARK, drawMast, drawTower, FULL_CIRCLE } from './icons.ts';
@@ -21,32 +23,55 @@ export function drawStillLayer(): void {
   pen.lineJoin = 'round';
   pen.lineCap = 'round';
   drawLand(pen);
-  drawAllLinks(pen);
+  if (network && shown) drawNetwork(pen, network, shown);
   if (R.mode === 'trade') drawTrade(pen, R);
-  if (R.mode === 'radio') drawRadio(pen, R);
   pen.globalAlpha = 1;
   drawNames(pen);
 }
 
-/** Every link of the chosen kind as a thin line, fainter while a route or the news runs over them. Cables alone are bright. */
-function drawAllLinks(pen: Pen): void {
+// ---------- all links
+
+/** What the map shows of all links, or showed last. Between two cities only their own routes show. */
+let network: ShockResult | RadioResult | null = null;
+/** How much of these links shows, 0 to 1. */
+let shown = 0;
+/** The dots on the links grow with them. */
+export const networkShown = (): number => shown;
+/** Time in which they come and go, in ms. */
+const FADE = 600;
+
+/** Fades all links in or out when the visitor changes the mode. True while they change. */
+export function showNetwork(dt: number): boolean {
   const { R } = live;
-  if (!R.mode) return;
-  const trade = R.mode === 'trade';
+  if (!R.mode) return false;
+  if (R.mode !== 'trade') network = R;
+  const end = R.mode === 'trade' ? 0 : 1;
+  if (shown === end) return false;
+  // Nobody sees the map before it takes the place of the picture, so it can start with all of them.
+  const step = calm || isHeld() ? 1 : dt / FADE;
+  shown = end ? Math.min(1, shown + step) : Math.max(0, shown - step);
+  return true;
+}
+
+function drawNetwork(pen: Pen, R: ShockResult | RadioResult, opacity: number): void {
+  drawThinLinks(pen, R, opacity);
+  if (R.mode === 'radio') drawRadio(pen, R, opacity);
+}
+
+/** Every link of the chosen kind as a thin line, fainter while the news runs over them. Cables alone are bright. */
+function drawThinLinks(pen: Pen, R: ShockResult | RadioResult, strength: number): void {
   const radio = R.mode === 'radio';
   const onlyCables = radio && R.medium === 'fib';
-  if (trade && !S.actual) return;
   for (const link of allLinks) {
     // A link with stops runs over other links, which are drawn anyway.
     if (link.stops || !isChosen(link, R.medium)) continue;
     const cable = link.m === 'fib';
     // The mode radio draws its radio links in full.
     if (!cable && radio) continue;
-    if (trade && link.m === 'hf') continue;
     let opacity = cable ? 0.3 : 0.55;
     if (!works(link, WEATHERS[S.weather])) opacity = 0.1;
     if (onlyCables) opacity = 0.75;
-    pen.globalAlpha = opacity * (radio ? 1 : 0.62);
+    pen.globalAlpha = strength * opacity * (radio ? 1 : 0.62);
     pen.strokeStyle = MEDIA[link.m].c;
     pen.lineWidth = cable && !onlyCables ? 1 : 1.2;
     trace(pen, link.pts);
@@ -54,6 +79,21 @@ function drawAllLinks(pen: Pen): void {
   }
   pen.globalAlpha = 1;
 }
+
+/** Mixed links lie at the bottom, then towers, then shortwave. */
+const RADIO_ORDER = ['mixed', 'mw', 'hf'] as const;
+
+function drawRadio(pen: Pen, R: RadioResult, strength: number): void {
+  for (const kind of RADIO_ORDER) {
+    for (const route of R.moving) {
+      const link = route.legs[0].E;
+      const opacity = works(link, WEATHERS[S.weather]) ? 1 : 0.16;
+      if ((link.hy ? 'mixed' : link.m) === kind) drawRoute(pen, route, strength * opacity, true);
+    }
+  }
+}
+
+// ---------- the ways between two cities
 
 /** How strong a route is drawn: faint while another lane of the race or a second city is being chosen. */
 function strength(lane: 'wish' | 'light' | 'glass' | 'air'): number {
@@ -68,18 +108,6 @@ function drawTrade(pen: Pen, R: TradeResult): void {
   if (R.cable) drawRoute(pen, R.cable, strength('glass'));
   if (R.dead) drawRoute(pen, R.dead, 0.3 * strength('air'));
   if (R.best !== R.cable) drawRoute(pen, R.best, strength('air'));
-}
-
-/** Mixed links lie at the bottom, then towers, then shortwave. */
-const RADIO_ORDER = ['mixed', 'mw', 'hf'] as const;
-
-function drawRadio(pen: Pen, R: RadioResult): void {
-  for (const kind of RADIO_ORDER) {
-    for (const route of R.moving) {
-      const link = route.legs[0].E;
-      if ((link.hy ? 'mixed' : link.m) === kind) drawRoute(pen, route, works(link, WEATHERS[S.weather]) ? 1 : 0.16);
-    }
-  }
 }
 
 /** A radio link that nobody is known to run. Towers in theory stand on the line of light, so their dashes fill its gaps. */
@@ -104,13 +132,14 @@ function pointsByLeg(route: Route): PathPoint[][] {
   return points;
 }
 
-function drawRoute(pen: Pen, route: Route, opacity = 1): void {
+/** `oneOfMany` makes a link quieter, because many others lie around it. */
+function drawRoute(pen: Pen, route: Route, opacity: number, oneOfMany = false): void {
   const pointsOf = pointsByLeg(route);
   route.legs.forEach((leg, i) => {
     const points = pointsOf[i];
     if (leg.m === 'light') drawInTheory(pen, points, MEDIA.light.c, opacity);
     else if (leg.m === 'hf') drawShortwave(pen, route, leg, points, opacity);
-    else drawGroundLeg(pen, route, leg, points, opacity);
+    else drawGroundLeg(pen, route, leg, points, opacity, oneOfMany);
   });
   pen.globalAlpha = 1;
 }
@@ -162,25 +191,32 @@ function drawAntenna(pen: Pen, p: PathPoint): void {
 }
 
 /** Cable or towers. A link that is part radio, part cable has both colors: a thin line of towers inside a broad cable. */
-function drawGroundLeg(pen: Pen, route: Route, leg: Leg, points: PathPoint[], opacity: number): void {
+function drawGroundLeg(
+  pen: Pen,
+  route: Route,
+  leg: Leg,
+  points: PathPoint[],
+  opacity: number,
+  oneOfMany: boolean,
+): void {
   const mixed = Boolean(leg.E.hy);
   pen.strokeStyle = MEDIA[leg.m].c;
   trace(pen, points);
-  strokePath(pen, opacity * (mixed && S.mode === 'radio' ? 0.06 : 0.2), 9);
+  strokePath(pen, opacity * (mixed && oneOfMany ? 0.06 : 0.2), 9);
   strokePath(pen, opacity, mixed ? 4.4 : 2.4);
   if (mixed) {
     pen.strokeStyle = MEDIA.mw.c;
     strokePath(pen, opacity, 1.8);
   }
-  if (leg.m === 'mw') drawTowers(pen, route, leg);
+  if (leg.m === 'mw') drawTowers(pen, route, leg, oneOfMany);
   else drawLandings(pen, leg);
 }
 
 /** Towers along a leg, as many as have room. Where the drawn path crosses water there are none. */
-function drawTowers(pen: Pen, route: Route, leg: Leg): void {
+function drawTowers(pen: Pen, route: Route, leg: Leg, oneOfMany: boolean): void {
   const pixelsPerKm = cam.k / EARTH_RADIUS;
   const hop = (leg.E.geo / leg.hops) * pixelsPerKm;
-  if (leg.E.geo * pixelsPerKm <= (S.mode === 'radio' ? 60 : 30)) return;
+  if (leg.E.geo * pixelsPerKm <= (oneOfMany ? 60 : 30)) return;
   const step = Math.max(1, Math.ceil(17 / hop));
   const size = Math.max(9, Math.min(24, hop * step * 0.8));
   for (let i = 0; i <= leg.hops; i += step) {
