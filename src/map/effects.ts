@@ -574,7 +574,8 @@ export function drawEffects(now: number): void {
     if (S.theory) drawSatellites(pen, R);
     if (!S.pick) drawTrade(pen, R, now);
   } else if (R.mode === 'radio') {
-    if (!calm) drawRadio(pen, R);
+    // With reduced motion the dots wait for the button Play.
+    if (!calm || S.radioTime) drawRadio(pen, R);
   } else if (R.mode === 'shock') drawNews(pen, R);
   if (S.pick) drawPick(pen, S.pick, now);
   pen.textAlign = 'left';

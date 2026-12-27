@@ -73,15 +73,27 @@ type Change = [hash: string, day: string];
 /** The published list, which the deployment puts here before the build. Without it every page counts as changed today. */
 const PUBLISHED = path.join(root, 'changed.json');
 
-/** Finds the day of the last change of each page. Its name is its folder, and the map is called start. */
+/** The data that the pages show after they have started. The borders and rivers of geo.json say nothing about trading. */
+function dataFiles(): string[] {
+  const folder = path.join(root, 'src/data');
+  const names = fs.readdirSync(folder).filter((name) => name !== 'geo.json');
+  return names.sort().map((name) => fs.readFileSync(path.join(folder, name), 'utf8'));
+}
+
+/** Finds the day on which each page or its data last changed. The name of a page is its folder, and the map is called start. */
 export function findChanges(pages: PublicPage[]): Record<string, Change> {
   const before: Record<string, Change | undefined> = fs.existsSync(PUBLISHED)
     ? JSON.parse(fs.readFileSync(PUBLISHED, 'utf8'))
     : {};
+  const data = dataFiles();
   const today = new Date().toISOString().slice(0, 10);
   const changes = pages.map(({ at, html }): [string, Change] => {
     const name = at || 'start';
-    const hash = crypto.createHash('sha256').update(html).digest('hex').slice(0, 16);
+    const hash = crypto
+      .createHash('sha256')
+      .update([html, ...data].join('\n'))
+      .digest('hex')
+      .slice(0, 16);
     const last = before[name];
     return [name, last?.[0] === hash ? last : [hash, today]];
   });

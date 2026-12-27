@@ -68,6 +68,8 @@ function goTo(wanted: number, atOnce = false): void {
   buttonsOf($('st-n')).forEach((button, i) => {
     button.setAttribute('aria-current', i === step ? 'step' : 'false');
   });
+  // A disabled button would lose the keyboard.
+  if (step === 0 && document.activeElement === $('st-back')) $('st-next').focus();
   $('st-back', HTMLButtonElement).disabled = step === 0;
   $('st-next').textContent = step === STEPS.length - 1 ? 'Start again' : 'Next step';
 

@@ -21,7 +21,7 @@ interface Manifest {
 /** What the server asks for after it has seen the list of files: groups of hashes. */
 type Choose = (hashes: string[]) => string[][];
 
-/** Publishes three files and `_redirects`, and gives back every request that the server got. */
+/** Publishes three files, `_redirects` and `_headers`, and gives back every request that the server got. */
 async function run(choose: Choose, status = 200): Promise<{ received: Received[]; result: unknown }> {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'));
   fs.mkdirSync(path.join(folder, 'deck'));
@@ -29,6 +29,7 @@ async function run(choose: Choose, status = 200): Promise<{ received: Received[]
   fs.writeFileSync(path.join(folder, 'deck/index.html'), '<p>deck</p>');
   fs.writeFileSync(path.join(folder, 'map.js'), 'draw()');
   fs.writeFileSync(path.join(folder, '_redirects'), '/old / 301\n');
+  fs.writeFileSync(path.join(folder, '_headers'), '/map.js\n  X-Test: 1\n');
 
   const received: Received[] = [];
   let groupsLeft = 0;
@@ -82,6 +83,7 @@ test('publishing sends the files that Cloudflare asks for, then puts the version
   assert.ok(version.includes('"jwt":"complete"'));
   assert.ok(version.includes('"not_found_handling":"404-page"'));
   assert.ok(version.includes(String.raw`"_redirects":"/old / 301\n"`));
+  assert.ok(version.includes(String.raw`"_headers":"/map.js\n  X-Test: 1\n"`));
 });
 
 test('publishing sends no file that Cloudflare already has', async () => {

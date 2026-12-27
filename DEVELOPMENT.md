@@ -79,7 +79,7 @@ The page describes three rules in words. These are their limits:
 
 ## Put it online
 
-`SITE=https://example.org npm run build` writes the public address into both pages and adds the files for search engines, `404.html` for wrong addresses, and `_redirects`, which leads the addresses of removed pages to the map or the deck. Then copy `site/` to any static web host. File names stay the same between versions, so use a short cache time.
+`SITE=https://example.org npm run build` writes the public address into both pages and adds the files for search engines, `404.html` for wrong addresses, `_redirects`, which leads the addresses of removed pages to the map or the deck, and `_headers`, which lets browsers keep scripts and pictures for a year. That is safe, because there every file has a hash of its contents in its name, such as `map.1a2b3c4d.js`, so a changed file gets a new name. Then copy `site/` to any static web host. On a host that doesn't know `_headers`, give the same files a long cache time and the pages a short one.
 
 `NAME="Another name"` in front of the command changes the name of the site.
 

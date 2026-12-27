@@ -3,6 +3,7 @@
 //   SITE=https://example.org NAME="Another name" npm run build
 // With SITE, the public address, it also writes the files and addresses that search engines need.
 // NAME gives the site another name.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
@@ -52,6 +53,41 @@ const STYLES = /(?:<link rel="stylesheet" href="(?:\.\.\/)?style\/\w+\.css">\n?)
 /** The script of a page at its end. */
 const SCRIPT = /<script src="((?:\.\.\/)?)(map|deck)\.js"><\/script>/;
 
+/** The names of scripts and pictures on the public site: map.js is there as map.1a2b3c4d.js. The part in the middle is a hash of the contents. */
+type PublicNames = Record<string, string>;
+/** Gives the files their public names. */
+function renameFiles(folder: string, files: string[]): PublicNames {
+  const names: PublicNames = {};
+  for (const file of files) {
+    const from = path.join(folder, file);
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(from)).digest('hex').slice(0, 8);
+    names[file] = file.replace('.', `.${hash}.`);
+    fs.renameSync(from, path.join(folder, names[file]));
+  }
+  return names;
+}
+/** Browsers keep these files for a year and don't ask for them again. A file that changes gets another name. */
+const longCaching = (names: PublicNames): string =>
+  Object.values(names)
+    .map((name) => `/${name}\n  Cache-Control: public, max-age=31556952, immutable\n`)
+    .join('');
+/** Writes the public names into the page, and tells its script those of the files that load later. */
+function usePublicNames(html: string, names: PublicNames): string {
+  return html
+    .replace(
+      /((?:src|href)="(?:\.\.\/)?)([\w-]+\.(?:js|webp))(?=")/g,
+      (_, start, file) => `${start}${names[file] ?? file}`,
+    )
+    .replace(/<script src=/, (tag) => `${inScript(`window.NAMES=${JSON.stringify(names)}`)}\n${tag}`);
+}
+
+/** Asks for a script a second time. Without it the map can't start, and says so. */
+const ASK_AGAIN = [
+  "const s=document.createElement('script')",
+  's.src=this.src',
+  "s.onerror=()=>{const p=document.getElementById('load');if(p)p.textContent='The map didn’t load. Please load the page again.'}",
+  'document.head.append(s)',
+].join(';');
 /** Puts the styles into the page, so that it needs only one more file to start. If that file gets lost on the way, the page asks for it again. */
 function finish(html: string, files: Bundle): string {
   const styles = [...(STYLES.exec(html)?.[0].matchAll(/style\/\w+\.css/g) ?? [])].map(([file]) => files[file]);
@@ -60,10 +96,7 @@ function finish(html: string, files: Bundle): string {
   const early = name ? `<link rel="preload" href="${up}${name}.js" as="script">\n` : '';
   return html
     .replace(STYLES, () => `${inStyle(styles.join(''))}\n${early}`)
-    .replace(
-      SCRIPT,
-      `<script src="$1$2.js" onerror="const s=document.createElement('script');s.src='$1$2.js?again';document.head.append(s)"></script>`,
-    );
+    .replace(SCRIPT, `<script src="$1$2.js" onerror="${ASK_AGAIN}"></script>`);
 }
 
 /** The map and the deck in one file. It needs no preview and no preloading, and it carries its pictures as text. */
@@ -123,15 +156,19 @@ export async function buildSite({ folder, offlineFile, site, name }: BuildTarget
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, text);
   };
-  for (const file of ['map.js', 'deck.js', 'facts.js', 'geo.js']) write(file, files[file]);
+  const scripts = ['map.js', 'deck.js', 'facts.js', 'geo.js'];
+  for (const file of scripts) write(file, files[file]);
   for (const file of [...pictures, 'preview.jpg']) fs.copyFileSync(source(file), path.join(folder, file));
   const pages = [
     { at: '', html: map },
     { at: 'how-it-works', html: deck },
   ];
+  const names = address ? renameFiles(folder, [...scripts, ...pictures]) : {};
   for (const page of pages) {
-    const html = address ? publicPage({ address, name: siteName }, page) : page.html;
-    write(path.join(page.at, 'index.html'), finish(html, files));
+    const html = address
+      ? usePublicNames(finish(publicPage({ address, name: siteName }, page), files), names)
+      : finish(page.html, files);
+    write(path.join(page.at, 'index.html'), html);
   }
   if (address) {
     const changes = findChanges(pages);
@@ -140,6 +177,7 @@ export async function buildSite({ folder, offlineFile, site, name }: BuildTarget
     write('changed.json', JSON.stringify(changes));
     write('robots.txt', robots(address));
     write('_redirects', redirects());
+    write('_headers', longCaching(names));
     fs.copyFileSync(source('icon-192.png'), path.join(folder, 'icon-192.png'));
   }
   fs.writeFileSync(offlineFile, offlinePage(map, deck, files, pictures));
@@ -151,7 +189,10 @@ if (import.meta.main) {
   const offlineFile = path.join(root, 'latency-atlas-offline.html');
   await buildSite({ folder, offlineFile, site: process.env.SITE, name: process.env.NAME });
   const kilobytes = (file: string): number => Math.round(fs.statSync(file).size / 1024);
-  const scripts = ['map.js', 'deck.js'].map((file) => `${file} has ${kilobytes(path.join(folder, file))} KB`);
+  const scripts = fs
+    .readdirSync(folder)
+    .filter((file) => /^(map|deck)\b.*\.js$/.test(file))
+    .map((file) => `${file} has ${kilobytes(path.join(folder, file))} KB`);
   console.log(`site/ is ready: ${scripts.join(', ')}`);
   console.log(`latency-atlas-offline.html is ready: ${kilobytes(offlineFile)} KB`);
 }

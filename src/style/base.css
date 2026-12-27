@@ -362,7 +362,39 @@ summary {
   display: none;
 }
 
-noscript p {
-  margin: 0;
-  padding: 24px;
+/* The page for wrong addresses. */
+[data-page="lost"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100vh;
+}
+
+[data-page="lost"] main {
+  padding: 18vh max(20px, calc(50vw - 560px)) 40px;
+}
+
+[data-page="lost"] main p {
+  max-width: 56ch;
+}
+
+[data-page="lost"] h1 {
+  margin: 0 0 12px;
+  font-size: 34px;
+  font-weight: 350;
+}
+
+/* Contrast themes take away all grounds, so buttons get a border, and what is chosen gets the colors of a selection. */
+@media (forced-colors: active) {
+  button {
+    border: 1px solid ButtonText;
+  }
+  [aria-pressed="true"],
+  [aria-current="step"] {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  input[type="range"] {
+    forced-color-adjust: none;
+  }
 }

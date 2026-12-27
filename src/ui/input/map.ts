@@ -165,7 +165,7 @@ function leave(): void {
 }
 
 /** These parts scroll by themselves. */
-const LISTS = '#card,#picker,#credit';
+const LISTS = '#card,#picker,#xtra,#credit';
 /** A sheet or the lines about the site lie over the map. */
 const isCovered = (): boolean => $('stage').inert;
 

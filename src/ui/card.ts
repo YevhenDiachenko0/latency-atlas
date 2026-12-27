@@ -1,11 +1,11 @@
 // The card with the sources and the details. Each mode has its own: one route, news that spreads, or all radio links.
 // It's closed until a button opens it: beside the map, or on narrow windows as a sheet that slides over the map.
+import { weatherButtons } from '../text/answer.ts';
 import { joinUnits } from '../text/format.ts';
 import type { Answer } from './card/parts.ts';
 import { radioAnswer, radioCard } from './card/radio.ts';
 import { shockAnswer, shockCard } from './card/shock.ts';
 import { tradeAnswer, tradeCard } from './card/trade.ts';
-import { weatherButtons } from './card/weather.ts';
 import { $, wide } from './dom.ts';
 import { live, type Panel, type Result, S } from './state.ts';
 
@@ -26,7 +26,7 @@ function cardOf(R: Result, open: Panel): string {
 export function keepBehind(): void {
   const isOpen = (id: string): boolean => $(id).classList.contains('open');
   const open = isOpen('credit') || (isOpen('card') && !wide.matches);
-  for (const part of document.querySelectorAll<HTMLElement>('#stage,#head,#foot')) part.inert = open;
+  for (const part of document.querySelectorAll<HTMLElement>('.skip,#stage,#head,#foot')) part.inert = open;
 }
 
 /** Draws the card and the weather buttons from live.R. */
@@ -39,6 +39,6 @@ export function drawCard(): void {
   $('info').setAttribute('aria-expanded', String(panel === 'details'));
   $('info').hidden = onlyPart;
   keepBehind();
-  $('wx').innerHTML = weatherButtons();
+  $('wx').innerHTML = weatherButtons(S.weather);
   $('card').innerHTML = panel ? joinUnits(cardOf(live.R, panel)) : '';
 }

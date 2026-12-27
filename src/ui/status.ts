@@ -1,7 +1,8 @@
 // The short texts around the map: what it shows now, and what a tap does.
 
 import { city } from '../model/routes.ts';
-import { formatTime, joinUnits, labeledTime } from '../text/format.ts';
+import { timesInWords } from '../text/answer.ts';
+import { joinUnits, labeledTime } from '../text/format.ts';
 import { answerOf } from './card.ts';
 import { $ } from './dom.ts';
 import { type Handover, live, S } from './state.ts';
@@ -32,23 +33,26 @@ export function showHint(): void {
   $('hint').textContent = hint();
 }
 
-/** The main number, the button beside it, and the sentence below. */
+/** Screen readers read out every new text here, so the same words are not written again. */
+function say(id: 'time' | 'why', html: string): void {
+  if ($(id).innerHTML !== html) $(id).innerHTML = html;
+}
+/** The main number, the button beside it, and the sentence below. The page comes with those of the first route, because the build writes them. */
 export function showStatus(): void {
   const answer = answerOf(live.R);
   if (!answer) return;
-  $('time').innerHTML = answer.number;
+  say('time', joinUnits(answer.number));
   $('sources').textContent = answer.button;
-  $('why').innerHTML = joinUnits(answer.sentence);
+  say('why', joinUnits(answer.sentence));
+  document.documentElement.classList.remove('waiting');
 }
 
 function summary(): string {
   const { R } = live;
   if (R.mode === 'trade') {
-    const times = [`light limit ${formatTime(R.light.ms)}`];
-    if (S.actual) times.push(`fastest working route ${labeledTime(R.best)}`, `best cable ${labeledTime(R.glass)}`);
-    if (R.wish) times.push(`direct radio link in theory ${formatTime(R.wish.ms)}`);
-    if (R.sat) times.push(`simulated satellites ${formatTime(R.sat.ms)}`);
-    return `${city[S.a].n} to ${city[S.b].n}: ${times.join(', ')}, one way.`;
+    const { light, best, glass, wish, sat } = R;
+    const built = S.actual ? { best, cable: glass } : {};
+    return timesInWords(city[S.a].n, city[S.b].n, { light, ...built, wish, sat });
   }
   if (R.mode === 'shock') {
     const [first] = R.hits;
@@ -56,7 +60,7 @@ function summary(): string {
   }
   return 'Map of radio links between cities. The full list is on the page How it works.';
 }
-/** The same for screen readers, which can't see the map. */
+/** The times on the map for screen readers. */
 export function showSummary(): void {
   $('sum').textContent = summary();
 }

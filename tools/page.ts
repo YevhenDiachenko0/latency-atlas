@@ -3,10 +3,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { setFacts } from '../src/data/facts.ts';
-import { DETOUR, FIT, route, usedLinks } from '../src/model/routes.ts';
+import { city, DETOUR, FIT, lightRoute, route, usedLinks } from '../src/model/routes.ts';
+import { fastestInWords, oneWay, timesInWords, weatherButtons } from '../src/text/answer.ts';
 import { costOf, dayTraderDots } from '../src/text/costs.ts';
 import { duelRows, winsInWords } from '../src/text/duel.ts';
-import { labeledTime } from '../src/text/format.ts';
+import { iconSvg, joinUnits, labeledTime } from '../src/text/format.ts';
 import { bookInChicago, bookInNewJersey, ROAD, STEP_BUTTONS, STEPS } from '../src/text/lesson.ts';
 import { proofLabel } from '../src/text/links.ts';
 import { evidence, type Note, sourceList } from '../src/text/notes.ts';
@@ -133,10 +134,28 @@ function fillDeck(deck: string): string {
     );
 }
 
+/** The answer for the route that the map shows first. */
+function fillMap(map: string): string {
+  const best = route('nyc', 'lon', 'clear');
+  const cable = route('nyc', 'lon', 'both');
+  const texts: Record<string, string> = {
+    time: joinUnits(oneWay(best)),
+    why: joinUnits(fastestInWords(best, cable)),
+    play: iconSvg('pause'),
+    sum: timesInWords(city.nyc.n, city.lon.n, { light: lightRoute('nyc', 'lon'), best, cable }),
+    wx: weatherButtons('clear'),
+  };
+  return Object.entries(texts).reduce((html, [id, text]) => fill(html, id, text), map);
+}
+
 /** One of the two pages, complete but for its scripts and styles. */
 export function readPage(file: PageFile): string {
   let html = source(file);
   html = html.replace(/<!-- (icons\.svg|footer\.html) -->\n/g, (_, part: string) => source(part));
   if (file === 'deck.html') html = fillDeck(html);
+  if (file === 'index.html') html = fillMap(html);
   return keepUnitsInBody(html);
 }
+
+// node tools/page.ts deck.html prints a page. The server for development uses that.
+if (import.meta.main) process.stdout.write(readPage(process.argv[2] as PageFile));

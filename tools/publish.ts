@@ -10,8 +10,8 @@ import { TYPES } from './serve.ts';
 /** The site has this name in the Cloudflare dashboard, under Workers. */
 const WORKER = 'latency-atlas';
 const API = 'https://api.cloudflare.com/client/v4';
-/** Cloudflare reads this file as a setting and doesn't serve it. */
-const REDIRECTS = '_redirects';
+/** Cloudflare reads these files as settings and doesn't serve them. */
+const SETTINGS = ['_redirects', '_headers'];
 
 interface Asset {
   /** Its address on the site: /map.js. */
@@ -45,7 +45,7 @@ function readAsset(folder: string, file: string): Asset {
 function readAssets(folder: string): Asset[] {
   return fs
     .readdirSync(folder, { recursive: true, encoding: 'utf8' })
-    .filter((file) => file !== REDIRECTS && fs.statSync(path.join(folder, file)).isFile())
+    .filter((file) => !SETTINGS.includes(file) && fs.statSync(path.join(folder, file)).isFile())
     .map((file) => readAsset(folder, file));
 }
 
@@ -100,13 +100,13 @@ export async function publish(
   if (!permission) throw new Error('Cloudflare did not confirm the upload.');
 
   // 3. Put the new version online.
-  const redirects = path.join(folder, REDIRECTS);
+  const settings = SETTINGS.filter((file) => fs.existsSync(path.join(folder, file)));
   const metadata = {
     assets: {
       jwt: permission,
       config: {
         not_found_handling: '404-page',
-        ...(fs.existsSync(redirects) && { _redirects: fs.readFileSync(redirects, 'utf8') }),
+        ...Object.fromEntries(settings.map((file) => [file, fs.readFileSync(path.join(folder, file), 'utf8')])),
       },
     },
     compatibility_date: '2026-12-27',
