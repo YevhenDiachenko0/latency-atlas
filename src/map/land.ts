@@ -1,84 +1,92 @@
+// Borders, rivers and coasts as lines, sharp at any zoom.
 import { ang, RAD } from '../model/geometry.ts';
-import { o1 } from '../ui/canvas.ts';
+import type { Lines, Point, Steps } from '../types.ts';
+import type { Pen } from '../ui/canvas.ts';
 import { unproject } from './camera.ts';
 import { earth } from './earth.ts';
-import { split } from './network.ts';
-import { cam, project } from './projection.ts';
+import { addLine } from './lines.ts';
+import { cam } from './projection.ts';
 
-export const SEAS = [
-  ['Atlantic Ocean', -38, 31],
-  ['Pacific Ocean', -138, 23],
-  ['Pacific Ocean', 165, 21],
-  ['Pacific Ocean', -125, -15],
-  ['Atlantic Ocean', -45, 22],
-  ['Indian Ocean', 78, -20],
-  ['Southern Atlantic', -18, -28],
-  ['Southern Atlantic', -13, -20],
-  ['Arctic Ocean', -4, 71],
-];
-export let VEC = null;
-export function unpack() {
-  // GEO holds steps in hundredths of a degree
-  if (VEC || !window.GEO) return;
-  VEC = {};
-  for (const k of ['b', 'd', 's', 'r', 'c'])
-    VEC[k] = window.GEO[k].map((a) => {
-      const q = k === 'c' ? 10 : 100,
-        o = [];
-      let x = 0,
-        y = 0,
-        x0 = 1e9,
-        x1 = -1e9,
-        y0 = 1e9,
-        y1 = -1e9;
-      for (let i = 0; i < a.length; i += 2) {
-        x += a[i];
-        y += a[i + 1];
-        o.push([x / q, y / q]);
-        x0 = Math.min(x0, x / q);
-        x1 = Math.max(x1, x / q);
-        y0 = Math.min(y0, y / q);
-        y1 = Math.max(y1, y / q);
-      }
-      const m = [(x0 + x1) / 2, (y0 + y1) / 2];
-      return { p: o, m, r: Math.hypot(((x1 - x0) / 2) * Math.cos(m[1] * RAD), (y1 - y0) / 2) * RAD + 0.02 };
-    });
+/** Borders (b), disputed borders (d), states and provinces (s), rivers (r) and coasts (c). */
+type Layer = Exclude<keyof Lines, 'm'>;
+
+interface MapLine {
+  /** Points. */
+  p: Point[];
+  /** A circle around the line: its middle, and its radius in radians. */
+  middle: Point;
+  radius: number;
 }
-export function drawLand(c) {
-  // borders and rivers, sharp at any zoom
-  if (!VEC) return;
-  const mid = unproject(cam.w / 2, cam.h / 2),
-    R0 = (Math.hypot(cam.w, cam.h) / 2 / cam.k) * (cam.m > 0.5 ? 1.25 : 1.4),
-    up = (a, b) => Math.max(0, Math.min(1, (cam.k - a) / (b - a)));
-  for (const [k, col, a, w] of [
-    ['c', '#8fd3ff', earth.ok ? 0 : 0.55, 1.2],
-    ['r', '#6fbfe6', 0.5 * up(700, 1700), 1],
-    ['s', '#d6e8f4', 0.2 * up(900, 2000), 1],
-    ['b', '#d6e8f4', 0.16 + 0.26 * up(300, 1500), 1],
-    ['d', '#d6e8f4', 0.16 + 0.3 * up(300, 1500), 1],
-  ]) {
-    if (a < 0.02) continue;
-    c.setLineDash(k === 'd' ? [3, 4] : []);
-    c.strokeStyle = col;
-    c.lineWidth = w;
-    c.globalAlpha = a;
-    c.beginPath();
-    for (const l of VEC[k]) {
-      if (mid && R0 < 1.5 && ang(mid, l.m) > R0 + l.r) continue;
-      let pen = 0,
-        ld = 0;
-      for (const p of l.p) {
-        project(p[0], p[1], 0, o1);
-        if (!o1.v || (pen && split(ld))) {
-          pen = 0;
-          if (!o1.v) continue;
-        }
-        pen++ ? c.lineTo(o1.x, o1.y) : c.moveTo(o1.x, o1.y);
-        ld = o1.d;
-      }
-    }
-    c.stroke();
+
+/** The lines of geo.json as points. Null until they have loaded. */
+export let VEC: Record<Layer, MapLine[]> | null = null;
+
+/** Turns steps into points. `unit` is the number of steps in one degree. */
+function unpackLine(steps: Steps, unit: number): MapLine {
+  const points: Point[] = [];
+  let x = 0;
+  let y = 0;
+  let west = 1e9;
+  let east = -1e9;
+  let south = 1e9;
+  let north = -1e9;
+  for (let i = 0; i < steps.length; i += 2) {
+    x += steps[i];
+    y += steps[i + 1];
+    const lon = x / unit;
+    const lat = y / unit;
+    points.push([lon, lat]);
+    west = Math.min(west, lon);
+    east = Math.max(east, lon);
+    south = Math.min(south, lat);
+    north = Math.max(north, lat);
   }
-  c.setLineDash([]);
-  c.globalAlpha = 1;
+  const middle: Point = [(west + east) / 2, (south + north) / 2];
+  const halfWidth = ((east - west) / 2) * Math.cos(middle[1] * RAD);
+  return { p: points, middle, radius: Math.hypot(halfWidth, (north - south) / 2) * RAD + 0.02 };
+}
+
+/** Prepares the lines once geo.js has loaded. Its steps are hundredths of a degree, and tenths for the coasts. */
+export function unpack(): void {
+  if (VEC || !window.GEO) return;
+  const { b, d, s, r, c } = window.GEO;
+  const fine = (steps: Steps) => unpackLine(steps, 100);
+  const coarse = (steps: Steps) => unpackLine(steps, 10);
+  VEC = { b: b.map(fine), d: d.map(fine), s: s.map(fine), r: r.map(fine), c: c.map(coarse) };
+}
+
+/** Goes from 0 to 1 while the visitor zooms in from the first to the second scale. */
+const fadeIn = (from: number, to: number): number => Math.max(0, Math.min(1, (cam.k - from) / (to - from)));
+
+const FAINTEST = 0.02;
+const NO_DASH: number[] = [];
+const DISPUTED_DASH = [3, 4];
+
+export function drawLand(pen: Pen): void {
+  if (!VEC) return;
+  const lines = VEC;
+  const middle = unproject(cam.w / 2, cam.h / 2);
+  // Angle from the middle of the view to its corner, with some room to spare.
+  const reach = (Math.hypot(cam.w, cam.h) / 2 / cam.k) * (cam.m > 0.5 ? 1.25 : 1.4);
+  const outOfView = (line: MapLine): boolean =>
+    middle !== null && reach < 1.5 && ang(middle, line.middle) > reach + line.radius;
+
+  const drawLayer = (layer: Layer, color: string, opacity: number, width: number): void => {
+    if (opacity < FAINTEST) return;
+    pen.setLineDash(layer === 'd' ? DISPUTED_DASH : NO_DASH);
+    pen.strokeStyle = color;
+    pen.lineWidth = width;
+    pen.globalAlpha = opacity;
+    pen.beginPath();
+    for (const line of lines[layer]) if (!outOfView(line)) addLine(pen, line.p);
+    pen.stroke();
+  };
+  // The picture of the Earth has its own coast. The lines stand in for it if there is no picture.
+  drawLayer('c', '#8fd3ff', earth.ok ? 0 : 0.55, 1.2);
+  drawLayer('r', '#6fbfe6', 0.5 * fadeIn(700, 1700), 1);
+  drawLayer('s', '#d6e8f4', 0.2 * fadeIn(900, 2000), 1);
+  drawLayer('b', '#d6e8f4', 0.16 + 0.26 * fadeIn(300, 1500), 1);
+  drawLayer('d', '#d6e8f4', 0.16 + 0.3 * fadeIn(300, 1500), 1);
+  pen.setLineDash(NO_DASH);
+  pen.globalAlpha = 1;
 }
