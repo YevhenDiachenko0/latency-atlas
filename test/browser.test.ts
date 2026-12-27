@@ -20,6 +20,7 @@ const DESKTOP = { width: 1080, height: 480, calm: true };
 const SMALLEST_PHONE = { width: 320, height: 568, phone: true };
 
 let folder: string;
+let offlineFile: string;
 let chrome: Chrome;
 let server: esbuild.BuildContext;
 let desktop: Tab;
@@ -77,7 +78,7 @@ describe('the built pages in Google Chrome', { skip }, () => {
   before(async () => {
     folder = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-test-'));
     const site = path.join(folder, 'site');
-    const offlineFile = path.join(folder, 'offline.html');
+    offlineFile = path.join(folder, 'offline.html');
     server = await esbuild.context({});
     [chrome] = await Promise.all([startChrome(), buildSite({ folder: site, offlineFile })]);
     const { port } = await server.serve({ servedir: site, host: '127.0.0.1' });
@@ -189,15 +190,24 @@ describe('the built pages in Google Chrome', { skip }, () => {
     await phone.click('#tomap');
     await shown('#stage');
     await expectWords(phone, '#time', labeledTime(route('nyc', 'lon', 'clear')));
-    // The links are still there after the camera has moved.
-    await nap(1000);
-    const drawn = await phone.run(() => {
+  });
+
+  test('the offline file still has its map when the browser goes back from the deck', async () => {
+    const tab = await chrome.open(SMALLEST_PHONE);
+    await tab.open(`file://${offlineFile}`);
+    await tab.click('#howto');
+    await tab.until(() => document.body.dataset.page === 'deck');
+    await nap(200);
+    await tab.run(() => history.back());
+    await tab.until(() => document.body.dataset.page === 'map');
+    await nap(500);
+    const drawn = await tab.run(() => {
       const canvas = document.getElementById('net');
       if (!(canvas instanceof HTMLCanvasElement) || !canvas.width) return false;
       const points = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
       return points?.some((value) => value > 0) ?? false;
     });
-    assert.ok(drawn, 'The map is empty after a visit to the deck. Look at fitStage in src/ui/layout.ts.');
+    assert.ok(drawn, 'The map is empty. Look at fitStage in src/ui/layout.ts.');
   });
 
   test('the console shows no error', () => {
