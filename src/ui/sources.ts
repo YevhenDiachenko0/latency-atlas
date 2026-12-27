@@ -1,89 +1,138 @@
+// The list of all links with their sources, one row each: search, kinds and order. What stands inside a row is written when it's opened.
 import { city, EDGES, LIVE } from '../model/routes.ts';
 import { esc } from '../text/format.ts';
 import { cityName, proof, prov } from '../text/links.ts';
 import { FX } from '../text/sources.ts';
-import { KIND, linkRank, linkRow, linkSay } from '../text/tables.ts';
-import { $ } from './dom.ts';
+import { KIND, type LinkKind, linkRank, linkRow, linkSay } from '../text/tables.ts';
+import type { Link } from '../types.ts';
+import { $, press } from './dom.ts';
 import { AKA, plain } from './picker.ts';
 
-// Every link with its evidence, one row each. The details of a row are written when it is opened.
-const LED = { m: 'all', q: '', by: 'top', all: false };
-export function ledger() {
-  const words = (E) =>
-      plain(
-        [cityName(E.a), cityName(E.b), AKA[E.a] || '', AKA[E.b] || '', E.op || '', FX(E)?.n || '', FX(E)?.r || ''].join(
-          ' ',
-        ),
-      ),
-    q = plain(LED.q),
-    n = { all: LIVE.length };
-  for (const E of LIVE) n[KIND(E)] = (n[KIND(E)] || 0) + 1;
-  $('ledkind').innerHTML = Object.entries({
-    all: 'All',
-    mw: 'Microwave',
-    hf: 'Shortwave',
-    hy: 'Radio and cable',
-    fib: 'Cable',
-  })
-    .map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${k === LED.m}">${t} ${n[k]}</button>`)
+type Kind = 'all' | LinkKind;
+const KINDS: Record<Kind, string> = {
+  all: 'All',
+  mw: 'Microwave',
+  hf: 'Shortwave',
+  hy: 'Radio and cable',
+  fib: 'Cable',
+};
+type Order = keyof typeof linkRank;
+const ORDERS: Record<Order, string> = {
+  top: 'main cities first',
+  ms: 'fastest first',
+  name: 'by name',
+  bw: 'highest bandwidth first',
+};
+/** Rows that show at first. */
+const FEW = 10;
+
+/** What the visitor has chosen. */
+const choice: { kind: Kind; search: string; order: Order; all: boolean } = {
+  kind: 'all',
+  search: '',
+  order: 'top',
+  all: false,
+};
+
+/** Other words for a city, such as its country. Not every place has some. */
+const otherWords: Record<string, string | undefined> = AKA;
+/** Everything that the search looks at. */
+function wordsOf(link: Link): string {
+  const known = FX(link);
+  return plain(
+    [cityName(link.a), cityName(link.b), otherWords[link.a], otherWords[link.b], link.op, known?.n, known?.r].join(' '),
+  );
+}
+function matches(link: Link, search: string[]): boolean {
+  if (choice.kind !== 'all' && KIND(link) !== choice.kind) return false;
+  if (!search.length) return true;
+  const words = wordsOf(link);
+  return search.every((word) => words.includes(word));
+}
+
+/** Draws the list anew. */
+export function ledger(): void {
+  const search: string[] = plain(choice.search).split(' ').filter(Boolean);
+  const order = choice.order === 'top' && search.length ? 'ms' : choice.order;
+  const rows = LIVE.filter((link) => matches(link, search)).sort(linkRank[order]);
+  const shown = choice.all ? rows : rows.slice(0, FEW);
+
+  $('ledkind').innerHTML = Object.entries(KINDS)
+    .map(([kind, name]) => {
+      const count = kind === 'all' ? LIVE.length : LIVE.filter((link) => KIND(link) === kind).length;
+      return `<button type="button" data-k="${kind}" aria-pressed="${kind === choice.kind}">${name} ${count}</button>`;
+    })
     .join('');
-  const rank = linkRank,
-    by = LED.by === 'top' && q ? 'ms' : LED.by;
-  const rows = LIVE.filter(
-      (E) => (LED.m === 'all' || KIND(E) === LED.m) && q.split(' ').every((w) => !w || words(E).includes(w)),
-    ).sort(rank[by]),
-    show = LED.all ? rows : rows.slice(0, 10);
-  for (const b of document.querySelectorAll('#ledhead [data-by]')) b.setAttribute('aria-pressed', b.dataset.by === by);
-  $('ledsum').textContent = rows.length
-    ? `${show.length < rows.length ? show.length + ' of ' : ''}${rows.length} link${rows.length === 1 ? '' : 's'}, ${{ top: 'main cities first', ms: 'fastest first', name: 'by name', bw: 'highest bandwidth first' }[by]}`
-    : '';
+  for (const button of document.querySelectorAll<HTMLElement>('#ledhead [data-by]')) {
+    press(button, button.dataset.by === order);
+  }
+
+  const part = shown.length < rows.length ? `${shown.length} of ` : '';
+  const count = `${rows.length} link${rows.length === 1 ? '' : 's'}`;
+  $('ledsum').textContent = rows.length ? `${part}${count}, ${ORDERS[order]}` : '';
   $('ledger').innerHTML =
-    show.map(linkRow).join('') || '<p class="none">Nothing found. Try a city, a cable name or a company.</p>';
-  $('ledall').hidden = LED.all || rows.length <= show.length;
+    shown.map(linkRow).join('') || '<p class="none">Nothing found. Try a city, a cable name or a company.</p>';
+  $('ledall').hidden = shown.length === rows.length;
   $('ledall').textContent = `Show all ${rows.length}`;
   $('ledsay').textContent = linkSay();
-  const n5 = {};
-  for (const E of LIVE) n5[proof(E)] = (n5[proof(E)] || 0) + 1;
-  for (const e of document.querySelectorAll('.kinds5 [data-n]')) e.textContent = n5[e.dataset.n] || 0;
+  for (const place of document.querySelectorAll<HTMLElement>('.kinds5 [data-n]')) {
+    place.textContent = String(LIVE.filter((link) => proof(link) === place.dataset.n).length);
+  }
 }
-export function ledgers() {
+
+/** Writes what stands inside a row, when it's opened for the first time. */
+function fillRow(details: HTMLDetailsElement): void {
+  const link = EDGES[Number(details.dataset.i)];
+  const onMap = city[link.a] && city[link.b];
+  const more = document.createElement('div');
+  more.className = 'more';
+  more.innerHTML = `${link.op ? `<p>${esc(link.op)}</p>` : ''}${prov(link)}<button type="button" class="see" data-p="${link.a}-${link.b}" ${onMap ? '' : 'hidden'}>Show on map</button>`;
+  details.append(more);
+}
+
+const buttonAt = (event: Event): HTMLButtonElement | null =>
+  event.target instanceof Element ? event.target.closest('button') : null;
+const isKind = (name = ''): name is Kind => Object.hasOwn(KINDS, name);
+const isOrder = (name = ''): name is Order => Object.hasOwn(ORDERS, name);
+
+/** Connects the controls of the list. */
+export function ledgers(): void {
+  // The event "toggle" doesn't rise to the list. It can only be caught on its way down.
   $('ledger').addEventListener(
     'toggle',
-    (e) => {
-      const d = e.target;
-      if (!d.open || d.children.length > 1) return;
-      const E = EDGES[+d.dataset.i],
-        v = document.createElement('div');
-      v.className = 'more';
-      v.innerHTML = `${E.op ? `<p>${esc(E.op)}</p>` : ''}${prov(E)}<button type="button" class="see" data-p="${E.a}-${E.b}" ${city[E.a] && city[E.b] ? '' : 'hidden'}>Show on map</button>`;
-      d.append(v);
+    (event) => {
+      const details = event.target;
+      if (details instanceof HTMLDetailsElement && details.open && details.children.length === 1) fillRow(details);
     },
     true,
   );
-  $('ledkind').onclick = (e) => {
-    const k = e.target.closest('button')?.dataset.k;
-    if (k) {
-      LED.m = k;
-      LED.all = false;
-      ledger();
-      document.querySelector(`#ledkind [data-k=${k}]`).focus({ preventScroll: true });
-    }
+  $('ledkind').onclick = (event) => {
+    const kind = buttonAt(event)?.dataset.k;
+    if (!isKind(kind)) return;
+    choice.kind = kind;
+    choice.all = false;
+    ledger();
+    // The buttons are new, so the focus has to go to the same one again.
+    document.querySelector<HTMLElement>(`#ledkind [data-k=${kind}]`)?.focus({ preventScroll: true });
   };
-  $('ledhead').onclick = (e) => {
-    const k = e.target.closest('button')?.dataset.by;
-    if (k) {
-      LED.by = LED.by === k ? 'top' : k;
-      ledger();
-    }
+  $('ledhead').onclick = (event) => {
+    const order = buttonAt(event)?.dataset.by;
+    if (!isOrder(order)) return;
+    choice.order = choice.order === order ? 'top' : order;
+    ledger();
   };
-  $('ledq').oninput = (e) => {
-    LED.q = e.target.value;
-    LED.all = false;
+  const search = $('ledq', HTMLInputElement);
+  search.oninput = () => {
+    choice.search = search.value;
+    choice.all = false;
     ledger();
   };
   $('ledall').onclick = () => {
-    LED.all = true;
+    choice.all = true;
     ledger();
-    $('ledger').querySelector('details:nth-child(11) summary')?.focus({ preventScroll: true });
+    // The button is gone. The focus goes to the first new row.
+    $('ledger')
+      .querySelector<HTMLElement>(`details:nth-child(${FEW + 1}) summary`)
+      ?.focus({ preventScroll: true });
   };
 }

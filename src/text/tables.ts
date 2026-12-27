@@ -1,11 +1,15 @@
+// The rows of the three lists: the table of times, the radio links, and all links with their sources.
 import { facts } from '../data/facts.ts';
 import { DATA } from '../data/index.ts';
 import { city, EDGES, LIVE, MED, route } from '../model/routes.ts';
+import type { Link, LinkRoute, Medium, RadioRow, Timed, WeatherId } from '../types.ts';
 import { esc, fmt, ico, pre, rough, tm, up } from './format.ts';
 import { bits, bwOf, cityName, proof, rate } from './links.ts';
 import { cites, FX, srcs } from './sources.ts';
 
-// ---------- the table of times, the radio links, all links
+// ---------- the table of times
+
+/** The cities of the table. */
 export const HUB = [
   'nyc',
   'chi',
@@ -24,33 +28,67 @@ export const HUB = [
   'tyo',
   'syd',
 ];
-export function gridRows(sc) {
-  // the table of times for one kind of weather
-  const v = HUB.map((a) => HUB.map((b) => (a === b ? null : route(a, b, sc).ms))),
-    cell = (a, b, ms) => {
-      const k = {};
-      const r = route(a, b, sc);
-      r.legs.forEach((l) => (k[l.m] = (k[l.m] || 0) + l.ms));
-      const m = Object.entries(k).sort((p, q) => q[1] - p[1])[0][0];
-      return `<td><button type="button" class="${r.est ? 'est' : ''}" data-p="${a}-${b}" style="--c:${MED[m].c}" aria-label="${city[a].n} to ${city[b].n}, ${tm(r)}">${r.lim && !rough(r) ? '&lt;' + (ms < 9.95 ? (Math.ceil(ms * 10 - 1e-4) / 10).toFixed(1) : Math.ceil(ms - 1e-4)) : ms < 9.95 ? ms.toFixed(1) : Math.round(ms)}</button></td>`;
-    };
-  return `<thead><tr><th class="name">From (rows)<br>To (columns)</th>${HUB.map((b) => `<th scope="col"><span>${esc(city[b].n)}</span></th>`).join('')}</tr></thead><tbody>${HUB.map((a, i) => `<tr><th scope="row" class="name">${esc(city[a].n)}</th>${HUB.map((b, j) => (a === b ? '<td class="no"></td>' : cell(a, b, v[i][j]))).join('')}</tr>`).join('')}</tbody>`;
+
+/** The medium that carries the message for most of the time. */
+function mainMedium({ legs }: LinkRoute): Medium {
+  const time = { mw: 0, hf: 0, fib: 0 };
+  for (const leg of legs) time[leg.m] += leg.ms;
+  return legs.reduce((main, leg) => (time[leg.m] > time[main] ? leg.m : main), legs[0].m);
 }
-export function airRows() {
-  const live = EDGES.filter((E) => E.m !== 'fib' || E.hy).map((E) => ({
-      k: E.hy ? 'hy' : E.m,
-      a: E.a,
-      b: E.b,
-      r: E,
-      ms: E.ms,
-      op: E.op,
-      st: E.st || 'live',
-      one: E.one,
-    })),
-    more = (DATA.air || []).map((q) => ({ ...q, st: q.st || 'live' }));
-  return [...live, ...more];
+
+/** A time that fits into a narrow cell: one decimal below 10 ms, then whole numbers. An upper limit is rounded up. */
+function shortTime(time: Timed): string {
+  const { ms } = time;
+  const decimals = ms < 9.95 ? 1 : 0;
+  if (!time.lim || rough(time)) return ms.toFixed(decimals);
+  const stepsPerMs = 10 ** decimals;
+  return `&lt;${(Math.ceil(ms * stepsPerMs - 1e-4) / stepsPerMs).toFixed(decimals)}`;
 }
-export const AIR_TABS = {
+
+function timeCell(from: string, to: string, weather: WeatherId): string {
+  if (from === to) return '<td class="no"></td>';
+  const fastest = route(from, to, weather);
+  const label = `${city[from].n} to ${city[to].n}, ${tm(fastest)}`;
+  return `<td><button type="button" class="${fastest.est ? 'est' : ''}" data-p="${from}-${to}" style="--c:${MED[mainMedium(fastest)].c}" aria-label="${label}">${shortTime(fastest)}</button></td>`;
+}
+
+/** The table of times for one kind of weather. */
+export function gridRows(weather: WeatherId): string {
+  const head = HUB.map((to) => `<th scope="col"><span>${esc(city[to].n)}</span></th>`).join('');
+  const rows = HUB.map((from) => {
+    const cells = HUB.map((to) => timeCell(from, to, weather)).join('');
+    return `<tr><th scope="row" class="name">${esc(city[from].n)}</th>${cells}</tr>`;
+  });
+  return `<thead><tr><th class="name">From (rows)<br>To (columns)</th>${head}</tr></thead><tbody>${rows.join('')}</tbody>`;
+}
+
+// ---------- the list of radio links
+
+/** A row of the list of radio links: one of our links (r), or one that no route uses. */
+export interface AirRow extends Omit<RadioRow, 'f' | 'op' | 'st'> {
+  st: NonNullable<RadioRow['st']> | 'live';
+  op?: string;
+  /** Where the sources of a row come from that no route uses. */
+  f?: string;
+  r?: Link;
+  ms?: number;
+  /** Works only from a to b. */
+  one?: number;
+}
+
+/** All radio links: first those that our routes use, then the others. */
+export function airRows(): AirRow[] {
+  const ours = EDGES.flatMap((link): AirRow[] => {
+    const k = KIND(link);
+    if (k === 'fib') return [];
+    return [{ k, a: link.a, b: link.b, r: link, ms: link.ms, op: link.op, st: 'live', one: link.one }];
+  });
+  const others = DATA.air.map((row): AirRow => ({ ...row, st: row.st ?? 'live' }));
+  return [...ours, ...others];
+}
+
+export type AirTab = 'mw' | 'hf' | 'hy' | 'metro' | 'seen' | 'off' | 'none';
+export const AIR_TABS: Record<AirTab, string> = {
   mw: 'Microwave',
   hf: 'Shortwave',
   hy: 'Radio and cable',
@@ -59,35 +97,104 @@ export const AIR_TABS = {
   off: 'Planned or gone',
   none: 'No radio link found',
 };
-export const airKind = (q) =>
-  q.k === 'none' ? 'none' : q.st === 'seen' ? 'seen' : q.st === 'live' || q.st === 'old' ? q.k : 'off';
-export const airName = (q) => q.name || `${city[q.a].n} to ${city[q.b].n}`;
-export const airFrom = (q) => {
-  const F = facts();
-  if (!F) return '';
-  if (q.f) return cites(F.air[q.f]);
-  const o = F.links[q.r.key];
-  return o ? cites([...new Set([...o.s, ...(o.t?.s || [])])].slice(0, 4)) : srcs(q.r.src);
-};
-const airTime = (p) =>
-  p.ms || ((n) => (n ? (/µs/.test(p.t) ? n / 1000 : n) : 1e3))(parseFloat((String(p.t).match(/\d+(\.\d+)?/) || [])[0])); // some times are only text
-export const airOrder = (l) => l.sort((p, q) => (p.st === 'old') - (q.st === 'old') || airTime(p) - airTime(q));
-export const airRow = (q) =>
-  `<li>${ico(q.k === 'none' ? 'web' : q.k === 'hy' ? 'cable' : q.k === 'hf' ? 'wave' : 'tower', MED[q.k === 'hf' ? 'hf' : q.k === 'hy' ? 'fib' : q.k === 'none' ? 'light' : 'mw'].c)}${q.a ? `<div><button type="button" data-p="${q.a}-${q.b}">${esc(airName(q))}</button></div>` : `<b>${esc(airName(q))}</b>`}<span class="v">${q.r ? pre(q.r) + fmt(up(q.r)) : q.t ? esc(q.t) : ''}</span><p>${((l) => (l ? `<em>${l}</em> ` : ''))({ planned: 'Planned.', gone: q.lab || 'No longer listed.', never: 'Not found in service.', old: `Old time, ${q.y}.` }[q.st] || (q.y ? esc(q.y) + '.' : ''))}${esc((q.op || '').replace(/([^.])$/, '$1.'))}${q.one ? ' One direction only.' : ''}${q.r?.est ? ' No operator publishes a time, so we calculated it.' : ''} <span class="from">${airFrom(q)}</span></p></li>`;
-const tier = (id) => city[id]?.tier || 3;
-export const linkRank = {
-  top: (p, r) => tier(p.a) + tier(p.b) - tier(r.a) - tier(r.b) || p.ms - r.ms,
-  name: (p, r) => cityName(p.a).localeCompare(cityName(r.a)) || cityName(p.b).localeCompare(cityName(r.b)),
-  ms: (p, r) => p.ms - r.ms,
-  bw: (p, r) => bits(r) - bits(p),
-};
-export const KIND = (E) => (E.hy ? 'hy' : E.m);
-const INK = { mw: '#b3154a', hf: '#8f3c05', fib: '#0a5c93', hy: '#0a5c93' };
-export function linkRow(E) {
-  const f = FX(E);
-  return `<details data-i="${E.i}"><summary>${ico(KIND(E) === 'hf' ? 'wave' : KIND(E) === 'mw' ? 'tower' : 'cable', INK[KIND(E)])}<b>${esc(cityName(E.a))} to ${esc(cityName(E.b))}</b><span class="ms"><i>${pre(E).trim()}</i> <span>${fmt(up(E))}</span></span><span class="pf ${proof(E).split(' ')[0].toLowerCase()}">${proof(E)}</span><span class="sy">${esc(f?.n || (E.op || MED[E.m].n).split(/[.,;]/)[0])}</span><span class="bw${rate(E) ? '' : ' no'}">${rate(E) ? `${rate(E)}<small>${bwOf(E)}</small>` : 'not published'}</span></summary></details>`;
+/** The tab on which a row stands. */
+export function airKind({ k, st }: AirRow): AirTab {
+  if (k === 'none') return 'none';
+  if (st === 'seen') return 'seen';
+  return st === 'live' || st === 'old' ? k : 'off';
 }
-export function linkSay() {
-  // what the list holds, in one paragraph
+
+/** Names without a field of their own come from the two cities. */
+export function airName({ name, a, b }: AirRow): string {
+  if (name) return name;
+  return a && b ? `${city[a].n} to ${city[b].n}` : '';
+}
+
+/** The sources of a row as links. */
+export function airFrom(row: AirRow): string {
+  const known = facts();
+  if (!known) return '';
+  if (row.f) return cites(known.air[row.f]);
+  if (!row.r) return '';
+  const link = known.links[row.r.key];
+  if (!link) return srcs(row.r.src);
+  return cites([...new Set([...link.s, ...(link.t?.s ?? [])])].slice(0, 4));
+}
+
+/** The time that decides the place in the list. Some rows have it only as text, and rows without a time come last. */
+function sortTime({ ms, t = '' }: AirRow): number {
+  if (ms) return ms;
+  const value = Number.parseFloat(/\d+(\.\d+)?/.exec(t)?.[0] ?? '');
+  if (!value) return 1000;
+  return t.includes('µs') ? value / 1000 : value;
+}
+/** Sorts the rows in place: the fastest first, times from years ago at the end. */
+export const airOrder = (rows: AirRow[]): AirRow[] =>
+  rows.sort((p, q) => Number(p.st === 'old') - Number(q.st === 'old') || sortTime(p) - sortTime(q));
+
+const AIR_PICTURE: Record<AirRow['k'], string> = {
+  mw: ico('tower', MED.mw.c),
+  hf: ico('wave', MED.hf.c),
+  hy: ico('cable', MED.fib.c),
+  metro: ico('tower', MED.mw.c),
+  none: ico('web', MED.light.c),
+};
+/** What to know first about a link: that it's not in service, or where its time comes from. */
+function airState({ st, y, lab }: AirRow): string {
+  if (st === 'planned') return 'Planned.';
+  if (st === 'gone') return lab || 'No longer listed.';
+  if (st === 'never') return 'Not found in service.';
+  if (st === 'old') return `Old time, ${esc(y)}.`;
+  return y ? `${esc(y)}.` : '';
+}
+/** One row of the list as HTML. */
+export function airRow(row: AirRow): string {
+  const { a, b, r, op = '' } = row;
+  const name = esc(airName(row));
+  const title = a ? `<div><button type="button" data-p="${a}-${b}">${name}</button></div>` : `<b>${name}</b>`;
+  const time = r ? tm(r) : esc(row.t);
+  const state = airState(row);
+  const text = [
+    state && `<em>${state}</em> `,
+    esc(op.replace(/([^.])$/, '$1.')),
+    row.one ? ' One direction only.' : '',
+    r?.est ? ' No operator publishes a time, so we calculated it.' : '',
+  ].join('');
+  return `<li>${AIR_PICTURE[row.k]}${title}<span class="v">${time}</span><p>${text} <span class="from">${airFrom(row)}</span></p></li>`;
+}
+
+// ---------- the list of all links
+
+/** hy is part radio, part cable. */
+export type LinkKind = Medium | 'hy';
+export const KIND = (link: Link): LinkKind => (link.hy ? 'hy' : link.m);
+
+const tier = (id: string): number => city[id]?.tier || 3;
+/** The orders of the list: main cities first, by name, the fastest first, the highest bandwidth first. */
+export const linkRank = {
+  top: (p: Link, q: Link): number => tier(p.a) + tier(p.b) - tier(q.a) - tier(q.b) || p.ms - q.ms,
+  name: (p: Link, q: Link): number =>
+    cityName(p.a).localeCompare(cityName(q.a)) || cityName(p.b).localeCompare(cityName(q.b)),
+  ms: (p: Link, q: Link): number => p.ms - q.ms,
+  bw: (p: Link, q: Link): number => bits(q) - bits(p),
+};
+
+// This list stands on white, so its pictures are darker than those on the map.
+const LINK_PICTURE: Record<LinkKind, string> = {
+  mw: ico('tower', '#b3154a'),
+  hf: ico('wave', '#8f3c05'),
+  fib: ico('cable', '#0a5c93'),
+  hy: ico('cable', '#0a5c93'),
+};
+/** The closed row of a link. What stands inside is written when it's opened. */
+export function linkRow(link: Link): string {
+  const label = proof(link);
+  const name = FX(link)?.n || (link.op || MED[link.m].n).split(/[.,;]/)[0];
+  const bandwidth = rate(link);
+  return `<details data-i="${link.i}"><summary>${LINK_PICTURE[KIND(link)]}<b>${esc(cityName(link.a))} to ${esc(cityName(link.b))}</b><span class="ms"><i>${pre(link).trim()}</i> <span>${fmt(up(link))}</span></span><span class="pf ${label.split(' ')[0].toLowerCase()}">${label}</span><span class="sy">${esc(name)}</span><span class="bw${bandwidth ? '' : ' no'}">${bandwidth ? `${bandwidth}<small>${bwOf(link)}</small>` : 'not published'}</span></summary></details>`;
+}
+
+/** What the list holds, in one paragraph. */
+export function linkSay(): string {
   return `The map uses ${LIVE.length} links between cities. Open one to see its path, sources and other known times. Under each bandwidth you see what it’s for, such as one customer or a whole cable. Short links and some radio links aren’t here, because our routes don’t use them.`;
 }

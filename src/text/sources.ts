@@ -1,72 +1,81 @@
+// Turns sources into links. Large sources come from facts.json by their number, all others from DATA.src by their name.
 import { facts } from '../data/facts.ts';
 import { DATA } from '../data/index.ts';
-import { esc } from './format.ts';
+import type { Link, LinkFacts, ShortSource, Source } from '../types.ts';
+import { esc, MONTHS } from './format.ts';
 
-// ---------- sources
-const short = (t) => {
-  // a long source name, cut to its first part and its year; the whole name stays in the tooltip and in the list of all sources
-  const s = t
+/** What the sources say about a link. Undefined until they have loaded. */
+export const FX = (link: Link): LinkFacts | undefined => facts()?.links[link.key];
+
+/** Ends a sentence with a period, if it has no other end. */
+export const stop = (text: string): string => text.replace(/([^.!?”])$/, '$1.');
+
+const DAY_AND_MONTH = new RegExp(
+  `, (?:${MONTHS.join('|')})(?: \\d{1,2}(?: (?:to|and) \\d{1,2})?,)? ((?:19|20)\\d\\d)$`,
+);
+/** Cuts a long title to its first part and its year. The whole title stays in the tooltip and in the list of all sources. */
+function shortTitle(title: string): string {
+  const plain = title
     .replace(/\s*\([^)]*\)/g, '')
     .replace(/^RIPE Atlas,? public (ping|traceroute) measurement (\d+).*$/, 'RIPE Atlas, measurement $2')
-    .replace(
-      /, (?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \d{1,2}(?: (?:to|and) \d{1,2})?,)? ((?:19|20)\d\d)$/,
-      ', $1',
-    );
-  if (s.length <= 54) return s;
-  const y = /,? ((?:19|20)\d\d)$/.exec(s),
-    b = y ? s.slice(0, y.index) : s,
-    cut = Math.max(...[...b.slice(0, 50).matchAll(/[,:]/g)].map((m) => m.index), 0);
-  return (
-    (b.length <= 50 ? b : cut > 16 ? b.slice(0, cut) : b.slice(0, 48).replace(/\s+\S*$/, '') + '…') +
-    (y ? ', ' + y[1] : '')
-  );
-};
-export const ref = (t, u, s = short(t)) => {
-  return `<a href="${esc(u)}" target="_blank" rel="noopener"${s === t ? '' : ` title="${esc(t)}"`}>${esc(s)}</a>`;
-};
-export const srcOf = (s) => {
-  const [, m, p] = /^ripe:(\d+)(?::(\d+))?$/.exec(s) || [];
-  return (
-    DATA.src[s] ||
-    (m
-      ? [
-          `RIPE Atlas, public ping measurement ${m}${p ? `, probe ${p}` : ''}, December 2026`,
-          `https://atlas.ripe.net/measurements/${m}/${p ? `results?search=${p}` : ''}`,
-        ]
-      : null)
-  );
-}; // ripe:123:45 is one public measurement and the probe that sent the pings
-export const srcs = (k) =>
-  []
-    .concat(k || [])
+    .replace(DAY_AND_MONTH, ', $1');
+  if (plain.length <= 54) return plain;
+  const year = /,? ((?:19|20)\d\d)$/.exec(plain);
+  const end = year ? `, ${year[1]}` : '';
+  const words = year ? plain.slice(0, year.index) : plain;
+  if (words.length <= 50) return words + end;
+  const start = words.slice(0, 50);
+  const firstPart = Math.max(start.lastIndexOf(','), start.lastIndexOf(':'));
+  if (firstPart > 16) return words.slice(0, firstPart) + end;
+  return `${words.slice(0, 48).replace(/\s+\S*$/, '')}…${end}`;
+}
+
+/** A link to a source. If the name is not the whole title, the title stands in the tooltip. */
+export function ref(title: string, url: string, name = shortTitle(title)): string {
+  const tooltip = name === title ? '' : ` title="${esc(title)}"`;
+  return `<a href="${esc(url)}" target="_blank" rel="noopener"${tooltip}>${esc(name)}</a>`;
+}
+
+/** The source with this name. ripe:123:45 is one public measurement and the probe that sent the pings. */
+export function srcOf(name: string): ShortSource | undefined {
+  if (DATA.src[name]) return DATA.src[name];
+  const ripe = /^ripe:(\d+)(?::(\d+))?$/.exec(name);
+  if (!ripe) return undefined;
+  const [, measurement, probe] = ripe;
+  return [
+    `RIPE Atlas, public ping measurement ${measurement}${probe ? `, probe ${probe}` : ''}, December 2026`,
+    `https://atlas.ripe.net/measurements/${measurement}/${probe ? `results?search=${probe}` : ''}`,
+  ];
+}
+
+/** Links to the sources with these names. */
+export function srcs(names: string | string[] = []): string {
+  return [names]
+    .flat()
     .map(srcOf)
-    .filter(Boolean)
-    .map((s) => ref(...s))
+    .filter((source) => source !== undefined)
+    .map(([title, url]) => ref(title, url))
     .join(', ');
-export const FX = (E) => facts()?.links[E.key];
-export const cites = (ids) =>
-  (ids || [])
-    .map((i) => facts().src[i])
-    .map(([t, u, d, s]) =>
-      ref(t, u, s && s + ((/\b(19|20)\d\d\b/.exec(d || '') || [])[0] || '').replace(/^/, ', ').replace(/^, $/, '')),
-    )
-    .join(', ');
-export const stop = (t) => t && t.replace(/([^.!?”])$/, '$1.');
-export const allSrc = () => {
-  const m = new Map();
-  for (const [t, u] of [
-    ...(facts()?.src || []),
-    ...Object.values(DATA.src),
-    ...[
-      ...new Set(
-        Object.values(DATA.net)
-          .map((v) => v[1])
-          .filter((s) => !DATA.src[s]),
-      ),
-    ]
-      .map(srcOf)
-      .filter(Boolean),
-  ])
-    if (!m.has(u)) m.set(u, t);
-  return m;
-}; // every source of the page once, by address
+}
+
+function citation([title, url, date, name]: Source): string {
+  const year = /\b(19|20)\d\d\b/.exec(date)?.[0];
+  return ref(title, url, name && year ? `${name}, ${year}` : name);
+}
+/** Links to the sources with these numbers in facts.json. */
+export function cites(ids: number[] = []): string {
+  const sources = facts()?.src;
+  return sources ? ids.map((id) => citation(sources[id])).join(', ') : '';
+}
+
+/** Every source of the page once: its title by its address. */
+export function allSrc(): Map<string, string> {
+  const measurements = Object.values(DATA.net)
+    .map(([, name]) => srcOf(name))
+    .filter((source) => source !== undefined);
+  const titles = new Map<string, string>();
+  for (const [title, url] of [...(facts()?.src ?? []), ...Object.values(DATA.src), ...measurements]) {
+    if (!titles.has(url)) titles.set(url, title);
+  }
+  return titles;
+}
