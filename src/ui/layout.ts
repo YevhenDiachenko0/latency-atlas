@@ -17,6 +17,8 @@ let sharpest = 2;
 /** Gives the canvases the size of the stage. */
 export function fitStage(force = false): void {
   const { width, height } = $('stage').getBoundingClientRect();
+  // In the offline file the map is hidden while the deck shows.
+  if (!width) return;
   const same = width === cam.w && height === cam.h;
   const density = Math.min(sharpest, devicePixelRatio || 1);
   if (same && density === live.dpr && !force) return;
@@ -63,7 +65,8 @@ export function watchLayout(): void {
     showStatus();
     drawRace();
     measureMapPanels();
-    flyToTarget(1);
+    // During the start the camera waits at the still picture.
+    if (!isHeld()) flyToTarget(1);
   });
   new ResizeObserver(() => fitStage()).observe($('stage'));
   new ResizeObserver(() => {
