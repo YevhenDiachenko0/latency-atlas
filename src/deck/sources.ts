@@ -1,12 +1,11 @@
-// The list of all links with their sources, one row each: search, kinds and order. What stands inside a row is written when it's opened.
+// The list of all links with their sources, one row each: search, kinds and order. What stands inside a row is written when it's opened, but for the first rows, which come with the page.
 
 import { otherNames as AKA } from '../data/other-names.ts';
-import { allLinks, city, usedLinks } from '../model/routes.ts';
+import { allLinks, usedLinks } from '../model/routes.ts';
 import { escapeHtml, searchText } from '../text/format.ts';
-import { cityName, linkEvidence } from '../text/links.ts';
-import { MAP } from '../text/pages.ts';
+import { cityName, type LinkKind } from '../text/links.ts';
 import { allSources, factsOf } from '../text/sources.ts';
-import { FIRST_LINKS as FEW, LINK_ORDERS, type LinkKind, linkKind, linkRow } from '../text/tables.ts';
+import { FIRST_LINKS as FEW, LINK_ORDERS, linkDetails, linkKind, linkRow } from '../text/tables.ts';
 import type { Link } from '../types.ts';
 import { buttonsOf, onButton } from '../ui/buttons.ts';
 import { $, press } from '../ui/dom.ts';
@@ -90,13 +89,7 @@ function drawRows(): void {
 async function fillRow(details: HTMLDetailsElement): Promise<void> {
   await sourcesLoaded;
   if (details.children.length > 1) return;
-  const link = allLinks[Number(details.dataset.i)];
-  const onMap = city[link.a] && city[link.b];
-  const see = onMap ? `<a class="see" href="${MAP}#${link.a}-${link.b}">Show on map</a>` : '';
-  const more = document.createElement('div');
-  more.className = 'more';
-  more.innerHTML = `${link.op ? `<p>${escapeHtml(link.op)}</p>` : ''}${linkEvidence(link)}${see}`;
-  details.append(more);
+  details.insertAdjacentHTML('beforeend', linkDetails(allLinks[Number(details.dataset.i)]));
 }
 
 /** The list of all sources is long, so it's made when somebody opens it. */

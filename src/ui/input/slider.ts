@@ -1,7 +1,6 @@
 // The race on the map works like a slider: drag along it to move the clock, point at a lane to see its line on the map.
-import { formatTime } from '../../text/format.ts';
 import { $ } from '../dom.ts';
-import { stopClockAt } from '../playback.ts';
+import { sayTime, stopClockAt } from '../playback.ts';
 import type { Lane, Race } from '../race/layout.ts';
 import { currentRace } from '../race.ts';
 import { live, S } from '../state.ts';
@@ -21,23 +20,13 @@ function lookAt(lane: string | null): void {
   live.dirty = true;
 }
 
-/** Tells screen readers the time. */
-function sayTime(): void {
-  const { T } = live.R;
-  box.setAttribute('aria-valuenow', String(Math.round(Math.min(1, S.t / T) * 100)));
-  box.setAttribute('aria-valuetext', formatTime(Math.min(S.t, T)));
-}
-function moveClock(t: number): void {
-  stopClockAt(t);
-  sayTime();
-}
 /** Moves the clock to the place of the pointer. */
 function moveTo(race: Race, event: PointerEvent): void {
   const lane = laneAt(race, event);
   const x = event.clientX - box.getBoundingClientRect().left;
   const share = Math.max(0, Math.min(1, (x - race.left) / (race.right - race.left)));
   lookAt(lane.k);
-  moveClock(share * (race.deep || !race.even || !lane.r ? race.longest : lane.r.ms));
+  stopClockAt(share * (race.deep || !race.even || !lane.r ? race.longest : lane.r.ms));
 }
 
 /** Percent of the whole time for each key. */
@@ -50,11 +39,13 @@ const STEPS: Partial<Record<string, number>> = {
   PageDown: -10,
 };
 function key(event: KeyboardEvent): void {
-  const step = STEPS[event.key];
-  if (!step) return;
-  event.preventDefault();
   const { T } = live.R;
-  moveClock(Math.min(S.t, T) + (step * T) / 100);
+  const step = STEPS[event.key];
+  if (step) stopClockAt(Math.min(S.t, T) + (step * T) / 100);
+  else if (event.key === 'Home') stopClockAt(0);
+  else if (event.key === 'End') stopClockAt(T);
+  else return;
+  event.preventDefault();
 }
 
 export function sliderInput(): void {

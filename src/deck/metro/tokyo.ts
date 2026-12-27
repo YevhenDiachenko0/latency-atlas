@@ -1,6 +1,6 @@
 // The small map of Tokyo Bay: rival tower lines from the Pacific cables to the data centers, and shortwave test stations.
 import cityMaps from '../../data/city-maps.json' with { type: 'json' };
-import { AIR, kmBetween, LIGHT, RAD } from '../../model/geometry.ts';
+import { AIR, kmBetween, RAD } from '../../model/geometry.ts';
 import type { Point } from '../../types.ts';
 import { $ } from '../../ui/dom.ts';
 import {
@@ -84,7 +84,7 @@ function drawStation({ at: [lon, lat], label: [dx, dy] }: Station, number: numbe
   return `<path d="M${x} ${y}l${dx * 0.7} ${dy * 0.7}" stroke="${SHORTWAVE}" stroke-width="1.500"/><circle cx="${x}" cy="${y}" r="3" fill="${SHORTWAVE}"/><circle cx="${x + dx}" cy="${y + dy}" r="${phone ? 16 : 11}" fill="${SHORTWAVE}"/><text x="${x + dx}" y="${y + dy + (phone ? 7 : 5)}" text-anchor="middle" class="no">${number}</text>`;
 }
 
-/** Draws the map, the time that light needs across the bay, and the names of the stations. */
+/** Draws the map and writes the names of the stations. */
 export function drawTokyo(): void {
   const phone = isPhone();
   const lineHeight = phone ? 24 : 17;
@@ -104,6 +104,5 @@ export function drawTokyo(): void {
   const names = LINES.map(({ name }) => name).join(', ');
   $('tky').innerHTML =
     `<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="Map of Tokyo Bay with four tower lines from the Boso coast toward the exchange data center in Toyosu, and seven shortwave test stations">${drawing}</svg><ul class="key"><li><i style="background:${RADIO}"></i>Tower lines: ${names}</li><li><i class="n"></i>Shortwave test station</li></ul>`;
-  $('bayus').textContent = String(Math.round((kmBetween(landing, toyosu) / LIGHT) * 1000));
   $('hfst').innerHTML = STATIONS.map(({ name }) => `<li><b>${name}</b></li>`).join('');
 }

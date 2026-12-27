@@ -22,7 +22,14 @@ const urlOf = (address: string, at: string): string => (at ? `${address}/${at}/`
 
 /** Facts about a page in the format of schema.org. */
 function structuredData({ address, name }: Site, at: string, title: string): string {
-  const map = { '@context': 'https://schema.org', '@type': 'WebSite', name, url: urlOf(address, '') };
+  const map = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name,
+    // Google shows the domain where it doesn't know the name yet.
+    alternateName: new URL(address).hostname,
+    url: urlOf(address, ''),
+  };
   const steps = [
     { name, item: urlOf(address, '') },
     { name: title, item: urlOf(address, at) },
@@ -41,17 +48,21 @@ export function publicPage(site: Site, { at, html }: PublicPage): string {
   const url = urlOf(site.address, at);
   const title = /<title>([^<:]+)/.exec(html)?.[1] ?? site.name;
   const about = `<link rel="canonical" href="${url}">
+<meta name="robots" content="max-image-preview:large">
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="${escapeHtml(site.name)}">
 `;
   const icons = `<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 ${structuredData(site, at, title)}`;
-  return html
-    .replace(/<meta name="claude:search"[^>]*>\n/, '')
-    .replace('content="preview.jpg"', `content="${site.address}/preview.jpg"`)
-    .replace('<meta property="og:type"', (tag) => about + tag)
-    .replace(/<link rel="icon"[^>]*>/, (tag) => `${tag}\n${icons}`);
+  return (
+    html
+      .replace(/<meta name="claude:search"[^>]*>\n/, '')
+      .replace('content="preview.jpg"', `content="${site.address}/preview.jpg"`)
+      .replace('<meta property="og:type"', (tag) => about + tag)
+      // Search engines need the icon as a file.
+      .replace(/<link rel="icon"[^>]*>/, () => icons)
+  );
 }
 
 // ---------- the list of pages

@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { city, isWeather } from '../src/model/routes.ts';
 import { expectNone } from '../tools/expect.ts';
+import { readPage } from '../tools/page.ts';
 import { redirects } from '../tools/search.ts';
 
 const src = path.join(import.meta.dirname, '../src');
@@ -57,4 +58,17 @@ test('the addresses of the pages that are gone lead to the map or the deck', () 
     return page !== '/how-it-works/' || (place !== undefined && !placesOnDeck.has(place));
   });
   expectNone(lost, 'Correct the list MOVED in tools/search.ts.');
+});
+
+test('without scripts, the number behind each statement leads to its sources', () => {
+  const page = readPage('deck.html');
+  const rows = new Map(
+    [...page.matchAll(/<li value="\d+" id="([\w-]+)">(.*?)<\/li>/g)].map(([, id, text]) => [id, text]),
+  );
+  const notes = [...page.matchAll(/<sup data-f="([^"]+)">(?:<a href="#([\w-]+)")?/g)];
+  if (!notes.length) throw new Error('The test finds no notes. Did fillNotes in tools/page.ts change?');
+  expectNone(
+    notes.filter(([, , row]) => !rows.get(row)).map(([, names]) => names),
+    'Give the part a <details class="cites"></details> after its last statement, and check the name in research/.',
+  );
 });
