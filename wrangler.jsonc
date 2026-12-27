@@ -1,0 +1,6 @@
+// For Cloudflare, which can host the page: it serves site/ as it is, with 404.html for wrong addresses. The build has to run first.
+{
+  "name": "latency-atlas",
+  "compatibility_date": "2026-12-27",
+  "assets": { "directory": "./site", "not_found_handling": "404-page" }
+}
