@@ -6,6 +6,7 @@ import { allLinks, city, MEDIA, mainMedium, route, usedLinks } from '../model/ro
 import type { Link, Medium, RadioRow, Timed, WeatherId } from '../types.ts';
 import { escapeHtml, formatTime, iconSvg, isApproximate, labelBefore, labeledTime, printedMs } from './format.ts';
 import { bandwidthScope, bitsPerSecond, cityName, formatBandwidth, proofLabel } from './links.ts';
+import { MAP } from './pages.ts';
 import { factsOf, linksByName, linksByNumber } from './sources.ts';
 
 // ---------- the table of times
@@ -43,10 +44,11 @@ function timeCell(from: string, to: string, weather: WeatherId): string {
   if (from === to) return '<td class="no"></td>';
   const fastest = route(from, to, weather);
   const label = `${city[from].n} to ${city[to].n}, ${labeledTime(fastest)}`;
-  return `<td><button type="button" class="${fastest.est ? 'est' : ''}" data-p="${from}-${to}" style="--c:${MEDIA[mainMedium(fastest)].c}" aria-label="${label}">${shortTime(fastest)}</button></td>`;
+  const address = `${MAP}#${from}-${to}${weather === 'clear' ? '' : `-${weather}`}`;
+  return `<td><a href="${address}"${fastest.est ? ' class="est"' : ''} data-p="${from}-${to}" style="--c:${MEDIA[mainMedium(fastest)].c}" aria-label="${label}">${shortTime(fastest)}</a></td>`;
 }
 
-/** The table of times for one kind of weather. */
+/** The table of times for one kind of weather. Each time leads to its route on the map. */
 export function gridRows(weather: WeatherId): string {
   const head = GRID_CITIES.map((to) => `<th scope="col"><span>${escapeHtml(city[to].n)}</span></th>`).join('');
   const rows = GRID_CITIES.map((from) => {
@@ -126,6 +128,13 @@ function sortTime({ ms, t = '' }: RadioListRow): number {
 export const sortRadioRows = (rows: RadioListRow[]): RadioListRow[] =>
   rows.sort((p, q) => Number(p.st === 'old') - Number(q.st === 'old') || sortTime(p) - sortTime(q));
 
+/** What the list holds, in one paragraph. */
+export function radioListIntro(): string {
+  const rows = radioRows();
+  const count = (state: RadioListRow['st']) => rows.filter((row) => row.st === state && row.k !== 'none').length;
+  return `This list holds the radio and laser links that public sources mention. In December 2026 we found ${count('live')} in service or announced. For ${count('old')} more we have only an old time.`;
+}
+
 const AIR_PICTURE: Record<RadioListRow['k'], string> = {
   mw: iconSvg('tower', MEDIA.mw.c),
   hf: iconSvg('wave', MEDIA.hf.c),
@@ -145,7 +154,7 @@ function airState({ st, y, lab }: RadioListRow): string {
 export function radioRowHtml(row: RadioListRow): string {
   const { a, b, r, op = '' } = row;
   const name = escapeHtml(radioName(row));
-  const title = a ? `<div><button type="button" data-p="${a}-${b}">${name}</button></div>` : `<b>${name}</b>`;
+  const title = a ? `<div><a href="${MAP}#${a}-${b}">${name}</a></div>` : `<b>${name}</b>`;
   const time = r ? labeledTime(r) : escapeHtml(row.t);
   const state = airState(row);
   const text = [
@@ -187,6 +196,9 @@ export function linkRow(link: Link): string {
   const bandwidth = formatBandwidth(link);
   return `<details data-i="${link.i}"><summary>${LINK_PICTURE[linkKind(link)]}<b>${escapeHtml(cityName(link.a))} to ${escapeHtml(cityName(link.b))}</b><span class="ms"><i>${labelBefore(link).trim()}</i> <span>${formatTime(printedMs(link))}</span></span><span class="pf ${label.split(' ')[0].toLowerCase()}">${label}</span><span class="sy">${escapeHtml(name)}</span><span class="bw${bandwidth ? '' : ' no'}">${bandwidth ? `${bandwidth}<small>${bandwidthScope(link)}</small>` : 'not published'}</span></summary></details>`;
 }
+
+/** So many rows show at first. */
+export const FIRST_LINKS = 10;
 
 /** What the list holds, in one paragraph. */
 export function linkListIntro(): string {

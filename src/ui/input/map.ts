@@ -1,4 +1,5 @@
 // The map under the mouse, the fingers and the keys: turn it, zoom it, choose a city on it.
+// The page has nothing to scroll, so every swipe and every turn of the wheel means the map, also when it starts on a panel.
 import { flyTo, flyToTarget, unproject, wholeEarth } from '../../map/camera.ts';
 import { cityDots, mapLabels } from '../../map/names.ts';
 import { cam } from '../../map/projection.ts';
@@ -7,12 +8,13 @@ import { effectsCanvas } from '../canvas.ts';
 import { pickCity, unpick } from '../choose.ts';
 import { $ } from '../dom.ts';
 import { live, S } from '../state.ts';
-import { onClick } from './event.ts';
+import { closest, onClick } from './event.ts';
 import { hideTip, showTip } from './tip.ts';
 
 /** A place on the screen in pixels. */
 type XY = [x: number, y: number];
 
+const hero = $('hero');
 const stage = $('stage');
 
 /** The city at a place on the map, or null. Its dot may be `reach` pixels away. */
@@ -79,12 +81,8 @@ function zoom(factor: number, pointer?: XY): void {
 
 /** Every pointer that is down, with its last place in the window. */
 const pointers = new Map<number, XY>();
-/** Where the last pointer went down. */
-let start: XY = [0, 0];
-/** How far the pointers have moved since then, in pixels. A tap moves less than 6. */
+/** How far the pointers have moved since the last one went down, in pixels. A tap moves less than 6. */
 let moved = 0;
-/** The pointer turns the Earth. A finger does so only after a drag to the side. */
-let turning = false;
 /** Distance and middle of two fingers. The distance is 0 while there are no two. */
 let fingers = 0;
 let middle: XY = [0, 0];
@@ -96,11 +94,9 @@ function onStage(event: MouseEvent): XY {
 }
 
 function down(event: PointerEvent): void {
-  start = [event.clientX, event.clientY];
-  pointers.set(event.pointerId, start);
+  pointers.set(event.pointerId, [event.clientX, event.clientY]);
   moved = 0;
   fingers = 0;
-  turning = event.pointerType !== 'touch';
   effectsCanvas.setPointerCapture(event.pointerId);
 }
 
@@ -124,12 +120,6 @@ function drag(from: XY, to: XY): void {
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   moved += Math.abs(dx) + Math.abs(dy);
-  if (!turning) {
-    // One finger up or down scrolls the page, so only a drag to the side turns the Earth.
-    const aside = Math.abs(to[0] - start[0]);
-    if (aside < 8 || aside < Math.abs(to[1] - start[1])) return;
-    turning = true;
-  }
   if (moved <= 5) return;
   pan(dx, dy);
   hideTip();
@@ -177,12 +167,73 @@ function leave(): void {
   hideTip();
 }
 
-/** The wheel alone scrolls the page. With Ctrl or Cmd it zooms, and a trackpad sends Ctrl when two fingers spread. */
+/** These parts scroll by themselves. */
+const LISTS = '#card,#picker,#credit';
+
+/** Some browsers count the way of the wheel in lines. A line has about 16 pixels. */
+const LINE = 16;
+/** The wheel zooms, and two fingers that move sideways on a trackpad turn the Earth. When they spread, trackpads send Ctrl and smaller steps. */
 function wheel(event: WheelEvent): void {
-  if (!event.ctrlKey && !event.metaKey) return;
+  if (closest(event, LISTS)) return;
   event.preventDefault();
-  const way = Math.max(-40, Math.min(40, event.deltaY));
+  const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? LINE : 1;
+  const across = event.deltaX * unit;
+  const along = event.deltaY * unit;
+  if (Math.abs(across) > Math.abs(along)) {
+    pan(-across, 0);
+    return;
+  }
+  const way = Math.max(-40, Math.min(40, along));
   zoom(Math.exp(-way * (event.ctrlKey ? 0.012 : 0.0055)), onStage(event));
+}
+
+/** Safari on a Mac has its own events for two fingers that spread on the trackpad. */
+interface GestureEvent extends MouseEvent {
+  /** How far the fingers have spread since the start. It begins with 1. */
+  scale: number;
+}
+function followGestures(): void {
+  let before = 1;
+  const listen = (type: string, work: (event: GestureEvent) => void): void =>
+    hero.addEventListener(
+      type,
+      (event) => {
+        if (closest(event, LISTS)) return;
+        event.preventDefault();
+        // On a touch screen the pointers do the same already. Only Safari sends these events, and always in this shape.
+        if (!pointers.size) work(event as GestureEvent);
+      },
+      { passive: false },
+    );
+  listen('gesturestart', () => {
+    before = 1;
+  });
+  listen('gesturechange', (event) => {
+    zoom(event.scale / before, onStage(event));
+    before = event.scale;
+  });
+}
+
+/** A finger on a button may still mean the map: it does as soon as it moves this many pixels. */
+const SWIPE = 10;
+function followSwipesOnPanels(): void {
+  const waiting = new Map<number, XY>();
+  hero.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' || closest(event, `#stage,${LISTS}`)) return;
+    waiting.set(event.pointerId, [event.clientX, event.clientY]);
+  });
+  hero.addEventListener('pointermove', (event) => {
+    const start = waiting.get(event.pointerId);
+    if (!start) return;
+    const across = Math.abs(event.clientX - start[0]);
+    const along = Math.abs(event.clientY - start[1]);
+    if (Math.max(across, along) < SWIPE) return;
+    waiting.delete(event.pointerId);
+    // Sideways on the race moves the clock.
+    if (across < along || !closest(event, '#jbox')) down(event);
+  });
+  for (const end of ['pointerup', 'pointercancel'] as const)
+    hero.addEventListener(end, ({ pointerId }) => waiting.delete(pointerId));
 }
 
 // ---------- keys
@@ -211,12 +262,9 @@ export function mapInput(): void {
   effectsCanvas.addEventListener('pointerup', release);
   effectsCanvas.addEventListener('pointercancel', release);
   effectsCanvas.addEventListener('pointerleave', leave);
-  // Two fingers zoom the map and not the page.
-  const keepPage = (event: TouchEvent): void => {
-    if (event.touches.length > 1) event.preventDefault();
-  };
-  effectsCanvas.addEventListener('touchmove', keepPage, { passive: false });
-  stage.addEventListener('wheel', wheel, { passive: false });
+  hero.addEventListener('wheel', wheel, { passive: false });
+  followGestures();
+  followSwipesOnPanels();
   stage.addEventListener('keydown', key);
   onClick('zin', () => zoom(ZOOM));
   onClick('zout', () => zoom(1 / ZOOM));

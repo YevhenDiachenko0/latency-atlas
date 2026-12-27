@@ -1,28 +1,13 @@
-// Where the controls stand on wide and narrow windows, and how large the canvases are.
+// How large the canvases are, and what is drawn again when the window changes.
 import { flyToTarget, target } from '../map/camera.ts';
 import { measureMapPanels } from '../map/names.ts';
 import { cam } from '../map/projection.ts';
 import { earthCanvas, effectsCanvas, networkCanvas } from './canvas.ts';
 import { drawCard } from './card.ts';
 import { $, wide } from './dom.ts';
-import { storyRoom } from './lesson.ts';
-import { drawTokyo } from './metro/tokyo.ts';
-import { drawTriangles } from './metro/triangles.ts';
 import { currentRace, drawRace } from './race.ts';
 import { live, S } from './state.ts';
 import { showStatus } from './status.ts';
-
-/** On narrow windows the map controls move into the race panel, and the rarely used ones into a drawer. */
-export function arrange(): void {
-  if (wide.matches) {
-    $('tools').append($('rad'), $('sats'), $('view'), $('zoom'));
-    $('jplay').append($('pace'));
-    $('jbox').after($('more'));
-  } else {
-    $('jbar').append($('rad'), $('sats'), $('opt'));
-    $('xtra').append($('view'), $('zoom'), $('pace'), $('more'));
-  }
-}
 
 /** Most pixels of a canvas per pixel of the page. More would cost time and nobody would see it. */
 let sharpest = 2;
@@ -66,21 +51,13 @@ export function drawCoarser(): boolean {
 /** Redraws what depends on the size of the window, and notices whether the map is on the screen. */
 export function watchLayout(): void {
   wide.addEventListener('change', () => {
-    arrange();
     drawCard();
     showStatus();
     drawRace();
     measureMapPanels();
     flyToTarget(1);
   });
-  matchMedia('(max-width:560px)').addEventListener('change', () => {
-    drawTriangles();
-    drawTokyo();
-  });
-  new ResizeObserver(() => {
-    fitStage();
-    storyRoom();
-  }).observe($('stage'));
+  new ResizeObserver(() => fitStage()).observe($('stage'));
   new ResizeObserver(() => {
     if (currentRace && $('jbox').clientWidth !== currentRace.w) drawRace();
   }).observe($('jbox'));

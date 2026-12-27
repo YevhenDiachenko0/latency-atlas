@@ -1,6 +1,6 @@
-// Small helpers for the page itself.
+// Small helpers for both pages.
 
-/** The element with this id in index.html. With a class as second argument it also checks the kind: $('gl', HTMLCanvasElement). Parts of a drawing need it: $('rd-air', SVGPathElement). */
+/** The element with this id on the page. With a class as second argument it also checks the kind: $('gl', HTMLCanvasElement). Parts of a drawing need it: $('rd-air', SVGPathElement). */
 export function $(id: string): HTMLElement;
 export function $<T extends Element>(id: string, kind: new () => T): T;
 export function $(id: string, kind: new () => Element = HTMLElement): Element {
@@ -11,6 +11,14 @@ export function $(id: string, kind: new () => Element = HTMLElement): Element {
 
 /** An element that is only sometimes on the page, such as a part of the open menu. */
 export const find = (id: string): HTMLElement | null => document.getElementById(id);
+
+/** What draws on a canvas. */
+export type Pen = CanvasRenderingContext2D;
+export function penOf(canvas: HTMLCanvasElement): Pen {
+  const pen = canvas.getContext('2d');
+  if (!pen) throw new Error('This browser cannot draw on a canvas');
+  return pen;
+}
 
 /** Tells buttons and screen readers if something is on. */
 export function press(element: Element, on: boolean): void {

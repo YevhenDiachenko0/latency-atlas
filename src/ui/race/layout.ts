@@ -73,14 +73,14 @@ export interface Race extends RaceView {
 }
 
 /** Heights in pixels of a lane in the simple view: usual, and with the text above the line. */
-const SLIM = 23;
+const SLIM = 21;
 const STACKED = 33;
 
 /** Room on the left for the names, in pixels. */
 function leftMargin(view: RaceView): number {
   if (view.deep || view.mode === 'shock') return 10;
   if (view.stack) return 4;
-  return view.small ? 94 : 142;
+  return view.small ? 78 : 142;
 }
 /** Room on the right for the times, in pixels. */
 function rightMargin(view: RaceView): number {

@@ -34,14 +34,14 @@ export function plain(html: string): string {
     .replace(/\s+/g, ' ');
 }
 
-/** index.html as it is, its text, and the text of the section Method and all that follows. */
-export const html = read('src/index.html');
+/** Both pages as they are, their text, and the text of the section Method and all that follows. */
+export const html = ['index', 'deck'].map((name) => read(`src/${name}.html`)).join('\n');
 export const page = plain(html.replace(/<svg.*?<\/svg>/gs, ' '));
 const METHOD = 'id="how">';
 export const method = plain(html.slice(html.indexOf(METHOD) + METHOD.length));
 
 /** The code that writes texts into the page, and what a visitor can read of it. */
-export const code = `${codeIn('ui')}\n${codeIn('text')}`;
+export const code = ['ui', 'deck', 'text'].map(codeIn).join('\n');
 export const written = plain(code);
 
 /** The guide for developers. It has the limits of the rules that the page describes in words. */

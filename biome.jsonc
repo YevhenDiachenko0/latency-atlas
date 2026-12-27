@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   // The build and the data tools write the files that are left out here.
-  "files": { "includes": ["**", "!src/data/*.json", "!research", "!docs", "!pages"] },
+  "files": { "includes": ["**", "!src/data/*.json", "!research", "!docs"] },
   "formatter": { "indentStyle": "space", "lineWidth": 120 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "linter": {
@@ -34,11 +34,11 @@
     },
     {
       // Groups of buttons have role="group", because a fieldset can't be laid out freely. The map takes the focus, because
-      // the arrow keys turn it. One heading is empty until the lesson writes it.
-      "includes": ["src/index.html"],
+      // the arrow keys turn it.
+      "includes": ["src/index.html", "src/deck.html"],
       "linter": {
         "rules": {
-          "a11y": { "useSemanticElements": "off", "noNoninteractiveTabindex": "off", "useHeadingContent": "off" }
+          "a11y": { "useSemanticElements": "off", "noNoninteractiveTabindex": "off" }
         }
       }
     }

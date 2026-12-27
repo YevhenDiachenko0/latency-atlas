@@ -13,7 +13,7 @@
     "build": "node tools/build.ts",
     "serve": "node tools/serve.ts",
     "data": "node tools/data.ts",
-    "pictures": "node tools/pictures/stills.ts && node tools/pictures/gifs.ts",
+    "pictures": "node tools/pictures/preview.ts && node tools/pictures/gifs.ts",
     "check": "biome check --error-on-warnings && tsc && tsc -p tools",
     "fix": "biome check --write",
     "test": "node --test \"test/*.test.ts\""

@@ -1,6 +1,7 @@
 # made by the build
 site/
 latency-atlas-offline.html
+changed.json
 node_modules/
 
 # stays on your computer

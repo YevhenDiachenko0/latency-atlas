@@ -125,10 +125,9 @@ const THREE_WORDS = /[a-z]{3,},? [a-z]{2,},? [a-z]/i;
 const CODE = /^[.#\w\s>:,()-]+\{|\bvoid main\b|\buniform\b/;
 const isText = (html: string): boolean => !CODE.test(html) && paragraphs(html).some((text) => THREE_WORDS.test(text));
 
-/** Every program that writes texts into the page or into the extra pages. */
+/** Every program that writes texts into the pages. */
 export function programs(): { where: string; code: string }[] {
-  const files = [...filesIn('src'), ...filesIn('tools/pages'), ...['tools/pages.ts'].filter(exists)];
-  return files.map((where) => ({ where, code: read(where) }));
+  return filesIn('src').map((where) => ({ where, code: read(where) }));
 }
 
 function textsOfPrograms(): PageText[] {
@@ -159,24 +158,16 @@ function textsOfLinks(): PageText[] {
   return links.map(({ id, op }) => ({ where: `src/data/links.json, link ${id}`, html: op ?? '' }));
 }
 
-/** The words about the pairs of cities that have a page of their own. */
-function textsOfPairs(): PageText[] {
-  const file = 'pages/pairs.json';
-  if (!exists(file)) return [];
-  return stringsIn(read(file))
-    .filter(isText)
-    .map((html) => ({ where: file, html }));
+const PAGES = ['index.html', 'deck.html', 'footer.html', '404.html'];
+function textsOfPages(): PageText[] {
+  return PAGES.map((file) => ({
+    where: `src/${file}`,
+    html: read(`src/${file}`).replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ''),
+  }));
 }
 
-/** Every text of the page, of the extra pages and of the lists. */
+/** Every text of the pages and of the lists. */
 export function pageTexts(): PageText[] {
-  const page = read('src/index.html').replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, '');
-  const all = [
-    { where: 'src/index.html', html: page },
-    ...textsOfPrograms(),
-    ...textsOfFacts(),
-    ...textsOfLinks(),
-    ...textsOfPairs(),
-  ];
+  const all = [...textsOfPages(), ...textsOfPrograms(), ...textsOfFacts(), ...textsOfLinks()];
   return all.filter(({ html }) => html);
 }

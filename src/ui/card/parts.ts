@@ -1,8 +1,7 @@
 // Pieces that the cards of all three modes share.
 import { MEDIA } from '../../model/routes.ts';
 import { labelBefore, RADIO_AND_CABLE_STRIPES } from '../../text/format.ts';
-import type { LinkRoute, Mode, Timed } from '../../types.ts';
-import { S } from '../state.ts';
+import type { LinkRoute, Medium, Timed } from '../../types.ts';
 
 /** The word before the big number: about, under or nothing. */
 export const beforeNumber = (time: Timed): string => (labelBefore(time) ? `<i>${labelBefore(time).trim()}</i> ` : '');
@@ -16,11 +15,10 @@ export const bar = (route: LinkRoute, longest: number): string =>
     })
     .join('');
 
-const MORE: Record<Mode, string> = {
-  trade: 'Details and sources',
-  shock: 'All arrival times',
-  radio: 'All links and times',
-};
-/** The button at the end of the card. On narrow windows it opens the details. */
-export const detailsButton = (): string =>
-  `<button type="button" id="det" aria-expanded="${S.details}">${S.details ? 'Show less' : MORE[S.mode]}</button>`;
+const COLOR_OF: Record<string, Medium> = { microwave: 'mw', shortwave: 'hf', cable: 'fib' };
+/** Gives the names of the media the colors that they have on the map. */
+export const colorMedia = (words: string): string =>
+  words.replace(/microwave|shortwave|cable/gi, (word) => `<b class="${COLOR_OF[word.toLowerCase()]}">${word}</b>`);
+
+/** The button at the end of the card. */
+export const closeButton = '<button type="button" id="det">Close</button>';
