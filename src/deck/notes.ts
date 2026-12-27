@@ -127,7 +127,8 @@ function showBox(button: HTMLElement, label: string, html: string): void {
   const at = button.getBoundingClientRect();
   box.setAttribute('aria-label', label);
   box.innerHTML = html;
-  box.showPopover();
+  // With its button as the source, the Tab key goes on behind the button when it leaves the box.
+  box.showPopover({ source: button });
   const width = box.offsetWidth;
   const height = box.offsetHeight;
   const below = at.bottom + 8 + height < innerHeight || at.top < height + 12;
@@ -182,6 +183,10 @@ document.addEventListener('click', (event) => {
 });
 $('fn').addEventListener('beforetoggle', (event) => {
   if (event.newState === 'closed' && $('fn').contains(document.activeElement)) opener?.focus({ preventScroll: true });
+});
+// The keyboard has gone on, so the box would only cover the text.
+$('fn').addEventListener('focusout', ({ relatedTarget }) => {
+  if (relatedTarget instanceof Node && !$('fn').contains(relatedTarget)) $('fn').hidePopover();
 });
 
 // ---------- words with a meaning

@@ -5,7 +5,7 @@ import { escapeHtml, formatTime, isApproximate, labeledTime } from '../text/form
 import { MAP } from '../text/pages.ts';
 import type { LinkRoute, Medium } from '../types.ts';
 import { buttonsOf, onButton } from '../ui/buttons.ts';
-import { $, press } from '../ui/dom.ts';
+import { $, press, sayLater } from '../ui/dom.ts';
 
 /** Pairs of cities that the section shows as examples. */
 const EXAMPLES = ['lon-jnb', 'nyc-tyo', 'nyc-lon', 'chi-nyc'];
@@ -93,10 +93,12 @@ function duelRow({ pair, a, b, ground, satellite }: Example, delay: number, long
   return `<li class="${wins ? 'win' : ''}"><a href="${MAP}#${pair}">${escapeHtml(city[a].n)} to ${escapeHtml(city[b].n)}</a><span class="ld">${difference(ground, total)}</span><div><p>${legs}<b>${labeledTime(ground)}</b> ${byWhat(ground)}</p><p class="s"><i style="--f:${satellite / longest}"></i><i class="x" style="--f:${delay / longest}"></i>${gap}<b>${formatTime(total)}</b> by satellite, simulated</p></div></li>`;
 }
 
-/** Shows how much extra delay satellites can afford. */
-function satelliteDuel(): void {
+const say = sayLater('wonsay');
+/** Shows how much extra delay satellites can afford. After a choice of the visitor, screen readers hear the result. */
+function satelliteDuel(chosen = false): void {
   const delay = extraDelay();
   $('lagv').textContent = delay ? `+${delay} ms` : 'none';
+  slider.setAttribute('aria-valuetext', delay ? `${delay} ms` : 'none');
   slider.style.setProperty('--v', `${(delay * 100) / LONGEST_DELAY}%`);
   const atHome =
     delay === HOME_DELAY
@@ -104,17 +106,22 @@ function satelliteDuel(): void {
       : ` With 7.5 ms of extra delay, roughly as on a Starlink home connection, it’s ${whole(satelliteWins(HOME_DELAY))}.`;
   $('won').innerHTML =
     `<b>${whole(satelliteWins(delay))}</b> <span>of ${whole(rivals().length)} city pairs more than 1,000 km apart would be faster by satellite in our simulation than on the best route we know.${atHome}</span>`;
+  if (chosen) {
+    say(
+      `In our simulation ${whole(satelliteWins(delay))} of ${whole(rivals().length)} city pairs would be faster by satellite.`,
+    );
+  }
   const rows = examples();
   const longest = Math.max(...rows.map((row) => row.longest));
   $('duel').innerHTML = rows.map((row) => duelRow(row, delay, longest)).join('');
 }
 
 export function startSpace(): void {
-  slider.oninput = satelliteDuel;
+  slider.oninput = () => satelliteDuel(true);
   onButton($('aim'), (chosen) => {
     aim = chosen.dataset.k === '1' ? 1 : 0;
     for (const button of buttonsOf($('aim'))) press(button, button === chosen);
-    satelliteDuel();
+    satelliteDuel(true);
   });
   satelliteDuel();
 }

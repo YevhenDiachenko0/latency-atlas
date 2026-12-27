@@ -1,7 +1,7 @@
 // What an order costs: the visitor buys or sells shares in an invented order book and sees the bill.
 import { type BookRow, formatCount, formatDollars, orderBookTable, type Side } from '../text/lesson.ts';
 import { buttonsOf, onButton } from '../ui/buttons.ts';
-import { $, press } from '../ui/dom.ts';
+import { $, press, sayLater } from '../ui/dom.ts';
 import { numberNotes } from './notes.ts';
 
 /** What waits at each price, the best price first. */
@@ -90,24 +90,29 @@ function bill(order: Fill, shares: number): string {
 }
 
 const slider = $('size', HTMLInputElement);
+const say = sayLater('billsay');
 
-function show(): void {
+/** Shows the book and the bill for this order. Returns the cost in one sentence, for screen readers. */
+function show(): string {
   const shares = Number(slider.value);
   const order = fill(side, shares);
   $('bk-you').innerHTML = orderBookTable(bookRows(order), 1500, 'spread 0.02, middle 10.01', 'shares', 60);
-  $('sizev').textContent = `${formatCount(shares)} shares`;
+  const size = `${formatCount(shares)} shares`;
+  $('sizev').textContent = size;
+  slider.setAttribute('aria-valuetext', size);
   // How much of the slider is colored: it goes from 100 to 4,000 shares.
   slider.style.setProperty('--v', `${(shares - 100) / 39}%`);
   for (const button of buttonsOf($('side'))) press(button, button.dataset.k === side);
   $('bill').innerHTML = bill(order, shares);
   numberNotes($('bill'));
+  return `Trading ${size} at once costs $${formatDollars(Math.abs(order.average - MIDDLE) * shares)}.`;
 }
 
 export function startCosts(): void {
   onButton($('side'), (button) => {
     side = button.dataset.k === 'bid' ? 'bid' : 'ask';
-    show();
+    say(show());
   });
-  slider.oninput = show;
+  slider.oninput = () => say(show());
   show();
 }

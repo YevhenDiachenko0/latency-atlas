@@ -3,10 +3,11 @@
 import { otherNames as AKA } from '../data/other-names.ts';
 import { allLinks, city, usedLinks } from '../model/routes.ts';
 import { escapeHtml, searchText } from '../text/format.ts';
+import type { LinkKind } from '../text/links.ts';
 import { cityName, linkEvidence } from '../text/links.ts';
 import { MAP } from '../text/pages.ts';
 import { allSources, factsOf } from '../text/sources.ts';
-import { FIRST_LINKS as FEW, LINK_ORDERS, type LinkKind, linkKind, linkRow } from '../text/tables.ts';
+import { FIRST_LINKS as FEW, LINK_ORDERS, linkKind, linkRow } from '../text/tables.ts';
 import type { Link } from '../types.ts';
 import { buttonsOf, onButton } from '../ui/buttons.ts';
 import { $, press } from '../ui/dom.ts';

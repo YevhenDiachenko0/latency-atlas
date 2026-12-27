@@ -1,4 +1,6 @@
+/* the hidden words in the cells stay inside, or the page would become wider than the screen */
 .scroll {
+  position: relative;
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(143, 211, 255, 0.35) transparent;
@@ -3216,6 +3218,10 @@ figcaption a,
 }
 
 @media (max-width: 620px) {
+  /* the bar with the parts and the bar of the lesson must not cover what the keyboard reaches */
+  html {
+    scroll-padding-block: 52px 70px;
+  }
   .story {
     scroll-margin-top: 56px;
   }
@@ -3341,11 +3347,14 @@ figcaption a,
 
 @media (max-width: 620px) {
   .marks:has(.home) {
-    height: 74px;
+    height: auto;
   }
 
   .marks .home {
-    top: 30px;
+    display: block;
+    position: relative;
+    inset: auto;
+    margin: 10px 0 0 30%;
   }
 
   .st > .see {
@@ -3946,8 +3955,9 @@ figcaption a,
 }
 
 #grid td a {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-decoration: none;
 }
 
@@ -3980,4 +3990,110 @@ figcaption a,
   font-size: 14px;
   font-weight: 600;
   color: #0a5c93;
+}
+
+/* a second sign beside the color: microwave has a line, shortwave a dotted line, cable none */
+#grid td a[data-m="mw"],
+.key [data-m="mw"]::before {
+  background-image: linear-gradient(currentColor, currentColor);
+}
+#grid td a[data-m="hf"],
+.key [data-m="hf"]::before {
+  background-image: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 8px);
+}
+#grid td a[data-m],
+.key [data-m]::before {
+  background-repeat: no-repeat;
+  background-size: 20px 2px;
+  background-position: 50% calc(100% - 3px);
+}
+.key [data-m]::before {
+  color: var(--navy);
+  background-size: 12px 2px;
+}
+#picker .say i {
+  font-style: normal;
+  margin-left: 12px;
+  white-space: nowrap;
+}
+#picker .say i::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+#picker :is(.c, .usual, .say) i[data-m="hf"]::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+#picker :is(.c, .usual, .say) i[data-m="fib"]::before {
+  width: 9px;
+  height: 3px;
+  border-radius: 1px;
+  vertical-align: 3px;
+}
+
+/* the ring of the keyboard on light grounds */
+.media :focus-visible {
+  outline-color: #0a5c93;
+}
+.sunny :focus-visible {
+  outline-color: #3a1505;
+}
+.space :focus-visible {
+  outline-color: #1d1145;
+}
+
+/* the button that stops the moving dots */
+.hold {
+  padding: 4px 12px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lede .hold {
+  margin-left: 6px;
+}
+.duo .hold {
+  display: block;
+  margin: 10px auto 0;
+}
+.bay .hold {
+  justify-self: start;
+  margin: 12px 0 16px;
+}
+
+/* windows with a contrast theme lose all grounds, so what is chosen and what has a length gets its own colors */
+@media (forced-colors: active) {
+  button {
+    border: 1px solid ButtonText;
+  }
+  [aria-pressed="true"],
+  [aria-current="step"],
+  .row:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  .row:has(:checked) * {
+    color: HighlightText !important;
+  }
+  #grid td a,
+  .key li,
+  .trk,
+  .trk i,
+  #rates .rt i,
+  .book td i,
+  .row em i,
+  #duel i,
+  #fade i,
+  #picker i,
+  input[type="range"] {
+    forced-color-adjust: none;
+  }
 }

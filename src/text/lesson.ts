@@ -35,7 +35,7 @@ export function orderBookTable(rows: BookRow[], max: number, middle: string, uni
   };
   const label = (name: string, left: string, right: string): string =>
     `<tbody class="lab ${name}"><tr><th>${left}</th><td>${right}</td></tr></tbody>`;
-  return `<table class="book">${label('a', 'price', `${unit} for sale`)}${part('ask')}<tbody class="mid"><tr><td colspan="2">${middle}</td></tr></tbody>${part('bid')}${label('b', '', `${unit} wanted`)}</table>`;
+  return `<table class="book">${label('a', 'price', `${unit} for sale`)}${part('ask')}<tbody class="mid"><tr><td colspan="2">${middle}</td></tr></tbody>${part('bid')}${label('b', '<span class="sr">price</span>', `${unit} wanted`)}</table>`;
 }
 
 /** The spread between the best prices that are left. */

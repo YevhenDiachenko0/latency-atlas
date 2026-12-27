@@ -11,6 +11,7 @@ import { startOrb } from './deck/orb.ts';
 import { startRadio } from './deck/radio.ts';
 import { startSources } from './deck/sources.ts';
 import { startSpace } from './deck/space.ts';
+import { startPausing } from './deck/still.ts';
 import { startTimes } from './deck/times.ts';
 import { startWeather } from './deck/weather.ts';
 
@@ -29,6 +30,7 @@ startMetro();
 startRadio();
 startSpace();
 startOrb();
+startPausing();
 startSources();
 for (const text of document.querySelectorAll(WITH_WORDS)) gloss(text);
 startContents();
