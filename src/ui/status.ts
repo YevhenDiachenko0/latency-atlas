@@ -1,11 +1,8 @@
 // The short texts around the map: what it shows now, and what a tap does.
 
 import { city } from '../model/routes.ts';
-import { escapeHtml, formatTime, labeledTime } from '../text/format.ts';
-import { mediaInWords } from '../text/links.ts';
-import type { LinkRoute, WeatherId } from '../types.ts';
-import { colorMedia } from './card/parts.ts';
-import { weatherEffect } from './card/weather.ts';
+import { formatTime, joinUnits, labeledTime } from '../text/format.ts';
+import { answerOf } from './card.ts';
 import { $ } from './dom.ts';
 import { type Handover, live, S } from './state.ts';
 
@@ -35,32 +32,13 @@ export function showHint(): void {
   $('hint').textContent = hint();
 }
 
-const RADIO_LINKS: Record<WeatherId, string> = {
-  clear: 'Operators sell or announced every link shown here.',
-  rain: 'Heavy rain blocks the towers. Shortwave and cable still work.',
-  storm: 'A solar storm blocks shortwave. Towers and cable still work.',
-  both: 'Rain blocks the towers and the storm blocks shortwave. Only cable still works.',
-};
-/** The time and what carries the message, for the line under the two cities. */
-function answer(best: LinkRoute): string {
-  const words = mediaInWords(best);
-  const carrier = words.includes('part ') ? `, ${words}` : ` by ${colorMedia(words)}`;
-  return `<strong>${labeledTime(best)}</strong> one way${carrier}`;
-}
-/** The line under the cities: the main number, and what the weather does. */
+/** The main number, the button beside it, and the sentence below. */
 export function showStatus(): void {
-  const { R } = live;
-  let words = '';
-  if (R.mode === 'radio') words = RADIO_LINKS[S.weather];
-  if (R.mode === 'shock') {
-    const last = R.hits[R.hits.length - 1];
-    words = `<strong>${labeledTime(last.r)}</strong> until the last of ${R.hits.length} cities, ${escapeHtml(city[last.id].n)}`;
-  }
-  if (R.mode === 'trade') {
-    const effect = weatherEffect(true);
-    words = `${answer(R.best)}${effect ? `<span>${effect}</span>` : ''}`;
-  }
-  $('why').innerHTML = words.replace(/(\d) (?=[mµn]s\b)/g, '$1&nbsp;');
+  const answer = answerOf(live.R);
+  if (!answer) return;
+  $('time').innerHTML = answer.number;
+  $('sources').textContent = answer.button;
+  $('why').innerHTML = joinUnits(answer.sentence);
 }
 
 function summary(): string {

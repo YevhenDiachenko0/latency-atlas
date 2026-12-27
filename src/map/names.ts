@@ -62,7 +62,7 @@ function sharedArea(box: Box, others: Box[]): number {
 /** Looks where the panels stand now. */
 export function measureMapPanels(): void {
   const stage = $('stage').getBoundingClientRect();
-  const panels = ['brand', 'rtitle', 'ask', 'why', 'mode', 'hint', 'journey', 'row', 'card'];
+  const panels = ['brand', 'ask', 'answer', 'why', 'mode', 'hint', 'journey', 'row', 'card'];
   mapPanels = panels
     .map((id): Box => {
       const panel = $(id).getBoundingClientRect();

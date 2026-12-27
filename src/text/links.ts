@@ -210,18 +210,26 @@ export function linkEvidence(link: Link, fold = false): string {
   if (!known) return `<dl class="prov">${row('Time', timeEvidence(link))}</dl>`;
   const others = otherTimes(link, known);
   const count = known.c?.length ?? 0;
-  let last = row('Other times', others);
-  if (fold && others) {
-    const title = count > 1 ? `${count} other known times` : 'Another known time';
-    last = `<details class="chk"><summary>${title}</summary>${others}</details>`;
-  }
-  return `<dl class="prov">${row('Time', timeEvidence(link))}${row('Path', pathOf(known))}${row('Bandwidth', bandwidthOf(link, known))}${last}</dl>`;
+  const rows = `${row('Time', timeEvidence(link))}${row('Path', pathOf(known))}${row('Bandwidth', bandwidthOf(link, known))}`;
+  if (!fold || !others) return `<dl class="prov">${rows}${row('Other times', others)}</dl>`;
+  const title = count > 1 ? `${count} other known times` : 'Another known time';
+  return `<dl class="prov">${rows}</dl><details class="chk"><summary>${title}</summary>${others}</details>`;
 }
 
 // ---------- names and words for a route
 
 /** Name of a city or of a place where cables meet. */
 export const cityName = (id: string): string => city[id]?.n || DATA.nodes[id][2];
+
+/** Why a message goes by cable alone. */
+export const NO_FASTER_RADIO = 'We know of no working radio link with a shorter published time on this route.';
+
+/** The operator runs a radio link of this route for only a part of the day. */
+const isPartOfTheDay = (route: LinkRoute): boolean => route.legs.some(({ E }) => E.hrs);
+/** This fact for the end of a sentence about the lead over cable, and as a sentence of its own. */
+export const onlySometimes = (route: LinkRoute): string => (isPartOfTheDay(route) ? ', but only part of the day' : '');
+export const sayOnlySometimes = (route: LinkRoute): string =>
+  isPartOfTheDay(route) ? ' The shortwave link runs only part of the day.' : '';
 
 /** How far radio is ahead of cable. "At least" only when the radio figure is an upper limit and the cable figure is exact. */
 export function leadInWords(radio: Timed, cable: Timed, ms: number): string {
@@ -235,16 +243,16 @@ export function leadInWords(radio: Timed, cable: Timed, ms: number): string {
 }
 
 const NAME: Record<Medium, string> = { mw: 'microwave', hf: 'shortwave', fib: 'cable' };
-/** What carries the message, in order: "microwave, then cable". */
+/** What carries the message, in order: "microwave, then cable". A longer chain is shortened to its kinds: "microwave, shortwave and cable". */
 export function mediaInWords({ legs }: LinkRoute): string {
   if (legs.some((leg) => leg.E.hy)) {
     const certain = legs.some((leg) => leg.m !== 'fib' || leg.E.hy === 1);
     return `${certain ? '' : 'probably '}part radio, part cable`;
   }
-  return legs
-    .map((leg) => NAME[leg.m])
-    .filter((name, i, all) => name !== all[i - 1])
-    .join(', then ');
+  const chain = legs.map((leg) => NAME[leg.m]).filter((name, i, all) => name !== all[i - 1]);
+  if (chain.length < 3) return chain.join(', then ');
+  const kinds = [...new Set(chain)];
+  return `${kinds.slice(0, -1).join(', ')} and ${kinds[kinds.length - 1]}`;
 }
 
 const CARRIER: Record<Medium, string> = { mw: 'towers', hf: 'shortwave', fib: 'cable' };

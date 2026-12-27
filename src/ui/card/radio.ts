@@ -1,12 +1,12 @@
-// The card of all radio links: how many work in this weather, and their times.
+// All radio links: how many work in this weather, and the card with their times.
 import { city, MEDIA, WEATHERS, works } from '../../model/routes.ts';
 import { escapeHtml, iconSvg, labeledTime, RADIO_AND_CABLE_STRIPES } from '../../text/format.ts';
 import { DECK } from '../../text/pages.ts';
 import { radioRows } from '../../text/tables.ts';
-import type { Link } from '../../types.ts';
+import type { Link, WeatherId } from '../../types.ts';
 import { type RadioResult, type Region, S } from '../state.ts';
-import { closeButton } from './parts.ts';
-import { weatherList } from './weather.ts';
+import { type Answer, firstLine } from './parts.ts';
+import { WORST_CASE } from './weather.ts';
 
 interface Kind {
   id: 'mw' | 'hf' | 'hy';
@@ -42,28 +42,38 @@ function linkRow(link: Link): string {
   return `<li><button type="button" data-p="${link.a}-${link.b}" ${worksNow(link) ? '' : 'class="off"'}><span>${cities}</span><b>${labeledTime(link)}</b></button></li>`;
 }
 
-export function radioCard({ air }: RadioResult): string {
-  const links = withoutRivals(air.map((r) => r.legs[0].E));
-  const working = links.filter(worksNow);
-  const blocked = links.length - working.length;
+const STILL_WORKS: Record<WeatherId, string> = {
+  clear: 'Operators sell or announced every link shown here.',
+  rain: 'Shortwave and cable still work.',
+  storm: 'Towers and cable still work.',
+  both: 'Only cable still works.',
+};
+const linksOf = ({ air }: RadioResult): Link[] => withoutRivals(air.map((r) => r.legs[0].E));
+
+export function radioAnswer(R: RadioResult): Answer {
+  const links = linksOf(R);
+  const working = links.filter(worksNow).length;
+  return {
+    number: `<strong>${working}</strong> ${working < links.length ? `of ${links.length} ` : ''}radio links`,
+    sentence: `${WORST_CASE[S.weather]} ${STILL_WORKS[S.weather]}`,
+    button: 'All links',
+  };
+}
+
+export function radioCard(R: RadioResult): string {
+  const links = linksOf(R);
   const listed = radioRows().filter((row) => row.st === 'live' && row.k !== 'none').length;
-  const about = blocked
-    ? `${blocked} of ${links.length} are blocked in this weather.`
-    : `<span class="dup">Operators sell or announced these links.</span> <a href="${DECK}#air">The full list</a> has ${listed}, including rival lines and short links. Private links are rarely announced.`;
   const regions = Object.entries(REGIONS).map(
     ([id, name]) => `<button type="button" data-g="${id}" aria-pressed="${id === S.region}">${name}</button>`,
   );
-  const kinds = KINDS.map(({ id, name, icon, color, line }) => {
-    const count = working.filter((link) => kindOf(link) === id).length;
-    return `<li>${iconSvg(icon, color)}<span>${name}<i style="background:${line}"></i></span><b>${count}</b></li>`;
+  const lists = KINDS.map(({ id, name, icon, color, line }) => {
+    const all = links.filter((link) => kindOf(link) === id).sort((p, q) => p.ms - q.ms);
+    const working = all.filter(worksNow).length;
+    const count = working < all.length ? `${working} of ${all.length}` : all.length;
+    return `<h3 class="kind">${iconSvg(icon, color)}<span>${name}<i style="background:${line}"></i></span><b>${count}</b></h3><ol class="rank air">${all.map(linkRow).join('')}</ol>`;
   });
-  const lists = KINDS.map(({ id, name }) => {
-    const rows = links.filter((link) => kindOf(link) === id).sort((p, q) => p.ms - q.ms);
-    return `<h3>${name}</h3><ol class="rank air">${rows.map(linkRow).join('')}</ol>`;
-  });
-  return `<div class="lead"><p class="big"><b>${working.length}</b> radio links${blocked ? ' still work' : ''}</p><p>${about}</p></div>
+  return `${firstLine('Radio links')}
   <div class="seg" id="regs" role="group" aria-label="Part of the world">${regions.join('')}</div>
-  <ul class="kinds">${kinds.join('')}</ul>
-  ${weatherList()}
-  ${lists.join('')}<p class="note"><a href="${DECK}#air">The full list</a> also has test stations, planned links and links that are gone.</p>${closeButton}`;
+  ${lists.join('')}
+  <p class="note"><a href="${DECK}#air">The full list</a> has ${listed} links in service, including rival lines and short links, and also test stations, planned links and links that are gone. Private links are rarely announced.</p>`;
 }

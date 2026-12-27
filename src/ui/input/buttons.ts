@@ -30,8 +30,8 @@ export function closeDrawer(): void {
 function toggleSideView(): void {
   S.sideView = !S.sideView;
   save('deep', Number(S.sideView));
-  if (S.sideView && S.details && wide.matches) {
-    S.details = false;
+  if (S.sideView && S.panel && wide.matches) {
+    S.panel = null;
     drawCard();
   }
   drawRace();

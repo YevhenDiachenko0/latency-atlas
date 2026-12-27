@@ -15,6 +15,8 @@ export function valueAndUnit(ms: number): [value: string, unit: string] {
 }
 /** A time with its unit, such as "12.3 ms". */
 export const formatTime = (ms: number): string => valueAndUnit(ms).join(' ');
+/** Keeps each time and its unit on one line. */
+export const joinUnits = (html: string): string => html.replace(/(\d) (?=[mµn]s\b)/g, '$1&nbsp;');
 
 /** A length in km: one decimal below 10 km, then whole numbers. */
 export const formatKm = (km: number): string => (km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString('en-GB'));
