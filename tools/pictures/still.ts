@@ -4,9 +4,8 @@
 //   OUT=/some/folder node tools/pictures/still.ts    into another folder
 // It needs Google Chrome and ffmpeg.
 import path from 'node:path';
-import { setTimeout as nap } from 'node:timers/promises';
 import { startChrome } from './chrome.ts';
-import { ffmpeg, report, resultFile, withPage } from './page.ts';
+import { ffmpeg, report, resultFile, untilSharp, withPage } from './page.ts';
 
 /** December 27, 2026, 10:30 UTC. New York is dark with its city lights, and the sun shines on Africa. */
 const MORNING = Date.UTC(2026, 11, 27, 10, 30);
@@ -48,8 +47,7 @@ await withPage(async (address, folder) => {
     const before = `Date.now = () => ${MORNING}; (${stopTime})(); (${addStyle})(${JSON.stringify(STYLE)})`;
     const tab = await chrome.open({ width: SIZE, height: SIZE, scale: 2, before });
     await tab.open(address);
-    // The Earth has loaded. It's drawn in one of the next frames.
-    await nap(1000);
+    await untilSharp(tab);
     const png = path.join(folder, 'still.png');
     await tab.picture(png);
     const result = resultFile('src/still.webp');

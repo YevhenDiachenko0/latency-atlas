@@ -4,7 +4,7 @@ import { moveSatellites } from './model/satellites.ts';
 import { sunAt } from './model/sun.ts';
 import { readAddress } from './ui/address.ts';
 import { restoreChoices } from './ui/choose.ts';
-import { startFrames } from './ui/frames.ts';
+import { nextFrame, startFrames } from './ui/frames.ts';
 import { connectInputs } from './ui/input.ts';
 import { fitStage, watchLayout } from './ui/layout.ts';
 import { loadMap, startEarth } from './ui/load.ts';
@@ -29,7 +29,6 @@ setFacts(window.FACTS);
 moveSatellites(0);
 
 // The map
-startEarth();
 fitStage();
 solve();
 aimAtStill();
@@ -40,7 +39,11 @@ live.booted = true;
 
 // Everything that happens later
 watchLayout();
-loadMap();
+// The graphics card comes after the first frame, because a weak device needs long to start it.
+nextFrame().then(() => {
+  startEarth();
+  loadMap();
+});
 document.fonts.ready.then(() => {
   drawRace();
   live.dirty = true;

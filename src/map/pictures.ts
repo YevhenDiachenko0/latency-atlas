@@ -8,8 +8,8 @@ export interface Picture {
   samples: Uint8Array<ArrayBuffer>;
 }
 
-/** Reads a picture. The second thread gets only the text of this function, so nothing in it may come from outside. */
-async function readPicture(file: Blob): Promise<Picture> {
+/** Reads a picture at once. The second thread gets only the text of this function, so nothing in it may come from outside. */
+export async function readPicture(file: Blob): Promise<Picture> {
   // The largest picture is too large for a canvas on a phone, so it goes through a small one in strips.
   const rows = 256;
   const image = await createImageBitmap(file);

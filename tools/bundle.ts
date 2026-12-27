@@ -45,5 +45,7 @@ export const options = {
   charset: 'utf8',
   /** Browsers that the page supports. */
   target: ['es2022', 'safari16'],
+  // Such a picture becomes a part of the script.
+  loader: { '.webp': 'dataurl' },
   plugins: [read],
 } satisfies BuildOptions;

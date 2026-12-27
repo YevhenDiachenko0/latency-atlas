@@ -43,6 +43,8 @@ npm run dev
 
 The map draws a frame only when something asks for one. After a change that the map has to show, set `live.dirty` (`src/ui/state.ts`). For something that moves on its own, call `wake()` (`src/ui/frames.ts`) in every frame until it stands still.
 
+The Earth comes in four steps: a still picture inside the page (`src/still.webp`), a small Earth inside the script (`src/data/first-earth.webp`), the pictures `src/*-s.webp`, and the sharp ones `src/*-l.webp`. If you change one of the pictures `-s`, run `node tools/pictures/first-earth.ts` and then `npm run pictures`.
+
 ## Change a number
 
 1. Correct the time, the source and the date in `research/`. [Its guide](research/README.md) says which file.
