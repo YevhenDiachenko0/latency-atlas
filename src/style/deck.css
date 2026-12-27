@@ -3223,9 +3223,15 @@ figcaption a,
 
 @media (max-width: 620px) {
   /* the bar with the parts and the bar of the lesson must not cover what the keyboard reaches */
-  html {
-    scroll-padding-block: 52px 70px;
+  .band :is(a, button, summary, input),
+  .wx :is(a, button, summary) {
+    scroll-margin-block: 52px 70px;
   }
+
+  .story .go button {
+    scroll-margin-block: 0;
+  }
+
   .story {
     scroll-margin-top: 56px;
   }
@@ -4104,15 +4110,16 @@ figcaption a,
 
 /* without scripts the text and the tables stay, and everything goes that a script draws or moves */
 @media (scripting: none) {
-  #play1,
-  .st > :not([aria-live]),
-  .till,
+  #duelers,
+  #st-n,
+  .go,
+  .ctl,
+  #size,
   #scale,
   #weather .seg,
   .tabs .seg,
   .aft:has(+ #msgs),
   #msgs,
-  .axis,
   .maps figure > div,
   #tky,
   #lagbox,
