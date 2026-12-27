@@ -1,8 +1,9 @@
-// Loads what the map doesn't need at once: first a light Earth, then the sources, the sharp lines and the sharp pictures.
+// Loads what the map doesn't need at once: first the Earth, then the sources, the sharp lines and the sharp pictures.
 import { setFacts } from '../data/facts.ts';
+import firstEarth from '../data/first-earth.webp';
 import { earth, relief, type TextureName } from '../map/earth.ts';
 import { unpackLines } from '../map/land.ts';
-import { type Picture, pictureOf } from '../map/pictures.ts';
+import { type Picture, pictureOf, readPicture } from '../map/pictures.ts';
 import { earthCanvas } from './canvas.ts';
 import { drawCard } from './card.ts';
 import { $ } from './dom.ts';
@@ -28,25 +29,14 @@ async function request(name: string, tries = 3): Promise<Response> {
     return request(name, tries - 1);
   }
 }
-/** Loads one picture. `progress` learns the size of every piece in bytes. */
-async function loadPicture(name: string, progress?: (bytes: number) => void): Promise<Picture> {
-  const response = await request(name);
-  if (!progress || !response.body) return pictureOf(await response.blob());
-  const reader = response.body.getReader();
-  const pieces: BlobPart[] = [];
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    pieces.push(value);
-    progress(value.length);
-  }
-  return pictureOf(new Blob(pieces, { type: 'image/webp' }));
-}
+const loadPicture = async (name: string): Promise<Picture> => pictureOf(await (await request(name)).blob());
 
-// ---------- the light Earth
+// ---------- the first Earth
 
 /** The browser can draw the Earth with WebGL 2. The answer comes when the graphics card is ready. */
 let canDraw = Promise.resolve(false);
+/** A small Earth that comes inside this script, so that nobody waits for a download. One file has the four pictures below each other. */
+let small: Promise<Picture>;
 
 /** Prepares the drawing of the Earth. Without it the map still shows links and cities. */
 export function startEarth(): void {
@@ -55,13 +45,13 @@ export function startEarth(): void {
     event.preventDefault();
     earth.ready = false;
   });
-  earthCanvas.addEventListener('webglcontextrestored', async () => {
+  earthCanvas.addEventListener('webglcontextrestored', () => {
     earth.textures = {};
     prepareEarth();
-    await loadEarth();
-    live.dirty = true;
-    // The pictures were there once, so a failure here only means that the light ones stay.
-    sharpen().catch(() => {});
+    // The pictures were there once, so a failure here only means that the small ones stay.
+    loadEarth()
+      .then(sharpen)
+      .catch(() => {});
   });
 }
 function prepareEarth(): void {
@@ -69,31 +59,43 @@ function prepareEarth(): void {
     console.error(error);
     return false;
   });
+  small = fetch(firstEarth)
+    .then((file) => file.blob())
+    .then(readPicture);
 }
 
-/** All light pictures together, in bytes. */
-const LIGHT_SIZE = 410_000;
-async function loadEarth(): Promise<void> {
-  let loaded = 0;
-  const light = (name: TextureName): Promise<Picture> =>
-    loadPicture(`${name}-s`, (bytes) => {
-      loaded += bytes;
-      const percent = Math.min(99, Math.round((loaded / LIGHT_SIZE) * 100));
-      $('load').textContent = `Loading the Earth, ${percent}%`;
-    });
-  const [sdf, elev, shade, night] = await Promise.all([light('sdf'), light('elev'), light('shade'), light('night')]);
-  relief.coasts = sdf.samples;
-  relief.heights = elev.samples;
-  if (await canDraw) {
-    await Promise.all([
-      earth.setPicture('sdf', sdf),
-      earth.setPicture('elev', elev),
-      earth.setPicture('shade', shade),
-      earth.setPicture('night', night),
-    ]);
+const PICTURES: TextureName[] = ['sdf', 'elev', 'shade', 'night'];
+
+async function showSmallEarth(): Promise<void> {
+  try {
+    const { width, height, samples } = await small;
+    if (!(await canDraw)) return;
+    const rows = height / PICTURES.length;
+    const size = width * rows;
+    for (const [i, name] of PICTURES.entries())
+      await earth.setPicture(name, { width, height: rows, samples: samples.subarray(i * size, (i + 1) * size) });
     earth.ready = true;
+    live.dirty = true;
+  } finally {
+    // Without the Earth the map still shows links and cities.
+    $('load').hidden = true;
   }
-  $('load').hidden = true;
+}
+
+/** Shows the small Earth, and then the four pictures in the size for the whole Earth. Each one takes its place as soon as it's there. */
+async function loadEarth(): Promise<void> {
+  const first = showSmallEarth();
+  await Promise.all(
+    PICTURES.map(async (name) => {
+      const picture = await loadPicture(`${name}-s`);
+      if (name === 'sdf') relief.coasts = picture.samples;
+      if (name === 'elev') relief.heights = picture.samples;
+      await first;
+      if (!(await canDraw)) return;
+      await earth.setPicture(name, picture);
+      live.dirty = true;
+    }),
+  );
 }
 
 // ---------- everything else
@@ -144,22 +146,17 @@ async function sharpen(): Promise<void> {
   }
 }
 
-/** The sources wait for the light Earth, but they come even if a picture of it is missing. */
+/** The sources wait for the Earth, but they come even if a picture of it is missing. */
 export async function loadMap(): Promise<void> {
-  await showMap();
-  loadSources().catch(() => console.warn('The source list did not load'));
-}
-async function showMap(): Promise<void> {
   try {
     await loadEarth();
     // Now land and sea are known, so the map can also show radio links that would be possible in theory.
     refresh();
     keepClock();
   } catch (error) {
-    $('load').textContent = 'The picture of the Earth didn’t load. The links and numbers still work.';
-    console.error(error);
-    return;
+    console.warn('The finer Earth did not load', error);
   }
+  loadSources().catch(() => console.warn('The source list did not load'));
   sharpen()
     .catch((error) => console.warn('The sharper map did not load', error))
     .finally(() => {

@@ -99,15 +99,31 @@ function startProgram(gl: WebGL2RenderingContext, source: Source<string>): WebGL
   return program;
 }
 
-/** Waits for a program and looks up the places of its uniforms. */
-async function finishProgram<Uniform extends string>(
+/** Every browser on an iPhone and Safari on a Mac know this event, and no other browser does. */
+const isSafari = 'GestureEvent' in window;
+/** The usual time that Safari needs to translate the programs, in ms. */
+const SAFARI_NEEDS = 250;
+/** After this time the page asks for the result, whatever the browser says. */
+const LONGEST_WAIT = 3000;
+
+/** Waits until the browser has translated the programs. Meanwhile the page loads its pictures and answers the visitor. */
+async function translated(gl: WebGL2RenderingContext, programs: WebGLProgram[]): Promise<void> {
+  gl.flush();
+  // In Safari the page stands still from the first question until the programs are ready. So it asks late, and only once.
+  if (isSafari) return wait(SAFARI_NEEDS);
+  const parallel: { COMPLETION_STATUS_KHR: number } | null = gl.getExtension('KHR_parallel_shader_compile');
+  if (!parallel) return;
+  const isReady = (program: WebGLProgram) => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) !== false;
+  const end = performance.now() + LONGEST_WAIT;
+  while (!programs.every(isReady) && performance.now() < end) await wait(5);
+}
+
+/** Looks up the places of the uniforms of a program. */
+function finishProgram<Uniform extends string>(
   gl: WebGL2RenderingContext,
   program: WebGLProgram,
   source: Source<Uniform>,
-): Promise<Program<Uniform>> {
-  // Without this extension the browser can't say if the program is ready, and the next question waits for it.
-  const parallel: { COMPLETION_STATUS_KHR: number } | null = gl.getExtension('KHR_parallel_shader_compile');
-  while (parallel && gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) === false) await wait(5);
+): Program<Uniform> {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const errors = (gl.getAttachedShaders(program) ?? []).map((shader) => gl.getShaderInfoLog(shader));
     throw new Error([...errors, gl.getProgramInfoLog(program)].filter(Boolean).join('\n') || 'Shader error');
@@ -164,7 +180,8 @@ async function makeParts(gl: WebGL2RenderingContext): Promise<Parts> {
     canvas: buffer(gl, gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3])),
   };
   gl.enableVertexAttribArray(0);
-  return { ...parts, ground: await finishProgram(gl, ground, EARTH), halo: await finishProgram(gl, halo, HALO) };
+  await translated(gl, [ground, halo]);
+  return { ...parts, ground: finishProgram(gl, ground, EARTH), halo: finishProgram(gl, halo, HALO) };
 }
 
 // ---------- one frame
