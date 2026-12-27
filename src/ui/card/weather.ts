@@ -1,46 +1,46 @@
 // The choice of the weather, and what the weather does to the route.
 import { city, route, WEATHERS, works } from '../../model/routes.ts';
 import { escapeHtml, formatTime, iconSvg, isApproximate, labeledTime, WEATHER_ICONS } from '../../text/format.ts';
-import { wayInWords } from '../../text/links.ts';
-import { DECK } from '../../text/pages.ts';
-import type { LinkLeg, LinkRoute, Timed, WeatherId } from '../../types.ts';
+import type { LinkLeg, Timed, WeatherId } from '../../types.ts';
 import { live, S, type TradeResult } from '../state.ts';
-import { bar } from './parts.ts';
+import { bar, carrierInWords } from './parts.ts';
 
 const WEATHER: WeatherId[] = ['clear', 'rain', 'storm', 'both'];
 const NAME: Record<WeatherId, string> = {
   clear: 'Clear sky',
   rain: 'Heavy rain',
   storm: 'Solar storm',
-  both: 'Both at once',
+  both: 'Rain and solar storm',
 };
-const SHORT_NAME: Record<WeatherId, string> = { clear: 'Clear', rain: 'Rain', storm: 'Solar storm', both: 'Both' };
-/** The fastest route between the two cities in each kind of weather, in the order of the buttons. */
-export const routesInAllWeather = (): LinkRoute[] => WEATHER.map((id) => route(S.a, S.b, S.radio ? id : 'both'));
 
-/** Four buttons with a picture each. Only the chosen one shows its name. */
-export function weatherButtons(): string {
-  return WEATHER.map((id) => {
+/** Four buttons with a picture each. Only the chosen one shows its name, the longest one in short. */
+export const weatherButtons = (): string =>
+  WEATHER.map((id) => {
     const chosen = id === S.weather;
-    const name = `<span class="${chosen ? '' : 'sr'}">${SHORT_NAME[id]}</span>`;
-    return `<button type="button" data-k="${id}" aria-pressed="${chosen}" title="${NAME[id]}">${iconSvg(WEATHER_ICONS[id])}${name}</button>`;
+    const name = chosen ? `<span>${id === 'both' ? 'Both' : NAME[id]}</span>` : '';
+    const label = id === 'both' ? `Both: ${NAME[id].toLowerCase()}` : NAME[id];
+    return `<button type="button" data-k="${id}" aria-pressed="${chosen}" aria-label="${label}" title="${NAME[id]}">${iconSvg(WEATHER_ICONS[id])}${name}</button>`;
   }).join('');
+
+/** The time and the parts of the fastest route in each kind of weather. */
+export function timesInAllWeather(): string {
+  const routes = WEATHER.map((id) => route(S.a, S.b, id));
+  const longest = Math.max(...routes.map((r) => r.ms));
+  const rows = routes.map((r, i) => {
+    const id = WEATHER[i];
+    return `<li${id === S.weather ? ' class="now"' : ''}>${iconSvg(WEATHER_ICONS[id])}<span>${NAME[id]}</span><b>${labeledTime(r)}</b><em aria-hidden="true">${bar(r, longest)}</em></li>`;
+  });
+  return `<ul class="skies">${rows.join('')}</ul>`;
 }
 
-/** The same choice as a list on the card. With routes each row also shows the time and what carries the message. */
-export function weatherList(routes?: LinkRoute[]): string {
-  const longest = routes ? Math.max(...routes.map((r) => r.ms)) : 0;
-  const rows = WEATHER.map((id, i) => {
-    const r = routes?.[i];
-    const time = r ? `<b>${labeledTime(r)}</b><em>${bar(r, longest)}</em>` : '';
-    return `<label class="row"><input type="radio" name="sc" id="sc-${id}" value="${id}" ${id === S.weather ? 'checked' : ''}>${iconSvg(WEATHER_ICONS[id])}<span>${NAME[id]}</span>${time}</label>`;
-  }).join('');
-  const cableOnly = live.R.mode === 'trade' && !live.R.clear.air;
-  const hint = cableOnly
-    ? 'Weather doesn’t disturb the light in a cable.'
-    : 'Worst case: rain blocks every tower, and a solar storm blocks all shortwave.';
-  return `<fieldset class="${routes ? 'scen' : 'scen mini'}"><legend>Weather</legend>${rows}<p>${hint}</p></fieldset>`;
-}
+/** What the times in bad weather assume, for the news and for all radio links. */
+export const WORST_CASE: Record<WeatherId, string> = {
+  clear: '',
+  rain: 'Worst case: rain blocks every tower.',
+  storm: 'Worst case: a solar storm blocks all shortwave.',
+  both: 'Worst case: rain blocks every tower, and a solar storm blocks all shortwave.',
+};
+export const RADIO_IS_OFF = 'Radio is off, so only cables are left.';
 
 const isShortwave = (leg: LinkLeg): boolean => leg.m === 'hf';
 /** A difference below this many ms counts as none. */
@@ -67,54 +67,51 @@ function lossOnTheWayBack(): string | null {
 }
 
 /** The weather leaves this route alone. */
-function whyUnchanged({ clear }: TradeResult, short: boolean): string {
+function whyUnchanged({ clear }: TradeResult): string {
   if (S.weather === 'rain') {
-    if (clear.legs.some(isShortwave))
-      return 'Nothing changes. Shortwave passes through rain, because its waves are far longer than a raindrop.';
-    return short ? 'Nothing changes. Rain doesn’t disturb the light in a cable.' : '';
+    if (clear.legs.some(isShortwave)) return 'Nothing changes. Shortwave passes through rain.';
+    return 'Nothing changes. Rain doesn’t disturb the light in a cable.';
   }
   const loss = lossOnTheWayBack();
   if (loss) {
     const from = escapeHtml(city[S.a].n);
     const to = escapeHtml(city[S.b].n);
-    const none = `We know of no working shortwave link from ${from} to ${to}.`;
-    return short
-      ? `No change. ${none} The return trip now takes ${loss} longer.`
-      : `Nothing changes. ${none} From ${to} to ${from} the message now takes ${loss} longer.`;
+    return `No change. We know of no working shortwave link from ${from} to ${to}. The return trip now takes ${loss} longer.`;
   }
   if (clear.air) return 'Nothing changes. A solar storm blocks shortwave, and this route uses none.';
-  return short ? 'Nothing changes. Weather doesn’t disturb the light in a cable.' : '';
+  return 'Nothing changes. Weather doesn’t disturb the light in a cable.';
 }
 
 /** The weather has cut the usual route, and the message goes another way. */
-function whyChanged({ clear, best }: TradeResult, short: boolean): string {
-  const weather = WEATHERS[S.weather];
-  const noTowers = !weather.mw && clear.legs.some((leg) => leg.m === 'mw' || leg.E.hy);
-  const noShortwave = !weather.hf && clear.legs.some(isShortwave);
-  const shortwaveHelps = !noShortwave && best.legs.some(isShortwave);
+function whyChanged({ clear, best }: TradeResult): string {
+  const noTowers = !WEATHERS[S.weather].mw && clear.legs.some((leg) => leg.m === 'mw' || leg.E.hy);
   const surelyTowers = clear.legs.some((leg) => leg.m === 'mw' || leg.E.hy === 1);
 
-  let reason = 'The solar storm blocks shortwave';
-  if (noTowers && noShortwave) reason = 'Rain blocks the towers and the storm blocks shortwave';
-  else if (noTowers && shortwaveHelps) reason = 'Rain blocks the towers, but shortwave gets through';
-  else if (noTowers && surelyTowers) reason = 'Heavy rain blocks the towers';
-  else if (noTowers) reason = 'This line probably uses towers, and heavy rain blocks them';
+  let reason = 'the solar storm blocks shortwave';
+  if (S.weather === 'both') reason = 'rain and the solar storm block all radio';
+  else if (noTowers) reason = 'heavy rain blocks the towers';
 
   const almost = best.ms - clear.ms < SAME;
-  const loss = `${slower(clear, best)} slower`;
-  if (!short)
-    return `<a href="${DECK}#weather">${reason}</a>. The message now goes ${wayInWords(best)}, ${almost ? 'almost as fast as before' : loss}.`;
-  let subject = 'Cable is';
-  if (best.air) subject = shortwaveHelps ? 'The message is' : 'A mix of radio and cable is';
-  return `${reason}. ${subject} ${almost ? 'almost as fast' : loss}.`;
+  const loss = almost ? 'almost as fast' : `${slower(clear, best)} slower`;
+  const perhaps = noTowers && !surelyTowers ? ' The fastest line probably uses towers.' : '';
+  return `${carrierInWords(best)}, ${loss} if ${reason}.${perhaps}`;
 }
 
-/** What the chosen weather does to this pair of cities. The short form stands under the weather buttons, the long one on the card. */
-export function weatherEffect(short = false): string {
+/** More for the details: why nothing changes, or why the message still goes by radio in the rain. */
+export function weatherReason(): string {
   const { R } = live;
   if (R.mode !== 'trade') return '';
-  if (!S.radio)
-    return `Radio is off, so only cables are left.${short ? ' Weather doesn’t disturb the light inside them.' : ''}`;
-  if (S.weather === 'clear') return '';
-  return R.dead ? whyChanged(R, short) : whyUnchanged(R, short);
+  if (S.weather === 'rain' && R.best.legs.some(isShortwave))
+    return 'Shortwave passes through rain, because its waves are far longer than a raindrop.';
+  return R.dead ? '' : weatherEffect();
+}
+
+/** What the chosen weather does to this pair of cities. Empty in clear weather. */
+export function weatherEffect(): string {
+  const { R } = live;
+  if (R.mode !== 'trade') return '';
+  const clear = S.weather === 'clear';
+  if (!S.radio) return clear ? RADIO_IS_OFF : `${RADIO_IS_OFF} Weather doesn’t disturb the light inside them.`;
+  if (clear) return '';
+  return R.dead ? whyChanged(R) : whyUnchanged(R);
 }

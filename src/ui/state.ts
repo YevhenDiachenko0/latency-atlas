@@ -8,6 +8,8 @@ import { wake } from './frames.ts';
 /** 0 is the flat map, 1 is the globe. */
 export type View = 0 | 1;
 export type Region = 'world' | 'us' | 'eu' | 'asia';
+/** The two parts of the card of one route. The other two cards have only one part. */
+export type Panel = 'sources' | 'details';
 
 export interface State {
   /** The two cities. In the mode shock only a counts. */
@@ -45,9 +47,10 @@ export interface State {
   /** Moment when the message arrived, and how many ms the clock still runs slowly after it. */
   arrivedAt: number;
   slowLeft: number;
-  /** The race shows the side view, and the card shows all details. */
+  /** The race shows the side view. */
   sideView: boolean;
-  details: boolean;
+  /** The part of the card that is open. */
+  panel: Panel | null;
   /** The visitor has turned the globe by hand, so it no longer turns by itself. */
   turnedByHand: boolean;
   /** The globe shows the far side, where the news arrives last. */
@@ -80,7 +83,7 @@ export const S: State = {
   arrivedAt: 0,
   slowLeft: 0,
   sideView: false,
-  details: false,
+  panel: null,
   turnedByHand: false,
   farSide: false,
   radioTime: 0,

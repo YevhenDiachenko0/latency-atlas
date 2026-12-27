@@ -92,16 +92,30 @@ describe('the built pages in Google Chrome', { skip }, () => {
   });
 
   test('a route shows its time', async () => {
-    await expectWords(desktop, '#why', labeledTime(route('chi', 'nyc', 'clear')));
+    await expectWords(desktop, '#time', labeledTime(route('chi', 'nyc', 'clear')));
   });
 
   test('rain makes the route slower', async () => {
-    await desktop.click('#wx [data-k=rain]');
-    await expectWords(desktop, '#why', labeledTime(route('chi', 'nyc', 'rain')));
+    await desktop.click('#wx [data-k="rain"]');
+    await expectWords(desktop, '#time', labeledTime(route('chi', 'nyc', 'rain')));
+  });
+
+  test('the card shows the sources and the details, one at a time', async () => {
+    const hasFocus = (selector: string): Promise<boolean> =>
+      desktop.run((selector) => document.activeElement === document.querySelector(selector), selector);
+    await desktop.click('#sources');
+    await expectWords(desktop, '#card', 'Bandwidth');
+    await desktop.click('#card [data-panel="details"]');
+    await expectWords(desktop, '#card', 'Laser satellites (simulated, best case)');
+    await expectWords(desktop, '#card', labeledTime(route('chi', 'nyc', 'clear')));
+    assert.ok(await hasFocus('#card [data-panel="details"]'), 'The keyboard should stay on the button of the part.');
+    await desktop.press('Escape');
+    assert.equal(await desktop.run(() => document.getElementById('card')?.offsetHeight), 0);
+    assert.ok(await hasFocus('#info'), 'The keyboard should go back to a button that opens the card.');
   });
 
   test('the offline file works without a network', async () => {
-    await expectWords(phone, '#why', labeledTime(route('nyc', 'lon', 'clear')));
+    await expectWords(phone, '#time', labeledTime(route('nyc', 'lon', 'clear')));
     const asked = phone.requests.filter((request) => !/^(?:file|data|blob):/.test(request));
     expectNone(asked, 'The offline file must carry everything itself. Put this file into it in tools/build.ts.');
   });
@@ -135,7 +149,7 @@ describe('the built pages in Google Chrome', { skip }, () => {
     );
     await phone.click('#tomap');
     await shown('#stage');
-    await expectWords(phone, '#why', labeledTime(route('nyc', 'lon', 'clear')));
+    await expectWords(phone, '#time', labeledTime(route('nyc', 'lon', 'clear')));
   });
 
   test('the console shows no error', () => {

@@ -88,7 +88,7 @@ function rightMargin(view: RaceView): number {
   if (view.mode === 'shock') return 100;
   if (view.stack) return 6;
   // Times from 100 ms have one more digit.
-  if (view.small) return view.longest >= 99.9 ? 128 : 122;
+  if (view.small) return view.longest >= 99.9 ? 140 : 134;
   return 170;
 }
 

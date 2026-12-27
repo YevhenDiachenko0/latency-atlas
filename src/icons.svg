@@ -11,6 +11,7 @@
 <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500 1.500A3.300 3.300 0 0 1 17.500 14zM8 17l-1 4M12.500 17l-1 4M17 17l-1 4"/></symbol>
 <symbol id="i-flare" viewBox="0 0 24 24"><path d="M2 3a9 9 0 0 1 0 18M12 5c2 2-1 4 1 7s-1 4 1 7M17 4c2 3-1 5 1 8s-1 5 1 8"/></symbol>
 <symbol id="i-both" viewBox="0 0 24 24"><path d="M6 15a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500 1.500A3.300 3.300 0 0 1 16.500 15M13 11l-3 5h4l-3 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.500"/></symbol>

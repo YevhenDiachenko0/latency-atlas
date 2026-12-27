@@ -40,10 +40,11 @@ addEventListener('hashchange', toDeck);
   </section>
   <div id="head">
     <div class="top" id="brand"><h1>Markets in Milliseconds</h1><span class="sub">How fast trading data travels between 69 cities</span><a href="how-it-works/" id="howto">How it works</a><button type="button" id="about" aria-haspopup="dialog" aria-controls="credit">About</button></div>
+    <div id="mode"><div class="seg" role="group" aria-label="What to show"><button type="button" id="m-trade" aria-pressed="true">One message</button><button type="button" id="m-shock" aria-pressed="false">All cities</button><button type="button" id="m-radio" aria-pressed="false">Radio links</button></div><button type="button" id="famous" aria-haspopup="dialog" aria-expanded="false">Routes<span> to try</span></button></div>
     <div id="ask"><button type="button" id="from" aria-haspopup="dialog" aria-expanded="false"><span class="sr">From </span><span class="n">New York</span></button><button type="button" id="swap" aria-label="Swap the two cities"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg></button><button type="button" id="to" class="tolab" aria-haspopup="dialog" aria-expanded="false"><span class="sr">To </span><span class="n">London</span></button></div>
-    <p id="rtitle">Radio links in service</p>
+    <div id="answer"><p id="time"></p><button type="button" id="sources" aria-expanded="false" aria-controls="card">Sources</button></div>
     <p id="why" aria-live="polite"></p>
-    <div id="mode"><div class="seg" role="group" aria-label="What to show"><button type="button" id="m-trade" aria-pressed="true">One message</button><button type="button" id="m-shock" aria-pressed="false">All cities</button><button type="button" id="m-radio" aria-pressed="false">Radio links</button></div><button type="button" id="famous" aria-haspopup="dialog" aria-expanded="false">Routes<span> to try</span></button><p id="hint"></p></div>
+    <p id="hint"></p>
   </div>
   <div id="picker" role="dialog" aria-label="Choose a city" hidden></div>
   <p id="found" class="sr" role="status"></p>
@@ -56,7 +57,7 @@ addEventListener('hashchange', toDeck);
     </section>
     <div id="row">
       <div id="wx" role="group" aria-label="Weather"></div>
-      <button type="button" id="info" aria-expanded="false" aria-controls="card">Details<span> and sources</span></button>
+      <button type="button" id="info" aria-expanded="false" aria-controls="card">Details</button>
       <button type="button" id="opt" aria-expanded="false" aria-controls="xtra">View</button>
     </div>
     <div id="xtra" hidden>
@@ -67,7 +68,7 @@ addEventListener('hashchange', toDeck);
       <p>Thin dashed lines show links that could exist in theory, but we know of none in service. The satellites are simulated.</p>
     </div>
   </div>
-  <aside id="card" aria-label="Link details" tabindex="-1"></aside>
+  <aside id="card" aria-labelledby="part" tabindex="-1"></aside>
 </main>
 <!-- footer.html -->
 <script src="map.js"></script>

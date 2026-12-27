@@ -1,11 +1,26 @@
-// The card with the details. Each mode has its own: one route, news that spreads, or all radio links.
-// A button opens it: beside the map, or on narrow windows as a sheet that slides over the map.
-import { radioCard } from './card/radio.ts';
-import { shockCard } from './card/shock.ts';
-import { tradeCard } from './card/trade.ts';
-import { routesInAllWeather, weatherButtons } from './card/weather.ts';
+// The card with the sources and the details. Each mode has its own: one route, news that spreads, or all radio links.
+// It's closed until a button opens it: beside the map, or on narrow windows as a sheet that slides over the map.
+import { joinUnits } from '../text/format.ts';
+import type { Answer } from './card/parts.ts';
+import { radioAnswer, radioCard } from './card/radio.ts';
+import { shockAnswer, shockCard } from './card/shock.ts';
+import { tradeAnswer, tradeCard } from './card/trade.ts';
+import { weatherButtons } from './card/weather.ts';
 import { $, wide } from './dom.ts';
-import { live, S } from './state.ts';
+import { live, type Panel, type Result, S } from './state.ts';
+
+/** The main number of a result and the sentence below it. Both stand under the cities all the time. */
+export function answerOf(R: Result): Answer | null {
+  if (R.mode === 'trade') return tradeAnswer(R);
+  if (R.mode === 'shock') return shockAnswer(R);
+  return R.mode === 'radio' ? radioAnswer(R) : null;
+}
+
+function cardOf(R: Result, open: Panel): string {
+  if (R.mode === 'trade') return tradeCard(R, open);
+  if (R.mode === 'shock') return shockCard(R);
+  return R.mode === 'radio' ? radioCard(R) : '';
+}
 
 /** While a sheet is open, the keyboard and the screen reader stay in it. */
 export function keepBehind(open: boolean): void {
@@ -14,12 +29,14 @@ export function keepBehind(open: boolean): void {
 
 /** Draws the card and the weather buttons from live.R. */
 export function drawCard(): void {
-  const { R } = live;
-  $('card').classList.toggle('open', S.details);
-  $('info').setAttribute('aria-expanded', String(S.details));
-  keepBehind(S.details && !wide.matches);
+  const { panel } = S;
+  // Only a route has details. Everything else stands behind the button beside the main number.
+  const onlyPart = live.R.mode !== 'trade';
+  $('card').classList.toggle('open', panel !== null);
+  $('sources').setAttribute('aria-expanded', String(panel === 'sources' || (onlyPart && panel !== null)));
+  $('info').setAttribute('aria-expanded', String(panel === 'details'));
+  $('info').hidden = onlyPart;
+  keepBehind(panel !== null && !wide.matches);
   $('wx').innerHTML = weatherButtons();
-  if (R.mode === 'trade') $('card').innerHTML = tradeCard(R, routesInAllWeather());
-  else if (R.mode === 'shock') $('card').innerHTML = shockCard(R);
-  else if (R.mode === 'radio') $('card').innerHTML = radioCard(R);
+  $('card').innerHTML = panel ? joinUnits(cardOf(live.R, panel)) : '';
 }

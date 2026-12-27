@@ -75,6 +75,14 @@ export function clock(c: City): MarketClock {
   return { now, open, says: inWords(c, hours), has: sessions.length > 0 };
 }
 
+/** What a reader has to know about the open markets and the firms of these cities. */
+export function cityCaveats(cities: City[]): string {
+  const notes: string[] = [];
+  if (cities.some((c) => clock(c).has)) notes.push('“Open now” and “closed now” ignore holidays.');
+  if (cities.some((c) => c.firms.length)) notes.push('A firm with an office here may trade from somewhere else.');
+  return notes.join(' ');
+}
+
 /** What the card says about one city. */
 export function cityBlock(id: string): string {
   const c = city[id];
@@ -87,7 +95,7 @@ export function cityBlock(id: string): string {
       `<div class="dc">${iconSvg('rack')}<div><b>${escapeHtml(exchange)}</b><span>${escapeHtml(place)}</span></div></div>`,
   );
   const firms = c.firms.length
-    ? `<dt>Some firms with an office here</dt><dd>${c.firms.map(escapeHtml).join(', ')}</dd>`
+    ? `<dl><dt>Some firms with an office here</dt><dd>${c.firms.map(escapeHtml).join(', ')}</dd></dl>`
     : '';
   const sources = (facts()?.city[id] ?? []).map(
     ([what, ids]) => `<p><b>${escapeHtml(what)}</b> ${linksByNumber(ids)}</p>`,
@@ -97,7 +105,7 @@ export function cityBlock(id: string): string {
     `<p class="clk">${escapeHtml(now)} local time${hours}${c.more ? ` ${escapeHtml(c.more)}` : ''}</p>`,
     exchanges.length ? '<p class="dt">Exchanges and their data centers</p>' : '',
     ...exchanges,
-    `<dl>${firms}</dl>`,
+    firms,
     sources.length
       ? `<details class="csrc"><summary>Sources for ${escapeHtml(c.n)}</summary>${sources.join('')}</details>`
       : '',
