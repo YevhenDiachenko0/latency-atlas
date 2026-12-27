@@ -1,6 +1,6 @@
 // Checks every text that a visitor can read: its figures agree with the data, and its language is plain.
 import test, { type TestContext } from 'node:test';
-import { ang, C, GLASS, gc, km } from '../src/model/geometry.ts';
+import { AIR, ang, C, GLASS, gc, km } from '../src/model/geometry.ts';
 import { at, EDGES, route } from '../src/model/routes.ts';
 import { satStats } from '../src/model/satellites.ts';
 import type { Point, SatelliteStats } from '../src/types.ts';
@@ -42,8 +42,6 @@ function dataCenter(name: string): Point {
 
 /** Speed in hollow-core fiber in km per ms, as the text gives it. */
 const HOLLOW = 298.9;
-/** The index of refraction of air that the text about microwave uses. */
-const AIR_INDEX = 1.0003;
 /** The time that the study of 2019 gives for satellites from New York to London. */
 const STUDY_2019 = 21.5;
 /** Two satellites that add 2 ms each. */
@@ -66,7 +64,7 @@ function figures(): Figure[] {
     ['A firm with only the cable is more than 3 ms late', 3.34, cable - towers, 0.34],
     // speed
     ['about 5,550 km', 5550, atlantic, 40],
-    ['Microwave towers 18.5 ms', 18.5, atlantic / (C / AIR_INDEX), 0.05],
+    ['Microwave towers 18.5 ms', 18.5, atlantic / AIR, 0.05],
     ['Hollow-core fiber 18.6 ms', 18.6, atlantic / HOLLOW, 0.05],
     ['Laser satellites (simulated) 20.9 ms', 20.9, satellites('nyc', 'lon').ms, 0.05],
     ['Glass fiber 27.2 ms', 27.2, atlantic / GLASS, 0.05],
