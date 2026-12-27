@@ -1,105 +1,134 @@
+// The lesson about fast trading: one price move in seven steps, with two order books and the two links between them.
 import { apart, book, STEPS } from '../text/lesson.ts';
+import { buttonsOf, onButton } from './buttons.ts';
 import { $, calm } from './dom.ts';
 import { gloss, mark } from './notes.ts';
 
-let stepNow = 0;
-let storyT = 0;
-let storyRun = 0;
-function storyDraw(t) {
-  // the two messages on the road at time t
-  const a = $('rd-air', SVGPathElement),
-    g = $('rd-fib', SVGPathElement),
-    put = (dot, path, f) => {
-      const p = path.getPointAtLength(path.getTotalLength() * Math.min(1, f));
-      dot.setAttribute('cx', p.x);
-      dot.setAttribute('cy', p.y);
-    };
-  put($('dot-air', SVGCircleElement), a, t / 4);
-  put($('dot-fib', SVGCircleElement), g, t / 7.35);
-  $('rd-t', SVGTextElement).textContent = stepNow ? (t < 0.005 ? '0' : t.toFixed(t % 1 ? 2 : 0)) + ' ms' : '';
-  $('rd-c', SVGTextElement).textContent = stepNow ? 'after the trade in Chicago' : '';
+/** Travel time from Chicago to New Jersey in ms, by tower and by cable. */
+const BY_TOWER = 4;
+const BY_CABLE = 7.35;
+/** Each millisecond of the story takes this many on the screen. */
+const SLOW_MOTION = 520;
+/** The step with old prices in New Jersey. Its order books appear at once, not at the end of the way, because Chicago already has its new price. */
+const OLD_PRICES = 2;
+
+let step = 0;
+/** Time of the story in ms: how long ago the trade in Chicago was. */
+let time = 0;
+/** Number of the last animation. A new step stops the one before. */
+let run = 0;
+
+function put(dot: SVGCircleElement, path: SVGPathElement, share: number): void {
+  const { x, y } = path.getPointAtLength(path.getTotalLength() * Math.min(1, share));
+  dot.setAttribute('cx', String(x));
+  dot.setAttribute('cy', String(y));
 }
-let roomAt = 0;
-export function storyRoom() {
-  // the text box is as high as its longest step, so the page below stays in place
-  const b = $('st-p').parentNode,
-    w = b.clientWidth;
-  if (!w || w === roomAt) return;
-  roomAt = w;
-  b.style.minHeight = '';
+function clockText(): string {
+  const number = time < 0.005 ? '0' : time.toFixed(time % 1 ? 2 : 0);
+  return `${number} ms`;
+}
+/** The two messages on their way at this moment of the story. */
+function drawRoad(): void {
+  put($('dot-air', SVGCircleElement), $('rd-air', SVGPathElement), time / BY_TOWER);
+  put($('dot-fib', SVGCircleElement), $('rd-fib', SVGPathElement), time / BY_CABLE);
+  $('rd-t', SVGTextElement).textContent = step ? clockText() : '';
+  $('rd-c', SVGTextElement).textContent = step ? 'after the trade in Chicago' : '';
+}
+function drawBooks(): void {
+  const { c: chicago, n: newJersey, race } = STEPS[step];
+  $('bk-chi').innerHTML = book(chicago, 240, apart(chicago), 'futures');
+  $('bk-nj').innerHTML = book(newJersey, 7500, apart(newJersey), 'shares');
+  $('duelers').className = race ? `r${race}` : '';
+  $('duelers').setAttribute('aria-hidden', String(!race));
+}
+
+let measuredWidth = 0;
+/** Makes the text box as high as its longest step, so that the page below stays in place. A hidden copy of the box measures all steps. */
+export function storyRoom(): void {
+  const box = $('st-p').parentElement;
+  if (!box) return;
+  const width = box.clientWidth;
+  if (!width || width === measuredWidth) return;
+  measuredWidth = width;
+  box.style.minHeight = '';
   if (innerWidth <= 620) return;
-  const c = b.cloneNode(true),
-    h = c.querySelector('h3'),
-    p = c.querySelector('div');
-  c.removeAttribute('aria-live');
-  c.setAttribute('aria-hidden', true);
-  c.style.cssText = `position:absolute;visibility:hidden;min-height:0;width:${w}px`;
-  b.after(c);
-  b.style.minHeight =
-    Math.max(
-      ...STEPS.map((s) => {
-        h.textContent = s.h;
-        p.innerHTML = s.p.replace(/<sup[^>]*><\/sup>/g, '<sup>00</sup>');
-        return c.offsetHeight;
-      }),
-    ) + 'px';
-  c.remove();
+  // A copy of an HTML element is one too.
+  const copy = box.cloneNode(true) as HTMLElement;
+  const title = copy.querySelector('h3');
+  const text = copy.querySelector('div');
+  if (!title || !text) return;
+  copy.removeAttribute('aria-live');
+  copy.setAttribute('aria-hidden', 'true');
+  copy.style.cssText = `position:absolute;visibility:hidden;min-height:0;width:${width}px`;
+  box.after(copy);
+  const heights = STEPS.map((s) => {
+    title.textContent = s.h;
+    // The numbers of the notes come later, but they need room too.
+    text.innerHTML = s.p.replace(/<sup[^>]*><\/sup>/g, '<sup>00</sup>');
+    return copy.offsetHeight;
+  });
+  box.style.minHeight = `${Math.max(...heights)}px`;
+  copy.remove();
 }
-export function storyGo(i, quick) {
-  const s = STEPS[(stepNow = Math.max(0, Math.min(STEPS.length - 1, i)))],
-    from = storyT,
-    run = ++storyRun,
-    show = () => {
-      $('bk-chi').innerHTML = book(s.c, 240, apart(s.c), 'futures');
-      $('bk-nj').innerHTML = book(s.n, 7500, apart(s.n), 'shares');
-      $('duelers').className = s.race ? 'r' + s.race : '';
-      $('duelers').setAttribute('aria-hidden', !s.race);
-    };
+
+/** Lets the story run on to a later moment, then shows the order books of that moment. */
+function runTo(end: number): void {
+  const from = time;
+  const start = performance.now();
+  run++;
+  const thisRun = run;
+  const frame = (now: number) => {
+    if (thisRun !== run) return;
+    const share = Math.min(1, (now - start) / (SLOW_MOTION * (end - from)));
+    time = from + (end - from) * share;
+    drawRoad();
+    if (share < 1) requestAnimationFrame(frame);
+    else drawBooks();
+  };
+  requestAnimationFrame(frame);
+}
+
+function goTo(wanted: number, atOnce = false): void {
+  step = Math.max(0, Math.min(STEPS.length - 1, wanted));
+  const { t: end, h: title, p: text } = STEPS[step];
   storyRoom();
-  $('st-h').textContent = s.h;
-  $('st-p').innerHTML = s.p;
+  $('st-h').textContent = title;
+  $('st-p').innerHTML = text;
   mark($('st-p'));
   gloss($('st-p'));
-  for (const [k, b] of [...$('st-n').children].entries())
-    b.setAttribute('aria-current', k === stepNow ? 'step' : 'false');
-  $('st-back').disabled = !stepNow;
-  $('st-next').textContent = stepNow === STEPS.length - 1 ? 'Start again' : 'Next step';
-  if (quick || calm || s.t <= from) {
-    storyT = s.t;
-    storyDraw(s.t);
-    show();
+  buttonsOf($('st-n')).forEach((button, i) => {
+    button.setAttribute('aria-current', i === step ? 'step' : 'false');
+  });
+  $('st-back', HTMLButtonElement).disabled = step === 0;
+  $('st-next').textContent = step === STEPS.length - 1 ? 'Start again' : 'Next step';
+
+  if (atOnce || calm || end <= time) {
+    run++;
+    time = end;
+    drawRoad();
+    drawBooks();
     return;
   }
-  const ms = 520 * (s.t - from),
-    t0 = performance.now(),
-    f = (now) => {
-      if (run !== storyRun) return;
-      const u = Math.min(1, (now - t0) / ms);
-      storyDraw((storyT = from + (s.t - from) * u));
-      u < 1 ? requestAnimationFrame(f) : show();
-    };
-  if (s.t - from > 1 && stepNow === 2) show();
-  requestAnimationFrame(f);
+  if (step === OLD_PRICES && end - time > 1) drawBooks();
+  runTo(end);
 }
-export function story() {
-  const T = [...Array(8)]
-    .map((_, i) => `<use href="#i-tower" x="${26 + i * 58}" y="26" width="30" height="30"/>`)
-    .join('');
-  $('road').innerHTML =
-    `<svg viewBox="0 0 488 176" role="img" aria-label="The two links from Chicago to New Jersey: radio towers above, a fiber-optic cable below"><g class="tw">${T}</g><path id="rd-air" d="M41 30H447"/><path class="gr" d="M8 58H480"/><path id="rd-fib" d="M41 58C41 128 92 134 150 118S246 96 300 124S447 142 447 58"/><text x="244" y="15" text-anchor="middle" class="ta">radio towers, just under 4 ms</text><text x="244" y="166" text-anchor="middle" class="tf">fiber-optic cable, 7.35 ms</text><text id="rd-t" x="244" y="80" text-anchor="middle"></text><text id="rd-c" x="244" y="95" text-anchor="middle"></text><circle id="dot-fib" r="6.500"/><circle id="dot-air" r="6.500"/></svg>`;
+
+const ROAD = `<svg viewBox="0 0 488 176" role="img" aria-label="The two links from Chicago to New Jersey: radio towers above, a fiber-optic cable below"><g class="tw">${Array.from({ length: 8 }, (_, i) => `<use href="#i-tower" x="${26 + i * 58}" y="26" width="30" height="30"/>`).join('')}</g><path id="rd-air" d="M41 30H447"/><path class="gr" d="M8 58H480"/><path id="rd-fib" d="M41 58C41 128 92 134 150 118S246 96 300 124S447 142 447 58"/><text x="244" y="15" text-anchor="middle" class="ta">radio towers, just under 4 ms</text><text x="244" y="166" text-anchor="middle" class="tf">fiber-optic cable, 7.35 ms</text><text id="rd-t" x="244" y="80" text-anchor="middle"></text><text id="rd-c" x="244" y="95" text-anchor="middle"></text><circle id="dot-fib" r="6.500"/><circle id="dot-air" r="6.500"/></svg>`;
+
+export function lesson(): void {
+  $('road').innerHTML = ROAD;
   $('st-n').innerHTML = STEPS.map(
     (s, i) => `<button type="button" aria-label="Step ${i + 1}: ${s.h}">${i + 1}</button>`,
   ).join('');
-  $('st-n').onclick = (e) => {
-    const i = [...$('st-n').children].indexOf(e.target.closest('button'));
-    if (i >= 0) storyGo(i);
-  };
-  $('st-back').onclick = () => storyGo(stepNow - 1);
+  onButton($('st-n'), (button) => goTo(buttonsOf($('st-n')).indexOf(button)));
+  $('st-back').onclick = () => goTo(step - 1);
   $('st-next').onclick = () => {
-    if (stepNow === STEPS.length - 1) {
-      storyT = 0;
-      storyGo(0, true);
-    } else storyGo(stepNow + 1);
+    if (step < STEPS.length - 1) {
+      goTo(step + 1);
+      return;
+    }
+    time = 0;
+    goTo(0, true);
   };
-  storyGo(0, true);
+  goTo(0, true);
 }

@@ -1,9 +1,13 @@
+// What an order costs: the visitor buys or sells shares in an invented order book and sees the bill.
 import { book, cash, lot } from '../text/lesson.ts';
-import { $ } from './dom.ts';
+import { buttonsOf, onButton } from './buttons.ts';
+import { $, press } from './dom.ts';
 import { mark } from './notes.ts';
 
-// ---------- what an order costs
-const LEVELS = {
+/** Offers to sell (ask) and to buy (bid). */
+type Side = 'ask' | 'bid';
+/** What waits at each price, the best price first. */
+const LEVELS: Record<Side, [price: number, shares: number][]> = {
   ask: [
     [10.02, 300],
     [10.03, 500],
@@ -19,69 +23,94 @@ const LEVELS = {
     [9.96, 1400],
   ],
 };
-let side = 'ask';
-const fill = (k, n) => {
-  let left = n,
-    paid = 0;
-  const used = [];
-  for (const [p, q] of LEVELS[k]) {
-    const v = Math.min(left, q);
-    if (v) used.push([p, v]);
-    paid += v * p;
-    left -= v;
+/** The price in the middle between the two best prices, and the way from there to each of them. */
+const MIDDLE = 10.01;
+const HALF_SPREAD = 0.01;
+/** A bar of the bill that fills the whole width, in dollars a share. */
+const WIDEST_BAR = 0.06;
+const NOTHING = 1e-6;
+
+/** The side of the book that the order takes from: a buyer takes the offers to sell. */
+let side: Side = 'ask';
+
+interface Fill {
+  /** How many shares the order takes at each price. */
+  taken: Map<number, number>;
+  paid: number;
+  average: number;
+}
+/** The order takes the best price first, then the next one, until it's complete. */
+function fill(from: Side, shares: number): Fill {
+  const taken = new Map<number, number>();
+  let left = shares;
+  let paid = 0;
+  for (const [price, waiting] of LEVELS[from]) {
+    const take = Math.min(left, waiting);
+    if (take) taken.set(price, take);
+    paid += take * price;
+    left -= take;
   }
-  return { used, avg: paid / n, paid };
-};
-const cents = (v) => {
-  const c = Math.abs(v) * 100;
-  return `${c < 9.95 ? c.toFixed(1) : Math.round(c)} cent${c.toFixed(1) === '1.0' ? '' : 's'}`;
-};
-function costShow() {
-  const n = +$('size').value,
-    f = fill(side, n),
-    buy = side === 'ask',
-    mid = 10.01,
-    half = 0.01,
-    total = Math.abs(f.avg - mid),
-    extra = total - half,
-    best = LEVELS[side][0],
-    back = fill(buy ? 'bid' : 'ask', n),
-    round = Math.abs(f.paid - back.paid);
-  const rows = [
-    ...LEVELS.ask
-      .slice()
-      .reverse()
-      .map(([p, q]) => ['ask', p, q]),
-    ...LEVELS.bid.map(([p, q]) => ['bid', p, q]),
-  ].map(([k, p, q]) => {
-    const u = k === side && f.used.find((z) => z[0] === p);
-    return [
-      k,
-      p,
-      q,
-      u ? 'hit' : '',
-      u ? `${lot(q)}, you ${buy ? 'buy' : 'sell'} ${u[1] === q ? 'all' : lot(u[1])}` : lot(q),
-      u && u[1],
-    ];
-  });
-  $('bk-you').innerHTML = book(rows, 1500, 'spread 0.02, middle 10.01', 'shares', 60);
-  $('sizev').textContent = `${lot(n)} shares`;
-  $('size').style.setProperty('--v', (n - 100) / 39 + '%');
-  for (const b of $('side').children) b.setAttribute('aria-pressed', b.dataset.k === side);
-  const one = f.used.length === 1;
-  $('bill').innerHTML =
-    `<p class="cap">Cost of trading at once</p><p class="big2">$${cash(total * n)}</p><p><b>You ${buy ? 'pay' : 'get'} $${cash(f.paid)} for ${lot(n)} shares, $${f.used.length === 1 ? f.avg.toFixed(2) + ' each' : f.avg.toFixed(3) + ' each on average'}.</b> At the middle price it would be $${cash(mid * n)}.</p>
-  <dl class="split"><div><dt>Half the spread</dt><dd><i style="width:${(half / 0.06) * 100}%"></i>${cents(half)} a share</dd><dd>$${cash(half * n)}</dd></div><div><dt>Extra for a big order</dt><dd><i class="x" style="width:${Math.max((extra / 0.06) * 100, extra > 1e-6 ? 1 : 0)}%"></i>${extra < 1e-6 ? 'none' : cents(extra) + ' a share'}</dd><dd>$${cash(Math.max(0, extra) * n)}</dd></div></dl><p>${one ? `All your shares trade at the best price, so the order costs only half the spread.` : `Your order uses up everything at the best price, and the rest trades at ${buy ? 'higher' : 'lower'} prices. So your order moves the price, which is called price impact.<sup data-f="price-impact"></sup> Part of the move fades when new orders arrive, but part can stay, because others guess that a big trader knows something. That’s why traders split big orders into small ones.`} ${buy ? 'Buying these shares and selling them' : 'Selling these shares and buying them back'} right away would cost $${cash(round)}, plus fees.</p>`;
+  return { taken, paid, average: paid / shares };
+}
+
+function cents(dollars: number): string {
+  const value = dollars * 100;
+  const text = value < 9.95 ? value.toFixed(1) : String(Math.round(value));
+  return `${text} cent${text === '1.0' ? '' : 's'}`;
+}
+
+type BookRow = [side: Side, price: number, shares: number, state?: string, text?: string, taken?: number];
+/** The order book from the highest price to the lowest. The order marks what it takes. */
+function bookRows(order: Fill): BookRow[] {
+  const action = side === 'ask' ? 'buy' : 'sell';
+  const rowsOf = (from: Side): BookRow[] =>
+    LEVELS[from].map(([price, waiting]) => {
+      const taken = from === side ? order.taken.get(price) : undefined;
+      if (!taken) return [from, price, waiting];
+      const text = `${lot(waiting)}, you ${action} ${taken === waiting ? 'all' : lot(taken)}`;
+      return [from, price, waiting, 'hit', text, taken];
+    });
+  return [...rowsOf('ask').reverse(), ...rowsOf('bid')];
+}
+
+function bill(order: Fill, shares: number): string {
+  const buys = side === 'ask';
+  const onePrice = order.taken.size === 1;
+  const perShare = Math.abs(order.average - MIDDLE);
+  const extra = perShare - HALF_SPREAD;
+  const hasExtra = extra >= NOTHING;
+  const back = fill(buys ? 'bid' : 'ask', shares);
+  const each = onePrice ? `${order.average.toFixed(2)} each` : `${order.average.toFixed(3)} each on average`;
+  const spreadBar = (HALF_SPREAD / WIDEST_BAR) * 100;
+  // Even a very small extra cost stays visible.
+  const extraBar = Math.max((extra / WIDEST_BAR) * 100, hasExtra ? 1 : 0);
+  const why = onePrice
+    ? 'All your shares trade at the best price, so the order costs only half the spread.'
+    : `Your order uses up everything at the best price, and the rest trades at ${buys ? 'higher' : 'lower'} prices. So your order moves the price, which is called price impact.<sup data-f="price-impact"></sup> Part of the move fades when new orders arrive, but part can stay, because others guess that a big trader knows something. That’s why traders split big orders into small ones.`;
+  const bothWays = buys ? 'Buying these shares and selling them' : 'Selling these shares and buying them back';
+  return `<p class="cap">Cost of trading at once</p><p class="big2">$${cash(perShare * shares)}</p><p><b>You ${buys ? 'pay' : 'get'} $${cash(order.paid)} for ${lot(shares)} shares, $${each}.</b> At the middle price it would be $${cash(MIDDLE * shares)}.</p>
+  <dl class="split"><div><dt>Half the spread</dt><dd><i style="width:${spreadBar}%"></i>${cents(HALF_SPREAD)} a share</dd><dd>$${cash(HALF_SPREAD * shares)}</dd></div><div><dt>Extra for a big order</dt><dd><i class="x" style="width:${extraBar}%"></i>${hasExtra ? `${cents(extra)} a share` : 'none'}</dd><dd>$${cash(Math.max(0, extra) * shares)}</dd></div></dl><p>${why} ${bothWays} right away would cost $${cash(Math.abs(order.paid - back.paid))}, plus fees.</p>`;
+}
+
+const slider = $('size', HTMLInputElement);
+
+function show(): void {
+  const shares = Number(slider.value);
+  const order = fill(side, shares);
+  $('bk-you').innerHTML = book(bookRows(order), 1500, 'spread 0.02, middle 10.01', 'shares', 60);
+  $('sizev').textContent = `${lot(shares)} shares`;
+  // How much of the slider is colored: it goes from 100 to 4,000 shares.
+  slider.style.setProperty('--v', `${(shares - 100) / 39}%`);
+  for (const button of buttonsOf($('side'))) press(button, button.dataset.k === side);
+  $('bill').innerHTML = bill(order, shares);
   mark($('bill'));
 }
-export function cost() {
-  $('side').onclick = (e) => {
-    const k = e.target.closest('button')?.dataset.k;
-    if (k) {
-      side = k;
-      costShow();
-    }
-  };
-  $('size').oninput = costShow;
-  costShow();
+
+export function costs(): void {
+  onButton($('side'), (button) => {
+    side = button.dataset.k === 'bid' ? 'bid' : 'ask';
+    show();
+  });
+  slider.oninput = show;
+  show();
 }
