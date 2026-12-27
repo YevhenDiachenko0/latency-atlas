@@ -793,7 +793,7 @@
   "n": "The order sent as text is an example from the crypto exchange Gemini in the format FIX. By our count it has 152 characters, one byte each. Real FIX orders are often longer. In Nasdaq’s own format, OUCH, an order takes at least 47 bytes."
  },
  "feed-opra-plan": {
-  "n": "OPRA, the price feed for US options, told its users to plan for this maximum in the second half of 2026. It’s for one of the two copies that OPRA sends. Our own calculation of the rate: 0.511 gigabits ÷ 0.01 s = 51 Gbit/s."
+  "n": "OPRA, the price feed for US options, told its users to plan for up to 0.511 gigabits in 0.01 s in the second half of 2026. It’s for one of the two copies that OPRA sends. Our own calculation of the rate: 0.511 gigabits ÷ 0.01 s = 51 Gbit/s."
  },
  "trim-bits": {
   "n": "Each bit is 0 or 1, so every extra bit doubles the number of codes: 2 × 2 × 2 × 2 × 2 × 2 = 64."
@@ -867,7 +867,14 @@
   "n": "Lasers came with version 1.5. By one study’s count, almost all satellites with lasers at the end of 2025 flew in other orbits than the ones we simulate."
  },
  "delay-beyond-travel": {
-  "n": "Starlink reported 25.7 ms there and back for mid-2025, the middle value in the busiest hours. We assumed no lasers, took away four trips between ground and satellite, 1.8 to 3.6 ms each, and halved the rest: 5.7 to 9.3 ms, some of it in fiber on the ground. A link built for speed might need less."
+  "n": "Starlink reported 25.7 ms there and back for mid-2025, the middle value in the busiest hours. We assumed no lasers, took away four trips between ground and satellite, 1.8 to 3.6 ms each, and halved the rest: 5.7 to 9.3 ms, some of it in fiber on the ground. A link built for speed might need less. A study measured about 40 ms to the ground station and back in 2022 and 2023.",
+  "more": [
+   {
+    "title": "Mohan et al., A Multifaceted Look at Starlink Performance, WWW 2024",
+    "url": "https://arxiv.org/pdf/2310.09242",
+    "date": "2024"
+   }
+  ]
  },
  "grid-of-four": {
   "n": "SpaceX doesn’t publish how it links its real satellites. Researchers have proposed better patterns than this grid.",
@@ -902,7 +909,7 @@
   "n": "A study of 2021 calculates 5,016 km if the beam stays 80 km above the ground. SpaceX gave 5,400 km as its longest laser link in 2024."
  },
  "phase-unknown": {
-  "n": "SpaceX’s filings don’t say clearly how the orbits are arranged, so we use the arrangement that keeps all satellites farthest apart. Over all 72 possible ones, London to Johannesburg takes 33.5 to 35.0 ms in the best case and 35 to 95 ms on the fixed grid."
+  "n": "SpaceX’s filings don’t say clearly how far the satellites of one orbit are shifted against those of the next, so we use the shift that keeps all satellites farthest apart. Over all 72 possible shifts, London to Johannesburg takes 33.5 to 35.0 ms in the best case and 35 to 95 ms on the fixed grid."
  },
  "cable-solar": {
   "n": "Long sea cables need powered amplifiers along the way. One researcher warns that an extreme solar storm could make them fail. Google’s engineers expect no damage, even from a storm as strong as the one of 1859.",
