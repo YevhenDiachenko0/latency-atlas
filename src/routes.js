@@ -41,8 +41,8 @@ const at = id => city[id] ? [city[id].lon, city[id].lat] : DATA.nodes[id];
 const place = id => city[id] ? city[id].site || city[id].n : DATA.nodes[id][2];
 const adj = {};
 const EDGES = [];
-const DETOUR = { sea: 1.15, land: 1.51, mw: 1.03, hf: 1.044 }; // sea and land: fitted by tools/fit.js to all cables whose time is known
-const FIT = { n: 225, lo: 11, hi: 19 }; // that many cables; eight of ten known times lie between lo % below and hi % above the calculated one (written by tools/fit.js)
+const DETOUR = { sea: 1.15, land: 1.5, mw: 1.03, hf: 1.044 }; // sea and land: fitted by tools/fit.js to all cables whose time is known
+const FIT = { n: 226, lo: 11, hi: 19 }; // that many cables; eight of ten known times lie between lo % below and hi % above the calculated one (written by tools/fit.js)
 const detour = e => e.k || (e.m === 'fib' ? (e.sea ?? 0) * DETOUR.sea + (1 - (e.sea ?? 0)) * DETOUR.land : DETOUR[e.m]);
 function link(e) {
   let g; if (e.stops) { // follow the drawn links between the stops; a stop may also be a plain [longitude, latitude]

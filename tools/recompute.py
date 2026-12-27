@@ -60,7 +60,7 @@ WEATHER = {'clear': (True, True), 'rain': (False, True), 'storm': (True, False),
 # Cables whose time is known but whose path no source confirms, from the project's research notes. The fit leaves them out.
 NO_PATH = set('''osl-lon lon-dxb syd-tlv syd-bom was-tyo lax-hkg chi-sha chi-sin chi-syd chi-hkg chi-bom lon-tyo fra-tyo sto-tyo
     nyc-tlv akl-mex syd-mex mex-tyo mad-mex mad-doh waw-tlv mad-tlv dxb-jnb
-    bog-lim chi-lax lax-mex tor-was ala-fra mrs-bkk mrs-sgn nbo-sin khi-sin fra-pek dal-tor cmh-tor mil-ruh ala-sto pek-szx fra-ruh'''.split())
+    bog-lim chi-lax lax-mex tor-was ala-fra mrs-bkk mrs-sgn nbo-sin khi-sin dal-tor cmh-tor mil-ruh ala-sto pek-szx fra-ruh'''.split())
 
 
 # ---------- the report
