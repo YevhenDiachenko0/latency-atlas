@@ -154,7 +154,7 @@ export const STEPS: Step[] = [
     n: FUND_BOUGHT,
     race: 2,
     h: 'Microseconds later: the fast trader is first',
-    p: '<p>The fast trader bought 6,000 shares at $500.01 and 5,000 at $500.02. At the fund’s new value of $500.03 that’s a gain of $170 on paper, before fees. The market maker canceled too late and lost the same amount.</p>',
+    p: '<p>The fast trader bought 6,000 shares at $500.01 and 5,000 at $500.02. At the fund’s new value of $500.03 that’s a gain of $170 before fees. The market maker canceled too late and lost the same amount.</p>',
   },
   {
     t: 7.35,
