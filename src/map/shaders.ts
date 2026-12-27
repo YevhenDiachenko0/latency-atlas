@@ -97,6 +97,7 @@ uniform vec3 rainAxis, rainMiddle;
 uniform float rainReach;
 uniform float storm, stormTime;
 const vec3 MAGNETIC_POLE = vec3(.0523, -.1524, .9869);
+const float EDGE_FALLOFF = 1.;  // a higher number makes the edge of the globe darker
 
 // cubic smoothing, so that enlarged pixels do not show
 float soft(sampler2D picture, vec2 at) {
@@ -196,7 +197,8 @@ void main() {
   c += lights * mix(1., .10, day);
 
   // the globe is darker towards its edge and has a thin rim of air
-  c *= mix(1., .62 + .46 * max(facing, 0.) * globe, globe);
+  float middle = pow(max(facing, 0.), EDGE_FALLOFF) * globe;
+  c *= mix(1., .62 + .46 * middle, globe);
   float rim = pow(1. - clamp(facing, 0., 1.), 3.2) * globe;
   c += vec3(.30, .62, .88) * rim * mix(.35, .95, day);
 
