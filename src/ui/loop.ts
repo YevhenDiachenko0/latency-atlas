@@ -12,7 +12,6 @@ import { awake, wake } from './frames.ts';
 import { drawCoarser, drawSharper } from './layout.ts';
 import { clockIn, handover, runClock, showClock, showSlowness } from './playback.ts';
 import { currentRace, drawRaceMessages } from './race.ts';
-
 import { live, S, type ShockResult } from './state.ts';
 import { showProgress } from './status.ts';
 import { isHeld, moveSunlight, sunlight } from './still.ts';
