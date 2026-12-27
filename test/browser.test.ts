@@ -92,16 +92,16 @@ describe('the built pages in Google Chrome', { skip }, () => {
   });
 
   test('a route shows its time', async () => {
-    await expectWords(desktop, '#card', labeledTime(route('chi', 'nyc', 'clear')));
+    await expectWords(desktop, '#why', labeledTime(route('chi', 'nyc', 'clear')));
   });
 
   test('rain makes the route slower', async () => {
-    await desktop.click('label:has(#sc-rain)');
-    await expectWords(desktop, '#card .lead', labeledTime(route('chi', 'nyc', 'rain')));
+    await desktop.click('#wx [data-k=rain]');
+    await expectWords(desktop, '#why', labeledTime(route('chi', 'nyc', 'rain')));
   });
 
   test('the offline file works without a network', async () => {
-    await expectWords(phone, '#foot', labeledTime(route('nyc', 'lon', 'clear')));
+    await expectWords(phone, '#why', labeledTime(route('nyc', 'lon', 'clear')));
     const asked = phone.requests.filter((request) => !/^(?:file|data|blob):/.test(request));
     expectNone(asked, 'The offline file must carry everything itself. Put this file into it in tools/build.ts.');
   });
@@ -135,7 +135,7 @@ describe('the built pages in Google Chrome', { skip }, () => {
     );
     await phone.click('#tomap');
     await shown('#stage');
-    await expectWords(phone, '#foot', labeledTime(route('nyc', 'lon', 'clear')));
+    await expectWords(phone, '#why', labeledTime(route('nyc', 'lon', 'clear')));
   });
 
   test('the console shows no error', () => {

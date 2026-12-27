@@ -218,7 +218,9 @@ function followGestures(): void {
 const SWIPE = 10;
 function followSwipesOnPanels(): void {
   const waiting = new Map<number, XY>();
+  let swiped = false;
   hero.addEventListener('pointerdown', (event) => {
+    swiped = false;
     if (event.pointerType !== 'touch' || closest(event, `#stage,${LISTS}`)) return;
     waiting.set(event.pointerId, [event.clientX, event.clientY]);
   });
@@ -229,11 +231,23 @@ function followSwipesOnPanels(): void {
     const along = Math.abs(event.clientY - start[1]);
     if (Math.max(across, along) < SWIPE) return;
     waiting.delete(event.pointerId);
+    swiped = true;
     // Sideways on the race moves the clock.
     if (across < along || !closest(event, '#jbox')) down(event);
   });
   for (const end of ['pointerup', 'pointercancel'] as const)
     hero.addEventListener(end, ({ pointerId }) => waiting.delete(pointerId));
+  // After a short swipe browsers still press the button or open the link where it began.
+  hero.addEventListener(
+    'click',
+    (event) => {
+      if (!swiped) return;
+      swiped = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    { capture: true },
+  );
 }
 
 // ---------- keys
