@@ -99,7 +99,7 @@ export function showSlowness(): void {
 
 /** Notices the arrival of the fastest message. If a cable is still on its way, the clock almost stops for a moment. */
 function noticeArrival(R: TradeResult, step: number, now: number): void {
-  if (S.t >= R.best.ms || S.t + step < R.best.ms) return;
+  if (!S.actual || S.t >= R.best.ms || S.t + step < R.best.ms) return;
   S.arrivedAt = now;
   if (R.best !== R.glass) S.slowLeft = FREEZE;
 }
@@ -120,7 +120,7 @@ export function runClock(now: number, dt: number): void {
     S.t += step;
   } else {
     live.hold += dt;
-    const satellites = S.satellites && R.mode === 'trade' && R.live && !calm;
+    const satellites = R.mode === 'trade' && R.live && !calm;
     if (live.hold > (satellites ? HANDOVER_MS : PAUSE)) {
       S.t = 0;
       S.arrivedAt = 0;

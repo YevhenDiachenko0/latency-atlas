@@ -29,7 +29,6 @@ import { DECK } from '../../text/pages.ts';
 import { linksByName } from '../../text/sources.ts';
 import type { LinkLeg, LinkRoute, Route, SatelliteStats } from '../../types.ts';
 import { type Panel, S, type TradeResult } from '../state.ts';
-import { weatherNow } from '../update.ts';
 import { idealLink } from './ideal.ts';
 import { cityBlock, cityCaveats } from './market.ts';
 import { type Answer, carrierInWords, mainTime, twoParts } from './parts.ts';
@@ -47,7 +46,6 @@ const SATELLITE_DETOUR = 1.4;
 /** What carries the message and how far ahead it is, or what the weather has changed. */
 function carrier({ best, glass, dead }: TradeResult): string {
   if (dead) return weatherEffect() + sayOnlySometimes(best);
-  if (!S.radio) return weatherEffect();
   const way = carrierInWords(best);
   if (!best.air) return `${way} only.`;
   const ahead = leadInWords(best, glass, glass.ms - best.ms);
@@ -79,13 +77,13 @@ function explanation({ best, glass, clear }: TradeResult): string {
   const hours = openingHours(best);
   if (hours) parts.push(hours);
   if (saysCalifornia()) parts.push('We found no radio link for sale from California.');
-  else if (!clear.air && S.radio) parts.push(NO_FASTER_RADIO);
+  else if (!clear.air) parts.push(NO_FASTER_RADIO);
   return parts.length ? `<p>${parts.join(' ')}</p>` : '';
 }
 
 /** The time there and back, and what we found out about this pair of cities. */
 function remarks(best: LinkRoute): string {
-  const back = route(S.b, S.a, weatherNow());
+  const back = route(S.b, S.a, S.weather);
   const thereAndBack = {
     ms: best.ms + back.ms,
     est: isApproximate(best) || isApproximate(back),
@@ -96,12 +94,15 @@ function remarks(best: LinkRoute): string {
   return `<p>There and back takes ${labeledTime(thereAndBack)}.${found}</p>`;
 }
 
-function comparedWithLight({ best, light }: TradeResult): string {
+const lightLimit = ({ light }: TradeResult): string =>
+  `Light needs about ${formatTime(light.ms)} for the shortest path of ${formatKm(light.len)} km, and no signal can be faster.`;
+function comparedWithLight(R: TradeResult): string {
+  const { best, light } = R;
   const share = (light.ms / best.ms) * 100;
   // An upper limit of the time is a lower limit of the speed.
   const speed =
     labelBefore(best) === 'under ' ? `over ${Math.floor(share)}` : `${labelBefore(best)}${Math.round(share)}`;
-  return `<p>Light needs about ${formatTime(light.ms)} for the shortest path of ${formatKm(light.len)} km, and no signal can be faster. With all detours, the message covers this distance at ${speed}% of light speed.</p>`;
+  return `<p>${lightLimit(R)} With all detours, the message covers this distance at ${speed}% of light speed.</p>`;
 }
 
 // ---------- each leg
@@ -166,25 +167,26 @@ function satellites(sat: SatelliteStats, light: Route): string {
 
 function alternatives({ best, glass, sat, light }: TradeResult): string {
   const rows: string[] = [];
-  if (best.air) rows.push(other(iconSvg('cable', MEDIA.fib.c), 'Best cable route', labeledTime(glass)));
-  const dream = idealLink(S.a, S.b);
+  if (S.actual && best.air) rows.push(other(iconSvg('cable', MEDIA.fib.c), 'Best cable route', labeledTime(glass)));
+  const dream = S.theory ? idealLink(S.a, S.b) : null;
   if (dream)
     rows.push(other(iconSvg(MEDIUM_ICON[dream.k], MEDIA[dream.k].c), dream.say, `about ${formatTime(dream.ms)}`));
   if (sat) rows.push(satellites(sat, light));
-  rows.push(
-    other(
-      iconSvg('hollow', MEDIA.fib.c),
-      'The same cable route in hollow-core fiber, in theory.',
-      formatTime(glass.len / HOLLOW_CORE),
-    ),
-  );
-  const measured = ordinaryTime(S.a, S.b);
+  if (S.theory)
+    rows.push(
+      other(
+        iconSvg('hollow', MEDIA.fib.c),
+        'The same cable route in hollow-core fiber, in theory.',
+        formatTime(glass.len / HOLLOW_CORE),
+      ),
+    );
+  const measured = S.actual ? ordinaryTime(S.a, S.b) : null;
   if (measured) {
     const [thereAndBack, source, farEnd] = measured;
     const text = `An ordinary network, measured. ${farEnd ? `${escapeHtml(farEnd)}. ` : ''}${linksByName(source)}`;
     rows.push(other(iconSvg('web'), text, formatTime(thereAndBack / 2)));
   }
-  return `<ul class="alt">${rows.join('')}</ul>`;
+  return rows.length ? `<h3>Alternatives</h3><ul class="alt">${rows.join('')}</ul>` : '';
 }
 
 /** The two cities. Many exchanges stand in data centers of one company, and the first one of this pair is the example. */
@@ -197,8 +199,6 @@ function cities(): string {
 
 /** The time in each kind of weather, and what the times in bad weather assume. */
 function weather({ clear }: TradeResult): string {
-  // With radio off the text under the time already says why it is always the same.
-  if (!S.radio) return '';
   const reason = weatherReason();
   if (!clear.air) return `<h3>Weather</h3><p>${reason || 'Weather doesn’t disturb the light in a cable.'}</p>`;
   const worst = `The times in rain and in a solar storm are the worst case: <a href="${DECK}#weather">rain blocks every tower</a>, and a solar storm blocks all shortwave.`;
@@ -206,20 +206,25 @@ function weather({ clear }: TradeResult): string {
 }
 
 /** Why this way is the fastest, what else there is, and the two cities. */
-const details = (
-  R: TradeResult,
-): string => `<div class="say">${explanation(R)}${comparedWithLight(R)}${remarks(R.best)}${weather(R)}</div>
-  <h3>Alternatives</h3>${alternatives(R)}
-  <h3>Cities</h3>${cities()}`;
+function details(R: TradeResult): string {
+  const about = S.actual
+    ? `${explanation(R)}${comparedWithLight(R)}${remarks(R.best)}${weather(R)}`
+    : `<p>${lightLimit(R)}</p>`;
+  return `<div class="say">${about}</div>${alternatives(R)}<h3>Cities</h3>${cities()}`;
+}
 
+const THEORY = `<div class="say"><p>We calculate these times from the length of each path and the speed of light. The satellites are <a href="${DECK}#space">simulated</a>.</p></div>`;
 /** Each link of the route with its time, path and bandwidth, and who says so. */
 const sources = ({ best }: TradeResult): string =>
   `<ol class="legs">${best.legs.map(legRow).join('')}</ol>${total(best)}${narrowest(best)}${remarksOnTheTime(best)}`;
 
+/** Without the real links the main number is the light limit. */
 export const tradeAnswer = (R: TradeResult): Answer => ({
-  number: `${mainTime(R.best)} one way`,
-  sentence: carrier(R),
+  number: `${mainTime(S.actual ? R.best : R.light)} one way`,
+  sentence: S.actual ? carrier(R) : 'No signal can be faster than light in a straight line.',
   button: 'Sources',
 });
-export const tradeCard = (R: TradeResult, open: Panel): string =>
-  `${twoParts(open)}${open === 'sources' ? sources(R) : details(R)}`;
+export function tradeCard(R: TradeResult, open: Panel): string {
+  const part = open === 'details' ? details(R) : S.actual ? sources(R) : THEORY;
+  return twoParts(open) + part;
+}

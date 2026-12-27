@@ -3,13 +3,13 @@ import { city } from '../../model/routes.ts';
 import { escapeHtml, labeledTime } from '../../text/format.ts';
 import { S, type ShockResult } from '../state.ts';
 import { type Answer, bar, firstLine, mainTime } from './parts.ts';
-import { RADIO_IS_OFF, WORST_CASE } from './weather.ts';
+import { WORST_CASE } from './weather.ts';
 
 export function shockAnswer({ hits }: ShockResult): Answer {
   const last = hits[hits.length - 1];
   return {
     number: `${mainTime(last.r)} to all cities`,
-    sentence: `The last of ${hits.length} cities is ${escapeHtml(city[last.id].n)}. ${S.radio ? WORST_CASE[S.weather] : RADIO_IS_OFF}`,
+    sentence: `The last of ${hits.length} cities is ${escapeHtml(city[last.id].n)}. ${WORST_CASE[S.weather]}`,
     button: 'All times',
   };
 }

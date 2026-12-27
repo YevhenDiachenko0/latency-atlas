@@ -35,9 +35,9 @@ export interface State {
   pointer: [x: number, y: number] | null;
   /** Place where the sun stands overhead. */
   sun: { lon: number; lat: number };
-  /** Satellites and radio links are shown. */
-  satellites: boolean;
-  radio: boolean;
+  /** Shown in the mode trade: what is built, and what exists only in theory. Light always shows. */
+  actual: boolean;
+  theory: boolean;
   /** The view now, the last choice in each mode, and a choice for this pair only. */
   view: View;
   views: Partial<Record<Mode, View>>;
@@ -74,8 +74,8 @@ export const S: State = {
   menu: null,
   pointer: null,
   sun: sunAt(Date.now()),
-  satellites: true,
-  radio: true,
+  actual: true,
+  theory: false,
   view: 1,
   views: {},
   viewOfPair: null,

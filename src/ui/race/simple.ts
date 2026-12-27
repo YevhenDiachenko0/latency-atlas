@@ -1,6 +1,7 @@
 // The simple view of the race: one thin line for each way, with its name on the left and its time on the right.
 
 import { drawMast, drawSatellite, drawTower } from '../../map/icons.ts';
+import { IN_THEORY, NO_DASH } from '../../map/lines.ts';
 import { MEDIA, positionAt } from '../../model/routes.ts';
 import { formatTime, isApproximate, labelBefore, printedMs, valueAndUnit } from '../../text/format.ts';
 import type { Leg } from '../../types.ts';
@@ -38,7 +39,9 @@ function drawSatelliteLine(pen: Pen, race: Race, lane: SatelliteLane, right: num
   const y = middleOf(race, lane);
   const length = right - race.left;
   pen.strokeStyle = MEDIA.sat.c;
+  pen.setLineDash(IN_THEORY);
   strokeLine(pen, race.left, y, right, y);
+  pen.setLineDash(NO_DASH);
   const chain = live.R.mode === 'trade' ? live.R.live : null;
   const n = Math.max(1, Math.min(9, chain ? chain.sats : 5, Math.floor(length / 50)));
   for (let i = 0; i < n; i++) drawSatellite(pen, race.left + (length * (i + 0.5)) / n, y, 8);
@@ -57,10 +60,9 @@ function drawLeg(pen: Pen, race: Race, lane: RadioLane | CableLane, leg: Leg): v
   pen.strokeStyle = MEDIA[leg.m].c;
   pen.lineWidth = 1.8;
   if (lane.k === 'wish') {
-    pen.lineWidth = 1.4;
-    pen.setLineDash([2, 4]);
+    pen.setLineDash(IN_THEORY);
     strokePath(pen, race, lane, x0, x1);
-    pen.setLineDash([]);
+    pen.setLineDash(NO_DASH);
   } else if (lane.k === 'air' && leg.m === 'hf') {
     strokePath(pen, race, lane, x0, x1);
     drawMast(pen, x0 + 3, y + 7, 13);
@@ -72,12 +74,12 @@ function drawLeg(pen: Pen, race: Race, lane: RadioLane | CableLane, leg: Leg): v
     for (let i = 0; i <= n; i++) drawTower(pen, x0 + ((x1 - x0) * i) / n, y + 7, 13);
   } else {
     const cableY = lane.k === 'air' ? y + 3 : y;
+    if (leg.E.hy) pen.lineWidth = 4;
     strokeLine(pen, x0, cableY, x1, cableY);
     if (!leg.E.hy) return;
     pen.strokeStyle = MEDIA.mw.c;
-    pen.setLineDash([6, 9]);
+    pen.lineWidth = 1.6;
     pen.stroke();
-    pen.setLineDash([]);
   }
 }
 function drawLine(pen: Pen, race: Race, lane: WayLane, right: number): void {
@@ -85,9 +87,9 @@ function drawLine(pen: Pen, race: Race, lane: WayLane, right: number): void {
   if (lane.k === 'light') {
     const y = middleOf(race, lane);
     pen.strokeStyle = '#fff';
-    pen.setLineDash([1.5, 5]);
+    pen.setLineDash(IN_THEORY);
     strokeLine(pen, race.left, y, right, y);
-    pen.setLineDash([]);
+    pen.setLineDash(NO_DASH);
   } else if (lane.k === 'sat') drawSatelliteLine(pen, race, lane, right);
   else for (const leg of lane.r.legs) drawLeg(pen, race, lane, leg);
 }
@@ -95,7 +97,7 @@ function drawLine(pen: Pen, race: Race, lane: WayLane, right: number): void {
 /** How much longer the fastest route takes in this weather, as text. Empty if it's under 0.05 ms or if there is no room. */
 function weatherCost(race: Race, lane: WayLane): string {
   const { R } = live;
-  if (R.mode !== 'trade' || race.small || lane.r !== R.best || !S.radio || S.weather === 'clear') return '';
+  if (R.mode !== 'trade' || race.small || lane.r !== R.best || S.weather === 'clear') return '';
   const { best, clear } = R;
   const cost = best.ms - clear.ms;
   if (cost <= 0.05) return '';
@@ -110,15 +112,10 @@ function weatherCost(race: Race, lane: WayLane): string {
 type TextPart = [text: string, font: string, color: string];
 const SOFT_FONT = `450 13px ${FONT}`;
 const SOFT_COLOR = '#b7d0e2';
-/** The words before the time. Where the name of the lane has no room for "simulated", the time of the satellites says it. */
-function labelOf(race: Race, lane: WayLane): string {
-  if (lane.k === 'sat' && race.small) return 'simulated ';
-  return lane.k === 'sat' || lane.k === 'wish' ? 'in theory ' : labelBefore(lane.r);
-}
 /** The text on the right: the time and what the weather costs, or why no message arrives. */
 function timeParts(race: Race, lane: WayLane): TextPart[] {
   if (lane.dead && (lane.k === 'air' || lane.k === 'wish')) return [[blockedBy(lane), SOFT_FONT, SOFT_COLOR]];
-  const label = labelOf(race, lane);
+  const label = lane.k === 'sat' ? 'simulated ' : lane.k === 'wish' ? 'in theory ' : labelBefore(lane.r);
   const [number, unit] = valueAndUnit(printedMs(lane.r));
   const fastest = live.R.mode === 'trade' ? live.R.best : null;
   return [
@@ -136,7 +133,7 @@ export function drawSimpleLane(pen: Pen, race: Race, lane: WayLane): void {
   pen.globalAlpha = lane.dead ? 0.45 : 1;
   pen.font = `500 13px ${FONT}`;
   pen.fillStyle = '#c4d9e8';
-  pen.fillText(laneName(race, lane), 0, baseline);
+  pen.fillText(laneName(lane), 0, baseline);
   drawLine(pen, race, lane, right);
 
   const parts = timeParts(race, lane);

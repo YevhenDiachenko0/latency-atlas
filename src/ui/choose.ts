@@ -17,9 +17,8 @@ export function restoreChoices(): void {
     const view = saved(`view-${mode}`) ?? (mode === 'trade' ? saved('view') : null);
     if (view !== null) S.views[mode] = Number(view) ? 1 : 0;
   }
-  S.satellites = saved('sats') !== '0';
+  S.theory = saved('theory') === '1';
   S.sideView = saved('deep') === '1';
-  S.radio = saved('air') !== '0';
 }
 
 /** Shows one message from a to b. */
@@ -68,19 +67,24 @@ export function setWeather(weather: WeatherId): void {
   restartClock();
 }
 
-export function toggleRadio(): void {
-  S.radio = !S.radio;
-  save('air', Number(S.radio));
+function showWays(): void {
   live.hold = 0;
   refresh();
   keepClock();
 }
-export function toggleSatellites(): void {
-  S.satellites = !S.satellites;
-  save('sats', Number(S.satellites));
-  live.hold = 0;
-  refresh();
-  keepClock();
+/** Shows or hides what is built. The choice isn't kept, so that the next visit starts with real links. */
+export function toggleActual(): void {
+  S.actual = !S.actual;
+  // One of the two always stays, so that the map is never empty.
+  if (!S.actual) S.theory = true;
+  showWays();
+}
+/** Shows or hides what exists only in theory: satellites, and radio links that nobody is known to run. */
+export function toggleTheory(): void {
+  S.theory = !S.theory;
+  if (!S.theory) S.actual = true;
+  save('theory', Number(S.theory));
+  showWays();
 }
 
 /** A tap on a city: the news starts there, or the city becomes the first or the second one of a new route. */

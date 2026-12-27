@@ -8,7 +8,7 @@ import { wishBlocked } from '../ui/update.ts';
 import { relief } from './earth.ts';
 import { DARK, drawMast, drawTower, FULL_CIRCLE } from './icons.ts';
 import { drawLand } from './land.ts';
-import { NO_DASH, trace } from './lines.ts';
+import { IN_THEORY, NO_DASH, trace } from './lines.ts';
 import { drawNames } from './names.ts';
 import { cam, project } from './projection.ts';
 import { shoreOf } from './shore.ts';
@@ -35,12 +35,13 @@ function drawAllLinks(pen: Pen): void {
   let focus = 1;
   if (trade) focus = 0.62;
   if (radio) focus = 0.4;
+  if (trade && !S.actual) return;
   for (const link of allLinks) {
     // A link with stops runs over other links, which are drawn anyway.
     if (link.stops) continue;
     const cable = link.m === 'fib';
-    // The mode radio draws its links in full, and without the radio layer there are none.
-    if (!cable && (radio || !S.radio)) continue;
+    // The mode radio draws its links in full.
+    if (!cable && radio) continue;
     if (trade && link.m === 'hf') continue;
     let opacity = cable ? 0.3 : 0.55;
     if (!works(link, WEATHERS[S.weather])) opacity = 0.1;
@@ -62,6 +63,7 @@ function strength(lane: 'wish' | 'light' | 'glass' | 'air'): number {
 function drawTrade(pen: Pen, R: TradeResult): void {
   if (R.wish) drawWish(pen, R.wish, strength('wish') * (wishBlocked(R.wish) ? 0.3 : 1));
   drawRoute(pen, R.light, strength('light'));
+  if (!S.actual) return;
   drawRoute(pen, R.glass, strength('glass'));
   if (R.dead) drawRoute(pen, R.dead, 0.3 * strength('air'));
   if (R.best !== R.glass) drawRoute(pen, R.best, strength('air'));
@@ -79,23 +81,12 @@ function drawRadio(pen: Pen, R: RadioResult): void {
   }
 }
 
-/** A radio link that nobody is known to run: thin dashes for shortwave, a broad faint line for towers. */
+/** A radio link that nobody is known to run. Towers in theory stand on the line of light, so their dashes fill its gaps. */
 function drawWish(pen: Pen, route: Route, opacity: number): void {
   const medium = route.legs[0].m;
-  pen.strokeStyle = MEDIA[medium].c;
-  if (medium === 'hf') {
-    pen.globalAlpha = 0.8 * opacity;
-    pen.lineWidth = 1.5;
-    pen.setLineDash([3, 6]);
-    trace(pen, route.P, 1);
-    pen.stroke();
-    pen.setLineDash(NO_DASH);
-  } else {
-    pen.globalAlpha = 0.28 * opacity;
-    pen.lineWidth = 6;
-    trace(pen, route.P);
-    pen.stroke();
-  }
+  pen.lineDashOffset = medium === 'mw' ? 5 : 0;
+  drawInTheory(pen, route.P, MEDIA[medium].c, opacity);
+  pen.lineDashOffset = 0;
   pen.globalAlpha = 1;
 }
 
@@ -116,7 +107,7 @@ function drawRoute(pen: Pen, route: Route, opacity = 1): void {
   const pointsOf = pointsByLeg(route);
   route.legs.forEach((leg, i) => {
     const points = pointsOf[i];
-    if (leg.m === 'light') drawLight(pen, points, opacity);
+    if (leg.m === 'light') drawInTheory(pen, points, MEDIA.light.c, opacity);
     else if (leg.m === 'hf') drawShortwave(pen, route, leg, points, opacity);
     else drawGroundLeg(pen, route, leg, points, opacity);
   });
@@ -130,11 +121,12 @@ function strokePath(pen: Pen, opacity: number, width: number): void {
   pen.stroke();
 }
 
-function drawLight(pen: Pen, points: PathPoint[], opacity: number): void {
-  pen.strokeStyle = MEDIA.light.c;
-  pen.setLineDash([1.5, 7]);
-  trace(pen, points);
-  strokePath(pen, opacity * 0.8, 1.8);
+/** A way that exists only in theory: thin, dashed and quieter than what is built. */
+function drawInTheory(pen: Pen, points: PathPoint[], color: string, opacity: number): void {
+  pen.strokeStyle = color;
+  pen.setLineDash(IN_THEORY);
+  trace(pen, points, 1);
+  strokePath(pen, opacity * 0.8, 1.5);
   pen.setLineDash(NO_DASH);
 }
 
@@ -168,18 +160,16 @@ function drawAntenna(pen: Pen, p: PathPoint): void {
   if (sharedSpot.v) drawMast(pen, sharedSpot.x, sharedSpot.y - 7, 20);
 }
 
-/** Cable or towers. A link that is part radio, part cable is a cable with the color of the towers in dashes. */
+/** Cable or towers. A link that is part radio, part cable has both colors: a thin line of towers inside a broad cable. */
 function drawGroundLeg(pen: Pen, route: Route, leg: Leg, points: PathPoint[], opacity: number): void {
   const mixed = Boolean(leg.E.hy);
   pen.strokeStyle = MEDIA[leg.m].c;
   trace(pen, points);
   strokePath(pen, opacity * (mixed && S.mode === 'radio' ? 0.06 : 0.2), 9);
-  strokePath(pen, opacity, 2.4);
+  strokePath(pen, opacity, mixed ? 4.4 : 2.4);
   if (mixed) {
     pen.strokeStyle = MEDIA.mw.c;
-    pen.setLineDash([6, 9]);
-    strokePath(pen, opacity, 2.4);
-    pen.setLineDash(NO_DASH);
+    strokePath(pen, opacity, 1.8);
   }
   if (leg.m === 'mw') drawTowers(pen, route, leg);
   else drawLandings(pen, leg);

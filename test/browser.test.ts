@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import * as esbuild from 'esbuild';
-import { route } from '../src/model/routes.ts';
+import { lightRoute, route } from '../src/model/routes.ts';
 import { labeledTime } from '../src/text/format.ts';
 import { STEPS } from '../src/text/lesson.ts';
 import { buildSite } from '../tools/build.ts';
@@ -106,12 +106,29 @@ describe('the built pages in Google Chrome', { skip }, () => {
     await desktop.click('#sources');
     await expectWords(desktop, '#card', 'Bandwidth');
     await desktop.click('#card [data-panel="details"]');
-    await expectWords(desktop, '#card', 'Laser satellites (simulated, best case)');
     await expectWords(desktop, '#card', labeledTime(route('chi', 'nyc', 'clear')));
     assert.ok(await hasFocus('#card [data-panel="details"]'), 'The keyboard should stay on the button of the part.');
     await desktop.press('Escape');
     assert.equal(await desktop.run(() => document.getElementById('card')?.offsetHeight), 0);
     assert.ok(await hasFocus('#info'), 'The keyboard should go back to a button that opens the card.');
+  });
+
+  test('satellites show only with the theory, and without the real links the light limit is left', async () => {
+    const hasSatellites = async (): Promise<boolean> => {
+      await desktop.click('#info');
+      return desktop.run(() => document.getElementById('card')?.textContent.includes('Laser satellites') ?? false);
+    };
+    assert.equal(await hasSatellites(), false);
+    await desktop.click('#opt');
+    await desktop.click('#theory');
+    assert.equal(await hasSatellites(), true);
+    await desktop.click('#opt');
+    await desktop.click('#actual');
+    await expectWords(desktop, '#time', labeledTime(lightRoute('chi', 'nyc')));
+    // Without the theory nothing would be left, so the real links come back.
+    await desktop.click('#theory');
+    await expectWords(desktop, '#time', labeledTime(route('chi', 'nyc', 'rain')));
+    await desktop.click('#opt');
   });
 
   test('the offline file works without a network', async () => {
