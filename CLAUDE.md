@@ -7,13 +7,16 @@ Markets in Milliseconds is a static web page. It shows how fast trading data tra
 ## Commands
 
 ```bash
-npm ci          # esbuild, the only dependency
-npm test        # all checks, about 15 seconds
+npm ci          # Node.js 24
+npm run dev     # the page, loads again after every change
+npm run data    # research/ into src/data/
+npm run fix     # code style and order of imports
+npm run check   # types, code style, imports
+npm test        # all tests, about 6 seconds
 npm run build   # site/ and latency-atlas-offline.html
-npm run serve   # http://127.0.0.1:8080
 ```
 
-Run `npm test` after every change of data or text. Look at the page in a browser after every change of layout.
+Run `npm test` after every change of data or text, and `npm run check` after every change of code. Look at the page in a browser after every change of layout.
 
 ## Numbers
 
@@ -22,7 +25,7 @@ Run `npm test` after every change of data or text. Look at the page in a browser
 - Labels: Published (the operator says so), Upper limit ("under"), Rough figure (rounded or second-hand), Ordinary network (measured there, a private line may be faster), Calculated. "About" stands before the last three. Never print an operator's claim as a measurement.
 - Bandwidth: say what the figure covers, one customer, one line, one fiber pair or the whole cable.
 - Satellite times are a simulation. Say so wherever they appear.
-- Never change a number in `src/facts.js` or a time in `src/links.js` by hand. Change `research/`, then run `merge.mjs` and `facts.mjs`.
+- Never change `src/data/links.json` or `src/data/facts.json` by hand. Change `research/`, then run `npm run data`. `research/README.md` explains the files.
 - Quotes from sources: 15 words at most. Draw cable paths yourself, never copy them from a licensed map.
 - If a site refuses automated reading, leave it and look for another source.
 
@@ -41,12 +44,15 @@ The goal: simple, important, interesting, informative. Never clever.
 ## Code
 
 - The page has no libraries, no web fonts, no requests to other servers and no cookies. Keep it like that.
-- The scripts in `src/` share one scope. Their order in `index.html` matters.
+- TypeScript, strict. No `any`, no `!`, no ignored errors. Every file starts with a line that says what it does.
+- Facts go into `src/data/`, calculations into `src/model/`, words into `src/text/`. These three never touch the page. Drawing goes into `src/map/`, controls into `src/ui/`.
+- Plain names: `drawCard`, not `dc`. A comment says why, not what.
 - It has to work offline, from 320 pixels wide, by touch, by keyboard, with reduced motion, in Safari and in Chrome.
 - `site/` and the offline file are made by the build. Don't edit them.
 
 ## Public repository
 
 - No names, mail addresses, keys, local paths or notes about people. `private-words.txt` (one word per line, never committed) lists words that stop the build.
-- Dependencies: exact versions, MIT license only. GitHub Actions are pinned to a commit.
+- Only files that build, check or explain the page. No scripts for one use, no drafts, no notes about the work.
+- Dependencies: exact versions, MIT license only. TypeScript is the one exception. GitHub Actions are pinned to a commit.
 - New data from others: check the license first, then add it to `NOTICE.md`.

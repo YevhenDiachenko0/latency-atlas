@@ -1,0 +1,47 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  // The build and the data tools write the files that are left out here.
+  "files": { "includes": ["**", "!src/data/*.json", "!research", "!docs", "!pages"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error"
+      },
+      "style": {
+        "noNonNullAssertion": "error",
+        "useConst": "error",
+        "useImportType": "error",
+        "useNodejsImportProtocol": "error",
+        "useSingleVarDeclarator": "error",
+        "useTemplate": "error"
+      },
+      "suspicious": { "noExplicitAny": "error" }
+    }
+  },
+  "overrides": [
+    {
+      // The style is sorted by the parts of the page. Narrow windows and reduced motion overrule it at the end, some with !important.
+      "includes": ["**/*.css"],
+      "linter": {
+        "rules": { "style": { "noDescendingSpecificity": "off" }, "complexity": { "noImportantStyles": "off" } }
+      }
+    },
+    {
+      // Groups of buttons have role="group", because a fieldset can't be laid out freely. The map takes the focus, because
+      // the arrow keys turn it. One heading is empty until the lesson writes it.
+      "includes": ["src/index.html"],
+      "linter": {
+        "rules": {
+          "a11y": { "useSemanticElements": "off", "noNoninteractiveTabindex": "off", "useHeadingContent": "off" }
+        }
+      }
+    }
+  ],
+  "assist": { "actions": { "source": { "organizeImports": "on" } } }
+}

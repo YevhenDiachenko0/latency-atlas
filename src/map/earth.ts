@@ -1,0 +1,333 @@
+// The Earth: WebGL2 draws the ground with day, night, news and weather. The heights of the ground serve the side view of the race.
+import { RAD, vectorOf } from '../model/geometry.ts';
+import type { Point, Vector } from '../types.ts';
+import { cam } from './projection.ts';
+import { type CAMERA, EARTH, HALO } from './shaders.ts';
+
+/** What the news and the weather do to the ground. The loop changes this one object for every frame. */
+interface GroundLight {
+  /** The news: where it starts, how far it is in radians, how bright it is, and how much it lights the sea. */
+  newsLon: number;
+  newsLat: number;
+  newsReach: number;
+  newsLight: number;
+  newsOnGround: number;
+  /** Solar storm, 0 to 1, and the time that moves its aurora. */
+  storm: number;
+  stormTime: number;
+  /** Heavy rain, 0 to 1, and the two ends of the blocked towers. */
+  rain: number;
+  rainFrom: Point | null;
+  rainTo: Point | null;
+}
+export const groundLight: GroundLight = {
+  newsLon: 0,
+  newsLat: 0,
+  newsReach: 0,
+  newsLight: 0,
+  newsOnGround: 2,
+  storm: 0,
+  stormTime: 0,
+  rain: 0,
+  rainFrom: null,
+  rainTo: null,
+};
+
+type Sun = { lon: number; lat: number };
+
+/** The pictures on the globe: heights, their shading, distance to the coast, and city lights. */
+export type TextureName = 'elev' | 'shade' | 'sdf' | 'night';
+type Textures = Partial<Record<TextureName, WebGLTexture>>;
+
+/** A program on the graphics card and the places of its uniforms. A place is null if the card has no use for the uniform. */
+interface Program<Uniform extends string> {
+  program: WebGLProgram;
+  at: Places<Uniform>;
+}
+type Places<Uniform extends string> = Record<Uniform, WebGLUniformLocation | null>;
+type EarthUniform = (typeof EARTH.uniforms)[number];
+type HaloUniform = (typeof HALO.uniforms)[number];
+
+/** Which picture serves which uniform. The place in this list is the number of the texture unit. */
+const TEXTURES: [name: TextureName, uniform: EarthUniform][] = [
+  ['elev', 'elevation'],
+  ['shade', 'shade'],
+  ['sdf', 'coast'],
+  ['night', 'night'],
+];
+
+/** Everything that stays on the graphics card between two frames. */
+interface Parts {
+  ground: Program<EarthUniform>;
+  halo: Program<HaloUniform>;
+  /** Corners of the grid over the Earth, and the triangles between them. */
+  corners: WebGLBuffer;
+  triangles: WebGLBuffer;
+  /** Number of entries in `triangles`, three for each. */
+  count: number;
+  /** One large triangle over the whole canvas. */
+  canvas: WebGLBuffer;
+}
+
+/** Steps of the grid from west to east and from north to south. */
+const COLUMNS = 288;
+const ROWS = 144;
+
+function shader(gl: WebGL2RenderingContext, kind: GLenum, code: string): WebGLShader {
+  const made = gl.createShader(kind);
+  if (!made) throw new Error('WebGL2 has lost its context');
+  gl.shaderSource(made, code);
+  gl.compileShader(made);
+  if (!gl.getShaderParameter(made, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(made) ?? 'Shader error');
+  return made;
+}
+
+function link<Uniform extends string>(
+  gl: WebGL2RenderingContext,
+  source: { vertex: string; fragment: string; uniforms: readonly Uniform[] },
+): Program<Uniform> {
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl, gl.VERTEX_SHADER, source.vertex));
+  gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, source.fragment));
+  gl.bindAttribLocation(program, 0, 'corner');
+  gl.linkProgram(program);
+  const places = source.uniforms.map((name) => [name, gl.getUniformLocation(program, name)]);
+  // The keys are exactly the names in source.uniforms.
+  return { program, at: Object.fromEntries(places) as Places<Uniform> };
+}
+
+function buffer(gl: WebGL2RenderingContext, target: GLenum, data: Float32Array | Uint32Array): WebGLBuffer {
+  const made = gl.createBuffer();
+  gl.bindBuffer(target, made);
+  gl.bufferData(target, data, gl.STATIC_DRAW);
+  return made;
+}
+
+/** Longitude and latitude of each corner of the grid, in radians. The longitude counts from the middle of the view. */
+function gridCorners(): Float32Array {
+  const corners = new Float32Array((COLUMNS + 1) * (ROWS + 1) * 2);
+  let i = 0;
+  for (let row = 0; row <= ROWS; row++) {
+    for (let column = 0; column <= COLUMNS; column++) {
+      corners[i] = ((column / COLUMNS) * 2 - 1) * Math.PI;
+      corners[i + 1] = (0.5 - row / ROWS) * Math.PI;
+      i += 2;
+    }
+  }
+  return corners;
+}
+
+/** Two triangles for each field of the grid, as numbers of corners. */
+function gridTriangles(): Uint32Array {
+  const triangles = new Uint32Array(COLUMNS * ROWS * 6);
+  let i = 0;
+  for (let row = 0; row < ROWS; row++) {
+    for (let column = 0; column < COLUMNS; column++) {
+      const corner = row * (COLUMNS + 1) + column;
+      const below = corner + COLUMNS + 1;
+      triangles.set([corner, below, corner + 1, corner + 1, below, below + 1], i);
+      i += 6;
+    }
+  }
+  return triangles;
+}
+
+function makeParts(gl: WebGL2RenderingContext): Parts {
+  const triangles = gridTriangles();
+  const parts = {
+    ground: link(gl, EARTH),
+    halo: link(gl, HALO),
+    corners: buffer(gl, gl.ARRAY_BUFFER, gridCorners()),
+    triangles: buffer(gl, gl.ELEMENT_ARRAY_BUFFER, triangles),
+    count: triangles.length,
+    canvas: buffer(gl, gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3])),
+  };
+  gl.enableVertexAttribArray(0);
+  return parts;
+}
+
+// ---------- one frame
+
+/** The camera, for both programs. */
+function setCamera(gl: WebGL2RenderingContext, at: Places<(typeof CAMERA)[number]>): void {
+  gl.uniform2f(at.center, cam.cx, cam.cy);
+  gl.uniform2f(at.stage, cam.w, cam.h);
+  gl.uniform2f(at.shift, cam.ox, cam.oy);
+  gl.uniform1f(at.scale, cam.k);
+  gl.uniform1f(at.globe, cam.m);
+}
+
+/** The glow of the air around the globe, brighter on the side of the sun. */
+function drawHalo(gl: WebGL2RenderingContext, { halo, canvas }: Parts, sun: Sun): void {
+  const dl = (sun.lon - cam.lon) * RAD;
+  const lat = sun.lat * RAD;
+  const lat0 = cam.lat * RAD;
+  const x = Math.cos(lat) * Math.sin(dl);
+  const y = Math.cos(lat0) * Math.sin(lat) - Math.sin(lat0) * Math.cos(lat) * Math.cos(dl);
+  const cosR = Math.cos(cam.r);
+  const sinR = Math.sin(cam.r);
+  gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(halo.program);
+  setCamera(gl, halo.at);
+  gl.uniform2f(halo.at.sunSide, x * cosR - y * sinR, x * sinR + y * cosR);
+  gl.bindBuffer(gl.ARRAY_BUFFER, canvas);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/** Heavy rain between two places: the ground along the great circle that joins them turns dark. */
+function setRain(gl: WebGL2RenderingContext, at: Places<EarthUniform>, from: Point, to: Point): void {
+  const a = vectorOf(from[0], from[1]);
+  const b = vectorOf(to[0], to[1]);
+  const crossX = a[1] * b[2] - a[2] * b[1];
+  const crossY = a[2] * b[0] - a[0] * b[2];
+  const crossZ = a[0] * b[1] - a[1] * b[0];
+  const sine = Math.hypot(crossX, crossY, crossZ) || 1;
+  const sum = Math.hypot(a[0] + b[0], a[1] + b[1], a[2] + b[2]) || 1;
+  gl.uniform3f(at.rainAxis, crossX / sine, crossY / sine, crossZ / sine);
+  gl.uniform3f(at.rainMiddle, (a[0] + b[0]) / sum, (a[1] + b[1]) / sum, (a[2] + b[2]) / sum);
+  gl.uniform1f(at.rainReach, Math.asin(Math.min(1, sine)) / 2);
+}
+
+const setVector = (gl: WebGL2RenderingContext, at: WebGLUniformLocation | null, v: Vector): void =>
+  gl.uniform3f(at, v[0], v[1], v[2]);
+
+function drawGround(gl: WebGL2RenderingContext, parts: Parts, textures: Textures, sun: Sun): void {
+  const { program, at } = parts.ground;
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.useProgram(program);
+  setCamera(gl, at);
+  gl.uniform2f(at.look, cam.lon * RAD, cam.lat * RAD);
+  gl.uniform2f(at.turn, Math.cos(cam.r), Math.sin(cam.r));
+  setVector(gl, at.sun, vectorOf(sun.lon, sun.lat));
+  setVector(gl, at.newsFrom, vectorOf(groundLight.newsLon, groundLight.newsLat));
+  gl.uniform1f(at.newsReach, groundLight.newsReach);
+  gl.uniform1f(at.newsLight, groundLight.newsLight);
+  gl.uniform1f(at.newsGround, groundLight.newsOnGround);
+  gl.uniform1f(at.storm, groundLight.storm);
+  gl.uniform1f(at.stormTime, groundLight.stormTime);
+  gl.uniform1f(at.rain, groundLight.rain);
+  if (groundLight.rain && groundLight.rainFrom && groundLight.rainTo)
+    setRain(gl, at, groundLight.rainFrom, groundLight.rainTo);
+  for (let unit = 0; unit < TEXTURES.length; unit++) {
+    const [name, uniform] = TEXTURES[unit];
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, textures[name] ?? null);
+    gl.uniform1i(at[uniform], unit);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, parts.corners);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, parts.triangles);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.drawElements(gl.TRIANGLES, parts.count, gl.UNSIGNED_INT, 0);
+}
+
+let parts: Parts | null = null;
+
+export const earth = {
+  /** The first pictures are there, so the Earth can be drawn. */
+  ready: false,
+  /** Null if the browser has no WebGL2. The page then shows coasts as lines. */
+  gl: null as WebGL2RenderingContext | null,
+  textures: {} as Textures,
+
+  /** Prepares the graphics card, and says if the browser has WebGL2. It runs again when the browser has lost and restored the context. */
+  init(canvas: HTMLCanvasElement): boolean {
+    this.gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
+    if (!this.gl) return false;
+    parts = makeParts(this.gl);
+    return true;
+  },
+
+  /** Puts a picture on the globe. A sharper one replaces the first one. */
+  setPicture(name: TextureName, picture: ImageBitmap): void {
+    const { gl } = this;
+    if (!gl) return;
+    const old = this.textures[name];
+    const texture = gl.createTexture();
+    this.textures[name] = texture;
+    if (old) gl.deleteTexture(old);
+    const sharper = gl.getExtension('EXT_texture_filter_anisotropic');
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, picture);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    if (sharper) gl.texParameterf(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+  },
+
+  /** Draws one frame. The camera and groundLight are shared objects, so a frame needs hardly any new ones. */
+  draw(sun: Sun): void {
+    const { gl } = this;
+    if (!this.ready || !gl || !parts) return;
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (cam.m > 0.01) drawHalo(gl, parts, sun);
+    drawGround(gl, parts, this.textures, sun);
+  },
+};
+
+// ---------- heights for the side view of the race
+
+/** One byte for each point of a picture of the Earth. */
+type Samples = Uint8Array | null;
+/** A sample above this is land. Both pictures have their coast here. */
+const COAST = 127.5;
+
+/** Heights and coasts at any place, read from the same small pictures that the globe shows first. */
+export const relief = {
+  /** Size of the samples: one for every 0.18 degrees. */
+  width: 2048,
+  height: 1024,
+  /** Heights and coasts. Null until the pictures have loaded. */
+  heights: null as Samples,
+  coasts: null as Samples,
+
+  /** Takes the samples out of a picture. */
+  read(picture: ImageBitmap): Uint8Array {
+    const canvas = document.createElement('canvas');
+    canvas.width = this.width;
+    canvas.height = this.height;
+    const pen = canvas.getContext('2d', { willReadFrequently: true });
+    if (!pen) throw new Error('This browser cannot read a picture');
+    pen.drawImage(picture, 0, 0, this.width, this.height);
+    const { data } = pen.getImageData(0, 0, this.width, this.height);
+    const samples = new Uint8Array(this.width * this.height);
+    // The picture is gray, so red says it all.
+    for (let i = 0; i < samples.length; i++) samples[i] = data[i * 4];
+    return samples;
+  },
+
+  /** The value at a place, blended from the four samples around it. */
+  at(samples: Samples, lon: number, lat: number): number {
+    if (!samples) return 127;
+    const { width: w, height: h } = this;
+    const x = (((lon + 180) / 360 + 1) % 1) * w - 0.5;
+    const y = ((90 - lat) / 180) * h - 0.5;
+    const column = Math.floor(x);
+    const row = Math.max(0, Math.min(h - 2, Math.floor(y)));
+    const u = x - column;
+    const v = y - row;
+    // The picture goes once around the Earth, so its last column stands next to its first one.
+    const west = (column + w) % w;
+    const east = (column + 1) % w;
+    const north = samples[row * w + west] * (1 - u) + samples[row * w + east] * u;
+    const south = samples[(row + 1) * w + west] * (1 - u) + samples[(row + 1) * w + east] * u;
+    return north * (1 - v) + south * v;
+  },
+
+  land(lon: number, lat: number): boolean {
+    return this.at(this.coasts, lon, lat) > COAST;
+  },
+
+  /** Meters above the sea. Below zero is the depth of the sea. The picture has finer steps near the coast, hence the square. */
+  meters(lon: number, lat: number): number {
+    const share = (this.at(this.heights, lon, lat) - COAST) / 127;
+    return share < 0 ? -(share ** 2) * 8000 : share ** 2 * 6500;
+  },
+};

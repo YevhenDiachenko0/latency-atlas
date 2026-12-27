@@ -4,12 +4,24 @@
   "private": true,
   "description": "Interactive map of trading latency between 69 cities: microwave towers, shortwave radio, cables and simulated laser satellites",
   "license": "MIT",
-  "engines": { "node": ">=20" },
-  "scripts": {
-    "build": "node build.mjs",
-    "serve": "node tools/serve.mjs",
-    "test": "node tools/test.mjs",
-    "pictures": "node tools/stills.mjs && node tools/gif.mjs"
+  "type": "module",
+  "engines": {
+    "node": ">=24"
   },
-  "devDependencies": { "esbuild": "0.28.2" }
+  "scripts": {
+    "dev": "node tools/dev.ts",
+    "build": "node tools/build.ts",
+    "serve": "node tools/serve.ts",
+    "data": "node tools/data.ts",
+    "pictures": "node tools/pictures/stills.ts && node tools/pictures/gifs.ts",
+    "check": "biome check --error-on-warnings && tsc && tsc -p tools",
+    "fix": "biome check --write",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
 }

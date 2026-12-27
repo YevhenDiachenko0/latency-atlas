@@ -9,3 +9,6 @@ private-words.txt
 *.pem
 *.key
 .DS_Store
+
+# tests and tries
+.scratch/

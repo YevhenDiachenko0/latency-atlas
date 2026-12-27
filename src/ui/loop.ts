@@ -1,0 +1,140 @@
+// Draws the map again for every frame while it is on the screen.
+import { flyTo, stepFlight, target, wholeEarth } from '../map/camera.ts';
+import { earth, groundLight } from '../map/earth.ts';
+import { drawEffects } from '../map/effects.ts';
+import { drawStillLayer } from '../map/network.ts';
+import { EARTH_RADIUS, LIGHT, wrapLongitude } from '../model/geometry.ts';
+import { city, pointOf, WEATHERS } from '../model/routes.ts';
+import type { LinkLeg, LinkRoute } from '../types.ts';
+import { calm } from './dom.ts';
+import { drawCoarser } from './layout.ts';
+import { handover, runClock, showClock, showSlowness } from './playback.ts';
+import { currentRace, drawRaceMessages } from './race.ts';
+import { live, S } from './state.ts';
+import { showSatelliteNews } from './status.ts';
+
+// ---------- light on the ground
+
+/** A front of light around a city: its distance from there in radians, its strength and its gain. */
+function lightFront(id: string, distance: number, strength: number, gain: number): void {
+  groundLight.newsLon = city[id].lon;
+  groundLight.newsLat = city[id].lat;
+  groundLight.newsReach = distance;
+  groundLight.newsLight = strength;
+  groundLight.newsOnGround = gain;
+}
+
+/** The longest leg that rain can stop. */
+function longestTowerLeg(route: LinkRoute): LinkLeg | null {
+  let longest: LinkLeg | null = null;
+  for (const leg of route.legs) {
+    if (leg.m !== 'mw' && !leg.E.hy) continue;
+    if (!longest || leg.len > longest.len) longest = leg;
+  }
+  return longest;
+}
+let rainyLeg: LinkLeg | null = null;
+/** The ground under towers turns dark while rain blocks them. True if there is such a place. */
+function rainOnTowers(): boolean {
+  const { R } = live;
+  if (R.mode !== 'trade' || S.pick || !R.dead || WEATHERS[S.weather].mw) return false;
+  const leg = longestTowerLeg(R.dead);
+  if (leg && leg !== rainyLeg) {
+    rainyLeg = leg;
+    groundLight.rainFrom = pointOf(leg.from);
+    groundLight.rainTo = pointOf(leg.to);
+  }
+  return leg !== null;
+}
+
+/** A value on its way to another one. The whole way from 0 to 1 takes 0.6 seconds. */
+function approach(value: number, end: number, dt: number): number {
+  if (calm) return end;
+  return value + Math.sign(end - value) * Math.min(Math.abs(end - value), dt / 600);
+}
+
+/** Sets what the news and the weather do to the ground in this frame. True if the Earth has to be drawn again. */
+function lightGround(now: number, dt: number): boolean {
+  const { newsLight: a, storm: st, stormTime: ti, rain: rn } = groundLight;
+  groundLight.newsLight = 0;
+  if (!calm && S.mode === 'shock') {
+    // The front of the news at the speed of light.
+    const distance = (S.t * LIGHT) / EARTH_RADIUS;
+    if (distance > 0 && distance < 3) lightFront(S.a, distance, 0.8, 2);
+  }
+  if (!calm && S.mode === 'trade' && !S.pick && S.arrivedAt) {
+    // A short flash around the city where the message has arrived.
+    const share = (now - S.arrivedAt) / 1400;
+    if (share < 1) lightFront(S.b, 0.16 * (1 - (1 - share) ** 3), 0.7 * (1 - share), 0.8);
+  }
+  groundLight.storm = approach(groundLight.storm, WEATHERS[S.weather].hf ? 0 : 1, dt);
+  const stormAge = (now - S.weatherSince) / 4000;
+  if (groundLight.storm && !calm && stormAge < 1) groundLight.stormTime = 3 * (1 - (1 - stormAge) ** 2);
+  groundLight.rain = approach(groundLight.rain, rainOnTowers() ? 1 : 0, dt);
+  return (
+    groundLight.newsLight > 0 ||
+    groundLight.newsLight !== a ||
+    groundLight.storm !== st ||
+    groundLight.stormTime !== ti ||
+    groundLight.rain !== rn
+  );
+}
+
+// ---------- loop
+
+/** Usual time between two frames in ms, and the number of frames that it covers. */
+let usual = 16;
+let frames = 0;
+/** Lowers the resolution when a device can't keep up. */
+function checkPace(sinceLast: number): void {
+  // A long gap says nothing about the device: the page was in the background.
+  if (sinceLast > 90) return;
+  usual += (sinceLast - usual) * 0.04;
+  frames++;
+  if (frames > 90 && usual > 27 && drawCoarser()) {
+    frames = 0;
+    usual = 16;
+  }
+}
+
+/** The globe turns once with the light, never against the hand of the reader. */
+function followNews(): void {
+  if (S.mode !== 'shock' || !S.view || calm || S.turnedByHand) return;
+  const far = S.t > 33 && S.t < live.R.T * 1.1;
+  if (far === S.farSide) return;
+  S.farSide = far;
+  const { lon, lat } = city[S.a];
+  flyTo(far ? { ...wholeEarth(), lon: wrapLongitude(lon + 165), lat: -lat * 0.2 } : target(), 2200);
+  if (live.flight) live.flight.dip = 0.06;
+}
+
+let last = 0;
+/** The satellites were moving in the last frame. */
+let changing = false;
+/** Draws one frame and asks for the next one. */
+export function tick(now: number): void {
+  requestAnimationFrame(tick);
+  const sinceLast = now - last || 16;
+  const dt = Math.min(60, sinceLast);
+  last = now;
+  if (!live.seen) return;
+  checkPace(sinceLast);
+  if (live.flight) stepFlight(dt);
+  if (lightGround(now, dt) || live.dirty) earth.draw(S.sun);
+  if (live.dirty) {
+    drawStillLayer();
+    live.dirty = false;
+  }
+  runClock(now, dt);
+  followNews();
+  if (S.play) S.radioTime += dt;
+  drawEffects(now);
+  if (currentRace) drawRaceMessages();
+  const change = handover();
+  showSatelliteNews(change);
+  if ((change !== null) !== changing) {
+    changing = change !== null;
+    showSlowness();
+  }
+  showClock();
+}
