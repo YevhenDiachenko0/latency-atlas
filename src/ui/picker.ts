@@ -117,6 +117,16 @@ function cityList(menu: CityMenu): string {
 
 // ---------- open, close, choose
 
+/** Puts the menu below its button. It ends above the lower edge of the window. */
+function placeMenu(): void {
+  if (!S.menu) return;
+  const box = $('picker');
+  const bar = $(S.menu === 'famous' ? 'mode' : 'ask');
+  const top = $('head').offsetTop + bar.offsetTop + bar.offsetHeight + 8;
+  box.style.top = `${top}px`;
+  box.style.maxHeight = `${Math.max(180, innerHeight - top - 12)}px`;
+}
+
 export function openMenu(menu: Menu): void {
   closeMenu(false);
   S.menu = menu;
@@ -127,10 +137,8 @@ export function openMenu(menu: Menu): void {
   box.setAttribute('aria-label', routes ? 'Routes to try' : 'Choose a city');
   box.innerHTML = routes ? DATA.presets.map(routeRow).join('') : cityList(menu);
   box.hidden = false;
-  const bar = $(routes ? 'mode' : 'ask');
-  box.style.top = `${$('head').offsetTop + bar.offsetTop + bar.offsetHeight + 8}px`;
+  placeMenu();
   $(menu).setAttribute('aria-expanded', 'true');
-  box.style.maxHeight = `${Math.max(180, innerHeight - box.getBoundingClientRect().top - 12)}px`;
   box.scrollTop = 0;
   // On a touch screen the keyboard would cover the list, so it waits for a tap into the search.
   if (routes) box.querySelector<HTMLElement>('.c')?.focus();
@@ -285,6 +293,7 @@ export function menuInput(): void {
   box.addEventListener('input', search);
   box.addEventListener('keydown', key);
   box.addEventListener('focusout', leave);
+  addEventListener('resize', placeMenu);
   addEventListener('pointerdown', (event) => {
     if (S.menu && !closest(event, '#picker,#from,#to,#famous')) closeMenu(false);
   });

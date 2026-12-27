@@ -4,6 +4,7 @@ import { sayTime, stopClockAt } from '../playback.ts';
 import type { Lane, Race } from '../race/layout.ts';
 import { currentRace } from '../race.ts';
 import { live, S } from '../state.ts';
+import { swipeFrom, type XY } from './event.ts';
 
 const box = $('jbox');
 
@@ -56,7 +57,7 @@ export function sliderInput(): void {
   box.setAttribute('aria-valuemax', '100');
 
   /** Where the pointer went down, or null while it's up. */
-  let start: number | null = null;
+  let start: XY | null = null;
   let dragging = false;
   const stop = (): void => {
     start = null;
@@ -65,7 +66,7 @@ export function sliderInput(): void {
   box.addEventListener('pointerdown', (event) => {
     const race = currentRace;
     if (!race || S.pick || event.button) return;
-    start = event.clientX;
+    start = [event.clientX, event.clientY];
     box.setPointerCapture(event.pointerId);
     // A finger that moves up or down means the map. It moves the clock only once it drags to the side.
     if (event.pointerType === 'touch') return;
@@ -75,13 +76,13 @@ export function sliderInput(): void {
   box.addEventListener('pointermove', (event) => {
     const race = currentRace;
     if (!race) return;
-    if (start !== null && Math.abs(event.clientX - start) > 6) dragging = true;
+    if (start && swipeFrom(start, event) === 'across') dragging = true;
     if (dragging) moveTo(race, event);
     else if (event.pointerType === 'mouse') lookAt(laneAt(race, event).k);
   });
   box.addEventListener('pointerup', (event) => {
     const race = currentRace;
-    if (race && start !== null && !dragging) moveTo(race, event);
+    if (race && start && !dragging) moveTo(race, event);
     stop();
     if (event.pointerType === 'touch') lookAt(null);
   });

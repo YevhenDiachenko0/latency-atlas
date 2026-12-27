@@ -1,7 +1,7 @@
 // The bar with the topics of the deck. It shows the current one, and on phones it steps aside while the reader scrolls down.
 import { MAP } from '../text/pages.ts';
 import { $ } from '../ui/dom.ts';
-import { lastRoute } from '../ui/last-route.ts';
+import { keepPart, lastRoute } from '../ui/last-place.ts';
 
 /** The way back leads to the route that the visitor saw last. In the offline file the map still shows it. */
 function wayBack(): void {
@@ -20,6 +20,7 @@ function markCurrent(bar: HTMLElement): void {
       else link.removeAttribute('aria-current');
     });
     const link = links[Math.max(0, current)];
+    keepPart(link.hash);
     if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
   };
   // Only the line at 35% of the window counts, so it runs when a part crosses that line.

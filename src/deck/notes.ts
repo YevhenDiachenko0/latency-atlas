@@ -158,10 +158,7 @@ $('fn').addEventListener('focusout', ({ relatedTarget }) => {
 
 /** Trading words that the glossary explains. */
 const WORDS = [
-  'price-time priority',
   'latency arbitrage',
-  'adverse selection',
-  'matching engine',
   'market maker',
   'stale quote',
   'order book',
@@ -172,7 +169,6 @@ const WORDS = [
   'spread',
   'tick',
   'ionosphere',
-  'dB',
   'hop',
   'frequency',
 ];

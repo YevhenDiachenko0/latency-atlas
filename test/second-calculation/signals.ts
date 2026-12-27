@@ -81,20 +81,5 @@ export function rainLoss(ghz: number, mm: number, swing: 'sideways' | 'upright' 
   return 10 ** k * mm ** alpha;
 }
 
-/** Loss in fog in dB per km, for so many grams of water in a cubic meter: ITU-R P.840, double Debye model of water. */
-export function fogLoss(ghz: number, celsius: number, water: number): number {
-  const x = 300 / (273.15 + celsius) - 1;
-  const e0 = 77.66 + 103.3 * x;
-  const e1 = 0.0671 * e0;
-  const e2 = 3.52;
-  const slow = 20.2 - 146 * x + 316 * x * x;
-  const fast = 39.8 * slow;
-  const slowPart = (e0 - e1) / (1 + (ghz / slow) ** 2);
-  const fastPart = (e1 - e2) / (1 + (ghz / fast) ** 2);
-  const loss = (ghz * slowPart) / slow + (ghz * fastPart) / fast;
-  const eta = (2 + slowPart + fastPart + e2) / loss;
-  return ((0.819 * ghz) / (loss * (1 + eta ** 2))) * water;
-}
-
 /** Share of the power that is left after a loss in dB, in percent. */
 export const percentLeft = (dB: number): number => 100 * 10 ** (-dB / 10);

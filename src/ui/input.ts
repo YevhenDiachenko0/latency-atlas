@@ -2,8 +2,9 @@
 import { readAddress } from './address.ts';
 import { startMode, unpick } from './choose.ts';
 import { aboutInput, aboutIsOpen, closeAbout } from './input/about.ts';
-import { buttonInput, closeDrawer, drawerIsOpen } from './input/buttons.ts';
+import { buttonInput } from './input/buttons.ts';
 import { cardInput, cardIsOpen, closeCard } from './input/card.ts';
+import { closeDrawer, drawerIsOpen } from './input/drawer.ts';
 import { mapInput } from './input/map.ts';
 import { sliderInput } from './input/slider.ts';
 import { closeMenu, menuInput } from './picker.ts';
@@ -13,6 +14,7 @@ import { update } from './update.ts';
 /** Somebody went back in the history or typed another address. */
 function followAddress(): void {
   const before = S.mode;
+  if (aboutIsOpen()) closeAbout();
   if (!readAddress()) return;
   closeMenu(false);
   if (S.mode !== before) startMode();

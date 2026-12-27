@@ -1,6 +1,6 @@
 // No private text may leave this folder. private-words.txt holds one word per line and stays on your computer (see .gitignore).
 // The build looks through everything it makes, test/private.test.ts through all files of the repository.
-// The credit line at the bottom of the page and the address of the repository are the two places that name a person.
+// Three places name a person: the credit line at the bottom of the page, "Built by" at the top of the map, and the address of the repository.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -14,6 +14,7 @@ export function privateText(text: string, more: string[] = []): string[] | null 
   const open = text
     .replace(/base64,[A-Za-z0-9+/=]+/g, 'base64')
     .replace(/<footer id="credit">[\s\S]*?<\/footer>/g, '')
+    .replace(/<p class="built">Built by <a [^>]*>[^<]*<\/a><\/p>/g, '')
     .replace(/(?:https:\/\/)?github\.com\/YevhenDiachenko0\/latency-atlas/g, '');
   const small = open.toLowerCase();
   const found = [...PRIVATE, ...more].flatMap((word) => {

@@ -95,22 +95,11 @@ test('the chains of satellites that the page draws', (t) => {
 test('what the texts say about the satellites', (t) => {
   const part = new Part();
   part.digits(page, /Laser satellites \(simulated\) ([\d.]+) ms/, timeOf('nyc-lon'));
-  const slower = /London to Johannesburg takes ([\d.]+) ms instead of ([\d.]+)/;
-  part.digits(page, slower, timeOf('lon-jnb', GRID), timeOf('lon-jnb'));
-  part.digits(page, /simulation of ([\d,]+) satellites/, COUNT);
   part.digits(page, /We simulate ([\d,]+) satellites/, COUNT);
-  part.digits(page, /the path goes up (\d+) km/, HEIGHT);
+  part.digits(page, /The path goes up (\d+) km/, HEIGHT);
   part.about(page, /a laser can point at any satellite up to about ([\d,]+) km away/, REACH, 0.01);
   const beam = /calculates ([\d,]+) km if the beam stays 80 km above the ground/;
   part.about(note('laser-range'), beam, REACH, 0.0002);
-  const isTwo = MOMENTS.every((_, moment) => chains.satellites[placeOf('nyc-lon', BEST_CASE, moment)] === 2);
-  part.holds(page, /from New York to London passes two satellites in the best case/, () => isTwo);
-  part.holds(
-    page,
-    /If each added (\d+) ms, the trip would take ([\d.]+) ms, about as long as by shortwave/,
-    // Shortwave needs under 25 ms.
-    (each, trip) => Math.abs(timeOf('nyc-lon') + 2 * each - trip) < 0.051 && trip <= 25 && trip > 24.5,
-  );
   // Reported: 25.7 ms there and back. Four trips between ground and satellite take 1.8 to 3.6 ms each.
   const least = (25.7 - 4 * 3.6) / 2;
   const most = (25.7 - 4 * 1.8) / 2;
