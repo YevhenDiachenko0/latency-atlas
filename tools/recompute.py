@@ -519,15 +519,15 @@ def part2(src, page, net):
     say.digits(note('hf-extra-path'), r'300 km up, the path is ([\d.]+)% longer than along the ground, so the signal needs ([\d.]+) ms instead of ([\d.]+)', 100 * zigzag(ocean, 2) / ocean - 100, zigzag(ocean, 2) / AIR, ocean / AIR)
     say.about(note('hf-extra-path'), r'With a layer 400 km up it’s ([\d.]+)%', 100 * zigzag(ocean, 2, 400) / ocean - 100, slack=.01)
     say.about(text, r'in hops of up to about ([\d,]+) km', 2 * RADIUS * math.acos(RADIUS / (RADIUS + MIRROR)))
-    say.digits(text, r'shortest path climbs to (\d+)° north, the other(?: one)? only to (\d+)°', northmost(at['chi'], at['tyo']), northmost(at['nyc'], at['lon']))
+    say.digits(note('route-latitudes'), r'from Chicago to Tokyo climbs to (\d+)° north, the one from New York to London only to (\d+)°', northmost(at['chi'], at['tyo']), northmost(at['nyc'], at['lon']))
     say.about(note('horizon-formula'), r'two towers of 100 m can stand up to about (\d+) km apart', 2 * 4.12 * 10, slack=.01)
     # sending bits
-    say.true(lesson, r'a (\d+)-bit code every (\d+) ms', lambda n, ms: n / ms == 1.2)
+    say.true(text, r'with ([\d,]+) bits a second sends a (\d+)-bit code in (\d+) ms', lambda rate, n, ms: n / ms * 1000 == rate)
     say.digits(note('hf-audit-rate'), r'6 bits ÷ 0\.005 s = ([\d,]+) bits a second', 6 / .005)
-    say.digits(text, r'because sending it by radio at 1\.2 kbit/s takes about (\d+) ms', 36 * 8 / 1.2)
+    say.digits(text, r'A 36-byte message takes about (\d+) ms', 36 * 8 / 1.2)
     say.digits(text, r'Six bits are enough for (\d+) such codes', 2 ** 6)
     say.digits(note('trim-bits'), r'2 × 2 × 2 × 2 × 2 × 2 = (\d+)', 2 ** 6)
-    say.true(text, r'a channel (\d+) to \d+ MHz wide\. All of shortwave, from (\d+) to (\d+) MHz, is only (\d+) MHz wide', lambda channel, low, high, width: high - low == width < channel)
+    say.true(note('hf-band') + note('mw-radio-rate'), r'from (\d+) to (\d+) MHz, so all of it is (\d+) MHz wide.*?One channel was (\d+) to \d+ MHz wide', lambda low, high, width, channel: high - low == width < channel)
     say.true(note('msg-itch-add'), r'(\d+) bytes before the price and (\d+) for the price', lambda a, b: a + b == 36)
     say.digits(note('feed-opra-plan'), r'0\.511 gigabits ÷ 0\.01 s = (\d+) Gbit/s', .511 / .01)
     bits = {k: float(n) for k, n in re.findall(r"(\w+): \[([\d.e+]+), '", src.between(src.learn, 'const MSGS = {', '};'))}
@@ -552,8 +552,7 @@ def part2(src, page, net):
         part.compare(f'rain of 50 mm an hour at {ghz} GHz, dB per km, last digits', rain_loss(float(ghz), 50) * one, float(loss) * one, .5)
     lost = lambda ghz, km: km * rain_loss(ghz, 50)
     left = lambda db: 100 * 10 ** (-db / 10)
-    say.digits(text, r'an 80 GHz signal loses about (\d+)% of its power in 1 km', 100 - left(lost(80, 1)))
-    say.digits(text, r'An 11 GHz signal loses as much \(about (\d+) dB\) only after 10 km', lost(11, 10))
+    say.digits(note('rain-80ghz'), r'instead of ([\d.]+) at 80 GHz', lost(80, 1))
     say.digits(text, r'A loss of 10 dB leaves one tenth of the power, (?:and )?a loss of 20 dB leaves (\d+)%', left(20))
     say.digits(note('db-meaning'), r'so 30 dB leaves ([\d.]+)%\. A loss of 3 dB leaves about half', left(30))
     say.digits(note('rain-cell-example'), r'loses about (\d+) dB per km at 80 GHz and (\d+) dB at 11 GHz\. At 6 GHz it loses only ([\d.]+) dB in 10 km', lost(80, 1), lost(11, 1), lost(6, 10))
@@ -563,13 +562,12 @@ def part2(src, page, net):
     say.true(note('hybrid-laser-radio'), r'only about (\d+) m, a radio at 80 GHz loses less than (\d+) dB per km', lambda see, limit: max(fog_loss(80, 20, .5), fog_loss(80, 0, .5)) < limit)     # thick fog holds half a gram of water
     # chips, races, orders and prices
     say.true(text, r'every incoming order by (\d+) µs, mostly with a coil of about (\d+) km of fiber', lambda us, km: .95 < km / GLASS * 1000 / us < 1)
-    say.true(text + lesson, r'takes (\d+) milliseconds, that’s about ([\d,]+) times the typical lead of a race winner.*ahead by (\d+) microseconds or less', lambda ms, n, us: .9 < ms * 1000 / us / n < 1.1)
     say.true(text, r'had (\d+) races a day, about one a minute', lambda n: .9 < n / (8.5 * 60) < 1.1)
-    say.true(lesson, r'bought ([\d,]+) shares at ([\d.]+) and ([\d,]+) at ([\d.]+)\. At the new price of ([\d.]+) that’s a gain of (\d+) dollars', lambda m, p, n, q, v, gain: abs((v - p) * m + (v - q) * n - gain) < 1e-6)
+    say.true(lesson, r'bought ([\d,]+) shares at \$([\d.]+) and ([\d,]+) at \$([\d.]+)\. At the new price of \$([\d.]+) that’s a gain of \$(\d+)', lambda m, p, n, q, v, gain: abs((v - p) * m + (v - q) * n - gain) < 1e-6)
     say.true(lesson, r'for sale at ([\d,]+\.\d+)\. The next seller wants ([\d,]+\.\d+), so for a moment the spread is (\d+\.\d+)', lambda old, new, gap: abs(new - 5000 - gap) < 1e-9)
     say.true(lesson, r'The future went up by ([\d.]+)\. One share of the fund costs about a tenth of the index, so its value went up by about ([\d.]+) cents', lambda a, b: abs(a / 10 * 100 - b) < 1e-9)
     say.true(lesson, r'only the cable is more than (\d+) ms late', lambda late: late < net.route('chi', 'nyc', 'both').ms - tower < late + 1)
-    say.true(lesson + note('do-not-race'), r'about (\d+) pounds on a trade of ([\d,]+) pounds.*cost of races at about ([\d.]+)% of a trade', lambda cost, size, share: abs(size * share / 100 - cost) < 1e-6)
+    say.true(lesson + note('do-not-race'), r'about £(\d+) on a trade of £([\d,]+)\..*cost of races at about ([\d.]+)% of a trade', lambda cost, size, share: abs(size * share / 100 - cost) < 1e-6)
     say.true(note('mw-sla'), r'allowed about (\d+) minutes a month without service: (\d+) days × (\d+) hours × ([\d.]+)%', lambda out, days, hours, share: round(days * hours * 60 * share / 100) == out)
     if page:                                                    # the order book: what an order of n shares costs
         book = {'ask': [(10.02, 300), (10.03, 500), (10.04, 700), (10.05, 1000), (10.06, 1500)], 'bid': [(10., 400), (9.99, 600), (9.98, 700), (9.97, 1100), (9.96, 1400)]}
@@ -808,9 +806,9 @@ def part5(src, page, routes, jobs, others):
     say.about(text, r'a laser can point at any satellite up to about ([\d,]+) km away', REACH, slack=.01)
     say.about(src.note.get('laser-range', ''), r'calculates ([\d,]+) km if the beam stays 80 km above the ground', REACH, slack=.0002)
     free, grid = chain('nyc', 'lon', 0), chain('nyc', 'lon', 1)
-    say.true(text, r'New York to London passes two satellites in the best case and up to (\d+) in the grid', lambda most: set(free) == {2} and max(grid) == most)
-    say.true(text, r'If each of the two added (\d+) ms, the trip would take ([\d.]+) ms instead of ([\d.]+)\. Shortwave, sold as under (\d+) ms', lambda each, trip, now, limit: abs(time_of('nyc', 'lon') + 2 * each - trip) < .051 and abs(time_of('nyc', 'lon') - now) < .051 and 0 <= limit - trip < .5)
-    say.true(text, r'(\d+) to (\d+) ms, a Starlink home link in the US', lambda low, high: round((25.7 - 4 * 3.6) / 2) == low and round((25.7 - 4 * 1.8) / 2) == high)
+    say.true(text, r'from New York to London passes two satellites in the best case', lambda: set(free) == {2})
+    say.true(text, r'If each added (\d+) ms, the trip would take ([\d.]+) ms, about as long as by shortwave', lambda each, trip: abs(time_of('nyc', 'lon') + 2 * each - trip) < .051 and 0 <= 25 - trip < .5)
+    say.true(text, r'(\d+) to (\d+) ms, as on a Starlink home connection in the US', lambda low, high: round((25.7 - 4 * 3.6) / 2) == low and round((25.7 - 4 * 1.8) / 2) == high)
     say.digits(src.note.get('delay-beyond-travel', ''), r'halved the rest: ([\d.]+) to ([\d.]+) ms', (25.7 - 4 * 3.6) / 2 + 1e-9, (25.7 - 4 * 1.8) / 2 + 1e-9)
     wrap, extra = lambda d: abs((d + 180) % 360 - 180), {'north': [], 'east': []}
     for (a, b), v in ours.items():                      # mostly means here: at least twice as far, in km
