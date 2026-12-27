@@ -69,7 +69,7 @@ describe('the built page in Google Chrome', { skip }, () => {
   test('the offline file works without a network', async () => {
     await expectWords(phone, '#foot', tm(route('nyc', 'lon', 'clear')));
     const asked = phone.requests.filter((address) => !/^(?:file|data|blob):/.test(address));
-    expectNone(asked, 'the offline file must carry everything itself. Put this file into it in tools/build.ts.');
+    expectNone(asked, 'The offline file must carry everything itself. Put this file into it in tools/build.ts.');
   });
 
   test('the page does not scroll sideways on a phone of 320 pixels', async () => {
@@ -77,7 +77,7 @@ describe('the built page in Google Chrome', { skip }, () => {
       scrollTo(200, 0);
       return scrollX;
     });
-    assert.equal(moved, 0, 'something is wider than the screen. Make it narrower in src/style.css.');
+    assert.equal(moved, 0, 'Something is wider than the screen. Make it narrower in src/style.css.');
   });
 
   // Take the todo out as soon as this passes.
@@ -98,10 +98,10 @@ describe('the built page in Google Chrome', { skip }, () => {
             `${element.parentElement?.id} > ${element.tagName.toLowerCase()} “${element.textContent.slice(0, 40)}”`,
         );
     });
-    expectNone(wide, 'make it narrower in src/style.css.');
+    expectNone(wide, 'Make it narrower in src/style.css.');
   });
 
   test('the console shows no error', () => {
-    expectNone([...desktop.errors, ...phone.errors], 'open the page in Chrome and look into its console.');
+    expectNone([...desktop.errors, ...phone.errors], 'Open the page in Chrome and look into its console.');
   });
 });

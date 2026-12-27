@@ -96,7 +96,7 @@ test('the sentences whose figures are checked still stand in the texts', () => {
     .map(([words]) => `“${words}”`);
   expectNone(
     lost,
-    'if the sentence has changed, write its new words into figures() in test/texts.test.ts. If it is gone, take it out there.',
+    'If the sentence has changed, write its new words into figures() in test/texts.test.ts. If it is gone, take it out there.',
   );
 });
 
@@ -108,7 +108,7 @@ test('the figures in the texts agree with the data', () => {
   );
   expectNone(
     wrong,
-    'if the data are right, correct the sentence, and the same words and figure in figures() in test/texts.test.ts.',
+    'If the data are right, correct the sentence, and the same words and figure in figures() in test/texts.test.ts.',
   );
 });
 
@@ -125,70 +125,70 @@ const RULES: Rule[] = [
     name: 'no inflated words, such as crucial or seamless',
     pattern:
       /\b(crucial|pivotal|vital|robust|seamless(?:ly)?|powerful|cutting-edge|groundbreaking|renowned|vibrant|intricate|intricacies|meticulous(?:ly)?|sophisticated|comprehensive|unprecedented|remarkabl[ey]|game-changer|ever-evolving|landscape|realm|tapestry|testament|(?<!(?:private|carrier’s|company’s) )backbone|heartbeat|lifeline|massive|stunning|incredibl[ey]|significant(?:ly)?|substantial(?:ly)?|dramatic(?:ally)?)\b/gi,
-    repair: 'leave the word out, or say what it means with a number.',
+    repair: 'Leave the word out, or say what it means with a number.',
   },
   {
     name: 'no verbs in costume, such as leverage or showcase',
     pattern:
       /\b(delv\w+|leverag\w+|utili[sz]\w+|harness\w*|unlock\w*|elevat(?:e|es|ing)\b|foster\w*|garner\w*|bolster\w*|showcas\w+|underscor\w+|highlight(?:s|ed|ing)?|emphasi[sz]\w+|navigat\w+|craft(?:s|ed|ing)|boast\w*|streamlin\w+|facilitat\w+|ensur\w+|enhanc\w+|encompass\w*|aligns? with|resonat\w+|serves? as|stands? as|acts? as)\b/gi,
-    repair: 'take the plain verb: use, show, help, make sure, is.',
+    repair: 'Take the plain verb: use, show, help, make sure, is.',
   },
   {
     name: 'no glue words, such as moreover or therefore',
     pattern:
       /\b(additionally|moreover|furthermore|notably|importantly|consequently|ultimately|overall|essentially|in essence|in other words|simply put|in fact|of course|indeed|that said|as mentioned|therefore|thus|hence)\b/gi,
-    repair: 'leave the word out, or take “so”, “but” or “and”.',
+    repair: 'Leave the word out, or take “so”, “but” or “and”.',
   },
   {
     name: 'no warm-up, such as “worth noting” or “in order to”',
     pattern:
       /(worth noting|important to (?:note|remember)|keep in mind|\bnote that\b|remember that|when it comes to|in order to|the fact that|what this means|here’s how|this is where|at the end of the day|take a look|let’s look|let’s dive|as you can see|it turns out)/gi,
-    repair: 'start with the thing itself.',
+    repair: 'Start with the thing itself.',
   },
   {
     name: 'no question that the next words answer',
     pattern: /(?:^|[.!] )(?:The (?:result|catch|answer|reason|point|upshot)\?|So what\?|Why\?|How\?|But why\?)/g,
-    repair: 'give only the answer.',
+    repair: 'Give only the answer.',
   },
   {
     name: 'no tail such as “, making it faster”',
     pattern:
       /, (?:making|allowing|enabling|ensuring|highlighting|creating|giving|providing|resulting|leading|reflecting|showing|meaning)\b/gi,
-    repair: 'write a new sentence with a verb of its own.',
+    repair: 'Write a new sentence with a verb of its own.',
   },
   {
     name: 'no summary at the end of a part',
     pattern:
       /(?:^|[.] )(?:In (?:summary|conclusion|short|the end)|To sum up|All in all|Taken together|The bottom line|The takeaway)\b/g,
-    repair: 'take the sentence out. The reader has just read it.',
+    repair: 'Take the sentence out. The reader has just read it.',
   },
   {
     name: 'no leftovers from a draft or from a program',
     pattern:
       /\b(TODO|TBD|lorem|placeholder|as an AI|I hope this|feel free|don’t hesitate|you’re absolutely|happy to help|insert [a-z]+ here|undefined|NaN|\[object)\b/g,
-    repair: 'finish the sentence, or take it out.',
+    repair: 'Finish the sentence, or take it out.',
   },
   {
     name: 'no dash as punctuation and no semicolon',
     pattern: /[a-z] [–—] [a-z]|[a-z]—[a-z]|[a-z”)]; [a-z]/g,
-    repair: 'write two sentences, or take a comma.',
+    repair: 'Write two sentences, or take a comma.',
   },
   {
     name: 'no exclamation mark and no emoji',
     pattern: /[a-z]!(?=\s|$)|[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,
-    repair: 'end the sentence with a period, and draw a sign with an icon of the page.',
+    repair: 'End the sentence with a period, and draw a sign with an icon of the page.',
   },
   {
     name: 'no date that depends on today, such as recently or last year',
     pattern:
       /\b(recently|nowadays|these days|last (?:year|month|week)|next (?:year|month|week)|this (?:year|month|week)|currently|at the moment|soon)\b/gi,
-    repair: 'give the year or the month.',
+    repair: 'Give the year or the month.',
   },
   {
     name: 'American spelling',
     pattern:
       /\b(\w*(?:colour|favour|behaviour|neighbour|labour|honour|flavour)\w*|\w*metres?|fibres?|centres?|centred|grey|licen[c]es?|defence|catalogue|programmes?|analys(?:e|ed|es|ing)|travell(?:ed|er|ers|ing)|cancell(?:ed|ing)|label+l(?:ed|ing)|modell(?:ed|ing)|signall(?:ed|ing)|(?:organ|real|recogn|minim|maxim|optim|summar|general|normal|standard|synchron|equal|special|character|critic|apolog)is(?:e|ed|es|ing|ation)|whilst|amongst|towards|learnt|tyres?|cheque|sceptical|aluminium)\b/g,
-    repair: 'color, meter, fiber, center, gray, license, analyze, traveled, organize, toward.',
+    repair: 'Write color, meter, fiber, center, gray, license, analyze, traveled, organize and toward.',
   },
 ];
 

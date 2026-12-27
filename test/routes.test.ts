@@ -63,25 +63,20 @@ test('every city reaches every other city, leg by leg without a gap', () => {
         broken.push(`${from} to ${to} ${inWeather(weather)}: ${say(ms)}, but its legs are ${sayLegs(legs)}`);
     }
   }
-  expectNone(broken, 'the search in src/model/routes.ts puts the legs together wrongly, look at route() there.');
+  expectNone(broken, 'The search in src/model/routes.ts puts the legs together wrongly. Look at route() there.');
 });
 
 test('no route is faster than light', () => {
   const tooFast: string[] = [];
   for (const [from, to] of pairs) {
     const light = km(at(from), at(to)) / C;
-    for (const weather of weathers) {
-      const { ms, legs } = trip(from, to, weather);
-      if (ms < light - ROUNDING)
-        tooFast.push(
-          `${from} to ${to} ${inWeather(weather)}: ${say(ms)} by ${sayLegs(legs)}, but light needs ${say(light)}`,
-        );
-    }
+    // One kind of weather is enough to name the pair.
+    const weather = weathers.find((id) => trip(from, to, id).ms < light - ROUNDING);
+    if (!weather) continue;
+    const { ms, legs } = trip(from, to, weather);
+    tooFast.push(`${from} to ${to}: ${say(ms)} by ${sayLegs(legs)}, but light needs ${say(light)}`);
   }
-  expectNone(
-    tooFast,
-    'a link on this route has a wrong time or a wrong place. Often a time for there and back was not halved. Correct it in research/.',
-  );
+  expectNone(tooFast, 'A link on this route has a wrong time or a wrong place. test/links.test.ts names it.');
 });
 
 test('bad weather never makes a route faster', () => {
@@ -102,7 +97,7 @@ test('bad weather never makes a route faster', () => {
         );
     }
   }
-  expectNone(wrong, 'look at directInstead() in src/model/routes.ts: a slower known time replaced a faster chain.');
+  expectNone(wrong, 'A slower known time has replaced a faster chain. Look at directInstead() in src/model/routes.ts.');
 });
 
 test('no cable route is slower than an ordinary network between the same cities', () => {
@@ -118,7 +113,7 @@ test('no cable route is slower than an ordinary network between the same cities'
   }
   expectNone(
     slow,
-    'show the time of the network for this link, or say in src/data/ordinary.ts which end of the measurement is far from its city.',
+    'Show the time of the network for this link, or say in src/data/ordinary.ts which end of the measurement is far from its city.',
   );
 });
 
@@ -137,7 +132,7 @@ test('no cable route is slower than a detour through a third city', () => {
         slow.push(`${from} to ${to}: ${say(ms)}, but ${say(detour)} through ${middle} by ${sayLegs(chain)}`);
     }
   }
-  expectNone(slow, 'one of the times is probably wrong. Compare their sources, then correct research/.');
+  expectNone(slow, 'One of the times is probably wrong. Compare their sources, then correct research/.');
 });
 
 test('no route passes a city much earlier than the route to that city arrives', () => {
@@ -156,5 +151,5 @@ test('no route passes a city much earlier than the route to that city arrives', 
         );
     }
   }
-  expectNone([...early.values()], 'one of the times is probably wrong. Compare their sources, then correct research/.');
+  expectNone([...early.values()], 'One of the times is probably wrong. Compare their sources, then correct research/.');
 });

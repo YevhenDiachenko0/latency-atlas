@@ -15,7 +15,7 @@ import { expectNone } from '../tools/expect.ts';
 const facts = JSON.parse(readFileSync(path.join(import.meta.dirname, '../src/data/facts.json'), 'utf8')) as Facts;
 setFacts(facts);
 
-const REPAIR_RESEARCH = 'correct it in research/ and run the tools again, as DEVELOPMENT.md explains.';
+const IN_RESEARCH = 'Change it in research/ and run the tools again, as DEVELOPMENT.md explains.';
 /** Times in facts.json are rounded. */
 const ROUNDING = 0.006;
 const LONGEST_QUOTE = 15;
@@ -25,36 +25,39 @@ const distance = (link: Link): number => km(at(link.a), at(link.b));
 const isPlainCable = (link: Link): boolean => link.m === 'fib' && !link.hy;
 const list = (value: string | string[] | undefined): string[] => (value === undefined ? [] : [value].flat());
 
+/** A link without a record is a mistake that the first test finds. All others leave it out. */
+const withRecord = LIVE.flatMap((link) => {
+  const record = facts.links[link.key];
+  return record ? [{ link, record }] : [];
+});
+
 // ---------- sources and evidence
 
 test('every link has a record in facts.json', () => {
   const missing = LIVE.filter((link) => !facts.links[link.key]);
   expectNone(
     missing.map((link) => `${link.key}, ${say(link.ms)}`),
-    `add its path and its sources: ${REPAIR_RESEARCH}`,
+    `Add its path and its sources. ${IN_RESEARCH}`,
   );
 });
 
 test('every link has a source for its path or its time', () => {
-  const bare = LIVE.filter((link) => {
-    const record = facts.links[link.key];
-    return record && !record.s.length && !record.t?.s.length;
-  });
+  const bare = withRecord.filter(({ record }) => !record.s.length && !record.t?.s.length);
   expectNone(
-    bare.map((link) => link.key),
-    `find a source that says where the link runs or how long it takes: ${REPAIR_RESEARCH}`,
+    bare.map(({ link }) => link.key),
+    `Find a source that says where the link runs or how long it takes. ${IN_RESEARCH}`,
   );
 });
 
 test('every link shows the time that stands in its record', () => {
-  const wrong = LIVE.flatMap((link) => {
-    const time = facts.links[link.key]?.t;
+  const wrong = withRecord.flatMap(({ link, record }) => {
+    const time = record.t;
     if (link.est || (time && Math.abs(time.ms - link.ms) <= ROUNDING)) return [];
     return [`${link.key}: the page says ${say(link.ms)}, the record ${time ? say(time.ms) : 'has no time'}`];
   });
   expectNone(
     wrong,
-    `the time in src/data/links.json and the evidence in src/data/facts.json must agree: ${REPAIR_RESEARCH}`,
+    `The time in src/data/links.json and the evidence in src/data/facts.json must agree. ${IN_RESEARCH}`,
   );
 });
 
@@ -67,12 +70,15 @@ test('every link has the label that fits its evidence', () => {
     measured: 'Ordinary network',
     calculated: 'Calculated',
   };
-  const wrong = LIVE.flatMap((link) => {
-    const kind = facts.links[link.key]?.t?.k ?? 'calculated';
+  const wrong = withRecord.flatMap(({ link, record }) => {
+    const kind = record.t?.k ?? 'calculated';
     const label = proof(link);
     return LABELS[kind] === label ? [] : [`${link.key}: labeled “${label}”, but the evidence is of the kind “${kind}”`];
   });
-  expectNone(wrong, `an operator's claim is not a measurement, and a limit is not a time: ${REPAIR_RESEARCH}`);
+  expectNone(
+    wrong,
+    `The label must say how the source knows the time. A claim of an operator is not a measurement. ${IN_RESEARCH}`,
+  );
 });
 
 test('every number of a source leads to a title and an address', () => {
@@ -92,7 +98,7 @@ test('every number of a source leads to a title and an address', () => {
   for (const [key, numbers] of Object.entries(facts.air)) check(`radio link ${key}`, numbers);
   for (const [key, entries] of Object.entries(facts.city))
     for (const [, numbers] of entries) check(`city ${key}`, numbers);
-  expectNone(wrong, `give the source a title and its full address: ${REPAIR_RESEARCH}`);
+  expectNone(wrong, `Give the source a title and its full address. ${IN_RESEARCH}`);
 });
 
 test(`no quote from a source is longer than ${LONGEST_QUOTE} words`, () => {
@@ -100,7 +106,7 @@ test(`no quote from a source is longer than ${LONGEST_QUOTE} words`, () => {
     const words = t?.p.trim().split(/\s+/).length ?? 0;
     return words > LONGEST_QUOTE ? [`link ${key}: ${words} words, “${t?.p}”`] : [];
   });
-  expectNone(long, `keep only the words around the figure: ${REPAIR_RESEARCH}`);
+  expectNone(long, `Keep only the words around the figure. ${IN_RESEARCH}`);
 });
 
 test('every short name of a source is known, and every known one is used', () => {
@@ -113,17 +119,18 @@ test('every short name of a source is known, and every known one is used', () =>
   const unused = Object.keys(DATA.src).filter((name) => !used.has(name));
   expectNone(
     [...unknown, ...unused.map((name) => `src/data/sources.ts: nothing uses “${name}”`)],
-    'add the missing sources to src/data/sources.ts and take out those that nothing uses.',
+    'Add the missing sources to src/data/sources.ts and take out those that nothing uses.',
   );
 });
 
 // ---------- limits set by physics
 
 test('no link is faster than light', () => {
-  const tooFast = EDGES.filter((link) => Math.min(link.ms, link.back) < distance(link) / C);
+  const fastest = (link: Link): number => Math.min(link.ms, link.back);
+  const tooFast = EDGES.filter((link) => fastest(link) < distance(link) / C);
   expectNone(
-    tooFast.map((link) => `${link.key}: ${say(link.ms)}, but light needs ${say(distance(link) / C)}`),
-    `the time or a place is wrong. Often a time for there and back was not halved: ${REPAIR_RESEARCH}`,
+    tooFast.map((link) => `${link.key}: ${say(fastest(link))}, but light needs ${say(distance(link) / C)}`),
+    `The time or a place is wrong. Perhaps the time is less than half of the time there and back. ${IN_RESEARCH}`,
   );
 });
 
@@ -131,7 +138,7 @@ test('no cable is faster than light in glass', () => {
   const tooFast = EDGES.filter((link) => isPlainCable(link) && link.ms < distance(link) / GLASS);
   expectNone(
     tooFast.map((link) => `${link.key}: ${say(link.ms)}, but a straight fiber needs ${say(distance(link) / GLASS)}`),
-    `a part of this link is probably radio, or the time is wrong: ${REPAIR_RESEARCH}`,
+    `A part of this link is probably radio, or the time is wrong. ${IN_RESEARCH}`,
   );
 });
 
@@ -142,7 +149,7 @@ test('no cable is drawn longer than its time allows', () => {
       (link) =>
         `${link.key}: ${say(link.ms)}, but light needs ${say(link.geo / GLASS)} for the ${Math.round(link.geo)} km that the map draws`,
     ),
-    `draw the path of the cable shorter (via or stops of the link), or correct its time: ${REPAIR_RESEARCH}`,
+    `Draw a shorter path with the fields via or stops of the link, or correct its time. ${IN_RESEARCH}`,
   );
 });
 
@@ -156,6 +163,6 @@ test('no measurement on an ordinary network is faster than light in glass', () =
   });
   expectNone(
     tooFast,
-    'the times in src/data/ordinary.ts are for there and back. Check that this one is not one way, and where its ends are.',
+    'The times in src/data/ordinary.ts are for there and back. Check that this one is not one way, and where its ends are.',
   );
 });

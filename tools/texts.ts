@@ -80,7 +80,8 @@ export function stringsIn(code: string): string[] {
 
 // ---------- from HTML to plain words
 
-const BLOCK = /<\/?(?:p|dd|dt|li|h\d|div|button|summary|figcaption|label|th|td|title|meta|section|article)\b[^>]*>/g;
+const BLOCK =
+  /<\/?(?:p|dd|dt|li|h\d|div|button|summary|figcaption|label|th|td|title|meta|section|article|text|tspan)\b[^>]*>/g;
 /** Attributes that a visitor sees, or hears from a screen reader. */
 const SPOKEN = /\b(?:title|alt|aria-label|placeholder|content)="([^"]*)"/g;
 
