@@ -22,8 +22,10 @@ function cardOf(R: Result, open: Panel): string {
   return R.mode === 'radio' ? radioCard(R) : '';
 }
 
-/** While a sheet is open, the keyboard and the screen reader stay in it. */
-export function keepBehind(open: boolean): void {
+/** While a sheet or the lines about the site lie over the map, the keyboard and the screen reader stay in them. */
+export function keepBehind(): void {
+  const isOpen = (id: string): boolean => $(id).classList.contains('open');
+  const open = isOpen('credit') || (isOpen('card') && !wide.matches);
   for (const part of document.querySelectorAll<HTMLElement>('#stage,#head,#foot')) part.inert = open;
 }
 
@@ -36,7 +38,7 @@ export function drawCard(): void {
   $('sources').setAttribute('aria-expanded', String(panel === 'sources' || (onlyPart && panel !== null)));
   $('info').setAttribute('aria-expanded', String(panel === 'details'));
   $('info').hidden = onlyPart;
-  keepBehind(panel !== null && !wide.matches);
+  keepBehind();
   $('wx').innerHTML = weatherButtons();
   $('card').innerHTML = panel ? joinUnits(cardOf(live.R, panel)) : '';
 }

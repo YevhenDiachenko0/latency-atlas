@@ -1,24 +1,4 @@
 {
- "hibernia": {
-  "n": "Both figures are from September 2015, just before the cable opened. In 2012 the builder aimed for 59.6 ms there and back, 5.2 ms less than the fastest older cable. Today the cable is called EXA Express.",
-  "src": [
-   {
-    "title": "International Business Times on Hibernia Express, 2015",
-    "url": "https://www.ibtimes.com/fastest-fiber-optic-cable-north-atlantic-light-commercial-traffic-2097898"
-   }
-  ],
-  "more": [
-   {
-    "title": "Markets Media on the race for the fastest Atlantic cable, 2012",
-    "url": "https://www.marketsmedia.com/speed-king-transatlantic-race-hots/",
-    "date": "2012-04-23"
-   },
-   {
-    "title": "Equinix on Hibernia Express, 2015",
-    "url": "https://www.prnewswire.com/news-releases/equinix-connects-hibernia-express-sub-sea-cable-between-new-york-and-london-300170989.html"
-   }
-  ]
- },
  "blink": {
   "n": "",
   "src": [
@@ -145,19 +125,6 @@
    }
   ]
  },
- "hcf-hong-kong": {
-  "n": "The whole line, from Dongguan to Hong Kong, is 110 km long. A signal needs 0.93 ms there and back, reports the newspaper Hubei Daily.",
-  "src": [
-   {
-    "title": "Hubei Daily on the hollow-core line, 5 November 2025 (in Chinese)",
-    "url": "https://news.hubeidaily.net/pc/c_4744999.html"
-   },
-   {
-    "title": "ZTE, entry in the Lightwave innovation awards, February 2026",
-    "url": "https://www.lightwaveonline.com/home/product/55354921/zte-leading-practices-of-hcf-system-in-multiple-scenarios"
-   }
-  ]
- },
  "one-wavelength": {
   "n": "A message uses only one of the many colors of light in a fiber. So the last two times are calculated with 800 Gbit/s. The firms Ciena and Meta reached this rate with one color in a test across the Pacific, reported in 2026.",
   "src": [
@@ -199,7 +166,7 @@
   ]
  },
  "who-buys": {
-  "n": "Quincy Data uses the towers of McKay Brothers. It says that every customer gets the prices at the same time.",
+  "n": "Some firms only buy prices, for example from Quincy Data, which uses the towers of McKay Brothers. It says that every customer gets them at the same time.",
   "src": [
    {
     "title": "McKay Brothers, services for market participants, read December 2026",
@@ -224,24 +191,6 @@
     "url": "https://bdebopam.github.io/papers/imc2020-hft.pdf"
    }
   ]
- },
- "multipath": {
-  "more": [
-   {
-    "title": "Dutton, On the Climatology of Ground-Based Radio Ducts, NBS Technical Note 96, 1961",
-    "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote96.pdf"
-   }
-  ],
-  "n": "Copies of the signal can also arrive by different paths and cancel each other. Both can happen under a clear sky, mainly on links longer than a few kilometers."
- },
- "may-2024-g5": {
-  "more": [
-   {
-    "title": "NOAA Space Weather Scales",
-    "url": "https://www.spaceweather.gov/noaa-scales-explanation"
-   }
-  ],
-  "n": "This storm came on May 10, 2024, the one before it on October 31, 2003."
  },
  "tower-hop-max": {
   "more": [
@@ -277,25 +226,6 @@
    }
   ],
   "n": "Below 6 GHz it’s hard to get a wide channel that nobody else disturbs. In 2020 one fast network between Chicago and New Jersey used mainly 6 GHz, another mainly 11 GHz."
- },
- "laser-fog": {
-  "more": [
-   {
-    "title": "Anova, wireless network page, read December 2026",
-    "url": "https://anovafn.com/wireless/"
-   }
-  ],
-  "n": "If you can see only 200 m in the fog, a laser loses 85 dB per km, and at 50 m about 340 dB. The formula is from the UN agency ITU: 17 ÷ the distance you can see, in km."
- },
- "queue-cboe": {
-  "more": [
-   {
-    "title": "Cboe, notice of November 13, 2026, on more bandwidth for its slow feeds",
-    "url": "https://www.cboe.com/notices/content/?id=62524",
-    "date": "2026-11-13"
-   }
-  ],
-  "n": "These are Cboe’s own figures, and on a 1 Gbit/s line the average wait was only 0.033 ms. On December 14, 2026, Cboe widened the slow line from 100 to 500 Mbit/s."
  },
  "race": {
   "n": "In a study of London shares the first to arrive lost about 4% of the races, because exchange computers have small random delays."
@@ -357,9 +287,6 @@
  "walk-the-book": {
   "n": ""
  },
- "retail-path": {
-  "n": "The US regulator SEC studied 46 brokers that serve private investors. In early 2022 they sent 87.3% of their orders in S&P 500 shares to wholesalers and 9.1% to exchanges. A broker must still look for the best result for its customers."
- },
  "retail-time": {
   "n": "In December 2026 Schwab gave an average of 50 milliseconds and E*TRADE 20 to 30, for orders that can trade at once. The two measure in different ways.",
   "more": []
@@ -381,7 +308,7 @@
   ]
  },
  "day-trading": {
-  "n": "The study covers 19,646 beginners. Another one found that in Taiwan about 15% of day traders made a profit after costs in an average year, but less than 1% did so reliably."
+  "n": "The study covers all 19,646 people who began in these years. It estimates the fees of the brokers and leaves out taxes and courses. Another study found that in Taiwan about 15% of day traders made a profit after costs in an average year, but less than 1% did so reliably."
  },
  "tick-to-trade": {
   "n": "The firm STAC ran this test for the makers of the chip. The clock started when the chip had all the information it needed. Decisions that need more calculation than this simple reaction take longer."
@@ -401,19 +328,6 @@
  },
  "order-book": {
   "n": "Some orders are hidden from the public data. In US shares, trades outside the exchanges have often made up more than half of all trading since the end of 2024."
- },
- "market-order": {
-  "n": "When prices move fast, the price you get can differ from the one on your screen."
- },
- "limit-order": {
-  "n": "If a trade is possible at once, the order works like a market order that stops at your limit. If not, others can trade with it while it waits in the order book.",
-  "more": [
-   {
-    "title": "Joel Hasbrouck, NYU Stern, Securities Trading: Principles and Procedures, version 14a",
-    "url": "https://pages.stern.nyu.edu/~jh4/STPP/drafts/STPPms14a.pdf",
-    "date": "2024-01-25"
-   }
-  ]
  },
  "price-impact": {
   "n": "Nobody can see how the price would have moved without the order, so studies estimate the effect. Many find that an order twice as big moves the price less than twice as far."
@@ -442,7 +356,7 @@
   "n": "It isn’t front running, which means trading ahead of an order that you know about. US rules forbid brokers to trade ahead of their customers’ orders, and EU law treats knowledge of a customer’s pending order as inside information."
  },
  "adverse-selection": {
-  "n": "A study of currency trading shows this for speed: on days when fast traders bought or sold at old prices more often, the spread was wider.",
+  "n": "Market makers widen the spread to cover such losses. A study of currency trading shows this for speed: on days when fast traders bought or sold at old prices more often, the spread was wider.",
   "more": [
    {
     "title": "Foucault, Kozhan and Tham, Toxic Arbitrage, Review of Financial Studies, 2017",
@@ -506,29 +420,11 @@
    }
   ]
  },
- "futures-lead": {
-  "n": "The study counted only moments when a trader could have made a profit. When the fund moved first, the reason may have been news about a single company.",
-  "retitle": {
-   "f69665": [
-    "Budish, Cramton and Shim, The High-Frequency Trading Arms Race, conference version of the 2015 Quarterly Journal of Economics paper",
-    "2013-09-17"
-   ]
-  }
- },
- "race-winners": {
-  "n": "The data is from 2015. In about 70% of the races nobody tried to cancel within the short time that defines a race. Two of the six leading firms did both on a large scale: they offered prices and traded at the old prices of others."
- },
  "race-cost-to-others": {
   "n": "It’s £4.20 if you count all trading, and £5.30 if you leave out the trades in races. An immediate trade of £100,000 cost just over £30 on average, counted from the middle between bid and ask. In the authors’ model it would cost 17% less without races."
  },
  "jf-ended": {
   "n": "The first operator began to sell such prices in the winter of 2012 to 2013, and others followed. The study covers 2011 to 2014."
- },
- "cable-faults": {
-  "n": "The International Cable Protection Committee gives this estimate for all telecom cables at sea. Not every fault is a break, because equipment can fail too. In 2025 more than 170 repairs were reported."
- },
- "mw-sla": {
-  "n": "Heavy rain can stop Nasdaq’s tower link to Chicago, so around 2014 its customers had to take the data by cable too. Nasdaq promised a working link for 99.7% of the service hours. On one of two networks that allowed about 34 minutes a month without service: 21 days × 9 hours × 0.3%."
  },
  "rain-80ghz": {
   "n": "We used a formula of the UN agency ITU for waves that swing sideways. Waves that swing up and down lose a little less: 18.2 dB per km instead of 18.9 at 80 GHz, so 1.5% is left instead of 1.3%."
@@ -549,20 +445,11 @@
    "530-19"
   ]
  },
- "duct": {
-  "n": "Layered air can also guide the signal like a pipe, called a duct, and make it stronger for a while."
- },
- "hybrid-laser-radio": {
-  "n": "In fog so thick that you see only about 50 m, a radio at 80 GHz loses less than 2 dB per km (our own calculation)."
- },
- "one-link-degraded": {
-  "n": "In a test of one such network on 11 Saturdays in 2019 and 2020, 72 hours in all, weather disturbed it for 12 hours. Maintenance or other causes stopped it for 4. Even tiny faults counted, and the authors saw trading networks keep working in worse weather."
- },
  "corridor-always-up": {
-  "n": "The study looked at the main reaction in every 15-minute period of market hours, at one options exchange."
+  "n": "In every 15-minute period of market hours the main reaction in New Jersey to trades in Chicago came within 4.3 ms, and cable needs longer. The study looked at one options exchange."
  },
  "flare-mechanism": {
-  "n": "This layer, called D, weakens the signal on normal days too, but much less."
+  "n": "A flare adds electrons to the lowest layer of the ionosphere, called D, and they weaken shortwave or stop it. This layer weakens the signal on normal days too, but much less."
  },
  "flare-day-only": {
   "n": "A link suffers if its wave crosses this layer in daylight, even if its stations are in the dark. Particles from the same eruption can also weaken or stop shortwave near the poles, day and night, for up to ten days.",
@@ -611,9 +498,6 @@
  "gstorm-mechanism": {
   "n": "How strong a storm will be depends on which way the magnetic field of this matter points. A satellite can measure that only 15 to 60 minutes before the matter arrives."
  },
- "gstorm-effect": {
-  "n": "Operators can change to lower frequencies, so a storm doesn’t always stop a link."
- },
  "gstorm-polar": {
   "n": "The storm widens the zone of the polar lights, and this zone absorbs radio signals."
  },
@@ -637,9 +521,6 @@
    }
   ]
  },
- "scale-g5": {
-  "n": "The US agency NOAA calls the strongest storms G5. By its scale they come on about four days in an 11-year cycle, but not evenly. A NOAA news release of 2022 says 2 to 3 times."
- },
  "glass-group-index": {
   "n": "In a standard fiber from Corning a pulse of light needs 1.468 times as long as in space. Our own calculation: 299.792 km per ms in space ÷ 1.468 = 204.2.",
   "more": []
@@ -658,9 +539,6 @@
     "date": "2020-10"
    }
   ]
- },
- "tower-hop-typical": {
-  "n": "The middle values for April 2020 were 36 km in the network of Webline Holdings and 48.5 km in that of New Line Networks."
  },
  "horizon-formula": {
   "n": "Over flat land and in normal air, two towers of 100 m can stand up to about 82 km apart and still see each other. Real links need spare height, so their hops are shorter.",
@@ -681,9 +559,6 @@
     "date": "2022-04"
    }
   ]
- },
- "hcf-trading-history": {
-  "n": "A press report names the network operators Anova, McKay Brothers and BSO and the trading firms DRW and Jump Trading, but no routes."
  },
  "hcf-not-at-sea": {
   "n": "We last searched on December 26, 2026. That month Microsoft wrote that it’s still developing this kind of fiber for sea cables."
@@ -842,9 +717,6 @@
    }
   ]
  },
- "hop-delay-assumptions": {
-  "n": "We found no published measurement of this delay. A study of 2022 assumes 10 ms per satellite for computing, waiting and sending together, and quotes another one that assumes 1 ms for the computing alone."
- },
  "laser-range": {
   "n": "A study of 2021 calculates 5,016 km if the beam stays 80 km above the ground. SpaceX gave 5,400 km as its longest laser link in 2024."
  },
@@ -878,15 +750,6 @@
     "title": "Equinix on Hibernia Express, 2015",
     "url": "https://www.prnewswire.com/news-releases/equinix-connects-hibernia-express-sub-sea-cable-between-new-york-and-london-300170989.html",
     "date": "2015-11-03"
-   }
-  ]
- },
- "good-or-bad-race": {
-  "n": "The study covers the 100 most traded German shares that also trade in London, from March 2017 to August 2018. After news the spreads became wider, but prices took in the news faster.",
-  "src": [
-   {
-    "title": "Rzayev, Ibikunle and Steffen, Journal of Financial Markets, 2023",
-    "url": "https://researchonline.lse.ac.uk/id/eprint/119989/1/Rzayev_market_quality_implications_published.pdf"
    }
   ]
  },

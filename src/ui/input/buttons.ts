@@ -2,12 +2,16 @@
 import { flyToTarget } from '../../map/camera.ts';
 import { measureMapPanels } from '../../map/names.ts';
 import { isWeather } from '../../model/routes.ts';
+import { DECK } from '../../text/pages.ts';
 import { drawCard } from '../card.ts';
 import { setMode, setPair, setView, setWeather, toggleRadio, toggleSatellites } from '../choose.ts';
 import { $, save, wide } from '../dom.ts';
+import { lastPart } from '../last-place.ts';
 import { nextSpeed, togglePlay } from '../playback.ts';
 import { drawRace } from '../race.ts';
 import { S } from '../state.ts';
+import { cardIsOpen, closeCard } from './card.ts';
+import { drawerIsOpen, openDrawer } from './drawer.ts';
 import { closest, focusOn, onClick } from './event.ts';
 
 /** Turns the route around. While the visitor picks a new one, its first city becomes the second. */
@@ -15,14 +19,10 @@ function swap(): void {
   setPair(S.b, S.pick && S.pick !== S.b ? S.pick : S.a);
 }
 
-export const drawerIsOpen = (): boolean => !$('xtra').hidden;
-/** Opens or closes the drawer with the controls that a visitor rarely needs. */
-function openDrawer(open: boolean): void {
-  $('xtra').hidden = !open;
-  $('opt').setAttribute('aria-expanded', String(open));
-}
-export function closeDrawer(): void {
-  openDrawer(false);
+/** The drawer and the card need the same corner of a wide window, so only one of them is open. */
+function toggleDrawer(): void {
+  if (cardIsOpen()) closeCard();
+  openDrawer(!drawerIsOpen());
   focusOn('#opt');
 }
 
@@ -48,7 +48,14 @@ function weatherButtons(): void {
   });
 }
 
+/** "How it works" leads back to the part that the visitor read last. */
+function wayToDeck(): void {
+  if (DECK) $('howto', HTMLAnchorElement).href = DECK + lastPart();
+}
+
 export function buttonInput(): void {
+  // Browsers may show a page again as they left it, so this comes with every visit.
+  addEventListener('pageshow', wayToDeck);
   onClick('swap', swap);
   onClick('m-trade', () => setMode('trade'));
   onClick('m-shock', () => setMode('shock'));
@@ -59,7 +66,7 @@ export function buttonInput(): void {
   onClick('v-globe', () => setView(1));
   onClick('play', togglePlay);
   onClick('pace', nextSpeed);
-  onClick('opt', () => openDrawer(!drawerIsOpen()));
+  onClick('opt', toggleDrawer);
   onClick('more', toggleSideView);
   weatherButtons();
   // A tap on the map closes the drawer.

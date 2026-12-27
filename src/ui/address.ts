@@ -1,7 +1,7 @@
 // The address of the page names what the map shows: #nyc-lon is a route, #shock-nyc is news from one city, #radio is all radio links.
 // The weather can follow: #chi-nyc-rain.
 import { city, isWeather } from '../model/routes.ts';
-import { keepRoute } from './last-route.ts';
+import { keepRoute } from './last-place.ts';
 import { S } from './state.ts';
 
 /** News starts in this city. The second city must stay a different one. */

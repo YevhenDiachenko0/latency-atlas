@@ -14,7 +14,7 @@ import { routeOf } from './second-calculation/network.ts';
 import { figure, Part } from './second-calculation/part.ts';
 import { HEIGHT, ORBITS, PER_ORBIT, TILT } from './second-calculation/satellites.ts';
 import { draw, element, use } from './second-calculation/screen.ts';
-import { fogLoss, longestHop, percentLeft, rainLoss, shortwavePath } from './second-calculation/signals.ts';
+import { longestHop, percentLeft, rainLoss, shortwavePath } from './second-calculation/signals.ts';
 import { code, html, method, note, page, written } from './second-calculation/texts.ts';
 
 const OCEAN = distance(pointOf('nyc'), pointOf('lon'));
@@ -32,15 +32,13 @@ test('speeds and ideal times', (t) => {
   part.digits(page, /a thousandth of a second\. Light covers (\d+) km/, LIGHT);
   part.digits(page, /Light covers (\d+) m\b/, LIGHT);
   part.digits(page, /Light covers (\d+) cm/, LIGHT / 10);
-  part.digits(page, /in air both cover about (\d+) km in a millisecond/, IN_AIR);
+  part.digits(page, /In air both radio and light cover about (\d+) km in a millisecond/, IN_AIR);
   part.digits(page, /a thread of glass, light covers only about (\d+) km/, IN_GLASS);
   part.about(page, /calculated for about ([\d,]+) km/, OCEAN, 0.001);
-  part.digits(page, /Microwave towers ([\d.]+) ms A radio signal in air/, OCEAN / IN_AIR);
-  part.digits(page, /Hollow-core fiber ([\d.]+) ms The light runs/, OCEAN / IN_HOLLOW_FIBER);
-  part.digits(page, /Shortwave radio ([\d.]+) ms Shortwave crosses/, SHORTWAVE / IN_AIR);
-  part.digits(page, /Glass fiber ([\d.]+) ms A cable holds a bundle/, OCEAN / IN_GLASS);
-  const slower = 1 - IN_GLASS / LIGHT;
-  part.holds(page, /the glass slows light down by about a third/, () => slower > 0.3 && slower < 0.35);
+  part.digits(page, /Microwave towers ([\d.]+) ms The radio signal goes in a straight beam/, OCEAN / IN_AIR);
+  part.digits(page, /Hollow-core fiber ([\d.]+) ms Light runs through air or gas/, OCEAN / IN_HOLLOW_FIBER);
+  part.digits(page, /Shortwave radio ([\d.]+) ms The ionosphere/, SHORTWAVE / IN_AIR);
+  part.digits(page, /Glass fiber ([\d.]+) ms Real cables go/, OCEAN / IN_GLASS);
   part.digits(method, /speed of light in glass, ([\d.]+) km per millisecond/, IN_GLASS);
   // The bars of the race: air, hollow-core fiber, shortwave, satellites (their own test checks them) and glass.
   const bars = [...html.matchAll(/data-ms="([\d.]+)"/g)].map(([, ms]) => Number(ms));
@@ -81,10 +79,10 @@ test('the way of shortwave, of the shortest routes and of the towers', (t) => {
 
 test('how long it takes to send a message', async (t) => {
   const part = new Part();
-  const rateInWords = /with ([\d,]+) bits a second sends a (\d+)-bit code in (\d+) ms/;
-  part.holds(page, rateInWords, (rate, bits, ms) => (bits / ms) * 1000 === rate);
+  const rateInWords = /with ([\d,]+) bits a second needs (\d+) ms more to send a (\d+)-bit code/;
+  part.holds(page, rateInWords, (rate, ms, bits) => (bits / ms) * 1000 === rate);
   part.digits(note('hf-audit-rate'), /6 bits ÷ 0\.005 s = ([\d,]+) bits a second/, 6 / 0.005);
-  part.digits(page, /A 36-byte message takes about (\d+) ms/, (36 * 8) / 1.2);
+  part.digits(page, /36 bytes \(288 bits\) it needs about (\d+) ms more/, (36 * 8) / 1.2);
   part.digits(page, /Six bits are enough for (\d+) such codes/, 2 ** 6);
   part.digits(note('trim-bits'), /2 × 2 × 2 × 2 × 2 × 2 = (\d+)/, 2 ** 6);
   part.holds(
@@ -137,7 +135,7 @@ function readTime(shown: string): { value: number; half: number; under: boolean 
   return { value: figure(number) * SECONDS[unit], half: (10 ** -digits * SECONDS[unit]) / 2, under: !!under };
 }
 
-test('waves, rain and fog', (t) => {
+test('waves and rain', (t) => {
   const part = new Part();
   const HEAVY = 50;
   part.digits(page, /At 6 GHz \(6 billion swings a second\) a wave is (\d+) mm long/, LIGHT / 6);
@@ -161,28 +159,19 @@ test('waves, rain and fog', (t) => {
     rainLoss(80, HEAVY, 'upright'),
     at80,
   );
-  const tenth = /A loss of 10 dB leaves one tenth of the power, (?:and )?a loss of 20 dB leaves (\d+)%/;
-  part.digits(page, tenth, percentLeft(20));
   part.digits(note('db-meaning'), /so 30 dB leaves ([\d.]+)%\. A loss of 3 dB leaves about half/, percentLeft(30));
   const cell = note('rain-cell-example');
   const threeLosses =
     /loses about (\d+) dB per km at 80 GHz and (\d+) dB at 11 GHz\. At 6 GHz it loses only ([\d.]+) dB in 10 km/;
   part.digits(cell, threeLosses, at80, rainLoss(11, HEAVY), 10 * rainLoss(6, HEAVY));
   part.about(cell, /so about (\d+)% of the power arrives/, percentLeft(10 * rainLoss(6, HEAVY)));
-  // A rule of thumb: 17 dB divided by the distance in km at which you can still see.
-  const laser = /only 200 m in the fog, a laser loses (\d+) dB per km, and at 50 m about (\d+) dB/;
-  part.digits(note('laser-fog'), laser, 17 / 0.2, 17 / 0.05);
-  // Thick fog holds half a gram of water in a cubic meter.
-  const fog = Math.max(fogLoss(80, 20, 0.5), fogLoss(80, 0, 0.5));
-  const radio = /only about (\d+) m, a radio at 80 GHz loses less than (\d+) dB per km/;
-  part.holds(note('hybrid-laser-radio'), radio, (_see, limit) => fog < limit);
   part.finish(t);
 });
 
 test('races, orders and prices in the lessons', (t) => {
   const part = new Part();
   const same = (p: number, q: number) => Math.abs(p - q) < 1e-6;
-  const coil = /every incoming order by (\d+) µs, mostly with a coil of about (\d+) km of fiber/;
+  const coil = /every incoming order by (\d+) µs, mostly with a coil of about (\d+) km of glass fiber/;
   part.holds(page, coil, (us, km) => {
     const share = ((km / IN_GLASS) * 1000) / us;
     return share > 0.95 && share < 1;
@@ -211,11 +200,6 @@ test('races, orders and prices in the lessons', (t) => {
     written + note('do-not-race'),
     /about £(\d+) on a trade of £([\d,]+)\..*cost of races at about ([\d.]+)% of a trade/,
     (cost, size, share) => same((size * share) / 100, cost),
-  );
-  part.holds(
-    note('mw-sla'),
-    /allowed about (\d+) minutes a month without service: (\d+) days × (\d+) hours × ([\d.]+)%/,
-    (out, days, hours, share) => Math.round((days * hours * 60 * share) / 100) === out,
   );
   part.finish(t);
 });
@@ -276,7 +260,7 @@ test('short links in New Jersey, London and Tokyo', async (t) => {
   const slow = /one second (?:on screen )?is about (\d+) microseconds in real life/;
   part.about(page, slow, 1000 / 16);
   const bay = (distance(spot('landing'), spot('toyosu')) / LIGHT) * 1000;
-  part.about(page, /Light needs (\d+) µs from the cable landing to Toyosu/, bay, 0.002);
+  part.about(page, /Toyosu\. Light needs (\d+) µs for this trip/, bay, 0.002);
   part.finish(t);
 });
 

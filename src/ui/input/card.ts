@@ -6,7 +6,8 @@ import { setPair, showPair } from '../choose.ts';
 import { $, wide } from '../dom.ts';
 import { drawRace } from '../race.ts';
 import { live, type Panel, type Region, S } from '../state.ts';
-import { closest, focusOn, onClick } from './event.ts';
+import { openDrawer } from './drawer.ts';
+import { closest, focusOn, onClick, onTapBeside } from './event.ts';
 
 export const cardIsOpen = (): boolean => S.panel !== null;
 /** On narrow windows the card covers most of the map. */
@@ -22,6 +23,7 @@ function showCard(panel: Panel | null): void {
   }
   drawCard();
   $('card').scrollTop = 0;
+  if (panel) openDrawer(false);
   // The keyboard goes into the card, and back to the button that opened it.
   if (panel) focusOn('#card');
   else focusOn(before === 'details' && S.mode === 'trade' ? '#info' : '#sources');
@@ -75,8 +77,5 @@ export function cardInput(): void {
   onClick('card', click);
   onClick('sources', () => toggle('sources'));
   onClick('info', () => toggle('details'));
-  // A tap beside the sheet closes it. Everything there is inert, so the tap lands on the frame around it.
-  onClick('hero', (event) => {
-    if (isSheet() && event.target === event.currentTarget) closeCard();
-  });
+  onTapBeside('#card', isSheet, closeCard);
 }

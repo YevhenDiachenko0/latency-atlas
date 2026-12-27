@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setFacts } from '../src/data/facts.ts';
 import { DETOUR, FIT, route, usedLinks } from '../src/model/routes.ts';
-import { costOf } from '../src/text/costs.ts';
+import { costOf, dayTraderDots } from '../src/text/costs.ts';
 import { duelRows, winsInWords } from '../src/text/duel.ts';
 import { labeledTime } from '../src/text/format.ts';
 import { bookInChicago, bookInNewJersey, ROAD, STEP_BUTTONS, STEPS } from '../src/text/lesson.ts';
@@ -106,6 +106,7 @@ function fillDeck(deck: string): string {
     'bk-you': cost.book,
     sizev: cost.size,
     bill: cost.bill,
+    daytraders: dayTraderDots(),
     grid: gridRows('clear'),
     'aft-hf': labeledTime(route('chi', 'lon', 'clear')),
     'aft-fib': labeledTime(route('chi', 'lon', 'both')),
@@ -120,11 +121,11 @@ function fillDeck(deck: string): string {
   };
   const fit: Record<string, number> = { sea: percent(DETOUR.sea), land: percent(DETOUR.land), ...FIT };
   const withTexts = Object.entries(texts).reduce((html, [id, text]) => fill(html, id, text), deck);
-  return fillNotes(withTexts, all)
-    .replace(
-      /<dd><b>[^<]+<\/b>[^<]* about (\d+) times[\s\S]*?(?=<\/dd>)/g,
-      (text, count) => text + flareDots(Number(count)),
-    )
+  const withDots = withTexts.replace(
+    /<dd><b>[^<]+<\/b>[^<]* about (\d+) times[\s\S]*?(?=<\/dd>)/g,
+    (text, count) => text + flareDots(Number(count)),
+  );
+  return fillNotes(withDots, all)
     .replace(/(<span class="fit" data-v="(\w+)">)/g, (_, start, name) => start + fit[name])
     .replace(
       /(<span data-n="([^"]+)">)/g,
