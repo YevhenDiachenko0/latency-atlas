@@ -1,5 +1,5 @@
 // Records the pictures of the README. The page gets a clock of its own that moves one step per picture, so the result is always the same.
-// Usage: node tools/gif.mjs [scene ...]     Without names it records all scenes. Needs Google Chrome on a Mac and ffmpeg.
+// Usage: node tools/gif.mjs [scene ...]     Without names it records all scenes. Needs Google Chrome and ffmpeg.
 import { execFileSync } from 'child_process'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { serve } from './serve.mjs'; import { chrome, nap } from './chrome.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = 951, RATIO = 585 / 951, TICK = 14; // width and shape of the pictures, milliseconds between two drawing steps
 // at: when it happens, in milliseconds. move: the pointer goes there. click, type: what a reader would do. zoom: below 1 shows more of the page. top: the scene starts there.

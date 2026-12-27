@@ -11,6 +11,7 @@ const R = await Promise.all([
   run('routes: nothing faster than light, bad weather never faster', 'node', ['tools/allpairs.js']),
   run('data: every link with its sources', 'node', ['tools/audit.js']),
   run('texts: figures agree with the data', 'node', ['tools/prose.js']),
+  run('texts about pairs of cities: numbers and sources', 'node', ['tools/pair.mjs', '--check']),
   run('texts: filler and clichés', 'node', ['tools/slop.mjs']),
   run('no private text in any file', 'node', ['tools/private.mjs']),
   run('links: times agree with the research', 'node', ['tools/merge.mjs', 'research', 'research'], o => /\b[1-9]\d* times? changed/.test(o) ? 'src/links.js differs from research/. Run: node tools/merge.mjs research research --write' : ''),
