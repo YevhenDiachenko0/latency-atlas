@@ -75,6 +75,6 @@ The page describes three rules in words. These are their limits:
 
 `NAME="Another name"` in front of the command changes the name of the page.
 
-Cloudflare can build and publish the page after every merge. Connect the repository there as a Worker with the name `latency-atlas`, use `npm run build` as the build command, and set `SITE` and `NAME` as build variables. `wrangler.jsonc` tells Cloudflare to serve `site/`.
+GitHub publishes the page at https://marketsinmilliseconds.com after every merge (`.github/workflows/deploy.yml`): it runs the tests, builds with `SITE`, and uploads `site/` to Cloudflare as described in `wrangler.jsonc`. To publish again without a merge, open Actions on GitHub, choose "deploy" and press "Run workflow". GitHub needs two secrets for this in the environment `production`: `CLOUDFLARE_API_TOKEN`, which may edit Workers and their routes, and `CLOUDFLARE_ACCOUNT_ID`.
 
 To add a pair of cities, write its words into `pages/pairs.json`, run `node tools/stills.mjs nyc-lon` for the picture, and build again.
