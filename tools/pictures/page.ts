@@ -34,12 +34,19 @@ export async function withPage(work: (address: string, folder: string) => Promis
   }
 }
 
-/** The sharp pictures of the Earth load one after the other. If the page has asked for nothing new for two seconds, all of them are there. */
+/** The picture has to stay the same for this many seconds, and it gets this many seconds for that. */
+const STILL = 6;
+const PATIENCE = 120;
+/** The sharp pictures of the Earth load one after the other and fade in. If nothing changes any more, all of them are there. */
 export async function untilSharp(tab: Tab): Promise<void> {
-  let asked = -1;
-  while (tab.requests.length !== asked) {
-    asked = tab.requests.length;
-    await nap(2000);
+  const end = Date.now() + PATIENCE * 1000;
+  let last = '';
+  for (let same = 0; same < STILL; ) {
+    if (Date.now() > end) throw new Error('The page does not stand still');
+    await nap(1000);
+    const { data } = (await tab.send('Page.captureScreenshot', { format: 'png' })) as { data: string };
+    same = data === last ? same + 1 : 0;
+    last = data;
   }
 }
 
