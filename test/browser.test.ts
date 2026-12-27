@@ -48,7 +48,7 @@ describe('the built page in Google Chrome', { skip }, () => {
     [chrome] = await Promise.all([startChrome(), buildSite({ folder: site, offlineFile })]);
     const { port } = await server.serve({ servedir: site, host: '127.0.0.1' });
     [desktop, phone] = await Promise.all([chrome.open(DESKTOP), chrome.open(SMALLEST_PHONE)]);
-    await phone.goOffline();
+    await phone.limitNetwork(0);
     await Promise.all([desktop.open(`http://127.0.0.1:${port}/#chi-nyc`), phone.open(`file://${offlineFile}#nyc-lon`)]);
   });
   after(async () => {

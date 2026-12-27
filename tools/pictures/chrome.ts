@@ -127,8 +127,8 @@ export interface Tab {
   type(text: string): Promise<void>;
   /** Presses a key, such as Tab, ArrowLeft or +. BackTab is Tab with Shift. */
   press(key: string, times?: number): Promise<void>;
-  /** Cuts the connection to the network. */
-  goOffline(): Promise<void>;
+  /** From now on the network has this speed in kbit/s. 0 cuts the connection. */
+  limitNetwork(speed: number): Promise<void>;
   picture(file: string, options?: object): Promise<void>;
   close(): Promise<void>;
   /** Everything that went wrong in the page, and all addresses that it has asked for. */
@@ -228,9 +228,10 @@ function makeTab(send: Tab['send']): Tab {
         await send('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
       }
     },
-    async goOffline() {
-      const none = { latency: 0, downloadThroughput: 0, uploadThroughput: 0 };
-      await send('Network.emulateNetworkConditions', { offline: true, ...none });
+    async limitNetwork(speed) {
+      const bytes = speed * 125; // in a second
+      const limits = { latency: 40, downloadThroughput: bytes, uploadThroughput: bytes };
+      await send('Network.emulateNetworkConditions', { offline: speed === 0, ...limits });
     },
     async picture(file, options = {}) {
       const { data } = (await send('Page.captureScreenshot', { format: 'png', ...options })) as { data: string };
