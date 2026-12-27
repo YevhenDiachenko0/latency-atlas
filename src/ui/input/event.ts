@@ -10,6 +10,33 @@ export function onClick(id: string, action: (event: MouseEvent) => void): void {
   $(id).addEventListener('click', action);
 }
 
+/** A place on the screen in pixels. */
+export type XY = [x: number, y: number];
+
+/** A finger on a button may still mean the map: it does as soon as it moves this many pixels. */
+const SWIPE = 10;
+/** The way of a swipe, or null while it's still a tap. */
+export function swipeFrom([x, y]: XY, { clientX, clientY }: MouseEvent): 'across' | 'along' | null {
+  const across = Math.abs(clientX - x);
+  const along = Math.abs(clientY - y);
+  if (Math.max(across, along) < SWIPE) return null;
+  return across < along ? 'along' : 'across';
+}
+
+/** A tap beside something that covers the map closes it and does nothing else, whatever button lies under the finger. */
+export function onTapBeside(box: string, isOpen: () => boolean, close: () => void): void {
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (!isOpen() || closest(event, box)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    },
+    { capture: true },
+  );
+}
+
 /** Moves the keyboard to an element without scrolling. A list that was written again needs this, because its old buttons are gone. */
 export function focusOn(selector: string): void {
   document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });

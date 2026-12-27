@@ -45,8 +45,6 @@ function dataCenter(name: string): Point {
 const HOLLOW = 298.9;
 /** The time that the study of 2019 gives for satellites from New York to London. */
 const STUDY_2019 = 21.5;
-/** Two satellites that add 2 ms each. */
-const EXTRA_DELAY = 4;
 
 /** Words of a text, the figure that they give, the figure that the data give, and how far the two may be apart because words are rounded. */
 type Figure = [words: string, says: number, is: number, within: number];
@@ -73,11 +71,8 @@ function figures(): Figure[] {
     ['promises under 25 ms for this trip', 25, linkTime('nyc-lon-hf'), 0.001],
     // short links
     ['within 56 km of each other', 56, kmBetween(dataCenter('Mahwah'), dataCenter('Carteret')), 1],
-    ['Light needs about 145 µs', 145, (kmBetween(dataCenter('Slough'), dataCenter('Docklands')) / LIGHT) * 1000, 1],
+    ['and light needs about 145 µs', 145, (kmBetween(dataCenter('Slough'), dataCenter('Docklands')) / LIGHT) * 1000, 1],
     // satellites
-    ['London to Johannesburg takes 45.6 ms instead of 34.2', 45.6, satellites('lon', 'jnb').grid, 0.05],
-    ['London to Johannesburg takes 45.6 ms instead of 34.2', 34.2, satellites('lon', 'jnb').ms, 0.05],
-    ['the trip would take 24.9 ms', 24.9, satellites('nyc', 'lon').ms + EXTRA_DELAY, 0.05],
     ['about 21.5 ms one way, roughly 8 ms less than by the best cable', 8, atlanticCable - STUDY_2019, 0.3],
     // method
     ['58.95 ms” for New York to London is there and back', 58.95, atlanticCable * 2, 0.06],

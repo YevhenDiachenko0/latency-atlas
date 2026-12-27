@@ -1,4 +1,4 @@
-// What an order costs in an invented order book: the book with what the order takes, and the bill.
+// What an order costs in an invented order book: the book with what the order takes, and the bill. And what day trading brought in.
 import { type BookRow, formatCount, formatDollars, orderBookTable, type Side } from './lesson.ts';
 
 /** What waits at each price, the best price first. */
@@ -77,7 +77,7 @@ function bill(side: Side, order: Fill, shares: number): string {
   const extraBar = Math.max((extra / WIDEST_BAR) * 100, hasExtra ? 1 : 0);
   const why = onePrice
     ? 'All your shares trade at the best price, so the order costs only half the spread.'
-    : `Your order uses up everything at the best price, and the rest trades at ${buys ? 'higher' : 'lower'} prices. So your order moves the price, which is called price impact.<sup data-f="price-impact"></sup> Part of the move fades when new orders arrive, but part can stay, because others guess that a big trader knows something. That’s why traders split big orders into small ones.`;
+    : `Your order uses up everything at the best price, and the rest trades at ${buys ? 'higher' : 'lower'} prices. So your order moves the price, which is called price impact.<sup data-f="price-impact"></sup> It’s why traders split big orders into small ones.`;
   const bothWays = buys ? 'Buying these shares and selling them' : 'Selling these shares and buying them back';
   return `<p class="cap">Cost of trading at once</p><p class="big2">$${formatDollars(perShare * shares)}</p><p><b>You ${buys ? 'pay' : 'get'} $${formatDollars(order.paid)} for ${formatCount(shares)} shares, $${each}.</b> At the middle price it would be $${formatDollars(MIDDLE * shares)}.</p>
   <dl class="split"><div><dt>Half the spread</dt><dd><i style="width:${spreadBar}%"></i>${cents(HALF_SPREAD)} a share</dd><dd>$${formatDollars(HALF_SPREAD * shares)}</dd></div><div><dt>Extra for a big order</dt><dd><i class="x" style="width:${extraBar}%"></i>${hasExtra ? `${cents(extra)} a share` : 'none'}</dd><dd>$${formatDollars(Math.max(0, extra) * shares)}</dd></div></dl><p>${why} ${bothWays} right away would cost $${formatDollars(Math.abs(order.paid - back.paid))}, plus fees.</p>`;
@@ -102,4 +102,19 @@ export function costOf(side: Side, shares: number): Cost {
     bill: bill(side, order, shares),
     inShort: `Trading ${size} at once costs $${formatDollars(Math.abs(order.average - MIDDLE) * shares)}.`,
   };
+}
+
+/** The people of the study who day traded on more than 300 days: 33 rows of 47. It counts exactly 47 who made a profit after fees, and that is one row. */
+const PEOPLE_PER_ROW = 47;
+const ROWS = 33;
+/** So many of the last row earned more than the starting pay of a bank teller. */
+const GOOD_PAY = 8;
+/** One dot for each day trader of the study, with those who made a profit in the lowest row. */
+export function dayTraderDots(): string {
+  const dots = (row: number, from: number, to: number): string =>
+    Array.from({ length: to - from }, (_, i) => `M${from + i + 0.5} ${row + 0.5}h0`).join('');
+  const lost = Array.from({ length: ROWS - 1 }, (_, row) => dots(row, 0, PEOPLE_PER_ROW)).join('');
+  // A gap of one row sets the lowest one apart.
+  const lowest = ROWS;
+  return `<svg viewBox="0 0 ${PEOPLE_PER_ROW} ${ROWS + 1}" aria-hidden="true"><path d="${lost}"/><path class="kept" d="${dots(lowest, GOOD_PAY, PEOPLE_PER_ROW)}"/><path class="paid" d="${dots(lowest, 0, GOOD_PAY)}"/></svg><p>One dot is one person. Only the lowest row made a profit, and only the eight dark dots earned more than the starting pay of a bank teller.<sup data-f="day-trading"></sup></p>`;
 }

@@ -123,21 +123,21 @@ export const STEPS: Step[] = [
     c: FUTURE_BEFORE,
     n: FUND_BEFORE,
     h: 'The two markets',
-    p: '<p>The S&amp;P 500 is an index: one number that follows the shares of about 500 large US companies. At CME, an exchange in Chicago, you can trade a future on it. That’s a contract to buy or sell at a later date, at a price agreed today.<sup data-f="future-def"></sup></p><p>At exchanges in New Jersey you can trade an exchange-traded fund (ETF) that owns the shares in this index.<sup data-f="etf-def"></sup> The future and the fund follow the same index, so their prices move together.<sup data-f="two-places"></sup></p><p>Each table lists the waiting orders of one market. In Chicago the highest price a buyer offers, the bid, is 5,000.00. The lowest price a seller accepts, the ask, is 5,000.25. The gap between them, the spread, is 0.25.<sup data-f="bid-ask-spread"></sup></p>',
+    p: '<p>The S&amp;P 500 is an index, one number that follows the shares of about 500 large US companies. In Chicago you can trade a future on it, a contract to buy or sell at a later date, at a price agreed today.<sup data-f="future-def"></sup> In New Jersey you can trade an ETF, a fund that owns these shares.<sup data-f="etf-def"></sup> So the two prices move together.<sup data-f="two-places"></sup></p><p>The highest price a buyer offers is the bid, the lowest price a seller accepts is the ask, and the gap between them is the spread.<sup data-f="bid-ask-spread"></sup></p>',
   },
   {
     t: 0,
     c: FUTURE_BOUGHT,
     n: FUND_BEFORE,
     h: '0 ms: a big order arrives in Chicago',
-    p: '<p>The order reaches CME’s computers in Aurora, about 50 km west of Chicago.<sup data-f="aurora"></sup> It buys all 80 futures for sale at 5,000.25. The next seller wants 5,000.50, so for a moment the spread is 0.50. The price has moved up by one tick, the smallest step possible.<sup data-f="tick-basis-point"></sup></p><p>News about the whole market usually moves the price in Chicago first. From 2005 to 2011, when the two prices didn’t match, the future had moved first in nine out of ten cases.<sup data-f="futures-lead"></sup></p>',
+    p: '<p>The order reaches the computers of the exchange CME, about 50 km west of Chicago.<sup data-f="aurora"></sup> It buys all 80 futures for sale at 5,000.25. The next seller wants 5,000.50, so for a moment the spread is 0.50.</p>',
   },
   {
     t: 2,
     c: FUTURE_AFTER,
     n: FUND_STALE,
     h: '2 ms: old prices in New Jersey',
-    p: '<p>The future went up by 0.25. One share of the fund costs about a tenth of the index, so its value went up by about 2.5 cents, to about $500.03. But the news hasn’t reached New Jersey yet, so the fund is still for sale at $500.01 and $500.02.</p><p>A price that hasn’t caught up with public news is called a stale quote.</p>',
+    p: '<p>The future went up by 0.25. One share of the fund costs about a tenth of the index, so its value went up by about 2.5 cents, to about $500.03. But the news hasn’t reached New Jersey yet, so the fund is still for sale at $500.01 and $500.02. Such an old price is called a stale quote.</p>',
   },
   {
     t: 4,
@@ -145,7 +145,7 @@ export const STEPS: Step[] = [
     n: FUND_STALE,
     race: 1,
     h: '4 ms: the news arrives by tower',
-    p: '<p>Two firms react at the same moment. A market maker, a firm that offers to buy and to sell at the same time, wants to cancel its old offers. A fast trader wants to buy at the old prices first. Both have computers near the exchange in New Jersey, so their orders start there and only the news comes from Chicago.</p><p>This is a race, and usually the message that arrives first wins.<sup data-f="race"></sup> Trading against a stale quote before its owner can change it is called latency arbitrage. Front running is something else: trading ahead of an order you know about. That’s often illegal.<sup data-f="latency-arbitrage"></sup></p>',
+    p: '<p>Two firms with computers near the exchange in New Jersey react at the same moment. A market maker, a firm that offers to buy and to sell at the same time, wants to cancel its old offers. A fast trader wants to buy at the old prices first, which is called latency arbitrage.<sup data-f="latency-arbitrage"></sup> In this race the message that arrives first usually wins.<sup data-f="race price-time-priority"></sup></p>',
   },
   // The gain of the winner: 6,000 shares x 0.02 + 5,000 x 0.01 = 170 dollars.
   {
@@ -154,21 +154,21 @@ export const STEPS: Step[] = [
     n: FUND_BOUGHT,
     race: 2,
     h: 'Microseconds later: the fast trader is first',
-    p: '<p>The exchange handles messages one by one, in the order they arrive.<sup data-f="price-time-priority"></sup> The fast trader was first and bought 6,000 shares at $500.01 and 5,000 at $500.02. At the new price of $500.03 that’s a gain of $170 before fees. The market maker canceled too late and lost the same amount.</p><p>In a study of London shares, the stale quote was canceled in time in about one race in ten.<sup data-f="race-winners"></sup> In half of all races the winner was ahead by 46 microseconds or less.<sup data-f="race-length"></sup></p>',
+    p: '<p>The fast trader bought 6,000 shares at $500.01 and 5,000 at $500.02. At the new price of $500.03 that’s a gain of $170 before fees. The market maker canceled too late and lost the same amount.</p>',
   },
   {
     t: 7.35,
     c: FUTURE_AFTER,
     n: FUND_AFTER,
     h: '7.35 ms: the news arrives by cable',
-    p: '<p>The old offers are gone, and the fund costs $500.03. A firm with only the cable is more than 3 ms late.<sup data-f="link:chi-nyc-mw link:chi-nyc-fib"></sup></p><p>So the race is between firms that use towers. They can’t get much faster than 4 ms, because light needs about 3.97 ms for the shortest path to Secaucus in New Jersey. In 2020 the calculated times of the five fastest lines differed by less than 10 microseconds.<sup data-f="tower-tight"></sup></p>',
+    p: '<p>A firm with only the cable is more than 3 ms late.<sup data-f="link:chi-nyc-mw link:chi-nyc-fib"></sup> So the race is between firms that use towers. They can’t get much faster than 4 ms, because light needs about 3.97 ms for the shortest path to Secaucus in New Jersey.</p>',
   },
   {
     t: 7.35,
     c: FUTURE_AFTER,
     n: FUND_AFTER,
     h: 'Cost for other traders',
-    p: '<p>Everybody who trades pays a little for these races. Market makers lose money every time they’re too slow, so they keep the spread slightly wider to earn it back.<sup data-f="adverse-selection"></sup> The London study puts this cost at about £5 on a trade of £100,000.<sup data-f="race-cost-to-others"></sup></p><p>Latency arbitrage helps keep the prices in Chicago and New Jersey close together. But three economists call these races a waste. They propose batch auctions: an exchange collects all orders for a short time, such as a tenth of a second, and trades them at one price.<sup data-f="batch-auctions"></sup> A lead of a few microseconds would then almost never help.</p>',
+    p: '<p>Market makers lose money every time they’re too slow, so they keep the spread slightly wider, and everybody who trades pays a little.<sup data-f="adverse-selection"></sup> A study of London shares puts this cost at about £5 on a trade of £100,000.<sup data-f="race-cost-to-others"></sup></p><p>Three economists propose a market where a lead of a few microseconds almost never helps: the exchange collects all orders for a short time, such as a tenth of a second, and trades them at one price.<sup data-f="batch-auctions"></sup></p>',
   },
 ];
 

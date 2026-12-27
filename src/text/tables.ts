@@ -147,7 +147,7 @@ export const sortRadioRows = (rows: RadioListRow[]): RadioListRow[] =>
 export function radioListIntro(): string {
   const rows = radioRows();
   const count = (state: RadioListRow['st']) => rows.filter((row) => row.st === state && row.k !== 'none').length;
-  return `This list holds the radio and laser links that public sources mention. In December 2026 we found ${count('live')} in service or announced. For ${count('old')} more we have only an old time.`;
+  return `In December 2026 we found ${count('live')} radio and laser links in service or announced. For ${count('old')} more we have only an old time.`;
 }
 
 const AIR_PICTURE: Record<RadioListRow['k'], string> = {
@@ -224,5 +224,5 @@ export const FIRST_LINKS = 10;
 
 /** What the list holds, in one paragraph. */
 export function linkListIntro(): string {
-  return `The map uses ${usedLinks.length} links between cities. Open one to see its path, sources and other known times. Under a bandwidth you see what it’s for, such as one customer or a whole cable. Short links and some radio links aren’t here, because our routes don’t use them.`;
+  return `The map uses ${usedLinks.length} links between cities. Open one to see its path, sources and other known times. Links that our routes don’t use aren’t here.`;
 }

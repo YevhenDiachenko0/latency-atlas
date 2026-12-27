@@ -13,7 +13,6 @@ const pageOf = (address: string): Page => (deck?.contains(inAddress(address)) ? 
 function show(page: Page): boolean {
   const { dataset } = document.body;
   if (dataset.page === page && started.has(page)) return false;
-  if (dataset.page === 'deck') place = scrollY;
   dataset.page = page;
   if (!started.has(page)) {
     started.add(page);
@@ -22,16 +21,21 @@ function show(page: Page): boolean {
   return true;
 }
 
-/** The page has to be there before the browser goes to the address of a link. */
-document.addEventListener(
-  'click',
-  (event) => {
-    const link = event.target instanceof Element ? event.target.closest('a') : null;
-    const address = link?.getAttribute('href');
-    if (address?.startsWith('#')) show(pageOf(address));
-  },
-  true,
-);
+/** When somebody goes back, the browser scrolls before it says so. */
+addEventListener('scroll', () => {
+  if (document.body.dataset.page === 'deck' && pageOf(location.hash) === 'deck') place = scrollY;
+});
+
+/** The page has to be there before the browser goes to an address. It's set here because in a frame without an address of its own a link would lead out of the file. */
+document.addEventListener('click', (event) => {
+  const link = event.target instanceof Element ? event.target.closest('a') : null;
+  const address = link?.getAttribute('href');
+  if (!address?.startsWith('#') || event.defaultPrevented) return;
+  event.preventDefault();
+  show(pageOf(address));
+  if (location.hash === address) inAddress(address)?.scrollIntoView();
+  else location.hash = address;
+});
 
 /** Somebody went back or forward: the deck opens where the reader left it. */
 addEventListener('hashchange', () => {

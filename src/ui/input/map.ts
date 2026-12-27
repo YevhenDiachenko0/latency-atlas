@@ -8,11 +8,8 @@ import { effectsCanvas } from '../canvas.ts';
 import { pickCity, unpick } from '../choose.ts';
 import { $ } from '../dom.ts';
 import { live, S } from '../state.ts';
-import { closest, onClick } from './event.ts';
+import { closest, onClick, swipeFrom, type XY } from './event.ts';
 import { hideTip, showTip } from './tip.ts';
-
-/** A place on the screen in pixels. */
-type XY = [x: number, y: number];
 
 const hero = $('hero');
 const stage = $('stage');
@@ -169,13 +166,17 @@ function leave(): void {
 
 /** These parts scroll by themselves. */
 const LISTS = '#card,#picker,#credit';
+/** A sheet or the lines about the site lie over the map. */
+const isCovered = (): boolean => $('stage').inert;
 
 /** Some browsers count the way of the wheel in lines. A line has about 16 pixels. */
 const LINE = 16;
 /** The wheel zooms, and two fingers that move sideways on a trackpad turn the Earth. When they spread, trackpads send Ctrl and smaller steps. */
 function wheel(event: WheelEvent): void {
-  if (closest(event, LISTS)) return;
-  event.preventDefault();
+  const inList = closest(event, LISTS) !== null;
+  // Two fingers that spread over a list would make the whole page larger.
+  if (!inList || event.ctrlKey) event.preventDefault();
+  if (inList || isCovered()) return;
   const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? LINE : 1;
   const across = event.deltaX * unit;
   const along = event.deltaY * unit;
@@ -185,6 +186,12 @@ function wheel(event: WheelEvent): void {
   }
   const way = Math.max(-40, Math.min(40, along));
   zoom(Math.exp(-way * (event.ctrlKey ? 0.012 : 0.0055)), onStage(event));
+}
+
+/** Two fingers that spread over the lines about the site, which lie outside the map. */
+function keepSize(event: Event): void {
+  const isScroll = event instanceof WheelEvent && !event.ctrlKey;
+  if (isCovered() && !isScroll) event.preventDefault();
 }
 
 /** Safari on a Mac has its own events for two fingers that spread on the trackpad. */
@@ -198,8 +205,8 @@ function followGestures(): void {
     hero.addEventListener(
       type,
       (event) => {
-        if (closest(event, LISTS)) return;
         event.preventDefault();
+        if (closest(event, LISTS) || isCovered()) return;
         // On a touch screen the pointers do the same already. Only Safari sends these events, and always in this shape.
         if (!pointers.size) work(event as GestureEvent);
       },
@@ -214,35 +221,33 @@ function followGestures(): void {
   });
 }
 
-/** A finger on a button may still mean the map: it does as soon as it moves this many pixels. */
-const SWIPE = 10;
 function followSwipesOnPanels(): void {
   const waiting = new Map<number, XY>();
   let swiped = false;
   hero.addEventListener('pointerdown', (event) => {
     swiped = false;
-    if (event.pointerType !== 'touch' || closest(event, `#stage,${LISTS}`)) return;
+    if (event.pointerType !== 'touch' || isCovered() || closest(event, `#stage,${LISTS}`)) return;
     waiting.set(event.pointerId, [event.clientX, event.clientY]);
   });
   hero.addEventListener('pointermove', (event) => {
     const start = waiting.get(event.pointerId);
     if (!start) return;
-    const across = Math.abs(event.clientX - start[0]);
-    const along = Math.abs(event.clientY - start[1]);
-    if (Math.max(across, along) < SWIPE) return;
+    const way = swipeFrom(start, event);
+    if (!way) return;
     waiting.delete(event.pointerId);
     swiped = true;
     // Sideways on the race moves the clock.
-    if (across < along || !closest(event, '#jbox')) down(event);
+    if (way === 'along' || !closest(event, '#jbox')) down(event);
   });
   for (const end of ['pointerup', 'pointercancel'] as const)
     hero.addEventListener(end, ({ pointerId }) => waiting.delete(pointerId));
-  // After a short swipe browsers still press the button or open the link where it began.
+  // After a short swipe browsers still press the button or open the link where it began. A key presses a button too, but without a count of clicks.
   hero.addEventListener(
     'click',
     (event) => {
-      if (!swiped) return;
+      const isSwipe = swiped && event.detail > 0;
       swiped = false;
+      if (!isSwipe) return;
       event.preventDefault();
       event.stopPropagation();
     },
@@ -277,6 +282,8 @@ export function mapInput(): void {
   effectsCanvas.addEventListener('pointercancel', release);
   effectsCanvas.addEventListener('pointerleave', leave);
   hero.addEventListener('wheel', wheel, { passive: false });
+  for (const type of ['wheel', 'gesturestart', 'gesturechange'])
+    $('credit').addEventListener(type, keepSize, { passive: false });
   followGestures();
   followSwipesOnPanels();
   stage.addEventListener('keydown', key);
