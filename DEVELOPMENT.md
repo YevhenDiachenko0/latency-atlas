@@ -11,15 +11,15 @@ npm ci
 npm run dev
 ```
 
-| Command            | What it does                                                                                   |
-| ------------------ | ---------------------------------------------------------------------------------------------- |
-| `npm ci`           | Installs the four tools that `NOTICE.md` names. None of them is part of the page               |
-| `npm run dev`      | Shows both pages and loads them again after every change                                       |
-| `npm run check`    | Checks types, code style and the order of imports. `npm run fix` repairs style and order       |
-| `npm test`         | Runs all tests, about 6 seconds                                                                |
-| `npm run data`     | Makes the data files of the page from `research/` and prints what changed                      |
-| `npm run build`    | Makes `site/` for the web and `latency-atlas-offline.html`, both pages in one file             |
-| `npm run serve`    | Shows `site/` at `http://127.0.0.1:8080`                                                       |
+| Command            | What it does                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `npm ci`           | Installs the four tools that `NOTICE.md` names. None of them is part of the page         |
+| `npm run dev`      | Shows both pages and loads them again after every change                                 |
+| `npm run check`    | Checks types, code style and the order of imports. `npm run fix` repairs style and order |
+| `npm test`         | Runs all tests, about 6 seconds                                                          |
+| `npm run data`     | Makes the data files of the page from `research/` and prints what changed                |
+| `npm run build`    | Makes `site/` for the web and `latency-atlas-offline.html`, both pages in one file       |
+| `npm run serve`    | Shows `site/` at `http://127.0.0.1:8080`                                                 |
 | `npm run pictures` | Records the pictures of the README, the preview for other sites and the still Earth      |
 
 ## Folders
