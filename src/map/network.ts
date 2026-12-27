@@ -1,6 +1,6 @@
 // The layer of the map that stands still: links, routes, towers, cities and names. It's drawn again only when the camera or a choice changes.
 import { EARTH_RADIUS } from '../model/geometry.ts';
-import { allLinks, MEDIA, positionAt, WEATHERS, works } from '../model/routes.ts';
+import { allLinks, isChosen, MEDIA, positionAt, WEATHERS, works } from '../model/routes.ts';
 import type { Leg, PathPoint, Route } from '../types.ts';
 import { networkPen, type Pen, sharedSpot } from '../ui/canvas.ts';
 import { live, type RadioResult, S, type TradeResult } from '../ui/state.ts';
@@ -28,28 +28,27 @@ export function drawStillLayer(): void {
   drawNames(pen);
 }
 
-/** Every link in the data as a thin line, fainter while a pair of cities is in focus. */
+/** Every link of the chosen kind as a thin line, fainter while a route or the news runs over them. Cables alone are bright. */
 function drawAllLinks(pen: Pen): void {
-  const trade = S.mode === 'trade';
-  const radio = S.mode === 'radio';
-  let focus = 1;
-  if (trade) focus = 0.62;
-  if (radio) focus = 0.4;
-  // The news draws its own way over these lines.
-  if (S.mode === 'shock') focus = 0.65;
+  const { R } = live;
+  if (!R.mode) return;
+  const trade = R.mode === 'trade';
+  const radio = R.mode === 'radio';
+  const onlyCables = radio && R.medium === 'fib';
   if (trade && !S.actual) return;
   for (const link of allLinks) {
     // A link with stops runs over other links, which are drawn anyway.
-    if (link.stops) continue;
+    if (link.stops || !isChosen(link, R.medium)) continue;
     const cable = link.m === 'fib';
-    // The mode radio draws its links in full.
+    // The mode radio draws its radio links in full.
     if (!cable && radio) continue;
     if (trade && link.m === 'hf') continue;
     let opacity = cable ? 0.3 : 0.55;
     if (!works(link, WEATHERS[S.weather])) opacity = 0.1;
-    pen.globalAlpha = opacity * focus;
+    if (onlyCables) opacity = 0.75;
+    pen.globalAlpha = opacity * (radio ? 1 : 0.62);
     pen.strokeStyle = MEDIA[link.m].c;
-    pen.lineWidth = cable ? 1 : 1.2;
+    pen.lineWidth = cable && !onlyCables ? 1 : 1.2;
     trace(pen, link.pts);
     pen.stroke();
   }
@@ -66,9 +65,9 @@ function drawTrade(pen: Pen, R: TradeResult): void {
   if (R.wish) drawWish(pen, R.wish, strength('wish') * (wishBlocked(R.wish) ? 0.3 : 1));
   drawRoute(pen, R.light, strength('light'));
   if (!S.actual) return;
-  drawRoute(pen, R.glass, strength('glass'));
+  if (R.cable) drawRoute(pen, R.cable, strength('glass'));
   if (R.dead) drawRoute(pen, R.dead, 0.3 * strength('air'));
-  if (R.best !== R.glass) drawRoute(pen, R.best, strength('air'));
+  if (R.best !== R.cable) drawRoute(pen, R.best, strength('air'));
 }
 
 /** Mixed links lie at the bottom, then towers, then shortwave. */
@@ -76,7 +75,7 @@ const RADIO_ORDER = ['mixed', 'mw', 'hf'] as const;
 
 function drawRadio(pen: Pen, R: RadioResult): void {
   for (const kind of RADIO_ORDER) {
-    for (const route of R.air) {
+    for (const route of R.moving) {
       const link = route.legs[0].E;
       if ((link.hy ? 'mixed' : link.m) === kind) drawRoute(pen, route, works(link, WEATHERS[S.weather]) ? 1 : 0.16);
     }

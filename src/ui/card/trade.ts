@@ -1,8 +1,8 @@
 // One route: its time and what carries the message, and the card with the sources and the details.
 
 import { LIGHT } from '../../model/geometry.ts';
-import { city, MEDIA, noteOf, ordinaryTime, placeName, route } from '../../model/routes.ts';
-import { fastestInWords, oneWay } from '../../text/answer.ts';
+import { city, MEDIA, mainMedium, noteOf, ordinaryTime, placeName } from '../../model/routes.ts';
+import { carrierInWords, fastestInWords, oneWay } from '../../text/answer.ts';
 import {
   capital,
   escapeHtml,
@@ -27,11 +27,12 @@ import {
 import { DECK } from '../../text/pages.ts';
 import { linksByName } from '../../text/sources.ts';
 import type { LinkLeg, LinkRoute, Route, SatelliteStats } from '../../types.ts';
+import { chosenRoute } from '../medium.ts';
 import { type Panel, S, type TradeResult } from '../state.ts';
 import { idealLink } from './ideal.ts';
 import { cityBlock, cityCaveats } from './market.ts';
 import { type Answer, twoParts } from './parts.ts';
-import { timesInAllWeather, weatherEffect, weatherReason } from './weather.ts';
+import { slowerThan, timesInAllWeather, weatherEffect, weatherReason } from './weather.ts';
 
 /** Light in hollow-core fiber, in km per ms. */
 const HOLLOW_CORE = LIGHT * 0.997;
@@ -42,16 +43,18 @@ const SATELLITE_DETOUR = 1.4;
 
 // ---------- the time, and what carries the message
 
-/** What carries the message and how far ahead it is, or what the weather has changed. */
-function carrier({ best, glass, dead }: TradeResult): string {
+/** What carries the message and how far ahead it is, or what the weather or the choice of one kind of link has changed. */
+function carrier({ best, glass, dead, fastest }: TradeResult): string {
   if (dead) return weatherEffect() + sayOnlySometimes(best);
+  if (best !== fastest)
+    return `${carrierInWords(best)}, ${slowerThan(fastest, best)} the fastest route.${sayOnlySometimes(best)}`;
   return fastestInWords(best, glass);
 }
 
 /** A shortwave link that is open for only a part of the day. Only Chicago to Tokyo has hours, so its two figures stand here. */
 function openingHours(best: LinkRoute): string {
   if (!best.legs.some(({ E }) => E.hrs)) return '';
-  const otherwise = route(S.a, S.b, S.weather === 'rain' ? 'both' : 'storm');
+  const otherwise = chosenRoute(S.a, S.b, S.weather === 'rain' ? 'both' : 'storm');
   return `The shortwave link runs only part of the day: for July 2024 its operator gives two figures, about 12 and about 6 hours. At other times the message needs ${labeledTime(otherwise)}.`;
 }
 
@@ -62,7 +65,7 @@ function saysCalifornia(): boolean {
 }
 
 /** The way, and why it is the fastest. */
-function explanation({ best, glass, clear }: TradeResult): string {
+function explanation({ best, glass, kinds }: TradeResult): string {
   const parts: string[] = [];
   if (best.air && best.legs.length > 1) parts.push(`${capital(wayInWords(best))}.`);
   if (best.legs.some((leg) => leg.m !== 'fib')) {
@@ -72,13 +75,13 @@ function explanation({ best, glass, clear }: TradeResult): string {
   const hours = openingHours(best);
   if (hours) parts.push(hours);
   if (saysCalifornia()) parts.push('We found no radio link for sale from California.');
-  else if (!clear.air) parts.push(NO_FASTER_RADIO);
+  else if (!kinds.length) parts.push(NO_FASTER_RADIO);
   return parts.length ? `<p>${parts.join(' ')}</p>` : '';
 }
 
 /** The time there and back, and what we found out about this pair of cities. */
-function remarks(best: LinkRoute): string {
-  const back = route(S.b, S.a, S.weather);
+function remarks({ best, medium }: TradeResult): string {
+  const back = chosenRoute(S.b, S.a, S.weather, medium);
   const thereAndBack = {
     ms: best.ms + back.ms,
     est: isApproximate(best) || isApproximate(back),
@@ -149,14 +152,19 @@ function satellites(sat: SatelliteStats, light: Route): string {
   return other(iconSvg('sat', MEDIA.sat.c), text, formatTime(sat.ms));
 }
 
-function alternatives({ best, glass, sat, light }: TradeResult): string {
+function alternatives({ best, fastest, glass, cable, wish, sat, light }: TradeResult): string {
   const rows: string[] = [];
+  if (S.actual && fastest !== best) {
+    const medium = mainMedium(fastest);
+    const text = `Fastest route, ${wayInWords(fastest)}`;
+    rows.push(other(iconSvg(MEDIUM_ICON[medium], MEDIA[medium].c), text, labeledTime(fastest)));
+  }
   if (S.actual && best.air) rows.push(other(iconSvg('cable', MEDIA.fib.c), 'Best cable route', labeledTime(glass)));
-  const dream = S.theory ? idealLink(S.a, S.b) : null;
+  const dream = wish && idealLink(S.a, S.b);
   if (dream)
     rows.push(other(iconSvg(MEDIUM_ICON[dream.k], MEDIA[dream.k].c), dream.say, `about ${formatTime(dream.ms)}`));
   if (sat) rows.push(satellites(sat, light));
-  if (S.theory)
+  if (S.theory && cable)
     rows.push(
       other(
         iconSvg('hollow', MEDIA.fib.c),
@@ -195,7 +203,7 @@ function weather({ clear }: TradeResult): string {
 /** Why this way is the fastest, what else there is, and the two cities. */
 function details(R: TradeResult): string {
   const about = S.actual
-    ? `${explanation(R)}<p>${lightLimit(R)}</p>${remarks(R.best)}${weather(R)}`
+    ? `${explanation(R)}<p>${lightLimit(R)}</p>${remarks(R)}${weather(R)}`
     : `<p>${lightLimit(R)}</p>`;
   return `<div class="say">${about}</div>${alternatives(R)}<h3>Cities</h3>${cities()}`;
 }

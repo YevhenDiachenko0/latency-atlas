@@ -1,10 +1,11 @@
 // The small box beside the city under the mouse: name, main exchange, local time and what a click does.
 import { mapPanels, overlap } from '../../map/names.ts';
 import { cam } from '../../map/projection.ts';
-import { city, route } from '../../model/routes.ts';
+import { city } from '../../model/routes.ts';
 import { escapeHtml, labeledTime } from '../../text/format.ts';
 import { clock } from '../card/market.ts';
 import { $ } from '../dom.ts';
+import { chosenRoute } from '../medium.ts';
 import { type Box, S } from '../state.ts';
 import { TAP } from '../status.ts';
 
@@ -21,7 +22,7 @@ function hours(id: string): string {
 /** The time from the city that the visitor has chosen before. */
 function timeFrom(start: string | null, id: string): string {
   if (!start || start === id) return '';
-  return `<span class="v">${labeledTime(route(start, id, S.weather))} from ${escapeHtml(city[start].n)}</span>`;
+  return `<span class="v">${labeledTime(chosenRoute(start, id))} from ${escapeHtml(city[start].n)}</span>`;
 }
 function whatTapDoes(id: string): string {
   if (S.pick) return id === S.pick ? '' : `<span>${TAP} to end the route here</span>`;

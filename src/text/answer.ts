@@ -22,13 +22,16 @@ export function mainTime(time: Timed): string {
 export const oneWay = (time: Timed): string => `${mainTime(time)} one way`;
 
 const COLOR_OF: Record<string, Medium> = { microwave: 'mw', shortwave: 'hf', cable: 'fib' };
-/** What carries the message: "Shortwave, then cable". The words have the colors that they have on the map. */
+/** One medium alone has its whole name, because not everybody knows that these two are radio. */
+const WHOLE_NAME: Partial<Record<string, string>> = { microwave: 'microwave towers', shortwave: 'shortwave radio' };
+/** What carries the message: "Shortwave radio" or "Shortwave, then cable". The words have the colors that they have on the map. */
 export function carrierInWords(route: LinkRoute): string {
-  const words = capital(mediaInWords(route));
+  const media = mediaInWords(route);
+  const words = capital(WHOLE_NAME[media] ?? media);
   if (route.legs.some((leg) => leg.E.hy)) return words;
   return words.replace(
-    /microwave|shortwave|cable/gi,
-    (word) => `<b class="${COLOR_OF[word.toLowerCase()]}">${word}</b>`,
+    /(microwave|shortwave|cable)( towers| radio)?/gi,
+    (name, word: string) => `<b class="${COLOR_OF[word.toLowerCase()]}">${name}</b>`,
   );
 }
 
@@ -39,22 +42,25 @@ export function fastestInWords(best: LinkRoute, cable: LinkRoute): string {
   return `${way}, ${leadInWords(best, cable, cable.ms - best.ms)} faster than the best cable${onlySometimes(best)}.`;
 }
 
-/** The times that the map shows for a route. The visitor can hide the real links and those in theory. */
+/** The times that the map shows for a route. The visitor can hide the real links, those in theory, and all but one kind. */
 interface TimesOnMap {
   light: { ms: number };
-  best?: Timed;
-  cable?: Timed;
+  best?: Timed | null;
+  cable?: Timed | null;
+  /** What to call the best route. */
+  name?: string;
   wish?: { ms: number } | null;
   sat?: { ms: number } | null;
 }
 /** The times of a route in one sentence, for screen readers. */
-export function timesInWords(from: string, to: string, { light, best, cable, wish, sat }: TimesOnMap): string {
-  const times = [`light limit ${formatTime(light.ms)}`];
-  if (best) times.push(`fastest working route ${labeledTime(best)}`);
-  if (cable) times.push(`best cable ${labeledTime(cable)}`);
-  if (wish) times.push(`direct radio link in theory ${formatTime(wish.ms)}`);
-  if (sat) times.push(`simulated satellites ${formatTime(sat.ms)}`);
-  return `${from} to ${to}: ${times.join(', ')}, one way.`;
+export function timesInWords(from: string, to: string, times: TimesOnMap): string {
+  const { light, best, cable, name = 'fastest working route', wish, sat } = times;
+  const words = [`light limit ${formatTime(light.ms)}`];
+  if (best) words.push(`${name} ${labeledTime(best)}`);
+  if (cable) words.push(`best cable ${labeledTime(cable)}`);
+  if (wish) words.push(`direct radio link in theory ${formatTime(wish.ms)}`);
+  if (sat) words.push(`simulated satellites ${formatTime(sat.ms)}`);
+  return `${from} to ${to}: ${words.join(', ')}, one way.`;
 }
 
 export const WEATHER: WeatherId[] = ['clear', 'rain', 'storm', 'both'];

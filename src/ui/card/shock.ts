@@ -2,15 +2,23 @@
 import { city } from '../../model/routes.ts';
 import { mainTime } from '../../text/answer.ts';
 import { escapeHtml, labeledTime } from '../../text/format.ts';
+import type { MediumChoice } from '../../types.ts';
 import { S, type ShockResult } from '../state.ts';
 import { type Answer, bar, firstLine } from './parts.ts';
-import { WORST_CASE } from './weather.ts';
+import { WORST_CASE, weatherFor } from './weather.ts';
 
-export function shockAnswer({ hits }: ShockResult): Answer {
+const ONLY: Record<MediumChoice, string> = {
+  all: '',
+  mw: 'By microwave and cable only. ',
+  hf: 'By shortwave and cable only. ',
+  fib: 'By cable only. ',
+};
+
+export function shockAnswer({ hits, medium }: ShockResult): Answer {
   const last = hits[hits.length - 1];
   return {
     number: `${mainTime(last.r)} to all cities`,
-    sentence: `News from ${escapeHtml(city[S.a].n)} reaches ${escapeHtml(city[last.id].n)} last. ${WORST_CASE[S.weather]}`,
+    sentence: `${ONLY[medium]}News from ${escapeHtml(city[S.a].n)} reaches ${escapeHtml(city[last.id].n)} last. ${WORST_CASE[weatherFor(medium)]}`,
     button: 'All times',
   };
 }

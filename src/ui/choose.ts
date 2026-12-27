@@ -1,6 +1,6 @@
 // Everything that the visitor can choose: cities, mode, view, weather and layers. Each function changes S and shows the result.
 import { flyToTarget } from '../map/camera.ts';
-import type { Mode, WeatherId } from '../types.ts';
+import type { MediumChoice, Mode, WeatherId } from '../types.ts';
 import { startNewsIn } from './address.ts';
 import { save, saved } from './dom.ts';
 import { hideTip } from './input/tip.ts';
@@ -72,6 +72,11 @@ function showWays(): void {
   refresh();
   keepClock();
 }
+/** Shows all links, or one kind alone. The choice isn't kept, so that the next visit starts with the fastest route. */
+export function setMedium(medium: MediumChoice): void {
+  S.medium = medium;
+  showWays();
+}
 /** Shows or hides what is built. The choice isn't kept, so that the next visit starts with real links. */
 export function toggleActual(): void {
   S.actual = !S.actual;
@@ -83,6 +88,8 @@ export function toggleActual(): void {
 export function toggleTheory(): void {
   S.theory = !S.theory;
   if (!S.theory) S.actual = true;
+  // Satellites belong to no kind of link, so they show only beside all of them.
+  else S.medium = 'all';
   save('theory', Number(S.theory));
   showWays();
 }

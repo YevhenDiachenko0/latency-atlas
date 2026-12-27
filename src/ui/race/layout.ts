@@ -122,7 +122,7 @@ export function planRace(R: TradeResult | ShockResult, w: number): Race {
     if (S.actual) {
       if (R.dead) addRadio(R.dead, true);
       if (R.best !== R.glass) addRadio(R.best, false);
-      lanes.push({ k: 'glass', r: R.glass, ...way(small ? 84 : 72) });
+      if (R.cable) lanes.push({ k: 'glass', r: R.cable, ...way(small ? 84 : 72) });
     }
   } else {
     const h = !deep ? 72 : small ? 150 : 168;

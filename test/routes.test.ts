@@ -2,7 +2,7 @@
 import test from 'node:test';
 import { DATA } from '../src/data/index.ts';
 import { kmBetween, LIGHT } from '../src/model/geometry.ts';
-import { city, pointOf, route, WEATHERS } from '../src/model/routes.ts';
+import { city, isChosen, kindsBetween, pointOf, route, WEATHERS, weatherWithOnly } from '../src/model/routes.ts';
 import type { LinkLeg, WeatherId } from '../src/types.ts';
 import { expectNone } from '../tools/expect.ts';
 
@@ -98,6 +98,24 @@ test('bad weather never makes a route faster', () => {
     }
   }
   expectNone(wrong, 'A slower known time has replaced a faster chain. Look at directInstead() in src/model/routes.ts.');
+});
+
+test('one kind of link alone carries the message with nothing but itself and cable', () => {
+  const wrong: string[] = [];
+  for (const [from, to] of pairs) {
+    const kinds = kindsBetween(from, to);
+    const hasRadio = trip(from, to, 'clear').legs.some(({ E }) => !isChosen(E, 'fib'));
+    if (hasRadio !== kinds.includes('fib'))
+      wrong.push(`${from} to ${to}: the choice shows ${kinds.join(', ') || 'nothing'}`);
+    for (const kind of kinds) {
+      for (const weather of weathers) {
+        const { legs } = trip(from, to, weatherWithOnly(kind, weather));
+        const others = legs.filter(({ E }) => !isChosen(E, kind) && !isChosen(E, 'fib'));
+        if (others.length) wrong.push(`${from} to ${to}, only ${kind}, ${inWeather(weather)}: ${sayLegs(others)}`);
+      }
+    }
+  }
+  expectNone(wrong, 'Look at kindsBetween() and weatherWithOnly() in src/model/routes.ts.');
 });
 
 test('no cable route is slower than an ordinary network between the same cities', () => {
