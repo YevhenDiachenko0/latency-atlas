@@ -5,6 +5,7 @@ import { cam } from '../map/projection.ts';
 import { earthCanvas, effectsCanvas, networkCanvas } from './canvas.ts';
 import { drawCard } from './card.ts';
 import { $, wide } from './dom.ts';
+import { wake } from './frames.ts';
 import { storyRoom } from './lesson.ts';
 import { drawTokyo } from './metro/tokyo.ts';
 import { drawTriangles } from './metro/triangles.ts';
@@ -86,5 +87,6 @@ export function watchLayout(): void {
   }).observe($('jbox'));
   new IntersectionObserver((entries) => {
     live.seen = entries.some((entry) => entry.isIntersecting);
+    wake();
   }).observe($('hero'));
 }

@@ -288,13 +288,39 @@ export function satelliteStats(a: string, b: string): SatelliteStats | null {
 
 const LONGEST_WAIT = 60;
 const later = new Float32Array(COUNT * 3);
+
+/** The search for the moment at which another chain of satellites becomes the quickest. It can go one second at a time. */
+export interface Search {
+  a: string;
+  b: string;
+  /** Moment of the start, and the satellites of the chain at that moment. */
+  from: number;
+  ids: number[];
+  /** Seconds after the start that are looked at already. */
+  seconds: number;
+  done: boolean;
+}
+export const startSearch = (a: string, b: string, from: number, ids: number[]): Search => ({
+  a,
+  b,
+  from,
+  ids,
+  seconds: 0,
+  done: false,
+});
+/** Looks one second further. At most 60 seconds count. */
+export function searchOn(search: Search, grid = false): void {
+  if (search.done) return;
+  search.seconds++;
+  moveSatellites(search.from + search.seconds, later);
+  const next = satelliteRoute(search.a, search.b, later, grid);
+  const changed = next !== null && next.ids.join() !== search.ids.join();
+  search.done = changed || search.seconds === LONGEST_WAIT;
+}
+
 /** Seconds until another chain of satellites becomes the quickest, at most 60. */
-export function nextChain(a: string, b: string, seconds: number, ids: number[], grid = false): number {
-  const now = ids.join();
-  for (let s = 1; s <= LONGEST_WAIT; s++) {
-    moveSatellites(seconds + s, later);
-    const next = satelliteRoute(a, b, later, grid);
-    if (next && next.ids.join() !== now) return s;
-  }
-  return LONGEST_WAIT;
+export function nextChain(a: string, b: string, from: number, ids: number[], grid = false): number {
+  const search = startSearch(a, b, from, ids);
+  while (!search.done) searchOn(search, grid);
+  return search.seconds;
 }

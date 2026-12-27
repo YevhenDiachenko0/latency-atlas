@@ -4,6 +4,7 @@
 import { MEDIA, positionAt } from '../model/routes.ts';
 import { glow, type Pen, raceCanvas, raceMessagesCanvas, raceMessagesPen, racePen, strokeLine } from './canvas.ts';
 import { $ } from './dom.ts';
+import { wake } from './frames.ts';
 import { planRace, type Race, type WayLane, xAt, xInLane } from './race/layout.ts';
 import { axisY, drawNews } from './race/news.ts';
 import { drawBadWeather, drawScale, drawSideLane, sideHeight } from './race/side.ts';
@@ -63,6 +64,8 @@ export function drawRace(): void {
     } else if (race.deep) drawSideLane(pen, race, lane);
     else drawSimpleLane(pen, race, lane);
   }
+  // The moving layer is empty now.
+  wake();
 }
 
 // ---------- the moving layer

@@ -3,6 +3,7 @@ import type { Aim } from '../map/projection.ts';
 import { sunAt } from '../model/sun.ts';
 import type { LinkRoute, Medium, Mode, Route, SatelliteRoute, SatelliteStats, WeatherId } from '../types.ts';
 import { calm } from './dom.ts';
+import { wake } from './frames.ts';
 
 /** 0 is the flat map, 1 is the globe. */
 export type View = 0 | 1;
@@ -164,7 +165,7 @@ export interface Live {
   section: HTMLElement | null;
   /** What solve() in update.ts worked out for S. */
   R: Result;
-  /** The map has to be drawn again. */
+  /** The still layer and the Earth have to be drawn again. Setting this also asks for a frame. */
   dirty: boolean;
   flight: Flight | null;
   /** How long the clock has been waiting at the end, in ms. */
@@ -183,11 +184,18 @@ export interface Live {
 /** Left, top, width and height in pixels. */
 export type Box = [x: number, y: number, w: number, h: number];
 
+let dirty = true;
 export const live: Live = {
   booted: false,
   section: document.getElementById(location.hash.slice(1)),
   R: { mode: null, T: 0 },
-  dirty: true,
+  get dirty() {
+    return dirty;
+  },
+  set dirty(value) {
+    dirty = value;
+    if (value) wake();
+  },
   flight: null,
   hold: 0,
   dpr: 1,

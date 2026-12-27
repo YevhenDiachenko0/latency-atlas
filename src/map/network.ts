@@ -1,7 +1,7 @@
 // The layer of the map that stands still: links, routes, towers, cities and names. It's drawn again only when the camera or a choice changes.
 import { EARTH_RADIUS } from '../model/geometry.ts';
 import { allLinks, MEDIA, positionAt, WEATHERS, works } from '../model/routes.ts';
-import type { Leg, PathPoint, Point, Route } from '../types.ts';
+import type { Leg, PathPoint, Route } from '../types.ts';
 import { networkPen, type Pen, sharedSpot } from '../ui/canvas.ts';
 import { live, type RadioResult, S, type TradeResult } from '../ui/state.ts';
 import { wishBlocked } from '../ui/update.ts';
@@ -100,9 +100,21 @@ function drawWish(pen: Pen, route: Route, opacity: number): void {
 
 // ---------- a route, leg by leg
 
+const legPoints = new WeakMap<Route, PathPoint[][]>();
+/** The points of each leg. They are kept with the route, because the map draws it for every frame while the camera moves. */
+function pointsByLeg(route: Route): PathPoint[][] {
+  let points = legPoints.get(route);
+  if (!points) {
+    points = route.legs.map((_, i) => route.P.filter((p) => p.li === i));
+    legPoints.set(route, points);
+  }
+  return points;
+}
+
 function drawRoute(pen: Pen, route: Route, opacity = 1): void {
+  const pointsOf = pointsByLeg(route);
   route.legs.forEach((leg, i) => {
-    const points = route.P.filter((p) => p.li === i);
+    const points = pointsOf[i];
     if (leg.m === 'light') drawLight(pen, points, opacity);
     else if (leg.m === 'hf') drawShortwave(pen, route, leg, points, opacity);
     else drawGroundLeg(pen, route, leg, points, opacity);
@@ -110,27 +122,29 @@ function drawRoute(pen: Pen, route: Route, opacity = 1): void {
   pen.globalAlpha = 1;
 }
 
-/** Strokes a line with this opacity and width. */
-function strokeLine(pen: Pen, points: readonly (Point | PathPoint)[], opacity: number, width: number, lift = 0): void {
+/** Strokes the path that trace() has made with this opacity and width. The path stays, so a glow and its line share one. */
+function strokePath(pen: Pen, opacity: number, width: number): void {
   pen.globalAlpha = opacity;
   pen.lineWidth = width;
-  trace(pen, points, lift);
   pen.stroke();
 }
 
 function drawLight(pen: Pen, points: PathPoint[], opacity: number): void {
   pen.strokeStyle = MEDIA.light.c;
   pen.setLineDash([1.5, 7]);
-  strokeLine(pen, points, opacity * 0.8, 1.8);
+  trace(pen, points);
+  strokePath(pen, opacity * 0.8, 1.8);
   pen.setLineDash(NO_DASH);
 }
 
 /** Shortwave: its shadow on the ground, the hops with a glow, ripples where it bounces, and an antenna at each end. */
 function drawShortwave(pen: Pen, route: Route, leg: Leg, points: PathPoint[], opacity: number): void {
   pen.strokeStyle = MEDIA.hf.c;
-  strokeLine(pen, points, opacity * 0.3, 1.2);
-  strokeLine(pen, points, opacity * 0.22, 8, 1);
-  strokeLine(pen, points, opacity, 2.2, 1);
+  trace(pen, points);
+  strokePath(pen, opacity * 0.3, 1.2);
+  trace(pen, points, 1);
+  strokePath(pen, opacity * 0.22, 8);
+  strokePath(pen, opacity, 2.2);
   for (let hop = 1; hop < leg.hops; hop++) {
     const p = positionAt(route, leg.t0 + (leg.ms * hop) / leg.hops);
     project(p.lon, p.lat, 0, sharedSpot);
@@ -157,12 +171,13 @@ function drawAntenna(pen: Pen, p: PathPoint): void {
 function drawGroundLeg(pen: Pen, route: Route, leg: Leg, points: PathPoint[], opacity: number): void {
   const mixed = Boolean(leg.E.hy);
   pen.strokeStyle = MEDIA[leg.m].c;
-  strokeLine(pen, points, opacity * (mixed && S.mode === 'radio' ? 0.06 : 0.2), 9);
-  strokeLine(pen, points, opacity, 2.4);
+  trace(pen, points);
+  strokePath(pen, opacity * (mixed && S.mode === 'radio' ? 0.06 : 0.2), 9);
+  strokePath(pen, opacity, 2.4);
   if (mixed) {
     pen.strokeStyle = MEDIA.mw.c;
     pen.setLineDash([6, 9]);
-    strokeLine(pen, points, opacity, 2.4);
+    strokePath(pen, opacity, 2.4);
     pen.setLineDash(NO_DASH);
   }
   if (leg.m === 'mw') drawTowers(pen, route, leg);

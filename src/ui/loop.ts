@@ -7,6 +7,7 @@ import { EARTH_RADIUS, LIGHT, wrapLongitude } from '../model/geometry.ts';
 import { city, pointOf, WEATHERS } from '../model/routes.ts';
 import type { LinkLeg, LinkRoute } from '../types.ts';
 import { calm } from './dom.ts';
+import { awake, wake } from './frames.ts';
 import { drawCoarser } from './layout.ts';
 import { handover, runClock, showClock, showSlowness } from './playback.ts';
 import { currentRace, drawRaceMessages } from './race.ts';
@@ -53,9 +54,9 @@ function approach(value: number, end: number, dt: number): number {
   return value + Math.sign(end - value) * Math.min(Math.abs(end - value), dt / 600);
 }
 
-/** Sets what the news and the weather do to the ground in this frame. True if the Earth has to be drawn again. */
+/** Sets what the news and the weather do to the ground in this frame. True if that has changed, so that the Earth has to be drawn again. */
 function lightGround(now: number, dt: number): boolean {
-  const { newsLight: a, storm: st, stormTime: ti, rain: rn } = groundLight;
+  const { newsReach, newsLight, storm, stormTime, rain } = groundLight;
   groundLight.newsLight = 0;
   if (!calm && S.mode === 'shock') {
     // The front of the news at the speed of light.
@@ -72,11 +73,11 @@ function lightGround(now: number, dt: number): boolean {
   if (groundLight.storm && !calm && stormAge < 1) groundLight.stormTime = 3 * (1 - (1 - stormAge) ** 2);
   groundLight.rain = approach(groundLight.rain, rainOnTowers() ? 1 : 0, dt);
   return (
-    groundLight.newsLight > 0 ||
-    groundLight.newsLight !== a ||
-    groundLight.storm !== st ||
-    groundLight.stormTime !== ti ||
-    groundLight.rain !== rn
+    groundLight.newsReach !== newsReach ||
+    groundLight.newsLight !== newsLight ||
+    groundLight.storm !== storm ||
+    groundLight.stormTime !== stormTime ||
+    groundLight.rain !== rain
   );
 }
 
@@ -108,19 +109,20 @@ function followNews(): void {
   if (live.flight) live.flight.dip = 0.06;
 }
 
-let last = 0;
+/** Time of the last frame, or null after a rest. */
+let last: number | null = null;
 /** The satellites were moving in the last frame. */
 let changing = false;
-/** Draws one frame and asks for the next one. */
+/** Draws one frame. It asks for the next one as long as something moves. */
 export function tick(now: number): void {
-  requestAnimationFrame(tick);
-  const sinceLast = now - last || 16;
+  const sinceLast = last === null ? 16 : now - last || 16;
   const dt = Math.min(60, sinceLast);
-  last = now;
+  last = null;
   if (!live.seen) return;
   checkPace(sinceLast);
   if (live.flight) stepFlight(dt);
-  if (lightGround(now, dt) || live.dirty) earth.draw(S.sun);
+  const changedLight = lightGround(now, dt);
+  if (changedLight || live.dirty) earth.draw(S.sun);
   if (live.dirty) {
     drawStillLayer();
     live.dirty = false;
@@ -137,4 +139,6 @@ export function tick(now: number): void {
     showSlowness();
   }
   showClock();
+  if (S.play || changedLight) wake();
+  if (awake()) last = now;
 }

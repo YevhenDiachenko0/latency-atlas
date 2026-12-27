@@ -10,6 +10,7 @@ import type { Leg, Route } from '../../types.ts';
 import type { Pen } from '../canvas.ts';
 import { strokeLine } from '../canvas.ts';
 import { FONT } from '../dom.ts';
+import { wake } from '../frames.ts';
 import { S } from '../state.ts';
 import {
   blockedBy,
@@ -485,6 +486,7 @@ export function sideHeight(race: Race, lane: WayLane, t: number): number {
 const AURORA = ['#ff5c8a', '#cfc2ff', '#ffb877'];
 /** What stops the radio, moving over the lane: rain on the towers, and aurora over shortwave. */
 export function drawBadWeather(pen: Pen, race: Race, lane: RadioLane, now: number): void {
+  wake();
   const weather = WEATHERS[S.weather];
   const { legs } = lane.r;
   const top = airTop(lane);

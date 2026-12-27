@@ -4,6 +4,7 @@ import { city, pointOf } from '../model/routes.ts';
 import type { Point } from '../types.ts';
 import { sharedSpot } from '../ui/canvas.ts';
 import { $, calm, wide } from '../ui/dom.ts';
+import { wake } from '../ui/frames.ts';
 import { live, type Region, S } from '../ui/state.ts';
 import { type Aim, cam, equalEarthX, equalEarthY, project } from './projection.ts';
 
@@ -245,6 +246,7 @@ export function flyTo(to: Aim, ms = 1500): void {
     ms: calm ? 1 : ms,
     dip: Math.min(0.55, distance / 260),
   };
+  wake();
 }
 export const flyToTarget = (ms?: number): void => flyTo(target(), ms);
 
