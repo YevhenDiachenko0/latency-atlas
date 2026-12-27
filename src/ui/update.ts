@@ -83,7 +83,7 @@ export function solve(): void {
 }
 // ---------- the page after a choice
 
-/** Two cities farther apart than this, in radians, never stand on the same side of the globe with room around them. */
+/** Two cities this far apart, in radians, hardly fit on one side of the globe. It's about 140 degrees. */
 const TOO_FAR_FOR_GLOBE = 2.45;
 /** The globe would hide half of the route between the two cities. */
 export const farApart = (): boolean => S.mode === 'trade' && ang(at(S.a), at(S.b)) > TOO_FAR_FOR_GLOBE;
