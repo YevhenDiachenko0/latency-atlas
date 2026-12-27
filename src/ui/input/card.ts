@@ -5,7 +5,7 @@ import { drawCard } from '../card.ts';
 import { setPair, showPair } from '../choose.ts';
 import { $, wide } from '../dom.ts';
 import { drawRace } from '../race.ts';
-import { type Panel, type Region, S } from '../state.ts';
+import { live, type Panel, type Region, S } from '../state.ts';
 import { closest, focusOn, onClick } from './event.ts';
 
 export const cardIsOpen = (): boolean => S.panel !== null;
@@ -25,9 +25,10 @@ function showCard(panel: Panel | null): void {
   // The keyboard goes into the card, and back to the button that opened it.
   if (panel) focusOn('#card');
   else focusOn(before === 'details' && S.mode === 'trade' ? '#info' : '#sources');
-  if (!wide.matches || (panel && before)) return;
+  if (!wide.matches) return;
   measureMapPanels();
-  flyToTarget(500);
+  live.dirty = true;
+  if (!panel || !before) flyToTarget(500);
 }
 export const closeCard = (): void => showCard(null);
 /** The button of a part that is open closes the card. */

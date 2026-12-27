@@ -562,8 +562,9 @@ html:has([data-page="map"]) {
   --side: 18px;
   right: 16px;
   top: 16px;
-  bottom: 66px;
   width: 360px;
+  /* only as long as its text, and never over the buttons in the corner below */
+  max-height: calc(100% - 82px);
   padding: 0 var(--side) 14px;
   border-radius: 14px;
   /* what the keyboard reaches must not hide behind the first line */
@@ -1400,6 +1401,7 @@ body.picking .tolab {
     width: auto;
     /* always the same height, so that the names of the parts stay under the finger */
     height: min(62dvh, 30rem);
+    max-height: none;
     border-radius: 16px 16px 0 0;
     box-shadow: 0 0 0 100vmax rgba(2, 10, 22, 0.62);
     animation: rise 0.22s ease-out;
