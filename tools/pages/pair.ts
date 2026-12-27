@@ -1,0 +1,159 @@
+// The page about one pair of cities: times, route, bad weather, links with their sources, and both markets.
+import { ordinary, route, SCEN, straight } from '../../src/model/routes.ts';
+import { satStats } from '../../src/model/satellites.ts';
+import { esc, fmt, kmf, MI, tm } from '../../src/text/format.ts';
+import { cityName, path, proof } from '../../src/text/links.ts';
+import { srcs } from '../../src/text/sources.ts';
+import type { Link, LinkRoute, Medium, Timed, WeatherId } from '../../src/types.ts';
+import type { CityPair } from './data.ts';
+import { footnotes, linkArticle, type Page, table } from './frame.ts';
+import { market } from './market.ts';
+
+export const WEATHER = Object.keys(SCEN) as WeatherId[];
+
+/** The routes there and back in one kind of weather. */
+interface Trip {
+  go: LinkRoute;
+  back: LinkRoute;
+}
+const tripOf = ({ a, b }: CityPair, weather: WeatherId): Trip => ({
+  go: route(a, b, weather),
+  back: route(b, a, weather),
+});
+
+/** HTML as plain text. */
+export const plain = (html: string): string =>
+  html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"');
+
+const howWeKnow = ({ legs }: LinkRoute): string => (legs.length > 1 ? `Sum of ${legs.length} links` : proof(legs[0].E));
+
+function howWeKnowBoth({ go, back }: Trip): string {
+  const there = howWeKnow(go);
+  const home = howWeKnow(back);
+  return there === home ? there : `${there}, back: ${home.toLowerCase()}`;
+}
+
+/** Time there and back. It's as uncertain as the less certain of the two. */
+function thereAndBack({ go, back }: Trip): string {
+  const both: Timed = {
+    ms: go.ms + back.ms,
+    lim: go.lim || back.lim,
+    est: go.est || back.est,
+    sum: go.sum || back.sum,
+  };
+  return tm(both);
+}
+
+const timeAndWay = (r: LinkRoute): string => `<b>${tm(r)}</b><small>${path(r)}</small>`;
+
+function timeTable(pair: CityPair, clear: Trip, cable: Trip): string {
+  const from = esc(cityName(pair.a));
+  const to = esc(cityName(pair.b));
+  const light = straight(pair.a, pair.b).ms;
+  const rows = [['Light limit, shortest path', fmt(light), fmt(light), fmt(light * 2), 'Distance and speed of light']];
+  if (clear.go.air || clear.back.air) {
+    const { go, back } = clear;
+    const label = 'Fastest in clear weather';
+    rows.push([label, timeAndWay(go), timeAndWay(back), thereAndBack(clear), howWeKnowBoth(clear)]);
+  }
+  rows.push([
+    'Fastest by cable',
+    `<b>${tm(cable.go)}</b>`,
+    `<b>${tm(cable.back)}</b>`,
+    thereAndBack(cable),
+    howWeKnow(cable.go),
+  ]);
+  const network = ordinary(pair.a, pair.b);
+  if (network) {
+    const [ms, source, farEnd] = network;
+    // A measurement that ends far from its city says little about this pair.
+    if (!farEnd) {
+      const oneWay = fmt(ms / 2);
+      rows.push(['An ordinary network', oneWay, oneWay, fmt(ms), `Ordinary network, ${srcs(source)}`]);
+    }
+  }
+  const satellites = satStats(pair.a, pair.b);
+  if (satellites) {
+    const oneWay = `about ${fmt(satellites.ms)}`;
+    const how = '<a href="/#space">Simulated</a>. Nobody sells this';
+    rows.push(['Laser satellites (simulated)', oneWay, oneWay, `about ${fmt(satellites.ms * 2)}`, how]);
+  }
+  const head = ['One way', `${from} to ${to}`, `${to} to ${from}`, 'There and back', 'How we know'];
+  return table(head, rows, 'five');
+}
+
+function weatherTable(pair: CityPair): string {
+  const from = esc(cityName(pair.a));
+  const to = esc(cityName(pair.b));
+  const rows = WEATHER.map((weather) => {
+    const { go, back } = tripOf(pair, weather);
+    return [SCEN[weather].n, timeAndWay(go), timeAndWay(back)];
+  });
+  return table(['Weather', `${from} to ${to}`, `${to} to ${from}`], rows);
+}
+
+const MEDIUM: Record<Medium, string> = { mw: 'microwave towers', hf: 'shortwave', fib: 'cable' };
+
+/** Every link that one of the routes uses, once. */
+function linksOf(pair: CityPair): string {
+  const used = new Set<Link>();
+  for (const direction of ['go', 'back'] as const)
+    for (const weather of WEATHER) for (const leg of tripOf(pair, weather)[direction].legs) used.add(leg.E);
+  return [...used]
+    .map((link) => {
+      const icon = `<svg class="i" aria-hidden="true"><use href="#i-${MI[link.m]}"/></svg>`;
+      const medium = link.hy ? 'radio and cable' : MEDIUM[link.m];
+      return linkArticle(link, `${icon}${esc(cityName(link.a))} to ${esc(cityName(link.b))}, ${medium}`);
+    })
+    .join('\n');
+}
+
+/** A list of pages about pairs of cities, each with its time in clear weather. */
+export const pairList = (pairs: CityPair[]): string =>
+  `<ul class="pairs">${pairs
+    .map(
+      ({ slug, name, a, b }) =>
+        `<li><a href="/${slug}/">${esc(name)}</a> <span>${tm(route(a, b, 'clear'))}</span></li>`,
+    )
+    .join('')}</ul>`;
+
+function radioWords({ legs }: LinkRoute): string {
+  if (legs.every((leg) => leg.m === 'mw')) return 'by microwave';
+  if (legs.every((leg) => leg.m === 'hf')) return 'by shortwave';
+  return 'by radio and cable';
+}
+
+export function pairPage(pair: CityPair, all: CityPair[]): Page {
+  const clear = tripOf(pair, 'clear');
+  const cable = tripOf(pair, 'both');
+  const best = clear.go;
+  const byCable = `${tm(cable.go)} by cable`;
+  const light = straight(pair.a, pair.b);
+  const notes = footnotes();
+  const text = pair.text.map((paragraph) => `<p>${notes.mark(paragraph)}</p>`).join('');
+  // The first part of a city name stays on the line of the second one.
+  const heading = esc(pair.name).replace(/(New|Hong) /g, '$1\u00a0');
+  const picture = pair.picture
+    ? `<figure><img src="map.jpg" width="1200" height="630" alt="${esc(pair.alt)}"><figcaption>Pink: microwave towers. Orange: shortwave radio. Blue: cable. Violet: laser satellites (simulated).</figcaption></figure>`
+    : '';
+  return {
+    at: pair.slug,
+    title: `${pair.name} latency: ${tm(best)} ${best.air ? `${radioWords(best)}, ${byCable}` : 'by cable'}`,
+    description: `${pair.name}, one way: ${tm(best)} ${plain(path(best))}, ${best.air ? `${byCable}, ` : ''}${fmt(light.ms)} at the speed of light. Route, companies, data centers, bad weather and sources.`,
+    crumb: pair.name,
+    picture: pair.picture,
+    icons: true,
+    body: `<header><div><h1>${heading} latency</h1><p class="lead">${notes.mark(pair.lead)}</p><p><a class="go" href="/#${pair.a}-${pair.b}">Open this route on the map</a></p></div>${picture}</header>
+<section><h2>Times</h2>${timeTable(pair, clear, cable)}<p class="fine">The shortest path is ${kmf(light.len)} km long. “Under” is the operator’s upper limit. “About” means a rough figure, a time on an ordinary network, our own calculation or a sum of several links. The time an exchange needs is not included.</p></section>
+<section class="text"><h2>The route</h2>${text}</section>
+<section><h2>Bad weather</h2>${weatherTable(pair)}<p class="fine">Worst case: rain blocks every tower, and a solar storm blocks all shortwave.</p></section>
+<section><h2>Links and sources</h2>${linksOf(pair)}</section>
+<section><h2>Data centers and exchanges</h2><div class="two">${market(pair.a)}${market(pair.b)}</div></section>
+<section><h2>Other routes</h2>${pairList(all.filter((other) => other !== pair))}</section>
+${notes.list()}`,
+  };
+}
