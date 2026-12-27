@@ -1,0 +1,19 @@
+name: Wrong number
+description: A time, a path, a bandwidth or a source is wrong or old
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      placeholder: Chicago to New York, microwave
+    validations: { required: true }
+  - type: textarea
+    id: right
+    attributes:
+      label: What is right
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      placeholder: https://
