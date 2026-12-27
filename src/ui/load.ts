@@ -1,120 +1,210 @@
+// Loads what the page doesn't need at once: first a light Earth, then the sources, the sharp lines and the sharp pictures.
 import { setFacts } from '../data/facts.ts';
 import { earth, relief } from '../map/earth.ts';
 import { unpack } from '../map/land.ts';
 import { EDGES } from '../model/routes.ts';
+import type { Link } from '../types.ts';
+import { gcv } from './canvas.ts';
 import { card } from './card.ts';
 import { $ } from './dom.ts';
 import { metro, tokyo } from './metro.ts';
 import { notes } from './notes.ts';
+import { keepClock } from './playback.ts';
 import { airList } from './radio.ts';
 import { ledger } from './sources.ts';
 import { live } from './state.ts';
+import { refresh } from './update.ts';
 
-// ---------- start
-const ASSETS = window.ATLAS || {}; // the offline copy carries its pictures inside the page
-async function pull(k, step, tries = 3) {
-  let r;
+const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+
+// ---------- pictures
+
+/** Coast, height, shaded relief and city lights. */
+type Picture = 'sdf' | 'elev' | 'shade' | 'night';
+/** The offline file carries its pictures inside the page. */
+const inPage = window.ATLAS ?? {};
+
+async function request(name: string, tries = 3): Promise<Response> {
   try {
-    r = await fetch(ASSETS[k] || k + '.webp');
-    if (!r.ok) throw Error(k);
-  } catch (e) {
-    if (tries < 2) throw e;
-    await new Promise((ok) => setTimeout(ok, 400));
-    return pull(k, step, tries - 1);
+    const response = await fetch(inPage[name] ?? `${name}.webp`);
+    if (!response.ok) throw new Error(`${name}.webp: ${response.status}`);
+    return response;
+  } catch (error) {
+    if (tries < 2) throw error;
+    await wait(400);
+    return request(name, tries - 1);
   }
-  if (!step || !r.body) return createImageBitmap(await r.blob());
-  const rd = r.body.getReader(),
-    ch = [];
-  for (;;) {
-    const { done, value } = await rd.read();
-    if (done) break;
-    ch.push(value);
-    step(value.length);
-  }
-  return createImageBitmap(new Blob(ch, { type: 'image/webp' }));
 }
-export async function load() {
-  // a light Earth first, the sharp one afterwards
-  const names = ['sdf', 'elev', 'shade', 'night'],
-    got = {};
-  let n = 0;
-  await Promise.all(
-    names.map(async (k) => {
-      got[k] = await pull(k + '-s', (d) => {
-        n += d;
-        $('load').textContent = `Loading the Earth, ${Math.min(99, Math.round(n / 4100))}%`;
-      });
-    }),
-  );
-  relief.c = relief.read(got.sdf);
-  relief.e = relief.read(got.elev);
-  for (const E of EDGES)
-    if (E.m === 'fib') {
-      E.shore = [];
-      let w = relief.land(...E.pts[0]);
-      const L = E.pts.map((p) => relief.land(...p));
-      for (let i = 1; i < L.length; i++)
-        if (L[i] !== w) {
-          let j = i;
-          while (j < L.length && L[j] === L[i]) j++;
-          if (E.cum[Math.min(j, L.length - 1)] - E.cum[i] > 45) {
-            E.shore.push(i);
-            w = L[i];
-          } else i = j - 1;
-        }
-    }
-  if (earth.gl) {
-    for (const k of names) earth.setTex(k, got[k]);
+/** Loads one picture. `progress` learns the size of every piece in bytes. */
+async function loadPicture(name: string, progress?: (bytes: number) => void): Promise<ImageBitmap> {
+  const response = await request(name);
+  if (!progress || !response.body) return createImageBitmap(await response.blob());
+  const reader = response.body.getReader();
+  const pieces: BlobPart[] = [];
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    pieces.push(value);
+    progress(value.length);
+  }
+  return createImageBitmap(new Blob(pieces, { type: 'image/webp' }));
+}
+
+// ---------- the light Earth
+
+/** The browser can draw the Earth with WebGL 2. */
+let canDraw = false;
+
+/** Prepares the drawing of the Earth. Without it the map still shows links and cities. */
+export function startEarth(): void {
+  prepareEarth();
+  gcv.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    earth.ok = false;
+  });
+  gcv.addEventListener('webglcontextrestored', async () => {
+    earth.tex = {};
+    prepareEarth();
+    await loadEarth();
+    live.dirty = true;
+    // The pictures were there once, so a failure here only means that the light ones stay.
+    sharpen().catch(() => {});
+  });
+}
+function prepareEarth(): void {
+  canDraw = false;
+  try {
+    canDraw = earth.init(gcv);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/** All light pictures together, in bytes. */
+const LIGHT_SIZE = 410_000;
+async function loadEarth(): Promise<void> {
+  let loaded = 0;
+  const light = (name: Picture): Promise<ImageBitmap> =>
+    loadPicture(`${name}-s`, (bytes) => {
+      loaded += bytes;
+      const percent = Math.min(99, Math.round((loaded / LIGHT_SIZE) * 100));
+      $('load').textContent = `Loading the Earth, ${percent}%`;
+    });
+  const [sdf, elev, shade, night] = await Promise.all([light('sdf'), light('elev'), light('shade'), light('night')]);
+  Object.assign(relief, { c: relief.read(sdf), e: relief.read(elev) });
+  for (const link of EDGES) if (link.m === 'fib') link.shore = shoreOf(link);
+  if (canDraw) {
+    earth.setTex('sdf', sdf);
+    earth.setTex('elev', elev);
+    earth.setTex('shade', shade);
+    earth.setTex('night', night);
     earth.ok = true;
   }
   $('load').hidden = true;
 }
-const still = () =>
-  new Promise((ok) => {
-    const f = () => (live.fly ? setTimeout(f, 120) : ok());
-    setTimeout(f, 300);
+
+/** A piece of land or sea must be longer than this to count, in km. */
+const SHORTEST_PIECE = 45;
+/** The points of a cable where it leaves or reaches the coast. */
+function shoreOf({ pts, cum }: Link): number[] {
+  const onLand = pts.map(([lon, lat]) => relief.land(lon, lat));
+  const last = pts.length - 1;
+  const shore: number[] = [];
+  let side = onLand[0];
+  let i = 1;
+  while (i <= last) {
+    if (onLand[i] === side) {
+      i++;
+      continue;
+    }
+    let end = i;
+    while (end <= last && onLand[end] === onLand[i]) end++;
+    if (cum[Math.min(end, last)] - cum[i] > SHORTEST_PIECE) {
+      shore.push(i);
+      side = onLand[i];
+    }
+    i = end;
+  }
+  return shore;
+}
+
+// ---------- everything else
+
+/** Loads a script that sets a value on `window`, unless the value is already there, as in the offline file. */
+function loadScript(name: string, value: 'FACTS' | 'GEO'): Promise<void> {
+  if (window[value]) return Promise.resolve();
+  return new Promise((done, failed) => {
+    const script = document.createElement('script');
+    script.src = name;
+    script.onload = () => done();
+    script.onerror = failed;
+    document.head.append(script);
   });
-const script = (name, has) =>
-  has()
-    ? Promise.resolve()
-    : new Promise((ok, no) => {
-        const q = document.createElement('script');
-        q.src = name;
-        q.onload = ok;
-        q.onerror = no;
-        document.head.append(q);
-      });
-export async function sharpen() {
-  script('facts.js', () => window.FACTS)
-    .then(() => {
-      setFacts(window.FACTS);
-      const y = $('card').scrollTop;
-      card();
-      $('card').scrollTop = y;
-      ledger();
-      airList();
-      notes();
-    })
-    .catch(() => console.warn('The source list did not load'));
-  await script('geo.js', () => window.GEO);
+}
+
+/** Loads the sources and writes them wherever the page names them. */
+async function loadSources(): Promise<void> {
+  await loadScript('facts.js', 'FACTS');
+  setFacts(window.FACTS);
+  const { scrollTop } = $('card');
+  card();
+  $('card').scrollTop = scrollTop;
+  ledger();
+  airList();
+  notes();
+}
+
+/** Waits until the camera stands still, because a large picture would make its flight stutter. */
+async function cameraRests(): Promise<void> {
+  await wait(300);
+  while (live.fly) await wait(120);
+}
+
+/** The visitor asked the browser to save data. Only some browsers can tell, so TypeScript doesn't know the field. */
+function savesData(): boolean {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+  return connection?.saveData === true;
+}
+
+/** The pictures that a sharp version is worth loading for on this device. */
+function sharpPictures(): Picture[] {
+  const gl = gcv.getContext('webgl2');
+  if (!gl || savesData()) return [];
+  // The two largest pictures are 8,192 pixels wide, and small screens show no difference in the relief.
+  const large = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192;
+  const pictures: Picture[] = ['night'];
+  if (large) pictures.push('sdf');
+  if (large && Math.max(innerWidth, innerHeight) > 1000) pictures.push('shade');
+  return pictures;
+}
+
+async function sharpen(): Promise<void> {
+  loadSources().catch(() => console.warn('The source list did not load'));
+  await loadScript('geo.js', 'GEO');
   unpack();
   live.dirty = true;
   metro();
   tokyo();
-  if (!earth.gl) return;
-  const max = earth.gl.getParameter(earth.gl.MAX_TEXTURE_SIZE),
-    lean = navigator.connection?.saveData,
-    big = max >= 8192 && !lean && Math.max(innerWidth, innerHeight) > 1000;
-  for (const [k, on] of [
-    ['night', !lean],
-    ['sdf', max >= 8192 && !lean],
-    ['shade', big],
-  ])
-    if (on) {
-      const b = await pull(k + '-l');
-      await still();
-      earth.setTex(k, b);
-      b.close?.();
-      live.dirty = true;
-    }
+  if (!canDraw) return;
+  for (const name of sharpPictures()) {
+    const picture = await loadPicture(`${name}-l`);
+    await cameraRests();
+    earth.setTex(name, picture);
+    picture.close();
+    live.dirty = true;
+  }
+}
+
+export async function loadMap(): Promise<void> {
+  try {
+    await loadEarth();
+    // Now land and sea are known, so the map can also show radio links that would be possible in theory.
+    refresh();
+    keepClock();
+  } catch (error) {
+    $('load').textContent = 'The picture of the Earth didn’t load. The links and numbers still work.';
+    console.error(error);
+    return;
+  }
+  sharpen().catch((error) => console.warn('The sharper map did not load', error));
 }
