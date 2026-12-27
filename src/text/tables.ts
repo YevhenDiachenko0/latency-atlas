@@ -3,11 +3,23 @@
 import { facts } from '../data/facts.ts';
 import { DATA } from '../data/index.ts';
 import { allLinks, city, MEDIA, mainMedium, route, usedLinks } from '../model/routes.ts';
-import type { Link, Medium, RadioRow, Timed, WeatherId } from '../types.ts';
+import type { Link, RadioRow, Timed, WeatherId } from '../types.ts';
 import { escapeHtml, formatTime, iconSvg, isApproximate, labelBefore, labeledTime, printedMs } from './format.ts';
-import { bandwidthScope, bitsPerSecond, cityName, formatBandwidth, proofLabel } from './links.ts';
+import {
+  bandwidthScope,
+  bitsPerSecond,
+  cityName,
+  formatBandwidth,
+  KIND_WORDS,
+  type LinkKind,
+  linkEvidence,
+  proofLabel,
+} from './links.ts';
 import { MAP } from './pages.ts';
 import { factsOf, linksByName, linksByNumber } from './sources.ts';
+
+/** Words that only screen readers get. */
+const hiddenWords = (words: string): string => `<span class="sr">${words}</span>`;
 
 // ---------- the table of times
 
@@ -37,15 +49,18 @@ function shortTime(time: Timed): string {
   const decimals = ms < 9.95 ? 1 : 0;
   if (!time.lim || isApproximate(time)) return ms.toFixed(decimals);
   const stepsPerMs = 10 ** decimals;
-  return `&lt;${(Math.ceil(ms * stepsPerMs - 1e-4) / stepsPerMs).toFixed(decimals)}`;
+  return `<span aria-hidden="true">&lt;</span>${(Math.ceil(ms * stepsPerMs - 1e-4) / stepsPerMs).toFixed(decimals)}`;
 }
 
 function timeCell(from: string, to: string, weather: WeatherId): string {
   if (from === to) return '<td class="no"></td>';
   const fastest = route(from, to, weather);
-  const label = `${city[from].n} to ${city[to].n}, ${labeledTime(fastest)}`;
+  const medium = mainMedium(fastest);
+  const pair = escapeHtml(`${city[from].n} to ${city[to].n}`);
+  // Screen readers get the whole sentence. The number in it stays as it's printed, so that people who speak their commands can say it.
+  const before = hiddenWords(`${pair}, ${labelBefore(fastest)}`);
   const address = `${MAP}#${from}-${to}${weather === 'clear' ? '' : `-${weather}`}`;
-  return `<td><a href="${address}"${fastest.est ? ' class="est"' : ''} data-p="${from}-${to}" style="--c:${MEDIA[mainMedium(fastest)].c}" aria-label="${label}">${shortTime(fastest)}</a></td>`;
+  return `<td><a href="${address}" class="${fastest.est ? 'est' : ''}" data-p="${from}-${to}" data-m="${medium}" data-say="${pair}, ${labeledTime(fastest)}" style="--c:${MEDIA[medium].c}">${before}${shortTime(fastest)}${hiddenWords(` ms, ${KIND_WORDS[medium]}`)}</a></td>`;
 }
 
 /** The table of times for one kind of weather. Each time leads to its route on the map. */
@@ -154,7 +169,8 @@ function airState({ st, y, lab }: RadioListRow): string {
 export function radioRowHtml(row: RadioListRow): string {
   const { a, b, r, op = '' } = row;
   const name = escapeHtml(radioName(row));
-  const title = a ? `<div><a href="${MAP}#${a}-${b}">${name}</a></div>` : `<b>${name}</b>`;
+  const kind = row.k === 'none' || row.k === 'metro' ? '' : hiddenWords(`, ${KIND_WORDS[row.k]}`);
+  const title = a ? `<div><a href="${MAP}#${a}-${b}">${name}</a>${kind}</div>` : `<b>${name}</b>${kind}`;
   const time = r ? labeledTime(r) : escapeHtml(row.t);
   const state = airState(row);
   const text = [
@@ -169,7 +185,6 @@ export function radioRowHtml(row: RadioListRow): string {
 // ---------- the list of all links
 
 /** hy is part radio, part cable. */
-export type LinkKind = Medium | 'hy';
 export const linkKind = (link: Link): LinkKind => (link.hy ? 'hy' : link.m);
 
 const tier = (id: string): number => city[id]?.tier || 3;
@@ -194,7 +209,14 @@ export function linkRow(link: Link): string {
   const label = proofLabel(link);
   const name = factsOf(link)?.n || (link.op || MEDIA[link.m].n).split(/[.,;]/)[0];
   const bandwidth = formatBandwidth(link);
-  return `<details data-i="${link.i}"><summary>${LINK_PICTURE[linkKind(link)]}<b>${escapeHtml(cityName(link.a))} to ${escapeHtml(cityName(link.b))}</b><span class="ms"><i>${labelBefore(link).trim()}</i> <span>${formatTime(printedMs(link))}</span></span><span class="pf ${label.split(' ')[0].toLowerCase()}">${label}</span><span class="sy">${escapeHtml(name)}</span><span class="bw${bandwidth ? '' : ' no'}">${bandwidth ? `${bandwidth}<small>${bandwidthScope(link)}</small>` : 'not published'}</span></summary></details>`;
+  return `<details data-i="${link.i}"><summary>${LINK_PICTURE[linkKind(link)]}<b>${escapeHtml(cityName(link.a))} to ${escapeHtml(cityName(link.b))}</b>${hiddenWords(`, ${KIND_WORDS[linkKind(link)]}`)}<span class="ms"><i>${labelBefore(link).trim()}</i> <span>${formatTime(printedMs(link))}</span></span><span class="pf ${label.split(' ')[0].toLowerCase()}">${label}</span><span class="sy">${escapeHtml(name)}</span><span class="bw${bandwidth ? '' : ' no'}">${bandwidth ? `${bandwidth}<small>${bandwidthScope(link)}</small>` : 'not published'}</span></summary></details>`;
+}
+
+/** What an open row shows: operator, calculation, sources and other known times. */
+export function linkDetails(link: Link): string {
+  const onMap = city[link.a] && city[link.b];
+  const see = onMap ? `<a class="see" href="${MAP}#${link.a}-${link.b}">Show on map</a>` : '';
+  return `<div class="more">${link.op ? `<p>${escapeHtml(link.op)}</p>` : ''}${linkEvidence(link)}${see}</div>`;
 }
 
 /** So many rows show at first. */

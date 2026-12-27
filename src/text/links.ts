@@ -7,6 +7,16 @@ import type { CrossCheck, Link, LinkFacts, LinkLeg, LinkRoute, Medium, Timed, Ti
 import { escapeHtml, exactKm, formatKm, formatTime, isApproximate, monthAndYear } from './format.ts';
 import { endSentence, factsOf, linksByName, linksByNumber } from './sources.ts';
 
+/** What carries a link. hy is part radio, part cable. */
+export type LinkKind = Medium | 'hy';
+/** The same in words, for people who can't see its color or its picture. */
+export const KIND_WORDS: Record<LinkKind, string> = {
+  mw: 'microwave',
+  hf: 'shortwave',
+  hy: 'radio and cable',
+  fib: 'cable',
+};
+
 // ---------- how a time is known
 
 export type Proof = 'Calculated' | 'Ordinary network' | 'Rough figure' | 'Upper limit' | 'Published';

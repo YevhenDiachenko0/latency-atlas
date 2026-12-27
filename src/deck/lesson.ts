@@ -1,5 +1,5 @@
 // The lesson about fast trading: one price move in seven steps, with two order books and the two links between them.
-import { orderBookTable, STEPS, spreadInWords } from '../text/lesson.ts';
+import { bookInChicago, bookInNewJersey, STEPS } from '../text/lesson.ts';
 import { buttonsOf, onButton } from '../ui/buttons.ts';
 import { $, calm } from '../ui/dom.ts';
 
@@ -34,9 +34,9 @@ function drawRoad(): void {
   $('rd-c', SVGTextElement).textContent = step ? 'after the trade in Chicago' : '';
 }
 function drawBooks(): void {
-  const { c: chicago, n: newJersey, race } = STEPS[step];
-  $('bk-chi').innerHTML = orderBookTable(chicago, 240, spreadInWords(chicago), 'futures');
-  $('bk-nj').innerHTML = orderBookTable(newJersey, 7500, spreadInWords(newJersey), 'shares');
+  const { race } = STEPS[step];
+  $('bk-chi').innerHTML = bookInChicago(STEPS[step]);
+  $('bk-nj').innerHTML = bookInNewJersey(STEPS[step]);
   $('duelers').className = race ? `r${race}` : '';
   $('duelers').setAttribute('aria-hidden', String(!race));
 }
@@ -82,13 +82,8 @@ function goTo(wanted: number, atOnce = false): void {
   runTo(end);
 }
 
-const ROAD = `<svg viewBox="0 0 488 176" role="img" aria-label="The two links from Chicago to New Jersey: radio towers above, a fiber-optic cable below"><g class="tw">${Array.from({ length: 8 }, (_, i) => `<use href="#i-tower" x="${26 + i * 58}" y="26" width="30" height="30"/>`).join('')}</g><path id="rd-air" d="M41 30H447"/><path class="gr" d="M8 58H480"/><path id="rd-fib" d="M41 58C41 128 92 134 150 118S246 96 300 124S447 142 447 58"/><text x="244" y="15" text-anchor="middle" class="ta">radio towers, just under 4 ms</text><text x="244" y="166" text-anchor="middle" class="tf">fiber-optic cable, 7.35 ms</text><text id="rd-t" x="244" y="80" text-anchor="middle"></text><text id="rd-c" x="244" y="95" text-anchor="middle"></text><circle id="dot-fib" r="6.500"/><circle id="dot-air" r="6.500"/></svg>`;
-
+/** The page comes with the first step, because the build writes it. */
 export function startLesson(): void {
-  $('road').innerHTML = ROAD;
-  $('st-n').innerHTML = STEPS.map(
-    (s, i) => `<button type="button" aria-label="Step ${i + 1}: ${s.h}">${i + 1}</button>`,
-  ).join('');
   onButton($('st-n'), (button) => goTo(buttonsOf($('st-n')).indexOf(button)));
   $('st-back').onclick = () => goTo(step - 1);
   $('st-next').onclick = () => {

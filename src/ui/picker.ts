@@ -4,10 +4,10 @@ import { DATA } from '../data/index.ts';
 import { otherNames } from '../data/other-names.ts';
 import { city, MEDIA, mainMedium, route } from '../model/routes.ts';
 import { capital, escapeHtml, labelBefore, labeledTime, printedMs, searchText, valueAndUnit } from '../text/format.ts';
-import { wayInWords } from '../text/links.ts';
+import { KIND_WORDS, wayInWords } from '../text/links.ts';
 import type { City, LinkRoute } from '../types.ts';
 import { pickCity, setPair, showPair, unpick } from './choose.ts';
-import { $, find } from './dom.ts';
+import { $, find, sayLater } from './dom.ts';
 import { closest, onClick } from './input/event.ts';
 import { hideTip } from './input/tip.ts';
 import { S, type State } from './state.ts';
@@ -56,7 +56,8 @@ const SIGNS: Partial<Record<string, string>> = { about: '~', under: '&lt;' };
 function shortTime(r: LinkRoute): string {
   const sign = SIGNS[labelBefore(r).trim()] ?? '';
   const unit = r.ms < 0.995 ? ' µs' : '';
-  return `<i style="--c:${colorOf(r)}">${sign}${valueAndUnit(printedMs(r))[0]}${unit}</i>`;
+  const medium = mainMedium(r);
+  return `<i style="--c:${MEDIA[medium].c}" data-m="${medium}">${sign}${valueAndUnit(printedMs(r))[0]}${unit}<span class="sr"> ${KIND_WORDS[medium]}</span></i>`;
 }
 
 function regionOf(c: City): string {
@@ -68,6 +69,11 @@ function regionOf(c: City): string {
 function searchWords(c: City): string {
   return searchText([otherNames[c.id] ?? '', c.site ?? '', ...c.dc.flat(), ...c.firms].join(' '));
 }
+
+/** What the signs before the times mean. */
+const KEY = (['mw', 'hf', 'fib'] as const)
+  .map((medium) => `<i style="--c:${MEDIA[medium].c}" data-m="${medium}">${capital(KIND_WORDS[medium])}</i>`)
+  .join('');
 
 /** The search, a few buttons and the list of all cities. In the mode shock there is only one city, so there are no times. */
 function cityList(menu: CityMenu): string {
@@ -104,7 +110,7 @@ function cityList(menu: CityMenu): string {
     '<input type="search" id="pq" placeholder="City, country, exchange or company" aria-label="Find a city, country, exchange or company" autocomplete="off" spellcheck="false">';
   const explanation = single
     ? ''
-    : `<p class="say">Fastest working route ${way} ${escapeHtml(city[other].n)}, one way in ms. “~” means about, “&lt;” means under. You can also ${TAP.toLowerCase()} two cities on the map.</p>`;
+    : `<p class="say">Fastest working route ${way} ${escapeHtml(city[other].n)}, one way in ms. “~” means about, “&lt;” means under. You can also ${TAP.toLowerCase()} two cities on the map.${KEY}</p>`;
   const buttons = single || innerWidth < 961 ? usual() : fastest();
   return `${search}${explanation}<p class="usual">${buttons}</p><div class="cols">${REGIONS.map(column).join('')}</div><p class="none" hidden>Nothing found. Try a country, such as Japan.</p>`;
 }
@@ -167,6 +173,8 @@ function click(event: Event): void {
 
 // ---------- search
 
+const sayFound = sayLater('found');
+
 /**
  * How well a city fits the text, both in the form of searchText(): 1 is best, 0 doesn't fit.
  * 1: its name starts with the text. 2: a word of its name does, or one of its other words is the text. 3: another word starts with it.
@@ -206,6 +214,7 @@ function search(event: Event): void {
   box.querySelector('.cols')?.classList.toggle('flat', text !== '');
   box.querySelector('.usual')?.toggleAttribute('hidden', text !== '');
   box.querySelector('.none')?.toggleAttribute('hidden', found > 0);
+  sayFound(text && found ? `${found} ${found === 1 ? 'city' : 'cities'} found` : '');
   // Enter takes this one.
   if (text) visibleRows()[0]?.classList.add('top');
 }

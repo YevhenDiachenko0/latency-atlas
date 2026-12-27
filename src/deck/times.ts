@@ -50,7 +50,7 @@ function describe(table: HTMLTableElement, cell: HTMLElement | null): void {
   table.tBodies[0].rows[row].cells[0].classList.add('on');
   table.tHead?.rows[0].cells[column + 1].classList.add('on');
   // The label ends with the time: New York to London, under 25.0 ms.
-  const label = cell.getAttribute('aria-label') ?? '';
+  const label = cell.dataset.say ?? '';
   const comma = label.lastIndexOf(', ');
   corner.innerHTML = `${label.slice(0, comma)}<b>${label.slice(comma + 2)}</b>`;
 }
