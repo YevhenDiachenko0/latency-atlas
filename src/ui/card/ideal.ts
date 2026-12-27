@@ -12,8 +12,6 @@ export interface IdealLink {
   say: string;
 }
 
-/** Even a line of towers as straight as possible is a little longer than the shortest path. */
-const TOWER_DETOUR = 1.015;
 /** Two towers can stand at most about this far apart, in km, so a line cannot cross more water. */
 const WIDEST_WATER = 90;
 /** Only on routes longer than this, in km, we say what shortwave could do. */
@@ -71,7 +69,7 @@ function work(a: string, b: string): IdealLink | null {
   if (widestWater(from, to, distance) < WIDEST_WATER) {
     if (hasLink(a, b, 'mw')) return null;
     const say = `A straight line of towers, in theory. ${aboutTowers(a, b)}`;
-    return { k: 'mw', ms: (distance * TOWER_DETOUR) / AIR, say };
+    return { k: 'mw', ms: (distance * DETOUR.idealMw) / AIR, say };
   }
   if (distance <= SHORTEST_SHORTWAVE || hasLink(a, b, 'hf')) return null;
   const say = `A direct shortwave link, in theory. ${aboutShortwave(a, b)} Real links need several milliseconds more.`;
@@ -81,7 +79,7 @@ function work(a: string, b: string): IdealLink | null {
 const known = new Map<string, IdealLink | null>();
 
 /** The best that a radio link could do where none works today. Null if one works, if none is possible, and until the map of land and sea has loaded. */
-export function idealSpeeds(a: string, b: string): IdealLink | null {
+export function idealLink(a: string, b: string): IdealLink | null {
   if (!relief.coasts) return null;
   const key = `${a}-${b}`;
   let link = known.get(key);

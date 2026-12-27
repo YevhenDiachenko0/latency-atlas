@@ -95,7 +95,7 @@ test('how long it takes to send a message', async (t) => {
   part.holds(note('msg-itch-add'), /(\d+) bytes before the price and (\d+) for the price/, (a, b) => a + b === 36);
   part.digits(note('feed-opra-plan'), /0\.511 gigabits ÷ 0\.01 s = (\d+) Gbit\/s/, 0.511 / 0.01);
 
-  await draw('rates');
+  await draw('startBandwidth');
   const messages: Record<string, number> = { code: 6, add: 36 * 8, fix: 150 * 8, burst: 0.511e9 };
   const buttons = [...element('msgs').innerHTML.matchAll(/data-k="(\w+)">([^<]+)</g)];
   part.compare('number of messages', Object.keys(messages).length, buttons.length, 0);
@@ -228,7 +228,7 @@ test('what an order costs', async (t) => {
     bid: [10, 400, 9.99, 600, 9.98, 700, 9.97, 1100, 9.96, 1400],
   };
   element('size').value = '100';
-  await draw('cost');
+  await draw('startCosts');
   for (const side of ['ask', 'bid'] as const) {
     use('side', 'click', { k: side });
     for (let shares = 100; shares <= 4000; shares += 100) {
@@ -250,8 +250,8 @@ test('what an order costs', async (t) => {
 
 test('short links in New Jersey, London and Tokyo', async (t) => {
   const part = new Part();
-  await draw('metro');
-  await draw('tokyo');
+  await draw('drawTriangles');
+  await draw('drawTokyo');
   const towns = ['Mahwah', 'Secaucus', 'Carteret'];
   const widest = Math.max(...towns.flatMap((a) => towns.map((b) => distance(spot(a), spot(b)))));
   part.digits(page, /within (\d+) km of each other/, widest);
@@ -275,14 +275,16 @@ test('short links in New Jersey, London and Tokyo', async (t) => {
   // The dots need 16 ms for 1 µs.
   const slow = /one second (?:on screen )?is about (\d+) microseconds in real life/;
   part.about(page, slow, 1000 / 16);
-  const bay = (distance(spot('Cable landing'), spot('Toyosu')) / LIGHT) * 1000;
+  const bay = (distance(spot('landing'), spot('toyosu')) / LIGHT) * 1000;
   part.compare('light across Tokyo Bay, µs', bay, Number(element('bayus').textContent), 0.5);
   part.finish(t);
 });
 
-/** A place on a small map: the two numbers in front of its name in the code. A longitude over 90 may stand first. */
+/** A place on a small map: the two numbers in front of its name in the code, or behind the name of a constant. A longitude over 90 may stand first. */
 function spot(name: string): [lon: number, lat: number] {
-  const found = new RegExp(`(-?\\d+\\.\\d+),\\s*(?:\\w+: )?(-?\\d+\\.\\d+),\\s*(?:\\w+: )?'${name}'`).exec(code);
+  const found =
+    new RegExp(`(-?\\d+\\.\\d+),\\s*(?:\\w+: )?(-?\\d+\\.\\d+),\\s*(?:\\w+: )?'${name}'`).exec(code) ??
+    new RegExp(`const ${name}: Point = \\[(-?\\d+\\.\\d+), (-?\\d+\\.\\d+)\\]`).exec(code);
   if (!found) throw new Error(`No small map has a place "${name}"`);
   const [first, second] = [Number(found[1]), Number(found[2])];
   return Math.abs(first) > 90 ? [first, second] : [second, first];

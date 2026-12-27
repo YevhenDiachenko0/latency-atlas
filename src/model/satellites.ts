@@ -7,7 +7,7 @@ import { EARTH_RADIUS, EQUATOR_RADIUS, FLATTENING, LIGHT, RAD, vectorOf } from '
 import { pointOf } from './routes.ts';
 
 /**
- * One-way times over 40 moments, worked out beforehand by tools/satellite-times.ts:
+ * One-way times over 40 moments, worked out beforehand by tools/data/satellite-times.ts:
  * median, lowest, highest, and the median on a fixed grid of lasers.
  */
 export const satelliteTimes: Record<string, number[]> = times;

@@ -1,5 +1,5 @@
 // The race below the map: every way from one city to the other as a lane, or one time axis for news that spreads.
-// drawJourney() draws the lanes when something changes. drawJfx() draws the moving dots for every frame on a canvas above them.
+// drawRace() draws the lanes when something changes. drawRaceMessages() draws the moving dots for every frame on a canvas above them.
 
 import { MEDIA, positionAt } from '../model/routes.ts';
 import { glow, type Pen, raceCanvas, raceMessagesCanvas, raceMessagesPen, racePen, strokeLine } from './canvas.ts';

@@ -18,7 +18,7 @@ import {
 import { satellitePath, satelliteStats } from '../model/satellites.ts';
 import type { Mode, Route, WeatherId } from '../types.ts';
 import { writeAddress } from './address.ts';
-import { idealSpeeds } from './card/ideal.ts';
+import { idealLink } from './card/ideal.ts';
 import { drawCard } from './card.ts';
 import { $, calm, press } from './dom.ts';
 import { hideTip } from './input/tip.ts';
@@ -33,7 +33,7 @@ export const weatherNow = (): WeatherId => (S.radio ? S.weather : 'both');
 
 /** The direct radio link that physics would allow where none is known. */
 function wish(a: string, b: string): Route | null {
-  const dream = idealSpeeds(a, b);
+  const dream = idealLink(a, b);
   return dream ? straightRoute(dream.k, a, b, dream.ms) : null;
 }
 /** This weather would stop that link too. */

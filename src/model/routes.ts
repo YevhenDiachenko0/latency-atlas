@@ -60,8 +60,8 @@ export function pointOf(id: string): Point {
 /** Name of the place where the computers are. */
 export const placeName = (id: string): string => (city[id] ? city[id].site || city[id].n : DATA.nodes[id][2]);
 
-/** How much longer a real line is than the straight or drawn one. Sea and land were fitted by tools/fit.ts to all cables whose time is known. */
-export const DETOUR = { sea: 1.15, land: 1.51, mw: 1.03, hf: 1.044 };
+/** How much longer a real line is than the straight or drawn one. Sea and land were fitted by tools/data/fit.ts to all cables whose time is known. idealMw is a line of towers as straight as possible. */
+export const DETOUR = { sea: 1.15, land: 1.51, mw: 1.03, hf: 1.044, idealMw: 1.015 };
 /** The result of that fit: n cables. Eight of ten known times lie between lo % below and hi % above the calculated one. */
 export const FIT = fit;
 

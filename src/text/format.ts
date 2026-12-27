@@ -34,7 +34,7 @@ export function labelBefore(time: Timed): 'about ' | 'under ' | '' {
 export function printedMs(time: Timed): number {
   const { ms } = time;
   if (!time.lim || isApproximate(time)) return ms;
-  // As many decimals as num() prints.
+  // As many decimals as valueAndUnit() prints.
   const stepsPerMs = ms < 0.995 ? 1000 : ms < 9.995 ? 100 : 10;
   return Math.ceil(ms * stepsPerMs - 1e-4) / stepsPerMs;
 }
@@ -65,7 +65,7 @@ export function monthAndYear(date: string): string {
 /** Stripes in the colors of cable and radio, for a link that is part radio, part cable. */
 export const RADIO_AND_CABLE_STRIPES = 'repeating-linear-gradient(90deg,#8fd3ff 0 9px,#ff5c8a 9px 14px)';
 
-/** The names of the pictures for ico(). */
+/** The names of the pictures for iconSvg(). */
 export const MEDIUM_ICON: Record<PathMedium, string> = {
   mw: 'tower',
   hf: 'wave',

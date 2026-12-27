@@ -159,8 +159,8 @@ test('satellites against the best known routes', async (t) => {
   assert.ok(live && typeof live === 'object', 'src/ui/state.ts keeps the aim of the lasers');
   element('lag').value = '0';
   for (const [aim, name] of ['best case', 'fixed grid'].entries()) {
-    Object.assign(live, { aim });
-    await draw('space');
+    Object.assign(live, { laserAim: aim });
+    await draw('satelliteDuel');
     const wins = (delay: number) =>
       pairs.filter((pair) => asStored(timeOf(pair, aim)) + delay < routeOf(pair, 'clear').ms).length;
     const won = element('won').innerHTML.replace(/<[^>]+>/g, '');

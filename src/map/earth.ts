@@ -258,7 +258,7 @@ export const earth = {
     if (sharper) gl.texParameterf(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 4);
   },
 
-  /** Draws one frame. The camera and LIT are shared objects, so a frame needs hardly any new ones. */
+  /** Draws one frame. The camera and groundLight are shared objects, so a frame needs hardly any new ones. */
   draw(sun: Sun): void {
     const { gl } = this;
     if (!this.ready || !gl || !parts) return;

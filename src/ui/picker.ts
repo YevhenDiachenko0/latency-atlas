@@ -174,7 +174,7 @@ function click(event: Event): void {
 // ---------- search
 
 /**
- * How well a city fits the text, both in the form of plain(): 1 is best, 0 doesn't fit.
+ * How well a city fits the text, both in the form of searchText(): 1 is best, 0 doesn't fit.
  * 1: its name starts with the text. 2: a word of its name does, or one of its other words is the text. 3: another word starts with it.
  */
 function rank(button: HTMLElement, text: string): number {

@@ -29,7 +29,7 @@ import { linksByName } from '../../text/sources.ts';
 import type { LinkLeg, LinkRoute, Medium } from '../../types.ts';
 import { S, type TradeResult } from '../state.ts';
 import { weatherNow } from '../update.ts';
-import { idealSpeeds } from './ideal.ts';
+import { idealLink } from './ideal.ts';
 import { cityBlock } from './market.ts';
 import { beforeNumber, detailsButton } from './parts.ts';
 import { weatherEffect, weatherList } from './weather.ts';
@@ -168,7 +168,7 @@ const other = (icon: string, text: string, time: string): string =>
 function alternatives({ best, glass, sat }: TradeResult): string {
   const rows: string[] = [];
   if (best.air) rows.push(other(iconSvg('cable', MEDIA.fib.c), 'Best cable route', labeledTime(glass)));
-  const dream = idealSpeeds(S.a, S.b);
+  const dream = idealLink(S.a, S.b);
   if (dream)
     rows.push(other(iconSvg(MEDIUM_ICON[dream.k], MEDIA[dream.k].c), dream.say, `about ${formatTime(dream.ms)}`));
   if (sat) {

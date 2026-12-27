@@ -6,12 +6,12 @@ import { cam, project } from './projection.ts';
 /** Ends a dashed line. One shared list, because setLineDash() runs in every frame. */
 export const NO_DASH: number[] = [];
 
-/** True if the spot in o1 and the one before it lie on opposite edges of the flat map. `before` is the `d` of that spot. */
+/** True if the spot in sharedSpot and the one before it lie on opposite edges of the flat map. `before` is the `d` of that spot. */
 export const crossesMapEdge = (before: number): boolean => cam.m < 1 && Math.abs(sharedSpot.d - before) > Math.PI;
 
 /**
  * Adds a line to the path that the pen is drawing. With `lift` 1 the points of a route stand at their height, with 0 on the ground.
- * It runs for thousands of points in every frame, so all of them share the one spot o1.
+ * It runs for thousands of points in every frame, so all of them share the one sharedSpot.
  */
 export function addLine(pen: Pen, line: readonly (Point | PathPoint)[], lift = 0): void {
   let drawing = false;

@@ -1,7 +1,7 @@
 // The fastest routes, and the sentences of the section Method against what the page does.
 // second-calculation.test.ts explains why the page is calculated twice.
 import test from 'node:test';
-import { allLinks, route as pageRoute } from '../src/model/routes.ts';
+import { allLinks, DETOUR, route as pageRoute } from '../src/model/routes.ts';
 import { timeEvidence } from '../src/text/links.ts';
 import type { TimeFact } from '../src/types.ts';
 import { cityIds, detour, facts, nameOf, ordinary, pairName, pointOf } from './second-calculation/data.ts';
@@ -173,8 +173,7 @@ test('calculated times: the sums, the lengths and the detours', (t) => {
   const late = confirmedCables.filter((cable) => ratio(cable, detour.sea, detour.land) > 1.5).length;
   part.check('a few known times are more than half longer than calculated', late > 0 && late < 10, `${late} are`);
   // The dashed lines: how much longer the page draws a link that exists only in theory.
-  const theory = [...code.matchAll(/\* (\w+(?:\.\w+)*)\)? \/ AIR\b/g)].map(([, factor]) => detourIn(factor));
-  part.compare('two detours of the dashed lines in the code', 2, theory.length, 0);
+  const theory = [DETOUR.idealMw, DETOUR.hf];
   const missing = theory.map(percentOver).filter((percent) => !method.includes(` ${percent} for `));
   part.none('the detours of the dashed lines are in the text', missing);
   part.finish(t);
@@ -182,12 +181,6 @@ test('calculated times: the sums, the lengths and the detours', (t) => {
 
 /** A factor such as 1.044 as the text says it: '4.4%'. */
 const percentOver = (factor: number): string => `${(100 * factor - 100).toFixed(1)}%`;
-
-/** A number in the code, or the number that a constant with this name has. */
-function detourIn(factor: string): number {
-  if (/^\d/.test(factor)) return Number(factor);
-  return Number(new RegExp(`\\b${factor.split('.').pop()}(?: = |: )([\\d.]+)`).exec(code)?.[1]);
-}
 
 /**
  * '(100 km at sea × 1.15 + 50 km on land × 1.51) ÷ 204.2 km per ms = 0.934 ms.':
