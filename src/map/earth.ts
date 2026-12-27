@@ -2,6 +2,7 @@
 import { RAD, vectorOf } from '../model/geometry.ts';
 import type { Point, Vector } from '../types.ts';
 import { nextFrame, wait } from '../ui/frames.ts';
+import type { Picture } from './pictures.ts';
 import { cam } from './projection.ts';
 import { type CAMERA, EARTH, HALO } from './shaders.ts';
 
@@ -242,8 +243,8 @@ function drawGround(gl: WebGL2RenderingContext, parts: Parts, textures: Textures
   gl.drawElements(gl.TRIANGLES, parts.count, gl.UNSIGNED_INT, 0);
 }
 
-/** The first pictures have 2,048 x 1,024 pixels. That many take about 4 ms. */
-const PIXELS_PER_FRAME = 2048 * 1024;
+/** The first pictures have 2,048 x 1,024 points. No frame takes more than that. */
+const POINTS_PER_FRAME = 2048 * 1024;
 
 let parts: Parts | null = null;
 
@@ -264,23 +265,22 @@ export const earth = {
 
   /**
    * Puts a picture on the globe. A sharper one replaces the first one.
-   * A large picture goes to the graphics card in strips, one for each frame. At once it would stop everything that moves for about 50 ms.
+   * A large picture goes to the graphics card in strips, one for each frame, so that everything keeps moving.
    */
-  async setPicture(name: TextureName, picture: ImageBitmap): Promise<void> {
+  async setPicture(name: TextureName, picture: Picture): Promise<void> {
     const { gl, textures } = this;
     if (!gl) return;
-    const { width, height } = picture;
+    const { width, height, samples } = picture;
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(width, height))) + 1, gl.R8, width, height);
-    const rows = Math.ceil(PIXELS_PER_FRAME / width);
+    const rows = Math.ceil(POINTS_PER_FRAME / width);
     for (let top = 0; top < height; top += rows) {
       if (top > 0) await nextFrame();
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      gl.pixelStorei(gl.UNPACK_SKIP_ROWS, top);
       const strip = Math.min(rows, height - top);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, width, strip, gl.RED, gl.UNSIGNED_BYTE, picture);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, width, strip, gl.RED, gl.UNSIGNED_BYTE, samples, top * width);
     }
     // The browser has lost the graphics card in the meantime and starts anew.
     if (textures !== this.textures) return;
@@ -318,29 +318,12 @@ const COAST = 127.5;
 
 /** Heights and coasts at any place, read from the same small pictures that the globe shows first. */
 export const relief = {
-  /** Size of the samples: one for every 0.18 degrees. */
+  /** Size of the first pictures: one sample for every 0.18 degrees. */
   width: 2048,
   height: 1024,
   /** Coasts. Null until the picture has loaded. */
   coasts: null as Samples,
-  /** Heights, and their picture. It's read when the side view asks for the first height. */
   heights: null as Samples,
-  heightPicture: null as ImageBitmap | null,
-
-  /** Takes the samples out of a picture. */
-  read(picture: ImageBitmap): Uint8Array {
-    const canvas = document.createElement('canvas');
-    canvas.width = this.width;
-    canvas.height = this.height;
-    const pen = canvas.getContext('2d', { willReadFrequently: true });
-    if (!pen) throw new Error('This browser cannot read a picture');
-    pen.drawImage(picture, 0, 0, this.width, this.height);
-    const { data } = pen.getImageData(0, 0, this.width, this.height);
-    const samples = new Uint8Array(this.width * this.height);
-    // The picture is gray, so red says it all.
-    for (let i = 0; i < samples.length; i++) samples[i] = data[i * 4];
-    return samples;
-  },
 
   /** The value at a place, blended from the four samples around it. */
   at(samples: Samples, lon: number, lat: number): number {
@@ -366,7 +349,6 @@ export const relief = {
 
   /** Meters above the sea. Below zero is the depth of the sea. The picture has finer steps near the coast, hence the square. */
   meters(lon: number, lat: number): number {
-    if (!this.heights && this.heightPicture) this.heights = this.read(this.heightPicture);
     const share = (this.at(this.heights, lon, lat) - COAST) / 127;
     return share < 0 ? -(share ** 2) * 8000 : share ** 2 * 6500;
   },
