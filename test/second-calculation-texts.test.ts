@@ -179,7 +179,7 @@ test('races, orders and prices in the lessons', (t) => {
   part.holds(page, /had (\d+) races a day, about one a minute/, (n) => Math.abs(n / (8.5 * 60) - 1) < 0.1);
   part.holds(
     written,
-    /bought ([\d,]+) shares at \$([\d.]+) and ([\d,]+) at \$([\d.]+)\. At the fund’s new value of \$([\d.]+) that’s a gain of \$(\d+) on paper/,
+    /bought ([\d,]+) shares at \$([\d.]+) and ([\d,]+) at \$([\d.]+)\. At the fund’s new value of \$([\d.]+) that’s a gain of \$(\d+) before fees/,
     (first, price1, second, price2, now, gain) => same((now - price1) * first + (now - price2) * second, gain),
   );
   part.holds(

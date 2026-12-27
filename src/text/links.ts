@@ -153,7 +153,7 @@ export function formatBandwidth(link: Link): string {
 
 /** Words of a source and what we write in the list of links. The first line that fits counts. */
 const COVERS: [words: RegExp, label: string][] = [
-  [/another company/, 'another company’s line'],
+  [/another company/, 'a different line'],
   [/another cable/, 'another cable'],
   [/possible cable/, 'one possible cable'],
   [/whole network/, 'one network'],

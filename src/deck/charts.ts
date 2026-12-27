@@ -129,5 +129,12 @@ function uprightScale(): string {
 
 /** Draws the scale in both forms. The style sheet shows the one that fits the window. */
 export function timeScale(): void {
-  $('scale').innerHTML = lyingScale() + uprightScale();
+  const draw = (): void => {
+    $('scale').innerHTML = lyingScale() + uprightScale();
+  };
+  draw();
+  // On the upright scale the room for a text depends on the width of the window.
+  for (const width of [349.9, 479.9]) {
+    matchMedia(`(max-width:${width}px)`).addEventListener('change', draw);
+  }
 }
