@@ -19,10 +19,10 @@ export const SEAS = [
 export let VEC = null;
 export function unpack() {
   // GEO holds steps in hundredths of a degree
-  if (VEC || typeof GEO === 'undefined') return;
+  if (VEC || !window.GEO) return;
   VEC = {};
   for (const k of ['b', 'd', 's', 'r', 'c'])
-    VEC[k] = GEO[k].map((a) => {
+    VEC[k] = window.GEO[k].map((a) => {
       const q = k === 'c' ? 10 : 100,
         o = [];
       let x = 0,

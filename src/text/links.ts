@@ -1,3 +1,4 @@
+import { facts } from '../data/facts.ts';
 import { DATA } from '../data/index.ts';
 import { AIR, GLASS } from '../model/geometry.ts';
 import { city, DETOUR } from '../model/routes.ts';
@@ -111,7 +112,7 @@ function others(E, f) {
   if (!L.length) return '';
   return `<ul class="oth" aria-label="Other known times, one way">${L.map(([ms, w, i, safe]) => {
     const t = stop(safe ? w : esc(w)),
-      s = FACTS.src[i],
+      s = facts()?.src[i],
       who = /^“/.test(t) ? t : /^[^,]{3,60}(?=,)/.exec(t)?.[0] || t.replace(/\.$/, '');
     return `<li><b>${fmt(ms)}</b><span>${s ? `<a href="${esc(s[1])}" target="_blank" rel="noopener" title="${esc(s[0])}">${who}</a>${t.slice(who.length)}` : t}</span></li>`;
   }).join('')}</ul>`;

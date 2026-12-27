@@ -1,3 +1,4 @@
+import { facts } from '../data/facts.ts';
 import { DATA } from '../data/index.ts';
 import { city, EDGES, LIVE, MED, route } from '../model/routes.ts';
 import { esc, fmt, ico, pre, rough, tm, up } from './format.ts';
@@ -62,7 +63,7 @@ export const airKind = (q) =>
   q.k === 'none' ? 'none' : q.st === 'seen' ? 'seen' : q.st === 'live' || q.st === 'old' ? q.k : 'off';
 export const airName = (q) => q.name || `${city[q.a].n} to ${city[q.b].n}`;
 export const airFrom = (q) => {
-  const F = window.FACTS;
+  const F = facts();
   if (!F) return '';
   if (q.f) return cites(F.air[q.f]);
   const o = F.links[q.r.key];

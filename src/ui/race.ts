@@ -124,7 +124,7 @@ function laneSlim(c, l) {
   const r = l.r,
     y = l.y + (J.stack ? 25 : l.h / 2),
     ty = J.stack ? l.y + 13 : y + 4.5,
-    dead = r === live.R.dead || (l.k === 'wish' && wishDead()),
+    dead = r === live.R.dead || (l.k === 'wish' && wishDead(l.r)),
     X1 = J.at(r, r.ms);
   c.globalAlpha = dead ? 0.45 : 1;
   c.font = `500 13px ${FONT}`;
@@ -352,7 +352,7 @@ function ease(G, sea) {
 }
 function laneAir(c, l) {
   const r = l.r,
-    dead = r === live.R.dead || (l.k === 'wish' && wishDead()),
+    dead = r === live.R.dead || (l.k === 'wish' && wishDead(l.r)),
     X0 = J.L,
     X1 = J.x(r.ms),
     top = l.y + 26,
@@ -682,7 +682,7 @@ export function drawJfx() {
     }
     const t = Math.min(S.t, l.r.ms),
       px = J.at(l.r, t),
-      dead = l.r === live.R.dead || (l.k === 'wish' && wishDead()),
+      dead = l.r === live.R.dead || (l.k === 'wish' && wishDead(l.r)),
       yf = !J.deep
         ? (s) => slimY(l, s)
         : l.k === 'air' || l.k === 'wish'

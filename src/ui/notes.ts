@@ -1,3 +1,4 @@
+import { facts } from '../data/facts.ts';
 import { esc } from '../text/format.ts';
 import { STEPS } from '../text/lesson.ts';
 import { allSrc } from '../text/sources.ts';
@@ -21,17 +22,17 @@ const behind = (f) => {
     src = [];
   for (const k of f.split(' '))
     if (k.startsWith('link:')) {
-      const l = FACTS.links[k.slice(5)];
+      const l = facts().links[k.slice(5)];
       if (l) src.push(...(l.t?.s || []), ...l.s);
-    } else if (FACTS.fact[k]) {
-      if (FACTS.fact[k][0]) say.push(FACTS.fact[k][0]);
+    } else if (facts().fact[k]) {
+      if (facts().fact[k][0]) say.push(facts().fact[k][0]);
       src.push(...FACTS.fact[k][1]);
     }
-  return { say, src: [...new Set(src)].map((i) => FACTS.src[i]) };
+  return { say, src: [...new Set(src)].map((i) => facts().src[i]) };
 };
 const srcLinks = (l) => l.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`);
 export function mark(root) {
-  if (!window.FACTS?.fact) return;
+  if (!facts()?.fact) return;
   for (const m of root.querySelectorAll('sup[data-f]')) {
     const L = noteList(m.closest('section')),
       k = m.dataset.f,
@@ -57,7 +58,7 @@ export function mark(root) {
   }
 }
 export function notes() {
-  if (!window.FACTS?.fact) return;
+  if (!facts()?.fact) return;
   mark(document.body);
   for (const box of document.querySelectorAll('details.cites')) {
     const L = noteList(box.closest('section'));

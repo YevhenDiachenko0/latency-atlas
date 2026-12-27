@@ -1,3 +1,4 @@
+import { setFacts } from '../data/facts.ts';
 import { earth, relief } from '../map/earth.ts';
 import { unpack } from '../map/land.ts';
 import { EDGES } from '../model/routes.ts';
@@ -86,6 +87,7 @@ const script = (name, has) =>
 export async function sharpen() {
   script('facts.js', () => window.FACTS)
     .then(() => {
+      setFacts(window.FACTS);
       const y = $('card').scrollTop;
       card();
       $('card').scrollTop = y;
@@ -94,7 +96,7 @@ export async function sharpen() {
       notes();
     })
     .catch(() => console.warn('The source list did not load'));
-  await script('geo.js', () => typeof GEO !== 'undefined');
+  await script('geo.js', () => window.GEO);
   unpack();
   live.dirty = true;
   metro();

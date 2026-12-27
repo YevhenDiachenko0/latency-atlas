@@ -7,17 +7,17 @@ let storyT = 0;
 let storyRun = 0;
 function storyDraw(t) {
   // the two messages on the road at time t
-  const a = $('rd-air'),
-    g = $('rd-fib'),
+  const a = $('rd-air', SVGPathElement),
+    g = $('rd-fib', SVGPathElement),
     put = (dot, path, f) => {
       const p = path.getPointAtLength(path.getTotalLength() * Math.min(1, f));
       dot.setAttribute('cx', p.x);
       dot.setAttribute('cy', p.y);
     };
-  put($('dot-air'), a, t / 4);
-  put($('dot-fib'), g, t / 7.35);
-  $('rd-t').textContent = stepNow ? (t < 0.005 ? '0' : t.toFixed(t % 1 ? 2 : 0)) + ' ms' : '';
-  $('rd-c').textContent = stepNow ? 'after the trade in Chicago' : '';
+  put($('dot-air', SVGCircleElement), a, t / 4);
+  put($('dot-fib', SVGCircleElement), g, t / 7.35);
+  $('rd-t', SVGTextElement).textContent = stepNow ? (t < 0.005 ? '0' : t.toFixed(t % 1 ? 2 : 0)) + ' ms' : '';
+  $('rd-c', SVGTextElement).textContent = stepNow ? 'after the trade in Chicago' : '';
 }
 let roomAt = 0;
 export function storyRoom() {

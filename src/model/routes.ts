@@ -1,273 +1,398 @@
+// Turns the list of links into a network and finds the fastest route for each kind of weather.
+import fit from '../data/fit.json' with { type: 'json' };
 import { DATA } from '../data/index.ts';
+import type {
+  City,
+  Leg,
+  LegPath,
+  Line,
+  Link,
+  LinkData,
+  LinkLeg,
+  LinkRoute,
+  Medium,
+  NewLeg,
+  Note,
+  OrdinaryTime,
+  PathMedium,
+  PathPoint,
+  Point,
+  Route,
+  WeatherId,
+} from '../types.ts';
 import { AIR, C, dense, drawn, GLASS, km, RE, wrap } from './geometry.ts';
 
-export const SCEN = {
+export interface Weather {
+  /** Name. */
+  n: string;
+  /** 1 if microwave towers and shortwave work in this weather. */
+  mw: 0 | 1;
+  hf: 0 | 1;
+}
+export const SCEN: Record<WeatherId, Weather> = {
   clear: { n: 'Clear sky', mw: 1, hf: 1 },
   rain: { n: 'Heavy rain on the towers', mw: 0, hf: 1 },
   storm: { n: 'Solar storm', mw: 1, hf: 0 },
   both: { n: 'Rain and solar storm', mw: 0, hf: 0 },
 };
-export const MED = {
+
+/** Name and color of each medium. */
+export const MED: Record<PathMedium, { n: string; c: string }> = {
   mw: { n: 'Microwave towers', c: '#ff5c8a' },
   hf: { n: 'Shortwave radio', c: '#ffb877' },
   fib: { n: 'Fiber-optic cable', c: '#8fd3ff' },
   sat: { n: 'Laser satellites', c: '#a98dff' },
   light: { n: 'Light in a straight line', c: '#ffffff' },
 };
-export const city = { __proto__: null, ...Object.fromEntries(DATA.cities.map((c) => [c.id, c])) };
-export const at = (id) => (city[id] ? [city[id].lon, city[id].lat] : DATA.nodes[id]);
-export const place = (id) => (city[id] ? city[id].site || city[id].n : DATA.nodes[id][2]);
-export const adj = {};
-export const EDGES = [];
-export const DETOUR = { sea: 1.15, land: 1.51, mw: 1.03, hf: 1.044 }; // sea and land: fitted by tools/fit.js to all cables whose time is known
-export const FIT = { n: 225, lo: 11, hi: 19 }; // that many cables; eight of ten known times lie between lo % below and hi % above the calculated one (written by tools/fit.js)
-export const detour = (e) =>
-  e.k || (e.m === 'fib' ? (e.sea ?? 0) * DETOUR.sea + (1 - (e.sea ?? 0)) * DETOUR.land : DETOUR[e.m]);
-function link(e) {
-  let g;
-  if (e.stops) {
-    // follow the drawn links between the stops; a stop may also be a plain [longitude, latitude]
-    const pts = [],
-      cum = [],
-      id = (x) => typeof x === 'string';
-    for (let i = 1, k0 = 0; i < e.stops.length; k0 = i, i++) {
-      while (!id(e.stops[i])) i++; // plain points up to the next place form one line
-      const p = e.stops[k0],
-        q = e.stops[i],
-        o = cum.length ? cum[cum.length - 1] : 0,
-        both = i === k0 + 1,
-        E =
-          both &&
-          EDGES.filter(
-            (x) => !x.stops && !x.hy && x.m === 'fib' && ((x.a === p && x.b === q) || (x.b === p && x.a === q)),
-          ).sort((u, v) => u.ms - v.ms)[0];
-      if (both && !E) throw Error('no link ' + p + ' ' + q);
-      const D = E || drawn(e.stops.slice(k0, i + 1).map((x) => (id(x) ? at(x) : x))),
-        rev = E && E.a !== p,
-        n = D.pts.length,
-        len = E ? E.geo : D.km;
-      for (let j = k0 ? 1 : 0; j < n; j++) {
-        const k = rev ? n - 1 - j : j;
-        pts.push(D.pts[k]);
-        cum.push(o + (rev ? len - D.cum[k] : D.cum[k]));
-      }
-    }
-    g = { pts, cum, km: cum[cum.length - 1] };
-  } else {
-    const w = [at(e.a), ...(e.via || []), at(e.b)];
-    g = e.path || (e.m === 'fib' ? drawn(w) : dense(w));
-  }
-  const sea = e.cabms ? e.cabms * GLASS : e.cab,
-    len = sea ? sea + (e.land || 0) * DETOUR.land : g.km * detour(e),
-    E = {
-      ...e,
-      i: EDGES.length,
-      pts: g.pts,
-      cum: g.cum,
-      geo: g.km,
-      len,
-      est: e.ms == null,
-      ms: e.ms ?? (e.m === 'fib' ? len / GLASS : len / AIR),
-    };
-  if (!E.est) E.len = Math.max(g.km, Math.min(E.len, E.ms * (E.m === 'fib' ? GLASS : AIR)));
-  E.back = E.back ?? E.ms;
-  EDGES.push(E);
-  (adj[e.a] ??= []).push([e.b, E]);
-  if (!E.one) (adj[e.b] ??= []).push([e.a, E]);
+
+/** All cities by their id. It has no prototype, so a wrong id from the address bar never finds anything. */
+export const city: Record<string, City> = Object.assign(
+  Object.create(null),
+  Object.fromEntries(DATA.cities.map((c) => [c.id, c])),
+);
+
+/** Place of a city or a hub on the map. */
+export function at(id: string): Point {
+  const { lon, lat } = city[id] ?? { lon: DATA.nodes[id][0], lat: DATA.nodes[id][1] };
+  return [lon, lat];
 }
-DATA.edges.forEach(link);
-export const works = (E, S) => !(((E.m === 'mw' || E.hy) && !S.mw) || (E.m === 'hf' && !S.hf));
-const memo = {};
-function tree(src, sc) {
-  // shortest times from one city, given which media work
-  const key = src + sc;
-  if (memo[key]) return memo[key];
-  const S = SCEN[sc],
-    D = { [src]: 0 },
-    prev = {},
-    done = {};
-  for (;;) {
-    let u = null;
-    for (const k in D) if (!done[k] && (u === null || D[k] < D[u])) u = k;
-    if (u === null) break;
-    done[u] = 1;
-    for (const [v, E] of adj[u] || []) {
-      if (!works(E, S)) continue;
-      const t = D[u] + (E.a === u ? E.ms : E.back);
-      if (t < (D[v] ?? 1e9)) {
-        D[v] = t;
-        prev[v] = [u, E];
-      }
-    }
-  }
-  return (memo[key] = { D, prev });
+
+/** Name of the place where the computers are. */
+export const place = (id: string): string => (city[id] ? city[id].site || city[id].n : DATA.nodes[id][2]);
+
+/** How much longer a real line is than the straight or drawn one. Sea and land were fitted by tools/fit.ts to all cables whose time is known. */
+export const DETOUR = { sea: 1.15, land: 1.51, mw: 1.03, hf: 1.044 };
+/** The result of that fit: n cables. Eight of ten known times lie between lo % below and hi % above the calculated one. */
+export const FIT = fit;
+
+const detour = (e: LinkData): number => {
+  if (e.k) return e.k;
+  if (e.m !== 'fib') return DETOUR[e.m];
+  const sea = e.sea ?? 0;
+  return sea * DETOUR.sea + (1 - sea) * DETOUR.land;
+};
+
+/** All links, also those that no route uses. */
+export const EDGES: Link[] = [];
+/** For each place the places that it reaches directly, with the link. */
+export const adj: Record<string, [to: string, link: Link][]> = {};
+
+// ---------- from the data to a link
+
+/** The fastest cable between two places that has a path of its own. */
+function cableBetween(p: string, q: string): Link {
+  const joins = (e: Link) => (e.a === p && e.b === q) || (e.b === p && e.a === q);
+  const [fastest] = EDGES.filter((e) => !e.stops && !e.hy && e.m === 'fib' && joins(e)).sort((u, v) => u.ms - v.ms);
+  if (!fastest) throw new Error(`links.json: a link stops at ${p} and ${q}, but no cable joins the two`);
+  return fastest;
 }
-export function route(a, b, sc) {
-  const { D, prev } = tree(a, sc);
-  if (D[b] == null) return null;
-  const legs = [];
-  let v = b;
-  while (v !== a) {
-    const [u, E] = prev[v];
-    legs.unshift({ from: u, to: v, E, m: E.m, ms: E.a === u ? E.ms : E.back, len: E.len, rev: E.a !== u });
-    v = u;
+
+/** Follows the drawn links between the stops. Free points between two places form one line. */
+function pathOverStops(stops: (string | Point)[]): Line {
+  const pts: Point[] = [];
+  const cum: number[] = [];
+  let from = 0;
+  while (from < stops.length - 1) {
+    let to = from + 1;
+    while (typeof stops[to] !== 'string') to++;
+    const start = stops[from];
+    const end = stops[to];
+    const link =
+      to === from + 1 && typeof start === 'string' && typeof end === 'string' ? cableBetween(start, end) : null;
+    const line = link ?? drawn(stops.slice(from, to + 1).map((s) => (typeof s === 'string' ? at(s) : s)));
+    const length = link ? link.geo : line.cum[line.cum.length - 1];
+    const backward = link !== null && link.a !== start;
+    const before = cum.length ? cum[cum.length - 1] : 0;
+    const n = line.pts.length;
+    // The first point of every later piece is already there: it's the last point of the piece before.
+    for (let j = from ? 1 : 0; j < n; j++) {
+      const k = backward ? n - 1 - j : j;
+      pts.push(line.pts[k]);
+      cum.push(before + (backward ? length - line.cum[k] : line.cum[k]));
+    }
+    from = to;
   }
-  // A known time for the whole trip replaces our chain when it is at most 6% longer, or when more than 15% of the chain is calculated cable.
-  // If only one of the two uses radio, more than 15% must be calculated and the known time at most 10% longer. A time from an ordinary network never replaces a chain with radio.
-  const airy = (ls) => ls.some((l) => l.m !== 'fib' || l.E.hy),
-    guess = legs.reduce((s, l) => s + (l.E.est && l.m === 'fib' ? l.ms : 0), 0) / D[b] > 0.15;
-  let use = legs,
-    ms = D[b];
-  const own = (adj[a] || [])
-    .filter(([v, E]) => v === b && !E.est && works(E, SCEN[sc]))
-    .map(([, E]) => ({ from: a, to: b, E, m: E.m, ms: E.a === a ? E.ms : E.back, len: E.len, rev: E.a !== a }));
-  const quickest = (l) => l.sort((p, q) => p.ms - q.ms)[0],
-    d0 = quickest(
-      own.filter((q) =>
-        airy([q]) === airy(legs) ? guess || q.ms <= ms * 1.06 : guess && q.ms <= ms * 1.1 && !(q.E.ord && airy(legs)),
-      ),
-    );
-  if (d0) {
-    const d = quickest(own.filter((q) => !q.E.ord && q.ms <= d0.ms)) || d0;
-    use = [d];
-    ms = d.ms;
-  } // then the quickest published link of this pair counts
-  // est: some leg is estimated, quoted or a ping. sum: our own total over several links, which nobody sells or guarantees.
-  const est = use.some((l) => l.E.est || l.E.qt || l.E.ord),
-    sum = use.length > 1;
-  return shape({
-    legs: use,
+  return { pts, cum, km: cum[cum.length - 1] };
+}
+
+function pathOf(e: LinkData): Line {
+  if (e.stops) return pathOverStops(e.stops);
+  const points = [at(e.a), ...(e.via ?? []), at(e.b)];
+  return e.m === 'fib' ? drawn(points) : dense(points);
+}
+
+function join(from: string, to: string, link: Link): void {
+  adj[from] ??= [];
+  adj[from].push([to, link]);
+}
+
+/** Adds a link to the network. If no time is known, it's calculated from the length. */
+function addLink(e: LinkData, path = pathOf(e), src?: string): void {
+  const speed = e.m === 'fib' ? GLASS : AIR;
+  const seaCable = e.cabms ? e.cabms * GLASS : e.cab;
+  let len = seaCable ? seaCable + (e.land ?? 0) * DETOUR.land : path.km * detour(e);
+  const ms = e.ms ?? len / speed;
+  const est = e.ms === undefined;
+  // A known time also limits the length: never shorter than the drawn path, never faster than light in the medium.
+  if (!est) len = Math.max(path.km, Math.min(len, ms * speed));
+  const link: Link = {
+    ...e,
+    i: EDGES.length,
+    key: e.id,
+    pts: path.pts,
+    cum: path.cum,
+    geo: path.km,
+    len,
+    est,
     ms,
-    air: airy(use),
+    back: e.back ?? ms,
+    off: false,
+    src,
+  };
+  EDGES.push(link);
+  join(link.a, link.b, link);
+  if (!link.one) join(link.b, link.a, link);
+}
+
+// ---------- search
+
+/** Does a link work in this weather? */
+export function works(e: { m: PathMedium; hy?: number }, weather: Weather): boolean {
+  if ((e.m === 'mw' || e.hy) && !weather.mw) return false;
+  return e.m !== 'hf' || weather.hf === 1;
+}
+
+interface Tree {
+  /** Shortest time to each place. */
+  time: Record<string, number>;
+  /** The place before it on the fastest way, and the link between the two. */
+  prev: Record<string, [place: string, link: Link]>;
+}
+const trees = new Map<string, Tree>();
+
+/** Shortest times from one place to all others in one kind of weather (Dijkstra's algorithm). */
+function tree(from: string, weatherId: WeatherId): Tree {
+  const key = from + weatherId;
+  const known = trees.get(key);
+  if (known) return known;
+  const weather = SCEN[weatherId];
+  const time: Record<string, number> = { [from]: 0 };
+  const prev: Tree['prev'] = {};
+  const done = new Set<string>();
+  for (;;) {
+    let next: string | null = null;
+    for (const id in time) if (!done.has(id) && (next === null || time[id] < time[next])) next = id;
+    if (next === null) break;
+    done.add(next);
+    for (const [to, link] of adj[next] ?? []) {
+      if (!works(link, weather)) continue;
+      const t = time[next] + (link.a === next ? link.ms : link.back);
+      if (t < (time[to] ?? Number.POSITIVE_INFINITY)) {
+        time[to] = t;
+        prev[to] = [next, link];
+      }
+    }
+  }
+  const result = { time, prev };
+  trees.set(key, result);
+  return result;
+}
+
+const legOver = (E: Link, from: string, to: string): NewLeg<LinkLeg> => ({
+  from,
+  to,
+  E,
+  m: E.m,
+  ms: E.a === from ? E.ms : E.back,
+  len: E.len,
+  rev: E.a !== from,
+});
+const isRadio = (legs: NewLeg<LinkLeg>[]): boolean => legs.some((l) => l.m !== 'fib' || l.E.hy);
+
+/**
+ * The link that replaces our chain of links, if there is one.
+ * A known time for the whole trip replaces the chain when it is at most 6% longer, or when more than 15% of the chain is calculated cable.
+ * If only one of the two uses radio, more than 15% must be calculated and the known time at most 10% longer.
+ * A time from an ordinary network never replaces a chain with radio.
+ */
+function directInstead(chain: NewLeg<LinkLeg>[], ms: number, a: string, b: string, weather: Weather) {
+  const calculated = chain.reduce((sum, l) => sum + (l.E.est && l.m === 'fib' ? l.ms : 0), 0) / ms > 0.15;
+  const radio = isRadio(chain);
+  const direct = (adj[a] ?? [])
+    .filter(([to, link]) => to === b && !link.est && works(link, weather))
+    .map(([, link]) => legOver(link, a, b))
+    .sort((p, q) => p.ms - q.ms);
+  const first = direct.find((leg) =>
+    isRadio([leg]) === radio
+      ? calculated || leg.ms <= ms * 1.06
+      : calculated && leg.ms <= ms * 1.1 && !(leg.E.ord && radio),
+  );
+  // Then the quickest published link of this pair counts, also if the first one was measured on an ordinary network.
+  return first && (direct.find((leg) => !leg.E.ord && leg.ms <= first.ms) ?? first);
+}
+
+/** The fastest route from a to b. Cable joins all cities, so there is always one. */
+export function route(a: string, b: string, weatherId: WeatherId): LinkRoute {
+  const { time, prev } = tree(a, weatherId);
+  if (time[b] === undefined) throw new Error(`No route from ${a} to ${b}`);
+  const chain: NewLeg<LinkLeg>[] = [];
+  for (let to = b; to !== a; to = prev[to][0]) chain.unshift(legOver(prev[to][1], prev[to][0], to));
+  const direct = directInstead(chain, time[b], a, b, SCEN[weatherId]);
+  const legs = direct ? [direct] : chain;
+  const est = legs.some((l) => l.E.est || l.E.qt || l.E.ord);
+  const sum = legs.length > 1;
+  return shape(legs, {
+    ms: direct ? direct.ms : time[b],
+    len: legs.reduce((total, l) => total + l.len, 0),
+    air: isRadio(legs),
     est,
     sum,
-    lim: !est && !sum && use[0].E.lim,
-    len: use.reduce((s, l) => s + l.len, 0),
+    lim: !est && !sum && !!legs[0].E.lim,
   });
 }
-const F2 = 300 / RE;
-const MAXHOP = 3400;
-export function shape(r) {
-  // sampled path: longitude, latitude, altitude and arrival time for each point
-  const P = (r.P = []);
-  let t0 = 0;
-  r.legs.forEach((l, li) => {
-    const E = l.E,
-      n = E.pts.length;
-    l.t0 = t0;
-    l.t1 = t0 + l.ms;
-    l.hops =
-      l.m === 'hf'
-        ? Math.ceil(E.geo / MAXHOP)
-        : l.m === 'mw'
-          ? Math.max(1, Math.round(E.hopN || E.towers - 1 || E.geo / 55))
-          : 0;
+
+// ---------- the way of a message, for drawing
+
+/** Height of the layer of the ionosphere that throws shortwave back, in Earth radii. */
+const IONOSPHERE = 300 / RE;
+/** Longest bounce of shortwave and usual distance between two towers, in km. */
+const LONGEST_BOUNCE = 3400;
+const TOWER_DISTANCE = 55;
+
+function hopsOf(m: PathMedium, E: LegPath): number {
+  if (m === 'hf') return Math.ceil(E.geo / LONGEST_BOUNCE);
+  if (m === 'mw') return Math.max(1, Math.round(E.hopN || E.geo / TOWER_DISTANCE));
+  return 0;
+}
+/** Shortwave goes up and down once for every hop. */
+const bounce = (share: number, hops: number): number => IONOSPHERE * Math.sin(Math.PI * ((share * hops) % 1));
+
+type RouteFacts<L extends Leg> = Omit<Route<L>, 'legs' | 'P'>;
+
+/** Makes a route from its legs: when each leg starts and ends, and points with place, height and time. */
+export function shape<L extends Leg>(newLegs: NewLeg<L>[], more: RouteFacts<L>): Route<L> {
+  const P: PathPoint[] = [];
+  let start = 0;
+  const legs = newLegs.map((leg, li) => {
+    const { E, m, ms } = leg;
+    const hops = hopsOf(m, E);
+    const n = E.pts.length;
     for (let i = 0; i < n; i++) {
-      const j = l.rev ? n - 1 - i : i,
-        f = l.rev ? 1 - E.cum[j] / E.geo : E.cum[j] / E.geo;
-      P.push({
-        lon: E.pts[j][0],
-        lat: E.pts[j][1],
-        t: t0 + f * l.ms,
-        li,
-        f,
-        alt: l.m === 'hf' ? F2 * Math.sin(Math.PI * ((f * l.hops) % 1)) : 0,
-      });
+      const j = leg.rev ? n - 1 - i : i;
+      const f = leg.rev ? 1 - E.cum[j] / E.geo : E.cum[j] / E.geo;
+      const [lon, lat] = E.pts[j];
+      P.push({ lon, lat, t: start + f * ms, li, f, alt: m === 'hf' ? bounce(f, hops) : 0 });
     }
-    t0 += l.ms;
+    const t0 = start;
+    start += ms;
+    // The three new fields are all that a new leg lacks.
+    return { ...leg, t0, t1: start, hops } as L;
   });
-  return r;
+  return { ...more, legs, P };
 }
-export function where(r, t) {
-  // interpolated position at time t
-  const P = r.P;
+
+/** Where the message is at time t, between two points of the route. */
+export function where(r: Route, t: number): PathPoint {
+  const { P } = r;
   if (t <= 0) return P[0];
   if (t >= r.ms) return P[P.length - 1];
-  let a = 0,
-    b = P.length - 1;
+  let a = 0;
+  let b = P.length - 1;
   while (b - a > 1) {
-    const m = (a + b) >> 1;
-    if (P[m].t <= t) a = m;
-    else b = m;
+    const middle = (a + b) >> 1;
+    if (P[middle].t <= t) a = middle;
+    else b = middle;
   }
-  const p = P[a],
-    q = P[b],
-    u = q.t > p.t ? (t - p.t) / (q.t - p.t) : 0,
-    l = r.legs[p.li === q.li ? p.li : q.li];
-  const dl = wrap(q.lon - p.lon);
-  const f = p.li === q.li ? p.f + (q.f - p.f) * u : 0;
-  return {
-    lon: p.lon + dl * u,
-    lat: p.lat + (q.lat - p.lat) * u,
-    li: q.li,
-    f,
-    t,
-    alt: l.m === 'hf' ? F2 * Math.sin(Math.PI * ((f * l.hops) % 1)) : l.m === 'sat' ? p.alt + (q.alt - p.alt) * u : 0,
-  };
+  const p = P[a];
+  const q = P[b];
+  const share = q.t > p.t ? (t - p.t) / (q.t - p.t) : 0;
+  const leg = r.legs[q.li];
+  const f = p.li === q.li ? p.f + (q.f - p.f) * share : 0;
+  let alt = 0;
+  if (leg.m === 'hf') alt = bounce(f, leg.hops);
+  else if (leg.m === 'sat') alt = p.alt + (q.alt - p.alt) * share;
+  return { lon: p.lon + wrap(q.lon - p.lon) * share, lat: p.lat + (q.lat - p.lat) * share, li: q.li, f, t, alt };
 }
-const leg1 = (m, a, b, ms) => {
-  const g = dense([at(a), at(b)]);
-  return shape({
-    ms,
-    len: g.km,
-    legs: [{ from: a, to: b, m, ms, len: g.km, E: { pts: g.pts, cum: g.cum, geo: g.km, m }, rev: false }],
-  });
-};
-export const straight = (a, b) => leg1('light', a, b, km(at(a), at(b)) / C);
-export const noteOf = (a, b) => DATA.notes[a + '-' + b] || DATA.notes[b + '-' + a];
-export const ordinary = (a, b) => DATA.net[a + '-' + b] || DATA.net[b + '-' + a];
-// Where an ordinary network is measured faster than our estimate or our own sum, the measured time replaces it. A third entry in DATA.net says that an end is far from its city; such a time replaces nothing.
-Object.keys(DATA.net)
-  .map((k) => {
-    const [a, b] = k.split('-'),
-      [t, src, off] = DATA.net[k],
-      r = route(a, b, 'both');
-    return !off && r && (r.est || r.sum) && r.ms > t / 2 ? { r, a, b, t: t / 2, src } : null;
-  })
-  .filter(Boolean)
-  .forEach(({ r, a, b, t, src }) => {
-    const pts = r.P.map((p) => [p.lon, p.lat]),
-      cum = [0];
-    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + km(pts[i - 1], pts[i]));
-    const sum = (f) => r.legs.reduce((s, l) => s + f(l.E), 0),
-      geo = sum((E) => E.geo),
-      f = geo / cum[cum.length - 1],
-      sea = sum((E) => E.geo * (E.sea || 0)) / geo;
-    link({
-      m: 'fib',
-      a,
-      b,
-      ms: t,
-      ord: 1,
-      sea,
-      src,
-      op:
-        src === 'zenp'
-          ? 'Measured on Zenlayer’s private backbone'
-          : 'Measured on an ordinary network. A private line may be faster.',
-      path: { pts, cum: cum.map((v) => v * f), km: geo },
-    });
-  });
-// An estimated cable steps aside when the same two places have a published or measured time.
-for (const u in adj)
-  adj[u] = adj[u].filter(
-    ([v, E]) => !(E.est && E.m === 'fib' && adj[u].some(([w, X]) => w === v && X.m === 'fib' && !X.est && !X.hy)),
-  );
-for (const k in memo) delete memo[k];
-{
-  const used = new Set(
-    Object.values(adj)
-      .flat()
-      .map((x) => x[1]),
-  );
-  for (const E of EDGES) E.off = !used.has(E);
+
+/** A route in one straight line without a link: light, or a radio link that physics would allow. */
+export function straightRoute(m: 'light' | Medium, a: string, b: string, ms: number): Route {
+  const line = dense([at(a), at(b)]);
+  const E: LegPath = { a, b, m, pts: line.pts, cum: line.cum, geo: line.km };
+  return shape([{ from: a, to: b, m, ms, len: line.km, E, rev: false }], { ms, len: line.km });
 }
-export const LIVE = EDGES.filter((E) => !E.off);
-{
-  const n = {};
-  for (const E of EDGES) {
-    const k = `${E.a}-${E.b}-${E.hy ? 'hy' : E.m}`;
-    n[k] = (n[k] || 0) + 1;
-    E.key = E.id || (n[k] > 1 ? k + n[k] : k);
+/** The limit: light in a vacuum along the shortest way. */
+export const straight = (a: string, b: string): Route => straightRoute('light', a, b, km(at(a), at(b)) / C);
+
+/** A single link as a route. */
+export const linkRoute = (E: Link): LinkRoute => shape([legOver(E, E.a, E.b)], { ms: E.ms, len: E.len });
+
+const ofPair = <T>(table: Record<string, T>, a: string, b: string): T | undefined =>
+  table[`${a}-${b}`] ?? table[`${b}-${a}`];
+export const noteOf = (a: string, b: string): Note | undefined => ofPair(DATA.notes, a, b);
+/** The time of a pair on an ordinary network, there and back. */
+export const ordinary = (a: string, b: string): OrdinaryTime | undefined => ofPair(DATA.net, a, b);
+
+// ---------- the network is built once, when the page starts
+
+/** Zenlayer sells its own lines between data centers. All other tables show the ordinary internet or a cloud. */
+const PRIVATE_BACKBONE = 'zenp';
+
+/** A cable with a time from an ordinary network, drawn along the route that we would have calculated. */
+function addOrdinaryLink(a: string, b: string, ms: number, src: string, calculated: LinkRoute): void {
+  const pts = calculated.P.map((p): Point => [p.lon, p.lat]);
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + km(pts[i - 1], pts[i]));
+  const geo = calculated.legs.reduce((sum, l) => sum + l.E.geo, 0);
+  const atSea = calculated.legs.reduce((sum, l) => sum + l.E.geo * (l.E.sea ?? 0), 0);
+  const factor = geo / cum[cum.length - 1];
+  const op =
+    src === PRIVATE_BACKBONE
+      ? 'Measured on Zenlayer’s private backbone'
+      : 'Measured on an ordinary network. A private line may be faster.';
+  const path = { pts, cum: cum.map((v) => v * factor), km: geo };
+  addLink({ id: '', m: 'fib', a, b, ms, ord: 1, sea: atSea / geo, op }, path, src);
+}
+
+/**
+ * Where an ordinary network is measured faster than our calculation or our own sum, the measured time replaces it.
+ * If an end of the measurement is far from its city, the time replaces nothing.
+ */
+function addFasterOrdinaryTimes(): void {
+  const faster = Object.entries(DATA.net).flatMap(([pair, [thereAndBack, src, farEnd]]) => {
+    const [a, b] = pair.split('-');
+    const ms = thereAndBack / 2;
+    const ours = route(a, b, 'both');
+    return !farEnd && (ours.est || ours.sum) && ours.ms > ms ? [{ a, b, ms, src, ours }] : [];
+  });
+  // First all comparisons, then all new links, so that no new link changes a comparison.
+  for (const { a, b, ms, src, ours } of faster) addOrdinaryLink(a, b, ms, src, ours);
+}
+
+/** A calculated cable steps aside when the same two places have a published or measured time. */
+function dropReplacedCables(): void {
+  for (const id in adj) {
+    const known = new Set(adj[id].filter(([, e]) => e.m === 'fib' && !e.est && !e.hy).map(([to]) => to));
+    adj[id] = adj[id].filter(([to, e]) => !(e.est && e.m === 'fib' && known.has(to)));
   }
-} // the name under which facts.js keeps the sources of a link
+  const used = new Set(Object.values(adj).flatMap((list) => list.map(([, link]) => link)));
+  for (const link of EDGES) link.off = !used.has(link);
+}
+
+/** Links without a name in links.json get one from their ends and their medium. */
+function nameLinks(): void {
+  const count: Record<string, number> = {};
+  for (const link of EDGES) {
+    const name = `${link.a}-${link.b}-${link.hy ? 'hy' : link.m}`;
+    count[name] = (count[name] ?? 0) + 1;
+    link.key = link.id || (count[name] > 1 ? name + count[name] : name);
+  }
+}
+
+for (const e of DATA.edges) addLink(e);
+addFasterOrdinaryTimes();
+dropReplacedCables();
+trees.clear();
+nameLinks();
+
+/** The links that a route may use. */
+export const LIVE = EDGES.filter((link) => !link.off);

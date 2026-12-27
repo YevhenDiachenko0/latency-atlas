@@ -1,233 +1,295 @@
-import times from '../data/satellite-times.json' with { type: 'json' };
-import { C, flat, RAD, RE, vec } from './geometry.ts';
-import { at } from './routes.ts';
-
-export const SATMS = times;
 // A simulated constellation: Starlink's first 550 km shell, 72 orbital planes of 22 satellites at 53 degrees.
 // Neighboring planes are staggered by the value that keeps all satellites farthest apart: 71 km at the closest pass. The next best value gives 58 km.
 // Best case: lasers may aim at any satellite in sight. Usual layout in studies: a fixed grid of four neighbors, one in front, one behind and one on each side. Travel time only.
-export const SAT = {
-  planes: 72,
-  per: 22,
-  inc: 53 * RAD,
-  alt: 550,
-  phase: -7,
-  min: 25 * RAD,
-  speed: 40,
-  n: 72 * 22,
-  t: 0,
-};
-SAT.r = 6378.137 + SAT.alt;
-SAT.up = SAT.r / RE - 1;
-SAT.period = 2 * Math.PI * Math.sqrt(SAT.r ** 3 / 398600.4418);
-SAT.xyz = new Float32Array(SAT.n * 3);
-SAT.nb = Array.from({ length: SAT.n }, (_, i) => {
-  const p = Math.floor(i / SAT.per),
-    s = i % SAT.per,
-    at = (q, r) => {
-      let k = r;
-      if (q >= SAT.planes) {
-        q -= SAT.planes;
-        k += SAT.phase;
-      }
-      if (q < 0) {
-        q += SAT.planes;
-        k -= SAT.phase;
-      }
-      return q * SAT.per + (((k % SAT.per) + SAT.per) % SAT.per);
-    };
-  return [at(p, s + 1), at(p, s - 1), at(p + 1, s), at(p - 1, s)];
+import times from '../data/satellite-times.json' with { type: 'json' };
+import type { PathPoint, Point, SatelliteRoute, SatelliteStats, Vector } from '../types.ts';
+import { C, EQUATOR, flat, RAD, RE, vec } from './geometry.ts';
+import { at } from './routes.ts';
+
+/**
+ * One-way times over 40 moments, worked out beforehand by tools/satellite-times.ts:
+ * median, lowest, highest, and the median on a fixed grid of lasers.
+ */
+export const SATMS: Record<string, number[]> = times;
+
+const PLANES = 72;
+const PER_PLANE = 22;
+const COUNT = PLANES * PER_PLANE;
+/** Height above the equator and distance from the center of the Earth, in km. */
+const HEIGHT = 550;
+const RADIUS = EQUATOR + HEIGHT;
+const INCLINATION = 53 * RAD;
+/** How far a plane is staggered against the next one, in parts of the distance between two satellites of one plane. */
+const PHASE = -7;
+/** A satellite must stand at least this high above the horizon of a city. */
+const LOWEST_ANGLE = 25 * RAD;
+/** Farthest satellite that can stand that high, in km. */
+const FARTHEST_ABOVE_CITY = 1300;
+/** Gravity of the Earth in km³/s², and its turn in radians per second. */
+const GRAVITY = 398600.4418;
+const EARTH_TURN = 7.2921159e-5;
+const PERIOD = 2 * Math.PI * Math.sqrt(RADIUS ** 3 / GRAVITY);
+
+/** Number of a satellite from its plane and its place in the plane. Behind the last plane comes the first one, staggered by PHASE. */
+function numberOf(plane: number, slot: number): number {
+  let p = plane;
+  let s = slot;
+  if (p >= PLANES) {
+    p -= PLANES;
+    s += PHASE;
+  } else if (p < 0) {
+    p += PLANES;
+    s -= PHASE;
+  }
+  return p * PER_PLANE + (((s % PER_PLANE) + PER_PLANE) % PER_PLANE);
+}
+
+/** The four fixed neighbors of each satellite: in front, behind, and one on each side. */
+const NEIGHBORS = Array.from({ length: COUNT }, (_, i) => {
+  const plane = Math.floor(i / PER_PLANE);
+  const slot = i % PER_PLANE;
+  return [numberOf(plane, slot + 1), numberOf(plane, slot - 1), numberOf(plane + 1, slot), numberOf(plane - 1, slot)];
 });
-export function moveSats(t, out = SAT.xyz) {
-  // positions in the rotating Earth frame, seconds since the start
-  const w = (2 * Math.PI) / SAT.period,
-    spin = 7.2921159e-5 * t,
-    ci = Math.cos(SAT.inc),
-    si = Math.sin(SAT.inc);
-  for (let p = 0, i = 0; p < SAT.planes; p++) {
-    const O = (p / SAT.planes) * 2 * Math.PI - spin,
-      cO = Math.cos(O),
-      sO = Math.sin(O);
-    for (let s = 0; s < SAT.per; s++, i++) {
-      const u = 2 * Math.PI * (s / SAT.per + (p * SAT.phase) / SAT.n) + w * t,
-        cu = Math.cos(u),
-        su = Math.sin(u);
-      out[i * 3] = SAT.r * (cO * cu - sO * su * ci);
-      out[i * 3 + 1] = SAT.r * (sO * cu + cO * su * ci);
-      out[i * 3 + 2] = SAT.r * su * si;
+
+export const SAT = {
+  /** Number of satellites. */
+  n: COUNT,
+  /** Distance from the center of the Earth in km, and height in Earth radii. */
+  r: RADIUS,
+  up: RADIUS / RE - 1,
+  /** Moment that the map shows, in seconds since the start. */
+  t: 0,
+  /** Positions at that moment: x, y and z of each satellite, in km. */
+  xyz: new Float32Array(COUNT * 3),
+};
+
+/** Writes the positions at a moment into `out`: x, y, z in km, in a frame that turns with the Earth. */
+export function moveSats(seconds: number, out: Float32Array = SAT.xyz): Float32Array {
+  const speed = (2 * Math.PI) / PERIOD;
+  const spin = EARTH_TURN * seconds;
+  const cosI = Math.cos(INCLINATION);
+  const sinI = Math.sin(INCLINATION);
+  let i = 0;
+  for (let plane = 0; plane < PLANES; plane++) {
+    const node = (plane / PLANES) * 2 * Math.PI - spin;
+    const cosN = Math.cos(node);
+    const sinN = Math.sin(node);
+    for (let slot = 0; slot < PER_PLANE; slot++) {
+      const angle = 2 * Math.PI * (slot / PER_PLANE + (plane * PHASE) / COUNT) + speed * seconds;
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+      out[i] = RADIUS * (cosN * cosA - sinN * sinA * cosI);
+      out[i + 1] = RADIUS * (sinN * cosA + cosN * sinA * cosI);
+      out[i + 2] = RADIUS * sinA * sinI;
+      i += 3;
     }
   }
   return out;
 }
-const ROUND = flat * (2 - flat);
-const LOWEST = 6378.137 + 80;
-const SIGHT = 2 * Math.sqrt(SAT.r ** 2 - LOWEST ** 2); // a beam stays 80 km above the ground, so two satellites see each other up to about 5,000 km apart
-function ground(id) {
-  // a city on the real, slightly flattened Earth: its place in km from the center, and the direction straight up
-  const n = vec(...at(id)),
-    N = 6378.137 / Math.sqrt(1 - ROUND * n[2] ** 2);
-  return [[n[0] * N, n[1] * N, n[2] * N * (1 - ROUND)], n];
+
+const ECCENTRICITY_SQ = flat * (2 - flat);
+/** A beam stays 80 km above the ground, so two satellites see each other up to about 5,000 km apart. */
+const LOWEST_BEAM = EQUATOR + 80;
+const SIGHT = 2 * Math.sqrt(RADIUS ** 2 - LOWEST_BEAM ** 2);
+
+/** A city on the real, slightly flattened Earth: its place in km from the center, and the direction straight up. */
+function ground(id: string): { place: Vector; up: Vector } {
+  const [lon, lat] = at(id);
+  const up = vec(lon, lat);
+  const N = EQUATOR / Math.sqrt(1 - ECCENTRICITY_SQ * up[2] ** 2);
+  return { place: [up[0] * N, up[1] * N, up[2] * N * (1 - ECCENTRICITY_SQ)], up };
 }
-export function satRoute(a, b, X, grid) {
-  // shortest path in km: up, laser hops, down. Lasers may aim at any satellite in sight, or keep a fixed grid of four
-  const smin = Math.sin(SAT.min),
-    see = ([G, n]) => {
-      const o = [];
-      for (let i = 0; i < SAT.n; i++) {
-        const x = X[i * 3] - G[0],
-          y = X[i * 3 + 1] - G[1],
-          z = X[i * 3 + 2] - G[2],
-          d = Math.hypot(x, y, z);
-        if (d < 1300 && (x * n[0] + y * n[1] + z * n[2]) / d > smin) o.push([i, d]);
-      }
-      return o;
-    };
-  const end0 = ground(b),
-    B = end0[0],
-    R = Math.hypot(...B),
-    up = see(ground(a)),
-    dn = new Map(see(end0));
-  if (!up.length || !dn.size) return null;
-  const rest = (i) => {
-    const x = X[i * 3],
-      y = X[i * 3 + 1],
-      z = X[i * 3 + 2],
-      g = Math.acos(Math.min(1, (x * B[0] + y * B[1] + z * B[2]) / (SAT.r * R))) - 0.03 - Math.acos(LOWEST / SAT.r);
-    return Math.max(Math.hypot(x - B[0], y - B[1], z - B[2]), g > 0 ? LOWEST * g + SIGHT / 2 : 0);
-  }; // never more than what remains: around the Earth, not through it
-  const D = new Float64Array(SAT.n).fill(1e9),
-    prev = new Int32Array(SAT.n).fill(-1),
-    done = new Uint8Array(SAT.n),
-    h = [];
-  const push = (d, i) => {
-      h.push([d, i]);
-      let k = h.length - 1;
-      while (k) {
-        const q = (k - 1) >> 1;
-        if (h[q][0] <= h[k][0]) break;
-        [h[q], h[k]] = [h[k], h[q]];
-        k = q;
-      }
-    },
-    pop = () => {
-      const t = h[0],
-        l = h.pop();
-      if (h.length) {
-        h[0] = l;
-        let k = 0;
-        for (;;) {
-          let c = 2 * k + 1;
-          if (c >= h.length) break;
-          if (c + 1 < h.length && h[c + 1][0] < h[c][0]) c++;
-          if (h[k][0] <= h[c][0]) break;
-          [h[k], h[c]] = [h[c], h[k]];
-          k = c;
-        }
-      }
-      return t;
-    };
-  let best = 1e9,
-    end = -1;
-  const go = (i, j) => {
-    const x = X[i * 3] - X[j * 3],
-      y = X[i * 3 + 1] - X[j * 3 + 1],
-      z = X[i * 3 + 2] - X[j * 3 + 2],
-      s = x * x + y * y + z * z;
-    if (s > SIGHT * SIGHT) return;
-    const e = D[i] + Math.sqrt(s);
-    if (e < D[j]) {
-      const q = e + rest(j);
-      if (q < best) {
-        D[j] = e;
-        prev[j] = i;
-        push(q, j);
-      }
-    }
+
+/** The satellites that stand high enough above a city, with their distance. */
+function inSight({ place, up }: { place: Vector; up: Vector }, xyz: Float32Array): [satellite: number, km: number][] {
+  const lowest = Math.sin(LOWEST_ANGLE);
+  const seen: [number, number][] = [];
+  for (let i = 0; i < COUNT; i++) {
+    const x = xyz[i * 3] - place[0];
+    const y = xyz[i * 3 + 1] - place[1];
+    const z = xyz[i * 3 + 2] - place[2];
+    const distance = Math.hypot(x, y, z);
+    if (distance < FARTHEST_ABOVE_CITY && (x * up[0] + y * up[1] + z * up[2]) / distance > lowest)
+      seen.push([i, distance]);
+  }
+  return seen;
+}
+
+// A heap keeps the satellite with the smallest estimate on top.
+type Entry = [estimate: number, satellite: number];
+function push(heap: Entry[], entry: Entry): void {
+  heap.push(entry);
+  let k = heap.length - 1;
+  while (k > 0) {
+    const parent = (k - 1) >> 1;
+    if (heap[parent][0] <= heap[k][0]) break;
+    [heap[parent], heap[k]] = [heap[k], heap[parent]];
+    k = parent;
+  }
+}
+/** Takes the top entry away. The heap must not be empty. */
+function pop(heap: Entry[]): Entry {
+  const top = heap[0];
+  const last = heap[heap.length - 1];
+  heap.length--;
+  if (!heap.length) return top;
+  heap[0] = last;
+  let k = 0;
+  for (;;) {
+    let child = 2 * k + 1;
+    if (child >= heap.length) break;
+    if (child + 1 < heap.length && heap[child + 1][0] < heap[child][0]) child++;
+    if (heap[k][0] <= heap[child][0]) break;
+    [heap[k], heap[child]] = [heap[child], heap[k]];
+    k = child;
+  }
+  return top;
+}
+
+/**
+ * Shortest path in km at one moment: up, laser hops, down. Lasers aim at any satellite in sight, or keep the fixed grid of four.
+ * This is the A* search: it looks first at satellites from which the rest of the way can be short.
+ */
+export function satRoute(a: string, b: string, xyz: Float32Array, grid = false): { km: number; ids: number[] } | null {
+  const target = ground(b);
+  const [tx, ty, tz] = target.place;
+  const targetRadius = Math.hypot(tx, ty, tz);
+  const up = inSight(ground(a), xyz);
+  const down = new Map(inSight(target, xyz));
+  if (!up.length || !down.size) return null;
+
+  /** Never more than what remains: around the Earth, not through it. */
+  const atLeast = (i: number): number => {
+    const x = xyz[i * 3];
+    const y = xyz[i * 3 + 1];
+    const z = xyz[i * 3 + 2];
+    const cosine = Math.min(1, (x * tx + y * ty + z * tz) / (RADIUS * targetRadius));
+    const angle = Math.acos(cosine) - 0.03 - Math.acos(LOWEST_BEAM / RADIUS);
+    return Math.max(Math.hypot(x - tx, y - ty, z - tz), angle > 0 ? LOWEST_BEAM * angle + SIGHT / 2 : 0);
   };
-  for (const [i, d] of up) {
-    D[i] = d;
-    push(d + rest(i), i);
+
+  const distance = new Float64Array(COUNT).fill(Number.POSITIVE_INFINITY);
+  const previous = new Int32Array(COUNT).fill(-1);
+  const done = new Uint8Array(COUNT);
+  const heap: Entry[] = [];
+  let best = Number.POSITIVE_INFINITY;
+  let last = -1;
+  for (const [i, km] of up) {
+    distance[i] = km;
+    push(heap, [km + atLeast(i), i]);
   }
-  while (h.length) {
-    const [q, i] = pop();
+  const tryHop = (i: number, j: number): void => {
+    const x = xyz[i * 3] - xyz[j * 3];
+    const y = xyz[i * 3 + 1] - xyz[j * 3 + 1];
+    const z = xyz[i * 3 + 2] - xyz[j * 3 + 2];
+    const square = x * x + y * y + z * z;
+    if (square > SIGHT * SIGHT) return;
+    const km = distance[i] + Math.sqrt(square);
+    if (km >= distance[j]) return;
+    const estimate = km + atLeast(j);
+    if (estimate >= best) return;
+    distance[j] = km;
+    previous[j] = i;
+    push(heap, [estimate, j]);
+  };
+  while (heap.length) {
+    const [estimate, i] = pop(heap);
     if (done[i]) continue;
-    if (q >= best) break;
+    if (estimate >= best) break;
     done[i] = 1;
-    if (dn.has(i) && D[i] + dn.get(i) < best) {
-      best = D[i] + dn.get(i);
-      end = i;
+    const toCity = down.get(i);
+    if (toCity !== undefined && distance[i] + toCity < best) {
+      best = distance[i] + toCity;
+      last = i;
     }
-    if (grid) for (const j of SAT.nb[i]) go(i, j);
-    else for (let j = 0; j < SAT.n; j++) if (!done[j]) go(i, j);
+    if (grid) for (const j of NEIGHBORS[i]) tryHop(i, j);
+    else for (let j = 0; j < COUNT; j++) if (!done[j]) tryHop(i, j);
   }
-  if (end < 0) return null;
-  const ids = [];
-  for (let i = end; i >= 0; i = prev[i]) ids.unshift(i);
+  if (last < 0) return null;
+  const ids: number[] = [];
+  for (let i = last; i >= 0; i = previous[i]) ids.unshift(i);
   return { km: best, ids };
 }
-export function satPath(a, b, X = SAT.xyz, ids, grid) {
-  // the best chain, or a given one, as a drawable route
-  const q = ids ? { ids } : satRoute(a, b, X, grid);
-  if (!q) return null;
-  const N = [
-      [...at(a), 0],
-      ...q.ids.map((i) => {
-        const x = X[i * 3],
-          y = X[i * 3 + 1],
-          z = X[i * 3 + 2];
-        return [Math.atan2(y, x) / RAD, Math.asin(z / SAT.r) / RAD, SAT.up, x, y, z];
-      }),
-      [...at(b), 0],
-    ],
-    c = N.map((n) => (n[3] !== undefined ? n.slice(3) : vec(n[0], n[1]).map((v) => v * RE))),
-    m = c.slice(),
-    P = [];
-  let d = 0; // c is drawn on a round Earth, m is measured on the real one
-  m[0] = ground(a)[0];
-  m[m.length - 1] = ground(b)[0];
-  for (let i = 0; i < N.length; i++) {
-    if (i) {
-      const s = Math.hypot(m[i][0] - m[i - 1][0], m[i][1] - m[i - 1][1], m[i][2] - m[i - 1][2]);
-      const cut = Math.max(6, Math.ceil(s / 300));
-      for (let k = 1; k <= cut; k++) {
-        const f = k / cut,
-          x = c[i - 1].map((v, m) => v + (c[i][m] - v) * f),
-          r = Math.hypot(...x);
-        P.push({
-          lon: Math.atan2(x[1], x[0]) / RAD,
-          lat: Math.asin(x[2] / r) / RAD,
-          alt: r / RE - 1,
-          t: (d + s * f) / C,
-          li: 0,
-          f: 0,
-        });
-      }
-      d += s;
-    } else P.push({ lon: N[0][0], lat: N[0][1], alt: 0, t: 0, li: 0, f: 0 });
-  }
-  const ms = d / C;
-  return {
-    ms,
-    ids: q.ids,
-    len: d,
-    sats: q.ids.length,
-    N,
-    P,
-    legs: [{ m: 'sat', from: a, to: b, ms, t0: 0, t1: ms, len: d, hops: q.ids.length, E: { m: 'sat', geo: d } }],
+
+/** Points between two beams of the drawn path. */
+const BEAM_STEP = 300;
+const FEWEST_POINTS = 6;
+
+/** The best chain of satellites, or a given one, as a route to draw. */
+export function satPath(
+  a: string,
+  b: string,
+  xyz: Float32Array = SAT.xyz,
+  given?: number[] | null,
+  grid = false,
+): SatelliteRoute | null {
+  const ids = given ?? satRoute(a, b, xyz, grid)?.ids;
+  if (!ids) return null;
+  const start: Point = at(a);
+  const end: Point = at(b);
+  // Drawn on a round Earth, but measured on the real one: only the two cities differ.
+  const onGlobe = ([lon, lat]: Point): Vector => {
+    const [x, y, z] = vec(lon, lat);
+    return [x * RE, y * RE, z * RE];
   };
-}
-// Median, lowest and highest one-way time over 40 snapshots, worked out beforehand with satRoute (see satms.js).
-export function satStats(a, b) {
-  const v = SATMS[a + '-' + b] || SATMS[b + '-' + a];
-  return v ? { ms: v[0], lo: v[1], hi: v[2], grid: v[3], len: v[0] * C } : null;
-}
-const ahead = new Float32Array(SAT.n * 3);
-export function nextChain(a, b, t, ids, grid) {
-  // seconds until another chain of satellites becomes the quickest
-  for (let s = 1; s <= 60; s++) {
-    moveSats(t + s, ahead);
-    const q = satRoute(a, b, ahead, grid);
-    if (q && q.ids.join() !== ids.join()) return s;
+  const places = ids.map((i): Vector => [xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2]]);
+  const drawn = [onGlobe(start), ...places, onGlobe(end)];
+  const measured = [ground(a).place, ...places, ground(b).place];
+  const N = [
+    [...start, 0],
+    ...places.map(([x, y, z]) => [Math.atan2(y, x) / RAD, Math.asin(z / RADIUS) / RAD, SAT.up, x, y, z]),
+    [...end, 0],
+  ];
+
+  const P: PathPoint[] = [{ lon: start[0], lat: start[1], alt: 0, t: 0, li: 0, f: 0 }];
+  let km = 0;
+  for (let i = 1; i < drawn.length; i++) {
+    const from = drawn[i - 1];
+    const to = drawn[i];
+    const [x0, y0, z0] = measured[i - 1];
+    const [x1, y1, z1] = measured[i];
+    const length = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+    const steps = Math.max(FEWEST_POINTS, Math.ceil(length / BEAM_STEP));
+    for (let k = 1; k <= steps; k++) {
+      const share = k / steps;
+      const x = from[0] + (to[0] - from[0]) * share;
+      const y = from[1] + (to[1] - from[1]) * share;
+      const z = from[2] + (to[2] - from[2]) * share;
+      const radius = Math.hypot(x, y, z);
+      P.push({
+        lon: Math.atan2(y, x) / RAD,
+        lat: Math.asin(z / radius) / RAD,
+        alt: radius / RE - 1,
+        t: (km + length * share) / C,
+        li: 0,
+        f: 0,
+      });
+    }
+    km += length;
   }
-  return 60;
+  const ms = km / C;
+  const E = { m: 'sat' as const, geo: km, pts: [], cum: [] };
+  const leg = { m: 'sat' as const, from: a, to: b, ms, t0: 0, t1: ms, len: km, hops: ids.length, rev: false, E };
+  return { ms, len: km, ids, sats: ids.length, N, P, legs: [leg] };
+}
+
+/** The simulated times of a pair of cities. Null below 1,000 km, where satellites have no chance. */
+export function satStats(a: string, b: string): SatelliteStats | null {
+  const times = SATMS[`${a}-${b}`] ?? SATMS[`${b}-${a}`];
+  if (!times) return null;
+  const [ms, lo, hi, grid] = times;
+  return { ms, lo, hi, grid, len: ms * C };
+}
+
+const LONGEST_WAIT = 60;
+const later = new Float32Array(COUNT * 3);
+/** Seconds until another chain of satellites becomes the quickest, at most 60. */
+export function nextChain(a: string, b: string, seconds: number, ids: number[], grid = false): number {
+  const now = ids.join();
+  for (let s = 1; s <= LONGEST_WAIT; s++) {
+    moveSats(seconds + s, later);
+    const next = satRoute(a, b, later, grid);
+    if (next && next.ids.join() !== now) return s;
+  }
+  return LONGEST_WAIT;
 }

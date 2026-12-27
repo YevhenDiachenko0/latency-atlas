@@ -1,3 +1,4 @@
+import { facts } from '../data/facts.ts';
 import { DATA } from '../data/index.ts';
 import { relief } from '../map/earth.ts';
 import { AIR, C, gc, km } from '../model/geometry.ts';
@@ -70,7 +71,7 @@ function endBlock(id) {
   const c = city[id],
     t = clock(c),
     li = (h, v) => (v && v.length ? `<dt>${h}</dt><dd>${v.map(esc).join(', ')}</dd>` : ''),
-    src = window.FACTS?.city?.[id];
+    src = facts()?.city[id];
   return `<section class="end"><h4>${esc(c.n)}</h4><p class="clk">${esc(t.now)} local time${t.has ? `. ${esc(c.mk)}: ${t.open ? '<b>open now</b>' : 'closed now'}. Hours: ${esc(t.says)}.` : ''}${c.more ? ' ' + esc(c.more) : ''}</p>${c.dc?.length ? '<p class="dt">Exchanges and their data centers</p>' : ''}${(c.dc || []).map((d) => `<div class="dc">${ico('rack')}<div><b>${esc(d[0])}</b><span>${esc(d[1])}</span></div></div>`).join('')}<dl>${li('Some firms with an office here', c.firms)}</dl>${src ? `<details class="csrc"><summary>Sources for ${esc(c.n)}</summary>${src.map(([h, ids]) => `<p><b>${esc(h)}</b> ${cites(ids)}</p>`).join('')}</details>` : ''}</section>`;
 }
 export const ICO = { clear: 'sun', rain: 'rain', storm: 'flare', both: 'both' };

@@ -70,7 +70,7 @@ export function drawNet() {
   c.globalAlpha = 1;
   if (trade) {
     const q = (k) => (S.pick ? 0.22 : 1) * (S.look && S.look !== k ? 0.18 : 1);
-    if (live.R.wish) paintWish(c, live.R.wish, q('wish') * (wishDead() ? 0.3 : 1));
+    if (live.R.wish) paintWish(c, live.R.wish, q('wish') * (wishDead(live.R.wish) ? 0.3 : 1));
     paintRoute(c, live.R.light, q('light'));
     paintRoute(c, live.R.glass, q('glass'));
     if (live.R.dead) paintRoute(c, live.R.dead, 0.3 * q('air'));
@@ -230,7 +230,7 @@ function tells() {
     o.push([
       live.R.wish,
       live.R.wish.legs[0],
-      wishDead() ? 'shortwave, in theory: storm blocks it' : 'shortwave, in theory',
+      wishDead(live.R.wish) ? 'shortwave, in theory: storm blocks it' : 'shortwave, in theory',
       false,
     ]);
   return o;

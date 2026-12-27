@@ -63,8 +63,8 @@ fs.writeFileSync(
 );
 fs.writeFileSync(target('atlas.js'), script);
 const late = {
-  'geo.js': read('geo.js').replace(/^\/\/.*\n/, ''),
-  'facts.js': keepUnits(read('facts.js')).replace(/^\/\/.*\n/, ''),
+  'geo.js': `window.GEO=${JSON.stringify(JSON.parse(read('data/geo.json')))};`,
+  'facts.js': `window.FACTS=${keepUnits(JSON.stringify(JSON.parse(read('data/facts.json'))))};`,
 };
 for (const [file, code] of Object.entries(late)) fs.writeFileSync(target(file), code);
 for (const file of [...PICTURES, 'preview.jpg']) fs.copyFileSync(source(file), target(file));

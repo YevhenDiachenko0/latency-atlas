@@ -149,7 +149,7 @@ export function sky() {
     live.R.live = satPath(S.a, S.b, SAT.xyz, h.ids);
   } else {
     if (!h.done) {
-      h.done = 1;
+      h.done = true;
       moveSats((SAT.t = h.t0 + h.s));
       h.old = satPath(S.a, S.b, SAT.xyz, h.ids);
       live.R.live = satPath(S.a, S.b) || live.R.live;
@@ -315,7 +315,7 @@ export function drawFx(now) {
     if (!S.pick) {
       const w = live.R.dead || live.R.clear;
       if (wet) rainOn(c, w, now);
-      if (live.R.wish && !wishDead()) packet(c, live.R.wish, S.t, MED[live.R.wish.legs[0].m].c, 1, 0.6);
+      if (live.R.wish && !wishDead(live.R.wish)) packet(c, live.R.wish, S.t, MED[live.R.wish.legs[0].m].c, 1, 0.6);
       packet(c, live.R.light, S.t, '#ffffff', 0);
       packet(c, live.R.glass, S.t, MED.fib.c, 0);
       if (live.R.best !== live.R.glass) {

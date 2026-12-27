@@ -1,6 +1,7 @@
-import { DATA } from './base.ts';
+// Sources of single remarks and of times on ordinary networks: [title, address]. The sources of the links are in facts.json.
+import type { ShortSource } from '../types.ts';
 
-DATA.src = {
+export const sources: Record<string, ShortSource> = {
   nqn: [
     'Nasdaq Nordic notice on its data centers, 2025',
     'https://attachment.news.eu.nasdaq.com/a60a26915b8b57a628764c6c5e1f32963',

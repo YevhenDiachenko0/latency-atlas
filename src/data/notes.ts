@@ -1,7 +1,7 @@
-import { DATA } from './base.ts';
-
 // Remarks for single pairs.
-DATA.notes = {
+import type { Note } from '../types.ts';
+
+export const notes: Record<string, Note> = {
   'kyi-waw': ['The carrier RETN connects Kyiv to the world through Poland, Hungary and Moldova.', 'retnm'],
   'sel-pus': [
     'Korea trades its shares in Seoul and its futures in Busan, so firms once sent prices between the two by microwave. In 2013 the exchange asked its members not to use it. In 2016 an exchange official said that they had probably stopped.',

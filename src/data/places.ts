@@ -1,7 +1,195 @@
-import { DATA } from './base.ts';
+// The 69 cities, the places where cables meet, and the routes that the menu offers first.
+import type { Hub, Place } from '../types.ts';
+
+/** If the computers of an exchange stand outside the city, `site` names that place and the coordinates point there. */
+export const places: Place[] = [
+  {
+    id: 'nyc',
+    n: 'New York',
+    lat: 40.78,
+    lon: -74.07,
+    tier: 1,
+    r: 'Americas',
+    tz: 'America/New_York',
+    site: 'New York (New Jersey)',
+  },
+  {
+    id: 'chi',
+    n: 'Chicago',
+    lat: 41.8,
+    lon: -88.24,
+    tier: 1,
+    r: 'Americas',
+    tz: 'America/Chicago',
+    site: 'Chicago (Aurora)',
+  },
+  {
+    id: 'tor',
+    n: 'Toronto',
+    lat: 43.82,
+    lon: -79.34,
+    tier: 2,
+    r: 'Americas',
+    tz: 'America/Toronto',
+    site: 'Toronto (Markham)',
+  },
+  { id: 'bos', n: 'Boston', lat: 42.36, lon: -71.06, tier: 2, r: 'Americas', tz: 'America/New_York' },
+  {
+    id: 'was',
+    n: 'Washington',
+    lat: 39.04,
+    lon: -77.49,
+    tier: 2,
+    r: 'Americas',
+    tz: 'America/New_York',
+    site: 'Ashburn',
+  },
+  {
+    id: 'cmh',
+    n: 'Columbus',
+    lat: 40.03,
+    lon: -83.0,
+    tier: 3,
+    r: 'Americas',
+    tz: 'America/New_York',
+    site: 'Columbus, Ohio',
+  },
+  { id: 'mia', n: 'Miami', lat: 25.78, lon: -80.19, tier: 2, r: 'Americas', tz: 'America/New_York' },
+  { id: 'dal', n: 'Dallas', lat: 32.8, lon: -96.82, tier: 2, r: 'Americas', tz: 'America/Chicago' },
+  { id: 'lax', n: 'Los Angeles', lat: 34.05, lon: -118.26, tier: 2, r: 'Americas', tz: 'America/Los_Angeles' },
+  {
+    id: 'sfo',
+    n: 'San Francisco',
+    lat: 37.36,
+    lon: -121.95,
+    tier: 2,
+    r: 'Americas',
+    tz: 'America/Los_Angeles',
+    site: 'San Francisco area (Santa Clara)',
+  },
+  { id: 'sea', n: 'Seattle', lat: 47.61, lon: -122.34, tier: 2, r: 'Americas', tz: 'America/Los_Angeles' },
+  { id: 'mex', n: 'Mexico City', lat: 19.43, lon: -99.13, tier: 2, r: 'Americas', tz: 'America/Mexico_City' },
+  { id: 'bog', n: 'Bogotá', lat: 4.65, lon: -74.1, tier: 3, r: 'Americas', tz: 'America/Bogota' },
+  {
+    id: 'sao',
+    n: 'São Paulo',
+    lat: -23.45,
+    lon: -46.92,
+    tier: 1,
+    r: 'Americas',
+    tz: 'America/Sao_Paulo',
+    site: 'São Paulo (Santana de Parnaíba)',
+  },
+  { id: 'scl', n: 'Santiago', lat: -33.45, lon: -70.67, tier: 3, r: 'Americas', tz: 'America/Santiago' },
+  {
+    id: 'bue',
+    n: 'Buenos Aires',
+    lat: -34.6,
+    lon: -58.38,
+    tier: 3,
+    r: 'Americas',
+    tz: 'America/Argentina/Buenos_Aires',
+  },
+  {
+    id: 'lon',
+    n: 'London',
+    lat: 51.52,
+    lon: -0.63,
+    tier: 1,
+    r: 'Europe',
+    tz: 'Europe/London',
+    site: 'London (Slough)',
+  },
+  { id: 'dub', n: 'Dublin', lat: 53.35, lon: -6.26, tier: 3, r: 'Europe', tz: 'Europe/Dublin' },
+  { id: 'ams', n: 'Amsterdam', lat: 52.37, lon: 4.9, tier: 1, r: 'Europe', tz: 'Europe/Amsterdam' },
+  { id: 'par', n: 'Paris', lat: 48.87, lon: 2.35, tier: 2, r: 'Europe', tz: 'Europe/Paris' },
+  { id: 'fra', n: 'Frankfurt', lat: 50.12, lon: 8.74, tier: 1, r: 'Europe', tz: 'Europe/Berlin' },
+  { id: 'zrh', n: 'Zurich', lat: 47.39, lon: 8.52, tier: 2, r: 'Europe', tz: 'Europe/Zurich' },
+  { id: 'mil', n: 'Milan', lat: 45.7, lon: 9.58, tier: 2, r: 'Europe', tz: 'Europe/Rome', site: 'Milan (Bergamo)' },
+  { id: 'mad', n: 'Madrid', lat: 40.42, lon: -3.7, tier: 2, r: 'Europe', tz: 'Europe/Madrid' },
+  {
+    id: 'sto',
+    n: 'Stockholm',
+    lat: 59.5,
+    lon: 17.92,
+    tier: 2,
+    r: 'Europe',
+    tz: 'Europe/Stockholm',
+    site: 'Stockholm (Upplands Väsby)',
+  },
+  { id: 'waw', n: 'Warsaw', lat: 52.23, lon: 21.01, tier: 3, r: 'Europe', tz: 'Europe/Warsaw' },
+  { id: 'ist', n: 'Istanbul', lat: 41.08, lon: 29.02, tier: 2, r: 'Europe', tz: 'Europe/Istanbul' },
+  { id: 'osl', n: 'Oslo', lat: 59.91, lon: 10.75, tier: 3, r: 'Europe', tz: 'Europe/Oslo' },
+  { id: 'cph', n: 'Copenhagen', lat: 55.68, lon: 12.57, tier: 3, r: 'Europe', tz: 'Europe/Copenhagen' },
+  { id: 'hel', n: 'Helsinki', lat: 60.17, lon: 24.94, tier: 3, r: 'Europe', tz: 'Europe/Helsinki' },
+  { id: 'vie', n: 'Vienna', lat: 48.21, lon: 16.37, tier: 3, r: 'Europe', tz: 'Europe/Vienna' },
+  { id: 'lis', n: 'Lisbon', lat: 38.72, lon: -9.14, tier: 3, r: 'Europe', tz: 'Europe/Lisbon' },
+  { id: 'mtl', n: 'Montreal', lat: 45.5, lon: -73.57, tier: 3, r: 'Americas', tz: 'America/Toronto' },
+  { id: 'lim', n: 'Lima', lat: -12.05, lon: -77.04, tier: 3, r: 'Americas', tz: 'America/Lima' },
+  {
+    id: 'cpt',
+    n: 'Cape Town',
+    lat: -33.92,
+    lon: 18.42,
+    tier: 3,
+    r: 'Middle East and Africa',
+    tz: 'Africa/Johannesburg',
+  },
+  { id: 'auh', n: 'Abu Dhabi', lat: 24.45, lon: 54.38, tier: 3, r: 'Middle East and Africa', tz: 'Asia/Dubai' },
+  { id: 'doh', n: 'Doha', lat: 25.29, lon: 51.53, tier: 3, r: 'Middle East and Africa', tz: 'Asia/Qatar' },
+  { id: 'kyi', n: 'Kyiv', lat: 50.45, lon: 30.52, tier: 3, r: 'Europe', tz: 'Europe/Kyiv' },
+  { id: 'pus', n: 'Busan', lat: 35.18, lon: 129.04, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Seoul' },
+  { id: 'cgo', n: 'Zhengzhou', lat: 34.75, lon: 113.62, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Shanghai' },
+  { id: 'dlc', n: 'Dalian', lat: 38.91, lon: 121.61, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Shanghai' },
+  { id: 'can', n: 'Guangzhou', lat: 23.13, lon: 113.26, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Shanghai' },
+  { id: 'sgn', n: 'Ho Chi Minh City', lat: 10.78, lon: 106.7, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Ho_Chi_Minh' },
+  { id: 'han', n: 'Hanoi', lat: 21.03, lon: 105.85, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Ho_Chi_Minh' },
+  { id: 'mnl', n: 'Manila', lat: 14.55, lon: 121.05, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Manila' },
+  { id: 'akl', n: 'Auckland', lat: -36.85, lon: 174.76, tier: 3, r: 'Asia and Pacific', tz: 'Pacific/Auckland' },
+  { id: 'khi', n: 'Karachi', lat: 24.85, lon: 67.0, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Karachi' },
+  { id: 'ala', n: 'Almaty', lat: 43.24, lon: 76.89, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Almaty' },
+  { id: 'tlv', n: 'Tel Aviv', lat: 32.08, lon: 34.78, tier: 3, r: 'Middle East and Africa', tz: 'Asia/Jerusalem' },
+  { id: 'dxb', n: 'Dubai', lat: 25.15, lon: 55.22, tier: 1, r: 'Middle East and Africa', tz: 'Asia/Dubai' },
+  { id: 'ruh', n: 'Riyadh', lat: 24.76, lon: 46.64, tier: 2, r: 'Middle East and Africa', tz: 'Asia/Riyadh' },
+  { id: 'cai', n: 'Cairo', lat: 30.05, lon: 31.24, tier: 3, r: 'Middle East and Africa', tz: 'Africa/Cairo' },
+  {
+    id: 'jnb',
+    n: 'Johannesburg',
+    lat: -26.1,
+    lon: 28.06,
+    tier: 1,
+    r: 'Middle East and Africa',
+    tz: 'Africa/Johannesburg',
+  },
+  { id: 'los', n: 'Lagos', lat: 6.45, lon: 3.39, tier: 2, r: 'Middle East and Africa', tz: 'Africa/Lagos' },
+  { id: 'nbo', n: 'Nairobi', lat: -1.27, lon: 36.81, tier: 3, r: 'Middle East and Africa', tz: 'Africa/Nairobi' },
+  { id: 'bom', n: 'Mumbai', lat: 19.07, lon: 72.87, tier: 1, r: 'Asia and Pacific', tz: 'Asia/Kolkata' },
+  {
+    id: 'sin',
+    n: 'Singapore',
+    lat: 1.3,
+    lon: 103.79,
+    tier: 1,
+    r: 'Asia and Pacific',
+    tz: 'Asia/Singapore',
+    site: 'Singapore (Equinix SG1)',
+  },
+  { id: 'kul', n: 'Kuala Lumpur', lat: 3.14, lon: 101.69, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Kuala_Lumpur' },
+  { id: 'jkt', n: 'Jakarta', lat: -6.21, lon: 106.85, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Jakarta' },
+  { id: 'bkk', n: 'Bangkok', lat: 13.76, lon: 100.5, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Bangkok' },
+  { id: 'hkg', n: 'Hong Kong', lat: 22.28, lon: 114.27, tier: 1, r: 'Asia and Pacific', tz: 'Asia/Hong_Kong' },
+  { id: 'szx', n: 'Shenzhen', lat: 22.6, lon: 114.02, tier: 2, r: 'Asia and Pacific', tz: 'Asia/Shanghai' },
+  { id: 'sha', n: 'Shanghai', lat: 31.23, lon: 121.5, tier: 1, r: 'Asia and Pacific', tz: 'Asia/Shanghai' },
+  { id: 'pek', n: 'Beijing', lat: 39.9, lon: 116.4, tier: 2, r: 'Asia and Pacific', tz: 'Asia/Shanghai' },
+  { id: 'tpe', n: 'Taipei', lat: 25.04, lon: 121.56, tier: 2, r: 'Asia and Pacific', tz: 'Asia/Taipei' },
+  { id: 'sel', n: 'Seoul', lat: 37.52, lon: 126.93, tier: 2, r: 'Asia and Pacific', tz: 'Asia/Seoul' },
+  { id: 'tyo', n: 'Tokyo', lat: 35.68, lon: 139.77, tier: 1, r: 'Asia and Pacific', tz: 'Asia/Tokyo' },
+  { id: 'osa', n: 'Osaka', lat: 34.69, lon: 135.5, tier: 3, r: 'Asia and Pacific', tz: 'Asia/Tokyo' },
+  { id: 'syd', n: 'Sydney', lat: -33.82, lon: 151.18, tier: 1, r: 'Asia and Pacific', tz: 'Australia/Sydney' },
+];
 
 // Junctions that are not trading centers: landing points and overland hubs.
-DATA.nodes = {
+export const hubs: Record<string, Hub> = {
   mrs: [5.35, 43.3, 'Marseille'],
   alx: [29.9, 31.2, 'Alexandria'],
   suz: [32.55, 29.95, 'Suez'],
@@ -24,7 +212,9 @@ DATA.nodes = {
   kho: [80.4, 44.2, 'Khorgos'],
   xia: [108.94, 34.34, 'Xi’an'],
 };
-DATA.presets = [
+
+/** Pairs of cities, offered as examples. */
+export const presets: string[] = [
   'nyc-lon',
   'chi-nyc',
   'lax-nyc',
@@ -37,80 +227,3 @@ DATA.presets = [
   'lon-jnb',
   'kyi-lon',
 ];
-const Y = (id, n, lat, lon, tier, r, tz, o) => DATA.cities.push({ id, n, lat, lon, tier, r, tz, ...o });
-Y('nyc', 'New York', 40.78, -74.07, 1, 'Americas', 'America/New_York', {
-  site: 'New York (New Jersey)',
-  mk: 'NYSE and Nasdaq',
-  open: '09:30',
-  close: '16:00',
-});
-Y('chi', 'Chicago', 41.8, -88.24, 1, 'Americas', 'America/Chicago', { site: 'Chicago (Aurora)' });
-Y('tor', 'Toronto', 43.82, -79.34, 2, 'Americas', 'America/Toronto', { site: 'Toronto (Markham)' });
-Y('bos', 'Boston', 42.36, -71.06, 2, 'Americas', 'America/New_York', {});
-Y('was', 'Washington', 39.04, -77.49, 2, 'Americas', 'America/New_York', { site: 'Ashburn' });
-Y('cmh', 'Columbus', 40.03, -83.0, 3, 'Americas', 'America/New_York', { site: 'Columbus, Ohio' });
-Y('mia', 'Miami', 25.78, -80.19, 2, 'Americas', 'America/New_York', {});
-Y('dal', 'Dallas', 32.8, -96.82, 2, 'Americas', 'America/Chicago', {});
-Y('lax', 'Los Angeles', 34.05, -118.26, 2, 'Americas', 'America/Los_Angeles', {});
-Y('sfo', 'San Francisco', 37.36, -121.95, 2, 'Americas', 'America/Los_Angeles', {
-  site: 'San Francisco area (Santa Clara)',
-});
-Y('sea', 'Seattle', 47.61, -122.34, 2, 'Americas', 'America/Los_Angeles', {});
-Y('mex', 'Mexico City', 19.43, -99.13, 2, 'Americas', 'America/Mexico_City', {});
-Y('bog', 'Bogotá', 4.65, -74.1, 3, 'Americas', 'America/Bogota', {});
-Y('sao', 'São Paulo', -23.45, -46.92, 1, 'Americas', 'America/Sao_Paulo', { site: 'São Paulo (Santana de Parnaíba)' });
-Y('scl', 'Santiago', -33.45, -70.67, 3, 'Americas', 'America/Santiago', {});
-Y('bue', 'Buenos Aires', -34.6, -58.38, 3, 'Americas', 'America/Argentina/Buenos_Aires', {});
-Y('lon', 'London', 51.52, -0.63, 1, 'Europe', 'Europe/London', { site: 'London (Slough)' });
-Y('dub', 'Dublin', 53.35, -6.26, 3, 'Europe', 'Europe/Dublin', {});
-Y('ams', 'Amsterdam', 52.37, 4.9, 1, 'Europe', 'Europe/Amsterdam', {});
-Y('par', 'Paris', 48.87, 2.35, 2, 'Europe', 'Europe/Paris', {});
-Y('fra', 'Frankfurt', 50.12, 8.74, 1, 'Europe', 'Europe/Berlin', {});
-Y('zrh', 'Zurich', 47.39, 8.52, 2, 'Europe', 'Europe/Zurich', {});
-Y('mil', 'Milan', 45.7, 9.58, 2, 'Europe', 'Europe/Rome', { site: 'Milan (Bergamo)' });
-Y('mad', 'Madrid', 40.42, -3.7, 2, 'Europe', 'Europe/Madrid', {});
-Y('sto', 'Stockholm', 59.5, 17.92, 2, 'Europe', 'Europe/Stockholm', { site: 'Stockholm (Upplands Väsby)' });
-Y('waw', 'Warsaw', 52.23, 21.01, 3, 'Europe', 'Europe/Warsaw', {});
-Y('ist', 'Istanbul', 41.08, 29.02, 2, 'Europe', 'Europe/Istanbul', {});
-Y('osl', 'Oslo', 59.91, 10.75, 3, 'Europe', 'Europe/Oslo', {});
-Y('cph', 'Copenhagen', 55.68, 12.57, 3, 'Europe', 'Europe/Copenhagen', {});
-Y('hel', 'Helsinki', 60.17, 24.94, 3, 'Europe', 'Europe/Helsinki', {});
-Y('vie', 'Vienna', 48.21, 16.37, 3, 'Europe', 'Europe/Vienna', {});
-Y('lis', 'Lisbon', 38.72, -9.14, 3, 'Europe', 'Europe/Lisbon', {});
-Y('mtl', 'Montreal', 45.5, -73.57, 3, 'Americas', 'America/Toronto', {});
-Y('lim', 'Lima', -12.05, -77.04, 3, 'Americas', 'America/Lima', {});
-Y('cpt', 'Cape Town', -33.92, 18.42, 3, 'Middle East and Africa', 'Africa/Johannesburg', {});
-Y('auh', 'Abu Dhabi', 24.45, 54.38, 3, 'Middle East and Africa', 'Asia/Dubai', {});
-Y('doh', 'Doha', 25.29, 51.53, 3, 'Middle East and Africa', 'Asia/Qatar', {});
-Y('kyi', 'Kyiv', 50.45, 30.52, 3, 'Europe', 'Europe/Kyiv', {});
-Y('pus', 'Busan', 35.18, 129.04, 3, 'Asia and Pacific', 'Asia/Seoul', {});
-Y('cgo', 'Zhengzhou', 34.75, 113.62, 3, 'Asia and Pacific', 'Asia/Shanghai', {});
-Y('dlc', 'Dalian', 38.91, 121.61, 3, 'Asia and Pacific', 'Asia/Shanghai', {});
-Y('can', 'Guangzhou', 23.13, 113.26, 3, 'Asia and Pacific', 'Asia/Shanghai', {});
-Y('sgn', 'Ho Chi Minh City', 10.78, 106.7, 3, 'Asia and Pacific', 'Asia/Ho_Chi_Minh', {});
-Y('han', 'Hanoi', 21.03, 105.85, 3, 'Asia and Pacific', 'Asia/Ho_Chi_Minh', {});
-Y('mnl', 'Manila', 14.55, 121.05, 3, 'Asia and Pacific', 'Asia/Manila', {});
-Y('akl', 'Auckland', -36.85, 174.76, 3, 'Asia and Pacific', 'Pacific/Auckland', {});
-Y('khi', 'Karachi', 24.85, 67.0, 3, 'Asia and Pacific', 'Asia/Karachi', {});
-Y('ala', 'Almaty', 43.24, 76.89, 3, 'Asia and Pacific', 'Asia/Almaty', {});
-Y('tlv', 'Tel Aviv', 32.08, 34.78, 3, 'Middle East and Africa', 'Asia/Jerusalem', {});
-Y('dxb', 'Dubai', 25.15, 55.22, 1, 'Middle East and Africa', 'Asia/Dubai', {});
-Y('ruh', 'Riyadh', 24.76, 46.64, 2, 'Middle East and Africa', 'Asia/Riyadh', {});
-Y('cai', 'Cairo', 30.05, 31.24, 3, 'Middle East and Africa', 'Africa/Cairo', {});
-Y('jnb', 'Johannesburg', -26.1, 28.06, 1, 'Middle East and Africa', 'Africa/Johannesburg', {});
-Y('los', 'Lagos', 6.45, 3.39, 2, 'Middle East and Africa', 'Africa/Lagos', {});
-Y('nbo', 'Nairobi', -1.27, 36.81, 3, 'Middle East and Africa', 'Africa/Nairobi', {});
-Y('bom', 'Mumbai', 19.07, 72.87, 1, 'Asia and Pacific', 'Asia/Kolkata', {});
-Y('sin', 'Singapore', 1.3, 103.79, 1, 'Asia and Pacific', 'Asia/Singapore', { site: 'Singapore (Equinix SG1)' });
-Y('kul', 'Kuala Lumpur', 3.14, 101.69, 3, 'Asia and Pacific', 'Asia/Kuala_Lumpur', {});
-Y('jkt', 'Jakarta', -6.21, 106.85, 3, 'Asia and Pacific', 'Asia/Jakarta', {});
-Y('bkk', 'Bangkok', 13.76, 100.5, 3, 'Asia and Pacific', 'Asia/Bangkok', {});
-Y('hkg', 'Hong Kong', 22.28, 114.27, 1, 'Asia and Pacific', 'Asia/Hong_Kong', {});
-Y('szx', 'Shenzhen', 22.6, 114.02, 2, 'Asia and Pacific', 'Asia/Shanghai', {});
-Y('sha', 'Shanghai', 31.23, 121.5, 1, 'Asia and Pacific', 'Asia/Shanghai', {});
-Y('pek', 'Beijing', 39.9, 116.4, 2, 'Asia and Pacific', 'Asia/Shanghai', {});
-Y('tpe', 'Taipei', 25.04, 121.56, 2, 'Asia and Pacific', 'Asia/Taipei', {});
-Y('sel', 'Seoul', 37.52, 126.93, 2, 'Asia and Pacific', 'Asia/Seoul', {});
-Y('tyo', 'Tokyo', 35.68, 139.77, 1, 'Asia and Pacific', 'Asia/Tokyo', {});
-Y('osa', 'Osaka', 34.69, 135.5, 3, 'Asia and Pacific', 'Asia/Tokyo', {});
-Y('syd', 'Sydney', -33.82, 151.18, 1, 'Asia and Pacific', 'Australia/Sydney', {});

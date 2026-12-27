@@ -155,16 +155,16 @@ export const target = () =>
 export function go(to, ms = 1500) {
   if (calm) ms = 1;
   const d = Math.hypot(wrap(to.lon - cam.lon), to.lat - cam.lat);
-  live.fly = { a: { ...cam }, b: { m: S.view, r: 0, ...to }, t: 0, ms, dip: Math.min(0.55, d / 260) };
+  live.fly = { from: { ...cam }, to: { m: S.view, r: 0, ...to }, t: 0, ms, dip: Math.min(0.55, d / 260) };
 }
 export function stepFly(dt) {
   const f = live.fly;
   f.t = Math.min(1, f.t + dt / f.ms);
   const e = f.t < 0.5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2,
     L = (p, q) => p + (q - p) * e;
-  cam.lon = wrap(f.a.lon + wrap(f.b.lon - f.a.lon) * e);
-  for (const k of ['lat', 'ox', 'oy', 'cx', 'cy', 'm', 'r']) cam[k] = L(f.a[k], f.b[k]);
-  cam.k = Math.exp(L(Math.log(f.a.k), Math.log(f.b.k))) * (1 - f.dip * Math.sin(Math.PI * e));
+  cam.lon = wrap(f.from.lon + wrap(f.to.lon - f.from.lon) * e);
+  for (const k of ['lat', 'ox', 'oy', 'cx', 'cy', 'm', 'r']) cam[k] = L(f.from[k], f.to[k]);
+  cam.k = Math.exp(L(Math.log(f.from.k), Math.log(f.to.k))) * (1 - f.dip * Math.sin(Math.PI * e));
   if (f.t >= 1) live.fly = null;
   live.dirty = true;
 }

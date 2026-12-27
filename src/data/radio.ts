@@ -1,10 +1,10 @@
-import { DATA } from './base.ts';
-
 // Radio links without a place in the routing: short hops, no published time, planned, no longer listed, license evidence only, and routes searched in vain.
 // f: numbers of the checked rows in research/topic-radio-list-1 and -2, where the sources come from. st: live when missing; old = a figure from years ago; seen = tests and claims. y: where the time comes from, or that there is none.
+import type { RadioRow } from '../types.ts';
+
 const X9 = 'valid until March 31, 2027.';
 const NONE = 'We found no radio link for trading here.';
-DATA.air = [
+export const radioRows: RadioRow[] = [
   {
     f: 'N2-14 A0',
     k: 'mw',
@@ -352,7 +352,7 @@ DATA.air = [
     k: 'hf',
     a: 'tyo',
     b: 'nyc',
-    op: 'Ermis has a Japanese test license to send to receivers near Manhattan, ' + X9,
+    op: `Ermis has a Japanese test license to send to receivers near Manhattan, ${X9}`,
   },
   {
     f: 'A37',
@@ -360,7 +360,7 @@ DATA.air = [
     k: 'hf',
     a: 'tyo',
     b: 'sea',
-    op: 'Tower Research has a Japanese test license to send to receivers near Seattle, ' + X9,
+    op: `Tower Research has a Japanese test license to send to receivers near Seattle, ${X9}`,
   },
   {
     f: 'A38 N2-4',
@@ -397,7 +397,7 @@ DATA.air = [
     st: 'seen',
     k: 'hf',
     name: 'Tokyo to the Philippines',
-    op: 'IMC has a Japanese test license to send to receivers in the Philippines, ' + X9,
+    op: `IMC has a Japanese test license to send to receivers in the Philippines, ${X9}`,
   },
   {
     f: 'A42',
@@ -472,7 +472,7 @@ DATA.air = [
     f: 'A50',
     k: 'none',
     name: 'Dallas, Denver, Atlanta, Miami or Boston to New York or Chicago',
-    op: NONE + ' The Texas Stock Exchange has its main computers in Secaucus, New Jersey, and a backup in Dallas.',
+    op: `${NONE} The Texas Stock Exchange has its main computers in Secaucus, New Jersey, and a backup in Dallas.`,
   },
   { f: 'A51', k: 'none', name: 'Mexico City, Bogotá, Santiago, Buenos Aires', op: NONE },
   {

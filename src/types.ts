@@ -15,7 +15,8 @@ export type Mode = 'trade' | 'shock' | 'radio';
 /** Opening and closing time in local time, such as 09:30. */
 export type Hours = [open: string, close: string];
 
-export interface City {
+/** Where a city lies. The short names keep the data small. */
+export interface Place {
   /** Three letters, such as nyc. */
   id: string;
   /** Name. */
@@ -30,17 +31,21 @@ export interface City {
   tz: string;
   /** Where the computers are, if that is not in the city. */
   site?: string;
-  /** What trades during the hours below. */
-  mk?: string;
-  open?: string;
-  close?: string;
+}
+
+/** What trades in a city, where and when. */
+export interface Market {
   /** Exchanges with the place of their data center. */
   dc: [exchange: string, place: string][];
   /** Trading firms with an office here. */
   firms: string[];
+  /** What trades during the hours below. */
+  mk?: string;
+  open?: string;
+  close?: string;
   /** More about the hours. */
   more?: string;
-  /** Trading sessions, if there is more than one a day or the days differ: [days, opens, closes]. */
+  /** Trading sessions, if one opening and one closing time cannot describe them. */
   ses?: [days: string, open: string, close: string][];
   /** The sessions in words. */
   says?: string;
@@ -52,6 +57,19 @@ export interface City {
   /** A change that is already decided: [date, new closing time]. */
   next?: [date: string, close: string];
 }
+
+export interface City extends Place, Market {}
+
+/** A place where cables meet, without a market of its own. */
+export type Hub = [lon: number, lat: number, name: string];
+
+/** Time there and back in ms, its source, and a remark if an end is far from its city. */
+export type OrdinaryTime = [ms: number, source: string, farEnd?: string];
+
+/** A remark about a pair of cities with the names of its sources. */
+export type Note = [text: string, sources: string | string[]];
+
+export type ShortSource = [title: string, url: string];
 
 /** One link as it stands in links.json. */
 export interface LinkData {
@@ -95,11 +113,20 @@ export interface LinkData {
   hopN?: number;
 }
 
+/** A line on the Earth: its points, the distance in km up to each point, and its whole length. */
+export interface Line {
+  pts: Point[];
+  cum: number[];
+  km: number;
+}
+
 /** A link with its drawn path and its time, ready for the search of routes. */
 export interface Link extends LinkData {
   ms: number;
   back: number;
+  /** Place in the list of all links. */
   i: number;
+  /** The name under which facts.json keeps its sources. */
   key: string;
   /** Drawn path, and the distance in km up to each point. */
   pts: Point[];
@@ -111,22 +138,39 @@ export interface Link extends LinkData {
   est: boolean;
   /** No route uses this link. */
   off: boolean;
+  /** Source of a time on an ordinary network. */
+  src?: string;
+  /** Points of the path where the cable leaves or reaches the coast. Known once the map has loaded. */
+  shore?: number[];
 }
+
+/** What a leg runs on: a link, or a path that nobody has built, such as a straight ray of light. */
+export type LegPath = Partial<Omit<Link, 'm'>> & { m: PathMedium; geo: number; pts: Point[]; cum: number[] };
 
 export interface Leg {
   from: string;
   to: string;
   m: PathMedium;
-  E: Link;
+  E: LegPath;
   ms: number;
   len: number;
   /** The message runs from b to a. */
-  rev?: boolean;
+  rev: boolean;
   /** Time at the start and at the end of the leg. */
   t0: number;
   t1: number;
-  hops?: number;
+  /** Tower hops, bounces of shortwave or satellites. */
+  hops: number;
 }
+
+/** A leg that runs on a real link. */
+export interface LinkLeg extends Leg {
+  m: Medium;
+  E: Link;
+}
+
+/** A leg before its times and hops are worked out. */
+export type NewLeg<L extends Leg = Leg> = Omit<L, 't0' | 't1' | 'hops'>;
 
 /** A point of a route with the time at which the message passes it. */
 export interface PathPoint {
@@ -140,38 +184,74 @@ export interface PathPoint {
   alt: number;
 }
 
-export interface Route {
-  legs: Leg[];
+export interface Route<L extends Leg = Leg> {
+  legs: L[];
   ms: number;
   len: number;
+  /** The way as points, for drawing. */
   P: PathPoint[];
   /** At least one leg is radio. */
   air?: boolean;
-  /** Part of the time is calculated, rounded, measured on an ordinary network, or our own sum. */
+  /** Part of the time is calculated, rounded or measured on an ordinary network. */
   est?: boolean;
-  qt?: boolean;
-  ord?: boolean;
+  /** Our own sum over several links, which nobody sells or guarantees. */
   sum?: boolean;
   /** Only an upper limit. */
   lim?: boolean;
 }
 
-/** Simulated satellite times: middle value, lowest, highest, and middle value on a fixed grid of lasers. */
-export type SatelliteTimes = [best: number, low: number, high: number, grid: number];
+/** A route over real links. */
+export type LinkRoute = Route<LinkLeg>;
 
-/** One row of the list of radio links. */
+/** A path through satellites at one moment. */
+export interface SatelliteRoute extends Route {
+  /** Numbers of the satellites, in order. */
+  ids: number[];
+  /** Number of satellites. */
+  sats: number;
+  /** The two cities and the satellites: longitude, latitude, height in Earth radii, and x, y, z in km for satellites. */
+  N: number[][];
+}
+
+/** Everything that has a time with a label: a link or a route. */
+export interface Timed {
+  ms: number;
+  est?: boolean;
+  qt?: number;
+  ord?: number;
+  sum?: boolean;
+  lim?: boolean | number;
+}
+
+/** Simulated satellite times of a pair: median, lowest, highest, and median on a fixed grid of lasers. */
+export interface SatelliteStats {
+  ms: number;
+  lo: number;
+  hi: number;
+  grid: number;
+  len: number;
+}
+
+/** One row of the list of radio links that no route uses. */
 export interface RadioRow {
-  /** Names of the records in research/. */
+  /** Numbers of the checked rows in research/topic-radio-list-1 and -2, where the sources come from. */
   f: string;
-  k: string;
+  /** hy is part radio, part cable. none is a route where we looked for radio in vain. */
+  k: 'mw' | 'hf' | 'hy' | 'metro' | 'none';
   name?: string;
   a?: string;
   b?: string;
+  /** Time as text. */
   t?: string;
+  /** Where the time comes from, or that there is none. */
   y?: string;
+  /** What we know about it. */
   op: string;
+  /** Missing if the link works. old is a time from years ago, seen are tests and claims. */
   st?: 'old' | 'planned' | 'gone' | 'seen' | 'never';
+  /** What to write instead of "No longer listed." */
   lab?: string;
+  /** What to say on the card of a route where this link once worked. */
   say?: string;
 }
 
@@ -202,6 +282,9 @@ export interface BandwidthFact {
   s: number[];
 }
 
+/** Another time for the same link: its source is a number in the list of sources. */
+export type CrossCheck = [ms: number, words: string, source: number];
+
 /** What the sources say about one link. */
 export interface LinkFacts {
   /** Name and path. */
@@ -213,12 +296,12 @@ export interface LinkFacts {
   s: number[];
   t?: TimeFact;
   /** Other times: [ms, words, numbers of sources]. */
-  c?: [ms: number, words: string, sources: number[]][];
+  c?: CrossCheck[];
   b?: BandwidthFact;
   low?: number;
 }
 
-/** facts.js: all sources, and which of them stand behind each link, note, radio row and city. */
+/** facts.json: all sources, and which of them stand behind each link, note, radio row and city. */
 export interface Facts {
   src: Source[];
   links: Record<string, LinkFacts>;
@@ -227,10 +310,26 @@ export interface Facts {
   city: Record<string, [what: string, sources: number[]][]>;
 }
 
+/** Lines as whole-number steps: the first two numbers are a point, all others are steps from point to point. */
+export type Steps = number[];
+
+/** geo.json: lines from Natural Earth. */
+export interface Lines {
+  /** Borders, disputed borders, states and provinces, rivers, coasts. */
+  b: Steps[];
+  d: Steps[];
+  s: Steps[];
+  r: Steps[];
+  c: Steps[];
+  /** Coast (l) and rivers (r) of the three small maps: New Jersey, London and Tokyo Bay. */
+  m: Record<'nj' | 'ldn' | 'tky', { l: Steps[]; r: Steps[] }>;
+}
+
 declare global {
   interface Window {
-    /** Set by facts.js, which loads after the map. */
+    /** facts.js and geo.js set these two. They load after the map. */
     FACTS?: Facts;
+    GEO?: Lines;
     /** The offline file carries its pictures here. */
     ATLAS?: Record<string, string>;
   }

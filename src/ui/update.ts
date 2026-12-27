@@ -1,86 +1,83 @@
 import { DATA } from '../data/index.ts';
 import { frame } from '../map/camera.ts';
 import { measureUI } from '../map/network.ts';
-import { ang, dense } from '../model/geometry.ts';
-import { at, city, EDGES, route, SCEN, shape, straight, works } from '../model/routes.ts';
+import { ang } from '../model/geometry.ts';
+import { at, city, EDGES, linkRoute, route, SCEN, straight, straightRoute, works } from '../model/routes.ts';
 import { satPath, satStats } from '../model/satellites.ts';
 import { fmt, tm } from '../text/format.ts';
 import { lead, path } from '../text/links.ts';
+import type { LinkRoute, Medium, Route, WeatherId } from '../types.ts';
 import { card, ideal, why } from './card.ts';
-import { $, calm, keep, wide } from './dom.ts';
+import { $, calm, save, wide } from './dom.ts';
 import { hint, slowSay, tip } from './input.ts';
 import { drawJourney } from './race.ts';
-import { live, S } from './state.ts';
+import { type Hit, live, type RadioResult, S, type ShockResult, type TradeResult } from './state.ts';
 
-// ---------- state changes
-export const wx = () => (S.air ? S.sc : 'both'); // with the radio layer off, only cables are left, whatever the weather
-function wish(a, b) {
-  // the direct radio link that physics would allow where none is known, as a drawable route
-  const d = ideal(a, b);
-  if (!d) return null;
-  const g = dense([at(a), at(b)]);
-  return shape({
-    ms: d.ms,
-    len: g.km,
-    wish: true,
-    legs: [
-      {
-        from: a,
-        to: b,
-        m: d.k,
-        ms: d.ms,
-        len: g.km,
-        rev: false,
-        E: { a, b, m: d.k, pts: g.pts, cum: g.cum, geo: g.km },
-      },
-    ],
-  });
+// ---------- what the map has to show
+/** The weather that counts. Without the radio layer only cables are left, whatever the weather. */
+export const wx = (): WeatherId => (S.air ? S.sc : 'both');
+
+/** The direct radio link that physics would allow where none is known. */
+function wish(a: string, b: string): Route | null {
+  const dream = ideal(a, b);
+  return dream ? straightRoute(dream.k, a, b, dream.ms) : null;
 }
-export const wishDead = () => live.R.wish && !SCEN[S.sc][live.R.wish.legs[0].m];
-export function solve() {
-  live.R = {};
-  S.arr = S.freeze = 0;
-  const sc = wx();
-  if (S.mode === 'radio') {
-    live.R.T = 60;
-    live.R.air = EDGES.filter((E) => E.m !== 'fib' || E.hy).map((E, i) =>
-      Object.assign(
-        shape({ ms: E.ms, len: E.len, legs: [{ from: E.a, to: E.b, E, m: E.m, ms: E.ms, len: E.len, rev: false }] }),
-        { o: i * 7.3 },
-      ),
-    );
-  } else if (S.mode === 'trade') {
-    live.R.light = straight(S.a, S.b);
-    live.R.best = route(S.a, S.b, sc);
-    live.R.clear = route(S.a, S.b, S.air ? 'clear' : 'both');
-    live.R.glass = route(S.a, S.b, 'both');
-    if (!live.R.best.air || Math.abs(live.R.best.ms - live.R.glass.ms) < 1e-9) live.R.best = live.R.glass;
-    live.R.sat = S.sats ? satStats(S.a, S.b) : null;
-    live.R.live = live.R.sat ? satPath(S.a, S.b) : null;
-    live.R.wish = S.air ? wish(S.a, S.b) : null;
-    const cut = S.air && live.R.clear.legs.some((l) => !works(l.E, SCEN[sc]));
-    if (cut) {
-      live.R.dead = live.R.clear;
-      live.R.why = SCEN[S.sc].n.toLowerCase();
-    }
-    live.R.T = Math.max(
-      live.R.glass.ms,
-      live.R.sat ? live.R.sat.ms : 0,
-      live.R.best.ms,
-      live.R.wish ? live.R.wish.ms : 0,
-    );
-  } else {
-    live.R.hits = DATA.cities
-      .filter((c) => c.id !== S.a)
-      .map((c) => {
-        const r = route(S.a, c.id, sc),
-          k = {};
-        r.legs.forEach((l) => (k[l.m] = (k[l.m] || 0) + l.ms));
-        return { id: c.id, r, kind: Object.entries(k).sort((p, q) => q[1] - p[1])[0][0] };
-      })
-      .sort((p, q) => p.r.ms - q.r.ms);
-    live.R.T = live.R.hits[live.R.hits.length - 1].r.ms;
-  }
+/** This weather would stop that link too. */
+export function wishDead(wish: Route): boolean {
+  return !works(wish.legs[0], SCEN[S.sc]);
+}
+
+function solveTrade(): TradeResult {
+  const { a, b } = S;
+  const glass = route(a, b, 'both');
+  const fastest = route(a, b, wx());
+  const clear = route(a, b, S.air ? 'clear' : 'both');
+  const best = !fastest.air || Math.abs(fastest.ms - glass.ms) < 1e-9 ? glass : fastest;
+  const sat = S.sats ? satStats(a, b) : null;
+  const dream = S.air ? wish(a, b) : null;
+  const cut = S.air && clear.legs.some((l) => !works(l.E, SCEN[wx()]));
+  return {
+    mode: 'trade',
+    T: Math.max(glass.ms, sat?.ms ?? 0, best.ms, dream?.ms ?? 0),
+    light: straight(a, b),
+    best,
+    clear,
+    glass,
+    sat,
+    live: sat ? satPath(a, b) : null,
+    first: null,
+    hand: null,
+    wish: dream,
+    dead: cut ? clear : null,
+  };
+}
+/** The medium that carries a message for most of the time. */
+export function mainMedium(r: LinkRoute): Medium {
+  const time = new Map<Medium, number>();
+  for (const l of r.legs) time.set(l.m, (time.get(l.m) ?? 0) + l.ms);
+  return [...time].sort((p, q) => q[1] - p[1])[0][0];
+}
+function solveShock(): ShockResult {
+  const hits = DATA.cities
+    .filter((c) => c.id !== S.a)
+    .map((c): Hit => {
+      const r = route(S.a, c.id, wx());
+      return { id: c.id, r, kind: mainMedium(r) };
+    })
+    .sort((p, q) => p.r.ms - q.r.ms);
+  return { mode: 'shock', T: hits[hits.length - 1].r.ms, hits };
+}
+const RADIO_CLOCK = 60;
+function solveRadio(): RadioResult {
+  const links = EDGES.filter((E) => E.m !== 'fib' || E.hy);
+  return { mode: 'radio', T: RADIO_CLOCK, air: links.map((E, i) => ({ ...linkRoute(E), o: i * 7.3 })) };
+}
+/** Works out live.R from the choice of the visitor. */
+export function solve(): void {
+  S.arr = 0;
+  S.freeze = 0;
+  if (S.mode === 'trade') live.R = solveTrade();
+  else live.R = S.mode === 'shock' ? solveShock() : solveRadio();
 }
 export function arrange() {
   // on narrow windows the map controls move into the race panel, and the rarely used ones into a drawer
@@ -136,7 +133,7 @@ export const setN = (k, id) => {
 };
 export function update(move = true) {
   if (S.pick) {
-    S.pick = false;
+    S.pick = null;
     hint();
   }
   autoView();
@@ -186,7 +183,7 @@ export function setPair(a, b) {
   if (a === b) return;
   S.a = a;
   S.b = b;
-  S.pick = false;
+  S.pick = null;
   S.over = null;
   S.mode = 'trade';
   hint();
@@ -218,7 +215,7 @@ export function setView(m) {
   else {
     S.views[S.mode] = m;
     S.over = null;
-    keep('view-' + S.mode, m);
+    save(`view-${S.mode}`, m);
   }
   autoView();
   frame(1700);
@@ -227,7 +224,7 @@ export function setMode(m) {
   if (m === S.mode) return;
   S.mode = m;
   S.region = 'world';
-  S.pick = false;
+  S.pick = null;
   S.over = null;
   hint();
   update();

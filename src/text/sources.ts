@@ -1,3 +1,4 @@
+import { facts } from '../data/facts.ts';
 import { DATA } from '../data/index.ts';
 import { esc } from './format.ts';
 
@@ -42,10 +43,10 @@ export const srcs = (k) =>
     .filter(Boolean)
     .map((s) => ref(...s))
     .join(', ');
-export const FX = (E) => window.FACTS?.links[E.key];
+export const FX = (E) => facts()?.links[E.key];
 export const cites = (ids) =>
   (ids || [])
-    .map((i) => FACTS.src[i])
+    .map((i) => facts().src[i])
     .map(([t, u, d, s]) =>
       ref(t, u, s && s + ((/\b(19|20)\d\d\b/.exec(d || '') || [])[0] || '').replace(/^/, ', ').replace(/^, $/, '')),
     )
@@ -54,7 +55,7 @@ export const stop = (t) => t && t.replace(/([^.!?”])$/, '$1.');
 export const allSrc = () => {
   const m = new Map();
   for (const [t, u] of [
-    ...(window.FACTS?.src || []),
+    ...(facts()?.src || []),
     ...Object.values(DATA.src),
     ...[
       ...new Set(

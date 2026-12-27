@@ -4,7 +4,7 @@ import { esc, ico, num, pre, tm, up } from '../text/format.ts';
 import { path } from '../text/links.ts';
 import { gridRows, HUB } from '../text/tables.ts';
 import { ICO } from './card.ts';
-import { $ } from './dom.ts';
+import { $, find } from './dom.ts';
 import { pickCity, tip, unpick } from './input.ts';
 import { S } from './state.ts';
 import { setPair, wx } from './update.ts';
@@ -251,7 +251,7 @@ export function menu() {
     } else if (d) {
       e.preventDefault();
       const j = i + d;
-      j < 0 ? $('pq')?.focus() : l[Math.min(j, l.length - 1)]?.focus();
+      j < 0 ? find('pq')?.focus() : l[Math.min(j, l.length - 1)]?.focus();
     } else if (s && i >= 0) {
       const b = f.getBoundingClientRect(),
         z = l

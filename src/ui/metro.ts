@@ -54,7 +54,7 @@ export function metro() {
       X = (lo, la) => [W / 2 + (lo * f - mx0) * sc, H / 2 - (la - my0) * sc - (ldn ? (phone ? 26 : 50) : 0)];
     ids.forEach((id) => (xy[id] = X(Q.p[id][1], Q.p[id][0])));
     let o = '';
-    if (typeof GEO !== 'undefined') {
+    if (window.GEO) {
       const path = (a, z) => {
         let x = 0,
           y = 0,
@@ -70,7 +70,7 @@ export function metro() {
         }
         return d + z;
       };
-      o += `<path class="land" d="${GEO.m[k].l.map((a) => path(a, 'Z')).join('')}"/><path class="riv" d="${GEO.m[k].r.map((a) => path(a, '')).join('')}"/>`;
+      o += `<path class="land" d="${window.GEO.m[k].l.map((a) => path(a, 'Z')).join('')}"/><path class="riv" d="${window.GEO.m[k].r.map((a) => path(a, '')).join('')}"/>`;
     }
     for (const [a, b, mw, fb, side, say] of Q.l) {
       const [p, q] = [xy[a], xy[b]],
@@ -148,7 +148,7 @@ export function tokyo() {
     sc = 730,
     X = (lo, la) => [W / 2 + (lo - 139.93) * f * sc, H / 2 - (la - 35.375) * sc];
   let o = '';
-  if (typeof GEO !== 'undefined') {
+  if (window.GEO) {
     const path = (a, z) => {
       let x = 0,
         y = 0,
@@ -164,7 +164,7 @@ export function tokyo() {
       }
       return d + z;
     };
-    o += `<path class="land" d="${GEO.m.tky.l.map((a) => path(a, 'Z')).join('')}"/>`;
+    o += `<path class="land" d="${window.GEO.m.tky.l.map((a) => path(a, 'Z')).join('')}"/>`;
   }
   o += `<text x="${X(139.76, 35.415)[0]}" y="${X(139.76, 35.415)[1]}" class="sea" text-anchor="middle">Tokyo Bay</text><text x="${X(140.3, 34.925)[0]}" y="${X(140.3, 34.925)[1]}" class="sea" text-anchor="middle">Pacific Ocean</text>`;
   BAY.l.forEach(([n, col, ids], k) => {

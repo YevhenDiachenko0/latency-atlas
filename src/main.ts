@@ -1,3 +1,4 @@
+import { setFacts } from './data/facts.ts';
 import { home } from './map/camera.ts';
 import { earth } from './map/earth.ts';
 import { cam } from './map/projection.ts';
@@ -5,7 +6,7 @@ import { city } from './model/routes.ts';
 import { moveSats } from './model/satellites.ts';
 import { sunAt } from './model/sun.ts';
 import { gcv } from './ui/canvas.ts';
-import { $, keep } from './ui/dom.ts';
+import { $, saved } from './ui/dom.ts';
 import { hint, inputs, playBtn, scrub } from './ui/input.ts';
 import { storyRoom } from './ui/lesson.ts';
 import { load, sharpen } from './ui/load.ts';
@@ -17,13 +18,14 @@ import { live, S } from './ui/state.ts';
 import { arrange, autoView, readHash, solve, update } from './ui/update.ts';
 
 for (const m of ['trade', 'shock', 'radio']) {
-  const v = keep('view-' + m) ?? (m === 'trade' ? keep('view') : null);
+  const v = saved(`view-${m}`) ?? (m === 'trade' ? saved('view') : null);
   if (v !== null) S.views[m] = +v ? 1 : 0;
 }
-S.sats = keep('sats') !== '0';
-S.deep = keep('deep') === '1';
-S.air = keep('air') !== '0';
+S.sats = saved('sats') !== '0';
+S.deep = saved('deep') === '1';
+S.air = saved('air') !== '0';
 arrange();
+setFacts(window.FACTS); // only the offline file has them already
 moveSats(0);
 menu();
 readHash();

@@ -6,7 +6,7 @@ import { city, route } from '../model/routes.ts';
 import { esc, fmt, ico, tm } from '../text/format.ts';
 import { fcv } from './canvas.ts';
 import { card, clock } from './card.ts';
-import { $, calm, keep, wide } from './dom.ts';
+import { $, find, calm, save, wide } from './dom.ts';
 import { between } from './loop.ts';
 import { metro, tokyo } from './metro.ts';
 import { matrix, open, shut } from './picker.ts';
@@ -220,7 +220,7 @@ export function inputs() {
   $('fit').onclick = () => frame(900);
   $('rad').onclick = () => {
     S.air = !S.air;
-    keep('air', +S.air);
+    save('air', +S.air);
     const t = S.t;
     live.hold = 0;
     update(false);
@@ -235,7 +235,7 @@ export function inputs() {
   };
   $('sats').onclick = () => {
     S.sats = !S.sats;
-    keep('sats', +S.sats);
+    save('sats', +S.sats);
     const t = S.t;
     live.hold = 0;
     update(false);
@@ -276,7 +276,7 @@ export function inputs() {
     if (e.target.name === 'sc') {
       const id = e.target.id;
       weather(e.target.value);
-      $(id)?.focus({ preventScroll: true });
+      find(id)?.focus({ preventScroll: true });
     }
   });
   $('wxt').onclick = (e) => {
@@ -295,7 +295,7 @@ export function inputs() {
   };
   $('more').onclick = () => {
     S.deep = !S.deep;
-    keep('deep', +S.deep);
+    save('deep', +S.deep);
     if (S.deep && S.det && wide.matches) {
       S.det = false;
       card();
@@ -484,7 +484,7 @@ export function pickCity(id) {
 }
 export function unpick() {
   if (!S.pick) return;
-  S.pick = false;
+  S.pick = null;
   setN('from', S.a);
   setN('to', S.b);
   hint();

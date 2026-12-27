@@ -1,116 +1,135 @@
-// Draws the Earth with WebGL2 and holds the camera and the projection that every other layer shares.
-// Two views, blended by cam.m: 0 = flat Equal Earth map, 1 = globe.
+// Distances and lines on the Earth. Points are [longitude, latitude] in degrees, distances are in km.
+import type { Line, Point, Vector } from '../types.ts';
+
 export const RAD = Math.PI / 180;
-export const wrap = (d) => ((((d + 540) % 360) + 360) % 360) - 180;
-// Turns the link list in data.js into routes. All times are one way, in milliseconds.
+
+/** Speed of light in km per ms: in a vacuum, in air and in glass fiber. */
 export const C = 299.792458;
 export const AIR = C / 1.0003;
 export const GLASS = C / 1.468;
+
+/** Mean radius of the Earth. */
 export const RE = 6371.0088;
-export const vec = (lon, lat) => {
-  const a = lon * RAD,
-    b = lat * RAD;
-  return [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)];
-};
-export const ang = (p, q) => {
-  const [a, b, c] = vec(...p),
-    [d, e, f] = vec(...q);
-  return Math.atan2(Math.hypot(b * f - c * e, c * d - a * f, a * e - b * d), a * d + b * e + c * f);
-};
+/** Radius at the equator and flattening of the WGS 84 ellipsoid. */
+export const EQUATOR = 6378.137;
 export const flat = 1 / 298.257223563;
-const low = (la) => Math.atan((1 - flat) * Math.tan(la * RAD)) / RAD;
-export function km(p, q) {
-  // the shortest way over the real, slightly flattened Earth: Vincenty's formula on the WGS 84 ellipsoid
-  const L = wrap(q[0] - p[0]) * RAD,
-    u = low(p[1]) * RAD,
-    v = low(q[1]) * RAD,
-    su = Math.sin(u),
-    cu = Math.cos(u),
-    sv = Math.sin(v),
-    cv = Math.cos(v);
-  let l = L,
-    s,
-    c,
-    w,
-    a,
-    m;
+
+/** Brings a longitude into the range from -180 to 180. */
+export const wrap = (degrees: number): number => ((((degrees + 540) % 360) + 360) % 360) - 180;
+
+/** The direction from the center of the Earth to a point, as a vector of length 1. */
+export function vec(lon: number, lat: number): Vector {
+  const a = lon * RAD;
+  const b = lat * RAD;
+  return [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)];
+}
+
+/** Angle between two points, seen from the center of the Earth, in radians. */
+export function ang(p: Point, q: Point): number {
+  const [a, b, c] = vec(p[0], p[1]);
+  const [d, e, f] = vec(q[0], q[1]);
+  return Math.atan2(Math.hypot(b * f - c * e, c * d - a * f, a * e - b * d), a * d + b * e + c * f);
+}
+
+const reducedLatitude = (lat: number): number => Math.atan((1 - flat) * Math.tan(lat * RAD));
+
+/** The shortest way over the real, slightly flattened Earth: Vincenty's formula on the WGS 84 ellipsoid. */
+export function km(p: Point, q: Point): number {
+  const L = wrap(q[0] - p[0]) * RAD;
+  const u1 = reducedLatitude(p[1]);
+  const u2 = reducedLatitude(q[1]);
+  const sinU1 = Math.sin(u1);
+  const cosU1 = Math.cos(u1);
+  const sinU2 = Math.sin(u2);
+  const cosU2 = Math.cos(u2);
+  let lambda = L;
+  let sinSigma = 0;
+  let cosSigma = 0;
+  let sigma = 0;
+  let cosSqAlpha = 0;
+  let cos2SigmaM = 0;
   for (let i = 0; i < 500; i++) {
-    const x = Math.sin(l),
-      y = Math.cos(l);
-    s = Math.hypot(cv * x, cu * sv - su * cv * y);
-    if (s < 1e-12) return 0;
-    c = su * sv + cu * cv * y;
-    w = Math.atan2(s, c);
-    const z = (cu * cv * x) / s;
-    a = 1 - z * z;
-    m = a > 1e-12 ? c - (2 * su * sv) / a : 0;
-    const k = (flat / 16) * a * (4 + flat * (4 - 3 * a)),
-      n = L + (1 - k) * flat * z * (w + k * s * (m + k * c * (2 * m * m - 1))),
-      d = Math.abs(n - l);
-    l = n;
-    if (d < 1e-12) break;
+    const sinLambda = Math.sin(lambda);
+    const cosLambda = Math.cos(lambda);
+    sinSigma = Math.hypot(cosU2 * sinLambda, cosU1 * sinU2 - sinU1 * cosU2 * cosLambda);
+    if (sinSigma < 1e-12) return 0;
+    cosSigma = sinU1 * sinU2 + cosU1 * cosU2 * cosLambda;
+    sigma = Math.atan2(sinSigma, cosSigma);
+    const sinAlpha = (cosU1 * cosU2 * sinLambda) / sinSigma;
+    cosSqAlpha = 1 - sinAlpha * sinAlpha;
+    cos2SigmaM = cosSqAlpha > 1e-12 ? cosSigma - (2 * sinU1 * sinU2) / cosSqAlpha : 0;
+    const k = (flat / 16) * cosSqAlpha * (4 + flat * (4 - 3 * cosSqAlpha));
+    const inner = cos2SigmaM + k * cosSigma * (2 * cos2SigmaM * cos2SigmaM - 1);
+    const next = L + (1 - k) * flat * sinAlpha * (sigma + k * sinSigma * inner);
+    const change = Math.abs(next - lambda);
+    lambda = next;
+    if (change < 1e-12) break;
   }
-  const h = a * (1 / (1 - flat) ** 2 - 1),
-    A = 1 + (h / 16384) * (4096 + h * (h * (320 - 175 * h) - 768)),
-    B = (h / 1024) * (256 + h * (h * (74 - 47 * h) - 128));
-  return (
-    6378.137 *
-    (1 - flat) *
-    A *
-    (w - B * s * (m + (B / 4) * (c * (2 * m * m - 1) - (B / 6) * m * (4 * s * s - 3) * (4 * m * m - 3))))
-  );
+  const uSq = cosSqAlpha * (1 / (1 - flat) ** 2 - 1);
+  const A = 1 + (uSq / 16384) * (4096 + uSq * (uSq * (320 - 175 * uSq) - 768));
+  const B = (uSq / 1024) * (256 + uSq * (uSq * (74 - 47 * uSq) - 128));
+  const m2 = cos2SigmaM * cos2SigmaM;
+  const tail = cosSigma * (2 * m2 - 1) - (B / 6) * cos2SigmaM * (4 * sinSigma * sinSigma - 3) * (4 * m2 - 3);
+  return EQUATOR * (1 - flat) * A * (sigma - B * sinSigma * (cos2SigmaM + (B / 4) * tail));
 }
-export function gc(p, q, n) {
-  // n+1 points along the great circle
-  const a = vec(...p),
-    b = vec(...q),
-    w = ang(p, q),
-    s = Math.sin(w),
-    o = [];
-  for (let i = 0; i <= n; i++) {
-    const f = i / n,
-      u = s < 1e-9 ? 1 - f : Math.sin((1 - f) * w) / s,
-      v = s < 1e-9 ? f : Math.sin(f * w) / s,
-      x = a[0] * u + b[0] * v,
-      y = a[1] * u + b[1] * v,
-      z = a[2] * u + b[2] * v;
-    o.push([Math.atan2(y, x) / RAD, Math.atan2(z, Math.hypot(x, y)) / RAD]);
+
+/** Points along the great circle, both ends included, so one more than the number of steps. */
+export function gc(p: Point, q: Point, steps: number): Point[] {
+  const a = vec(p[0], p[1]);
+  const b = vec(q[0], q[1]);
+  const angle = ang(p, q);
+  const sine = Math.sin(angle);
+  const points: Point[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const share = i / steps;
+    const u = sine < 1e-9 ? 1 - share : Math.sin((1 - share) * angle) / sine;
+    const v = sine < 1e-9 ? share : Math.sin(share * angle) / sine;
+    const x = a[0] * u + b[0] * v;
+    const y = a[1] * u + b[1] * v;
+    const z = a[2] * u + b[2] * v;
+    points.push([Math.atan2(y, x) / RAD, Math.atan2(z, Math.hypot(x, y)) / RAD]);
   }
-  return o;
+  return points;
 }
-export function dense(via) {
-  const pts = [via[0]],
-    cum = [0];
+
+/** A line through all given points with enough points in between to look round on the globe. */
+export function dense(via: Point[]): Line {
+  const pts: Point[] = [via[0]];
+  const cum = [0];
   for (let i = 1; i < via.length; i++) {
-    const d = km(via[i - 1], via[i]),
-      n = Math.max(1, Math.min(90, Math.ceil(d / Math.max(12, Math.min(45, d / 24))))),
-      g = gc(via[i - 1], via[i], n);
-    for (let j = 1; j <= n; j++) {
-      pts.push(g[j]);
-      cum.push(cum[cum.length - 1] + d / n);
+    const length = km(via[i - 1], via[i]);
+    const step = Math.max(12, Math.min(45, length / 24));
+    const steps = Math.max(1, Math.min(90, Math.ceil(length / step)));
+    const arc = gc(via[i - 1], via[i], steps);
+    for (let j = 1; j <= steps; j++) {
+      pts.push(arc[j]);
+      cum.push(cum[cum.length - 1] + length / steps);
     }
   }
   return { pts, cum, km: cum[cum.length - 1] };
 }
-function soft(via) {
-  // cut the corners twice (Chaikin), ends stay put
-  let p = via;
-  for (let k = 0; k < 2; k++) {
-    const o = [p[0]];
-    for (let i = 0; i < p.length - 1; i++) {
-      const g = gc(p[i], p[i + 1], 4);
-      if (i) o.push(g[1]);
-      if (i < p.length - 2) o.push(g[3]);
+
+/** Cuts the corners twice (Chaikin's method). The ends stay where they are. */
+function soft(via: Point[]): Point[] {
+  let line = via;
+  for (let round = 0; round < 2; round++) {
+    const softer = [line[0]];
+    for (let i = 0; i < line.length - 1; i++) {
+      const arc = gc(line[i], line[i + 1], 4);
+      if (i > 0) softer.push(arc[1]);
+      if (i < line.length - 2) softer.push(arc[3]);
     }
-    o.push(p[p.length - 1]);
-    p = o;
+    softer.push(line[line.length - 1]);
+    line = softer;
   }
-  return p;
+  return line;
 }
-export const drawn = (w) => {
-  const g = dense(w);
-  if (w.length < 3) return g;
-  const q = dense(soft(w)),
-    f = g.km / q.km;
-  return { pts: q.pts, cum: q.cum.map((v) => v * f), km: g.km };
-}; // round corners, but the length of the straight pieces
+
+/** The path of a cable: round corners, but the length of the straight pieces. */
+export function drawn(via: Point[]): Line {
+  const straight = dense(via);
+  if (via.length < 3) return straight;
+  const round = dense(soft(via));
+  const factor = straight.km / round.km;
+  return { pts: round.pts, cum: round.cum.map((v) => v * factor), km: straight.km };
+}

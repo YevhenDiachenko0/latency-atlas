@@ -163,7 +163,7 @@ export function size(force) {
     measureUI();
     if (!same) {
       const to = target();
-      if (live.fly) Object.assign(live.fly.b, to);
+      if (live.fly) Object.assign(live.fly.to, to);
       else Object.assign(cam, { m: S.view, r: 0 }, to);
     }
   }

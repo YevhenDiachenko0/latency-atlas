@@ -1,7 +1,7 @@
-import { DATA } from './base.ts';
-
 // Ordinary carrier and cloud networks: average ROUND TRIP in ms, and the source.
-DATA.net = {
+import type { OrdinaryTime } from '../types.ts';
+
+export const ordinaryTimes: Record<string, OrdinaryTime> = {
   'akl-mex': [166, 'az', 'The Mexican end is in Querétaro, about 180 km northwest of Mexico City'],
   'syd-mex': [178, 'az', 'The Mexican end is in Querétaro, about 180 km northwest of Mexico City'],
   'sea-mex': [
