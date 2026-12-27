@@ -5,6 +5,7 @@ import { otherNames } from '../data/other-names.ts';
 import { city, MEDIA, mainMedium } from '../model/routes.ts';
 import { capital, escapeHtml, labelBefore, labeledTime, printedMs, searchText, valueAndUnit } from '../text/format.ts';
 import { KIND_WORDS, wayInWords } from '../text/links.ts';
+import { routeAddress } from '../text/pages.ts';
 import type { City, LinkRoute } from '../types.ts';
 import { pickCity, setPair, showPair, unpick } from './choose.ts';
 import { $, find, sayLater } from './dom.ts';
@@ -49,7 +50,7 @@ function routeRow(pair: string): string {
   const r = chosenRoute(a, b);
   const isUsual = S.weather === 'clear' && mediumFor(a, b) === 'all';
   const remark = isUsual ? escapeHtml(ROUTES_TO_TRY[pair] ?? '') : capital(wayInWords(r));
-  return `<button type="button" class="c" data-p="${pair}"><span>${escapeHtml(city[a].n)} to ${escapeHtml(city[b].n)}<small>${remark}</small></span><i style="--c:${colorOf(r)}">${labeledTime(r)}</i></button>`;
+  return `<a class="c" href="${routeAddress(a, b, S.weather)}" data-p="${pair}"><span>${escapeHtml(city[a].n)} to ${escapeHtml(city[b].n)}<small>${remark}</small></span><i style="--c:${colorOf(r)}">${labeledTime(r)}</i></a>`;
 }
 
 const SIGNS: Partial<Record<string, string>> = { about: '~', under: '&lt;' };
@@ -170,12 +171,14 @@ function choose(id: string): void {
   else setPair(S.b, id);
 }
 
-function click(event: Event): void {
+function click(event: MouseEvent): void {
   const usual = closest(event, '[data-u]')?.dataset.u;
   const { p: pair, c: listed } = closest(event, '.c')?.dataset ?? {};
   const id = usual ?? listed;
   if (id) choose(id);
-  else if (pair) {
+  // With one of these keys the browser opens the page of the route somewhere else.
+  else if (pair && !(event.metaKey || event.ctrlKey || event.shiftKey)) {
+    event.preventDefault();
     closeMenu();
     showPair(pair);
   }

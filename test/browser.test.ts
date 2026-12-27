@@ -10,6 +10,7 @@ import { DATA } from '../src/data/index.ts';
 import { kindsBetween, lightRoute, route } from '../src/model/routes.ts';
 import { labeledTime } from '../src/text/format.ts';
 import { STEPS } from '../src/text/lesson.ts';
+import { routeTitle } from '../src/text/route.ts';
 import { buildSite } from '../tools/build.ts';
 import { expectNone } from '../tools/expect.ts';
 import { type Chrome, chromeProgram, startChrome, type Tab } from '../tools/pictures/chrome.ts';
@@ -99,18 +100,42 @@ describe('the built pages in Google Chrome', { skip }, () => {
   });
 
   test('the map starts with the answer that stands in its HTML', async () => {
-    const tab = await chrome.open(DESKTOP);
-    // This needs only the script, so it doesn't wait for the globe.
-    await tab.send('Page.navigate', { url: `${address}/` });
-    await tab.until(() => document.body?.dataset.mode === 'trade');
-    const changed = await tab.run(async () => {
-      const page = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), 'text/html');
-      const read = (page: Document, id: string): string =>
-        page.getElementById(id)?.innerHTML.replace(/\s|&nbsp;/g, ' ') ?? '';
-      return ['time', 'why', 'sum', 'wx'].filter((id) => !read(page, id) || read(page, id) !== read(document, id));
-    });
-    await tab.close();
-    expectNone(changed, 'These parts change when the script starts. Let fillMap in tools/page.ts write the same.');
+    const changedOn = async (page: string): Promise<string[]> => {
+      const tab = await chrome.open(DESKTOP);
+      // This needs only the script, so it doesn't wait for the globe.
+      await tab.send('Page.navigate', { url: address + page });
+      await tab.until(() => document.body?.dataset.mode === 'trade');
+      const changed = await tab.run(async () => {
+        const page = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), 'text/html');
+        const read = (page: Document, id: string): string =>
+          page.getElementById(id)?.outerHTML.replace(/\s|&nbsp;/g, ' ') ?? '';
+        const parts = ['ask', 'time', 'why', 'sum', 'wx'].filter((id) => read(page, id) !== read(document, id));
+        return page.title === document.title ? parts : [...parts, 'title'];
+      });
+      const now = await tab.run(() => location.href);
+      await tab.close();
+      return now === address + page ? changed : [...changed, `address, now ${now}`];
+    };
+    const changed = await Promise.all(['/', '/new-york-to-frankfurt/'].map(changedOn));
+    expectNone(changed.flat(), 'These parts change when the script starts. Let tools/page.ts write the same.');
+  });
+
+  test('a major route has an address of its own, and the browser goes back without loading the page again', async () => {
+    const shows = async (place: string, a: string, b: string): Promise<void> => {
+      await desktop.until((href) => location.href === href, address + place);
+      await expectWords(desktop, '#time', labeledTime(route(a, b, 'clear')));
+      assert.equal(await desktop.run(() => document.title), routeTitle(a, b));
+    };
+    await desktop.run(() => document.body.setAttribute('data-same', ''));
+    await shows('/chicago-to-new-york/', 'chi', 'nyc');
+    await desktop.click('#famous');
+    await desktop.click('#picker [data-p="nyc-tyo"]');
+    await shows('/new-york-to-tokyo/', 'nyc', 'tyo');
+    await desktop.click('#swap');
+    await shows('/new-york-to-tokyo/#tyo-nyc', 'tyo', 'nyc');
+    await desktop.run(() => history.go(-2));
+    await shows('/chicago-to-new-york/', 'chi', 'nyc');
+    assert.ok(await desktop.run(() => document.body.hasAttribute('data-same')), 'The page was loaded again.');
   });
 
   test('the drawn Earth takes the place of the still picture', async () => {
@@ -197,7 +222,7 @@ describe('the built pages in Google Chrome', { skip }, () => {
       desktop.run((selector) => document.querySelector<HTMLAnchorElement>(selector)?.href ?? '', selector);
     await desktop.open(await linkTo('#howto'));
     await nextStep(desktop);
-    assert.equal(await linkTo('#tomap'), `${address}/#chi-nyc-rain`);
+    assert.equal(await linkTo('#tomap'), `${address}/chicago-to-new-york/#chi-nyc-rain`);
   });
 
   test('old addresses of the lessons lead to the deck', async () => {

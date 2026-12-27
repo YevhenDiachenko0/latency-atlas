@@ -131,6 +131,9 @@ export interface Hit {
 /** Mode trade: every way from a to b. */
 export interface TradeResult {
   mode: 'trade';
+  a: string;
+  b: string;
+  weather: WeatherId;
   /** The kind of link that counts for this pair, and the kinds that it has. */
   medium: MediumChoice;
   kinds: Medium[];

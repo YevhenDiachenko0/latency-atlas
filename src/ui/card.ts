@@ -40,5 +40,6 @@ export function drawCard(): void {
   $('info').hidden = onlyPart;
   keepBehind();
   $('wx').innerHTML = weatherButtons(S.weather);
-  $('card').innerHTML = panel ? joinUnits(cardOf(live.R, panel)) : '';
+  // The closed card keeps its text, which nobody sees. The page of a major route comes with its sources there.
+  if (panel) $('card').innerHTML = joinUnits(cardOf(live.R, panel));
 }

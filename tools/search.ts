@@ -3,14 +3,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { escapeHtml } from '../src/text/format.ts';
+import { ROUTE_PAGES, routeAddress, routeName } from '../src/text/pages.ts';
 import { root } from './bundle.ts';
-
-/** One page of the public site. */
-export interface PublicPage {
-  /** Its folder: how-it-works, or nothing for the map. */
-  at: string;
-  html: string;
-}
+import type { Page } from './page.ts';
 
 export interface Site {
   /** Public address without a slash at the end, such as https://example.org. */
@@ -44,7 +39,7 @@ function structuredData({ address, name }: Site, at: string, title: string): str
 }
 
 /** Turns a page into its public version. */
-export function publicPage(site: Site, { at, html }: PublicPage): string {
+export function publicPage(site: Site, { at, html }: Page): string {
   const url = urlOf(site.address, at);
   const title = /<title>([^<:]+)/.exec(html)?.[1] ?? site.name;
   const about = `<link rel="canonical" href="${url}">
@@ -81,7 +76,7 @@ function dataFiles(): string[] {
 }
 
 /** Finds the day on which each page or its data last changed. The name of a page is its folder, and the map is called start. */
-export function findChanges(pages: PublicPage[]): Record<string, Change> {
+export function findChanges(pages: Page[]): Record<string, Change> {
   const before: Record<string, Change | undefined> = fs.existsSync(PUBLISHED)
     ? JSON.parse(fs.readFileSync(PUBLISHED, 'utf8'))
     : {};
@@ -100,7 +95,7 @@ export function findChanges(pages: PublicPage[]): Record<string, Change> {
   return Object.fromEntries(changes);
 }
 
-export function sitemap(address: string, pages: PublicPage[], changes: Record<string, Change>): string {
+export function sitemap(address: string, pages: Page[], changes: Record<string, Change>): string {
   const entries = pages.map(({ at }) => {
     const [, day] = changes[at || 'start'];
     return `<url><loc>${urlOf(address, at)}</loc><lastmod>${day}</lastmod></url>`;
@@ -114,22 +109,10 @@ ${entries.join('\n')}
 
 export const robots = (address: string): string => `User-agent: *\nAllow: /\n\nSitemap: ${address}/sitemap.xml\n`;
 
-// ---------- old addresses
+// ---------- other addresses
 
-/** On December 27, 2026 the site had these pages for a few hours. Now they lead to the map or to the deck. */
+/** On December 27, 2026 the site had these pages for a few hours. Now they lead to the deck or the map. */
 const MOVED: Record<string, string> = {
-  'new-york-london': '/#nyc-lon',
-  'chicago-new-york': '/#chi-nyc',
-  'london-frankfurt': '/#lon-fra',
-  'new-york-toronto': '/#nyc-tor',
-  'chicago-tokyo': '/#chi-tyo',
-  'new-york-tokyo': '/#nyc-tyo',
-  'london-tokyo': '/#lon-tyo',
-  'chicago-london': '/#chi-lon',
-  'singapore-tokyo': '/#sin-tyo',
-  'hong-kong-tokyo': '/#hkg-tyo',
-  'london-singapore': '/#lon-sin',
-  'london-zurich': '/#lon-zrh',
   times: '/how-it-works/#hubs',
   'data-centers': '/',
   'radio-links': '/how-it-works/#air',
@@ -137,9 +120,18 @@ const MOVED: Record<string, string> = {
   'high-frequency-trading': '/how-it-works/',
 };
 
+/** The way back, such as /london-to-new-york/, leads to the page of the route. So do the names without "to", which some pages had on the same day. */
+function otherNames(pair: string): [from: string, to: string][] {
+  const [a, b] = pair.split('-');
+  return [
+    [routeName(b, a), routeAddress(b, a)],
+    [routeName(a, b).replace('-to-', '-'), routeAddress(a, b)],
+  ];
+}
+
 /** The file _redirects for Cloudflare. */
 export const redirects = (): string =>
-  Object.entries(MOVED)
+  [...Object.entries(MOVED), ...[...ROUTE_PAGES.values()].flatMap(otherNames)]
     .flatMap(([from, to]) => [`/${from} ${to} 301`, `/${from}/ ${to} 301`])
     .join('\n')
     .concat('\n');
