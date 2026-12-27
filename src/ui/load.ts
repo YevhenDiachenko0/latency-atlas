@@ -75,10 +75,10 @@ async function showSmallEarth(): Promise<void> {
     for (const [i, name] of PICTURES.entries())
       await earth.setPicture(name, { width, height: rows, samples: samples.subarray(i * size, (i + 1) * size) });
     earth.ready = true;
-    live.dirty = true;
   } finally {
     // Without the Earth the map still shows links and cities.
     $('load').hidden = true;
+    live.dirty = true;
   }
 }
 

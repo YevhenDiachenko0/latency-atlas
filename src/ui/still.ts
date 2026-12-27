@@ -24,21 +24,17 @@ export function aimAtStill(): void {
 let holding = true;
 /** The flight that starts at the picture. Any other one comes from the visitor. */
 let first: Flight | null = null;
-/** How long the camera has waited, in ms. */
-let waited = 0;
 
 /** True while the camera has to stay at the picture. The visitor can always move it, and then the picture goes. */
-export function holdCamera(dt: number): boolean {
+export function holdCamera(): boolean {
   if (!holding) return false;
   first ??= live.flight;
-  waited += dt;
-  const load = $('load');
-  if (live.flight && live.flight === first && !load.hidden && !load.classList.contains('failed')) return true;
+  if (live.flight && live.flight === first && !$('load').hidden) return true;
   holding = false;
   $('still').classList.add('gone');
+  // If the Earth is still on its way, the words say so.
+  $('load').classList.add('seen');
   return false;
 }
 
 export const isHeld = (): boolean => holding;
-/** The Earth takes so long that the message starts without it. */
-export const heldLong = (): boolean => holding && waited > 1500;

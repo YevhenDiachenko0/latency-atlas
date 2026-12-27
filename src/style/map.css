@@ -56,9 +56,10 @@ html:has([data-page="map"]) {
   pointer-events: none;
 }
 
-/* The Earth as a small picture inside the page. It stands there until the map draws its own. Its place is also where the camera starts. */
+/* The Earth as a small picture inside the page. It stands there until the map draws its own. Its place is also where the camera starts. In the HTML it comes last, so that the text doesn't wait for it. */
 #still {
   position: absolute;
+  z-index: -1;
   left: 50%;
   top: calc(50% + 28px);
   width: calc(2 * max(80px, min(44vw, 56dvh - 166px)));
@@ -76,9 +77,19 @@ html:has([data-page="map"]) {
   opacity: 0;
 }
 
-/* Only screen readers need to know that the Earth is loading. */
-#load:not(.failed) {
+@media (prefers-reduced-motion: reduce) {
+  #still {
+    transition: none;
+  }
+}
+
+/* While the still picture stands there, only screen readers need to know that the Earth is loading. */
+#load:not(.seen) {
   opacity: 0;
+}
+
+#load.seen {
+  transition: opacity 0.3s 0.7s;
 }
 
 #load {

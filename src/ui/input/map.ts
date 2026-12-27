@@ -37,10 +37,16 @@ function cityAt(x: number, y: number, reach = 24): string | null {
 /** The poles stay out of the middle. */
 const inRange = (lat: number): number => Math.max(-75, Math.min(80, lat));
 
+/** Ends a flight, because the visitor moves the map. Between the globe and the flat map it can't stop. */
+function takeOver(): void {
+  live.flight = null;
+  cam.m = S.view;
+  S.turnedByHand = true;
+}
+
 /** Turns the Earth by a distance in pixels. */
 function pan(dx: number, dy: number): void {
-  live.flight = null;
-  S.turnedByHand = true;
+  takeOver();
   const turn = cam.r * cam.m;
   const east = dx * Math.cos(turn) - dy * Math.sin(turn);
   const north = dx * Math.sin(turn) + dy * Math.cos(turn);
@@ -53,8 +59,7 @@ function pan(dx: number, dy: number): void {
 const ZOOM = 1.45;
 /** Zooms and keeps the place under the pointer where it is. */
 function zoom(factor: number, pointer?: XY): void {
-  live.flight = null;
-  S.turnedByHand = true;
+  takeOver();
   const whole = wholeEarth();
   const k = cam.k * factor;
   if (factor < 1 && k <= whole.k * 1.05) {
