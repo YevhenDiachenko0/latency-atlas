@@ -101,7 +101,6 @@ function packLink(work: Work, id: string, record: LinkRecord, words: LinkWords):
     t,
     c: c.length ? c : undefined,
     b,
-    low: record.confidence === 'low' ? 1 : undefined,
   };
 }
 

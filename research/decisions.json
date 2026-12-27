@@ -45,7 +45,6 @@
   "cmh-was-fib": "Zayo’s route is about 640 km long.",
   "han-sgn-fib": "MobiFone’s network is 1,400 km long.",
   "sin-jkt-fib": "The Matrix cable is 1,055 km long.",
-  "sin-jkt-fib2": "The Matrix cable is 1,055 km long.",
   "che-sin-fib": "i2i is 3,100 km long, and TIC is 3,175 km.",
   "nyc-dub-fib": "The sea cable is 5,536 km long.",
   "bos-lon-fib": "The sea part is 5,921 km long.",
@@ -779,10 +778,6 @@
    "8.30 ms",
    "there and back"
   ],
-  "lon-mad-fib": [
-   "21,92",
-   "there and back, in ms"
-  ],
   "lon-lis-fib": [
    "24 ms",
    "there and back, the lowest time that at least 8 addresses support"
@@ -1134,10 +1129,6 @@
   "mtl-tor-fib": [
    "",
    "7.13 ms there and back, the middle value of the public results"
-  ],
-  "sea-mex-fib": [
-   "",
-   "66.83 ms there and back, the middle value of the public results"
   ],
   "sfo-dal-fib": [
    "",

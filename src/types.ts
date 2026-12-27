@@ -298,7 +298,6 @@ export interface LinkFacts {
   /** Other times: [ms, words, numbers of sources]. */
   c?: CrossCheck[];
   b?: BandwidthFact;
-  low?: number;
 }
 
 /** facts.json: all sources, and which of them stand behind each link, note, radio row and city. */
