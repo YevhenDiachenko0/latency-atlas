@@ -79,7 +79,7 @@ function bill(side: Side, order: Fill, shares: number): string {
     ? 'All your shares trade at the best price, so the order costs only half the spread.'
     : `Your order uses up everything at the best price, and the rest trades at ${buys ? 'higher' : 'lower'} prices. So your order moves the price, which is called price impact.<sup data-f="price-impact"></sup> It’s why traders split big orders into small ones.`;
   const bothWays = buys ? 'Buying these shares and selling them' : 'Selling these shares and buying them back';
-  return `<p class="cap">Cost of trading at once</p><p class="big2">$${formatDollars(perShare * shares)}</p><p><b>You ${buys ? 'pay' : 'get'} $${formatDollars(order.paid)} for ${formatCount(shares)} shares, $${each}.</b> At the middle price it would be $${formatDollars(MIDDLE * shares)}.</p>
+  return `<p class="cap">Cost of trading right away</p><p class="big2">$${formatDollars(perShare * shares)}</p><p><b>You ${buys ? 'pay' : 'get'} $${formatDollars(order.paid)} for ${formatCount(shares)} shares, $${each}.</b> At the middle price it would be $${formatDollars(MIDDLE * shares)}.</p>
   <dl class="split"><div><dt>Half the spread</dt><dd><i style="width:${spreadBar}%"></i>${cents(HALF_SPREAD)} a share</dd><dd>$${formatDollars(HALF_SPREAD * shares)}</dd></div><div><dt>Extra for a big order</dt><dd><i class="x" style="width:${extraBar}%"></i>${hasExtra ? `${cents(extra)} a share` : 'none'}</dd><dd>$${formatDollars(Math.max(0, extra) * shares)}</dd></div></dl><p>${why} ${bothWays} right away would cost $${formatDollars(Math.abs(order.paid - back.paid))}, plus fees.</p>`;
 }
 
@@ -100,7 +100,7 @@ export function costOf(side: Side, shares: number): Cost {
     size,
     book: orderBookTable(bookRows(side, order), 1500, 'spread 0.02, middle 10.01', 'shares', 60),
     bill: bill(side, order, shares),
-    inShort: `Trading ${size} at once costs $${formatDollars(Math.abs(order.average - MIDDLE) * shares)}.`,
+    inShort: `Trading ${size} right away costs $${formatDollars(Math.abs(order.average - MIDDLE) * shares)}.`,
   };
 }
 
@@ -116,5 +116,5 @@ export function dayTraderDots(): string {
   const lost = Array.from({ length: ROWS - 1 }, (_, row) => dots(row, 0, PEOPLE_PER_ROW)).join('');
   // A gap of one row sets the lowest one apart.
   const lowest = ROWS;
-  return `<svg viewBox="0 0 ${PEOPLE_PER_ROW} ${ROWS + 1}" aria-hidden="true"><path d="${lost}"/><path class="kept" d="${dots(lowest, GOOD_PAY, PEOPLE_PER_ROW)}"/><path class="paid" d="${dots(lowest, 0, GOOD_PAY)}"/></svg><p>One dot is one person. Only the lowest row made a profit, and only the eight dark dots earned more than the starting pay of a bank teller.<sup data-f="day-trading"></sup></p>`;
+  return `<svg viewBox="0 0 ${PEOPLE_PER_ROW} ${ROWS + 1}" aria-hidden="true"><path d="${lost}"/><path class="kept" d="${dots(lowest, GOOD_PAY, PEOPLE_PER_ROW)}"/><path class="paid" d="${dots(lowest, 0, GOOD_PAY)}"/></svg><p>One dot is one of these 1,551 people. The lowest row made a profit, and the eight dark dots earned more than a new bank teller, about $54 a day.<sup data-f="day-trading"></sup></p>`;
 }

@@ -1,7 +1,10 @@
-// The still picture of the Earth that the page comes with. The camera waits there until the map draws its own Earth, so nothing jumps.
+// The still picture of the Earth that the page comes with. The map gets ready behind it, and then takes its place once: same place, same size, same light.
 import { cam, STILL } from '../map/projection.ts';
-import { $ } from './dom.ts';
-import { type Flight, live } from './state.ts';
+import { sunAt } from '../model/sun.ts';
+import type { Vector } from '../types.ts';
+import { $, calm } from './dom.ts';
+import { wait, wake } from './frames.ts';
+import { live, S } from './state.ts';
 
 /** Puts the camera where the picture is. */
 export function aimAtStill(): void {
@@ -22,19 +25,37 @@ export function aimAtStill(): void {
 }
 
 let holding = true;
-/** The flight that starts at the picture. Any other one comes from the visitor. */
-let first: Flight | null = null;
+/** True until the map has taken the place of the picture. Until then nothing may move it, or the ground and the cities would part. */
+export const isHeld = (): boolean => holding;
 
-/** True while the camera has to stay at the picture. The visitor can always move it, and then the picture goes. */
-export function holdCamera(): boolean {
-  if (!holding) return false;
-  first ??= live.flight;
-  if (live.flight && live.flight === first && !$('load').hidden) return true;
+/** Time in ms in which the map appears. The same as in map.css. */
+const FADE = 500;
+/** The map appears over the picture. Only then the camera leaves. */
+export async function showMap(): Promise<void> {
+  if (!holding) return;
+  $('hero').classList.remove('early');
+  $('load').hidden = true;
+  await wait(FADE);
   holding = false;
-  $('still').classList.add('gone');
-  // If the Earth is still on its way, the words say so.
-  $('load').classList.add('seen');
-  return false;
+  wake();
 }
 
-export const isHeld = (): boolean => holding;
+// ---------- light
+
+/** The time in ms in which the light of the picture becomes the light of this moment. */
+const SUNRISE = 2000;
+const stillSun = sunAt(STILL.time);
+/** How far that change is, 0 to 1. With reduced motion the picture simply fades. */
+let risen = calm ? 1 : 0;
+/** Points to the sun. */
+export const sunlight: Vector = [0, 0, 0];
+
+/** Sets the light for this frame. True while it changes. */
+export function moveSunlight(dt: number): boolean {
+  const changes = risen < 1 && !holding;
+  if (changes) risen = Math.min(1, risen + dt / SUNRISE);
+  const share = risen * risen * (3 - 2 * risen);
+  // A straight line between the two directions: one side grows dark while the other one grows bright, and no shadow runs around the Earth.
+  for (let i = 0; i < 3; i++) sunlight[i] = stillSun[i] + (S.sun[i] - stillSun[i]) * share;
+  return changes;
+}

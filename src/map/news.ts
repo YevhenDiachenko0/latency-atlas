@@ -224,7 +224,7 @@ function drawSpread(pen: Pen, legs: LinkLeg[]): void {
 function drawArrival(pen: Pen, x: number, y: number, { r, kind }: Hit, T: number): void {
   const color = MEDIA[kind].c;
   const share = Math.min(1, (S.t - r.ms) / (T * 0.1));
-  glow(pen, x, y, 11 + 14 * (1 - share) ** 2, color);
+  glow(pen, x, y, 11 + 7 * (1 - share) ** 2, color);
   pen.fillStyle = color;
   fillCircle(pen, x, y, 4.2);
   pen.fillStyle = '#fff';

@@ -7,8 +7,10 @@ function draw(): void {
   drawTokyo();
 }
 
-/** Draws the maps, and again when the window becomes as narrow as a phone, because their texts then stand elsewhere. */
+/** Draws the maps, and again when the window gets as narrow as a phone or a tablet, because each has its own shape of them. */
 export function startMetro(): void {
   draw();
-  matchMedia('(max-width:560px)').addEventListener('change', draw);
+  for (const width of [560, 960]) {
+    matchMedia(`(max-width:${width}px)`).addEventListener('change', draw);
+  }
 }

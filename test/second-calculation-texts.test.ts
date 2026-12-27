@@ -79,10 +79,9 @@ test('the way of shortwave, of the shortest routes and of the towers', (t) => {
 
 test('how long it takes to send a message', async (t) => {
   const part = new Part();
-  const rateInWords = /with ([\d,]+) bits a second needs (\d+) ms more to send a (\d+)-bit code/;
-  part.holds(page, rateInWords, (rate, ms, bits) => (bits / ms) * 1000 === rate);
+  part.holds(page, /can send a (\d+)-bit code every (\d+) ms/, (bits, ms) => (bits / ms) * 1000 === 1200);
   part.digits(note('hf-audit-rate'), /6 bits ÷ 0\.005 s = ([\d,]+) bits a second/, 6 / 0.005);
-  part.digits(page, /36 bytes \(288 bits\) it needs about (\d+) ms more/, (36 * 8) / 1.2);
+  part.digits(page, /36 bytes \(288 bits\) takes (\d+) such codes, about (\d+) ms/, (36 * 8) / 6, (36 * 8) / 1.2);
   part.digits(page, /Six bits are enough for (\d+) such codes/, 2 ** 6);
   part.digits(note('trim-bits'), /2 × 2 × 2 × 2 × 2 × 2 = (\d+)/, 2 ** 6);
   part.holds(
@@ -180,7 +179,7 @@ test('races, orders and prices in the lessons', (t) => {
   part.holds(page, /had (\d+) races a day, about one a minute/, (n) => Math.abs(n / (8.5 * 60) - 1) < 0.1);
   part.holds(
     written,
-    /bought ([\d,]+) shares at \$([\d.]+) and ([\d,]+) at \$([\d.]+)\. At the new price of \$([\d.]+) that’s a gain of \$(\d+)/,
+    /bought ([\d,]+) shares at \$([\d.]+) and ([\d,]+) at \$([\d.]+)\. At the fund’s new value of \$([\d.]+) that’s a gain of \$(\d+) before fees/,
     (first, price1, second, price2, now, gain) => same((now - price1) * first + (now - price2) * second, gain),
   );
   part.holds(
@@ -191,7 +190,7 @@ test('races, orders and prices in the lessons', (t) => {
   );
   part.holds(
     written,
-    /The future went up by ([\d.]+)\. One share of the fund costs about a tenth of the index, so its value went up by about ([\d.]+) cents/,
+    /The future went up by ([\d.]+)\. One share of the fund costs about a tenth of the index, so a share is now worth about ([\d.]+) cents more/,
     (points, cents) => same((points / 10) * 100, cents),
   );
   const late = routeOf('chi-nyc', 'both').ms - routeOf('chi-nyc', 'clear').ms;
@@ -257,7 +256,7 @@ test('short links in New Jersey, London and Tokyo', async (t) => {
   const newer = /from (\d+) to (\d+) µs/;
   part.holds(note('nj-radio'), newer, (old, now) => old > now && now > (across / LIGHT) * 1000);
   // The dots need 16 ms for 1 µs.
-  const slow = /one second (?:on screen )?is about (\d+) microseconds in real life/;
+  const slow = /one second shows about (\d+) microseconds/;
   part.about(page, slow, 1000 / 16);
   const bay = (distance(spot('landing'), spot('toyosu')) / LIGHT) * 1000;
   part.about(page, /Toyosu\. Light needs (\d+) µs for this trip/, bay, 0.002);

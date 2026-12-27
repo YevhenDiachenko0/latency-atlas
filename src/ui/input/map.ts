@@ -8,6 +8,7 @@ import { effectsCanvas } from '../canvas.ts';
 import { pickCity, unpick } from '../choose.ts';
 import { $ } from '../dom.ts';
 import { live, S } from '../state.ts';
+import { isHeld } from '../still.ts';
 import { closest, onClick, swipeFrom, type XY } from './event.ts';
 import { hideTip, showTip } from './tip.ts';
 
@@ -40,12 +41,14 @@ const inRange = (lat: number): number => Math.max(-75, Math.min(80, lat));
 /** Ends a flight, because the visitor moves the map. Between the globe and the flat map it can't stop. */
 function takeOver(): void {
   live.flight = null;
+  live.movedAt = performance.now();
   cam.m = S.view;
   S.turnedByHand = true;
 }
 
 /** Turns the Earth by a distance in pixels. */
 function pan(dx: number, dy: number): void {
+  if (isHeld()) return;
   takeOver();
   const turn = cam.r * cam.m;
   const east = dx * Math.cos(turn) - dy * Math.sin(turn);
@@ -59,6 +62,7 @@ function pan(dx: number, dy: number): void {
 const ZOOM = 1.45;
 /** Zooms and keeps the place under the pointer where it is. */
 function zoom(factor: number, pointer?: XY): void {
+  if (isHeld()) return;
   takeOver();
   const whole = wholeEarth();
   const k = cam.k * factor;
@@ -144,6 +148,7 @@ function move(event: PointerEvent): void {
     else drag(from, to);
     return;
   }
+  if (isHeld()) return;
   const id = cityAt(x, y);
   effectsCanvas.style.cursor = id ? 'pointer' : 'grab';
   hover(id);
@@ -153,7 +158,7 @@ function move(event: PointerEvent): void {
 
 function release(event: PointerEvent): void {
   const wasDown = pointers.delete(event.pointerId);
-  if (wasDown && moved < 6 && event.type === 'pointerup') {
+  if (wasDown && moved < 6 && event.type === 'pointerup' && !isHeld()) {
     const [x, y] = onStage(event);
     // A finger is less exact than a mouse.
     const id = cityAt(x, y, event.pointerType === 'touch' ? 34 : 24);
@@ -174,10 +179,25 @@ const LISTS = '#card,#picker,#xtra,#credit';
 /** A sheet or the lines about the site lie over the map. */
 const isCovered = (): boolean => $('stage').inert;
 
+/** Steps of the fingers that follow each other faster than this belong to one movement, in ms. */
+const PAUSE = 300;
+let pageMovedAt = Number.NEGATIVE_INFINITY;
+/**
+ * A double tap with two fingers on a trackpad enlarges the whole page. Then the fingers and the wheel move the page,
+ * or nobody could make it small again. The movement that ends this doesn't zoom the map too.
+ */
+function movesPage({ timeStamp }: Event): boolean {
+  const isEnlarged = (visualViewport?.scale ?? 1) > 1.01;
+  if (!isEnlarged && timeStamp - pageMovedAt > PAUSE) return false;
+  pageMovedAt = timeStamp;
+  return true;
+}
+
 /** Some browsers count the way of the wheel in lines. A line has about 16 pixels. */
 const LINE = 16;
 /** The wheel zooms, and two fingers that move sideways on a trackpad turn the Earth. When they spread, trackpads send Ctrl and smaller steps. */
 function wheel(event: WheelEvent): void {
+  if (movesPage(event)) return;
   const inList = closest(event, LISTS) !== null;
   // Two fingers that spread over a list would make the whole page larger.
   if (!inList || event.ctrlKey) event.preventDefault();
@@ -196,7 +216,7 @@ function wheel(event: WheelEvent): void {
 /** Two fingers that spread over the lines about the site, which lie outside the map. */
 function keepSize(event: Event): void {
   const isScroll = event instanceof WheelEvent && !event.ctrlKey;
-  if (isCovered() && !isScroll) event.preventDefault();
+  if (isCovered() && !isScroll && !movesPage(event)) event.preventDefault();
 }
 
 /** Safari on a Mac has its own events for two fingers that spread on the trackpad. */
@@ -210,6 +230,7 @@ function followGestures(): void {
     hero.addEventListener(
       type,
       (event) => {
+        if (movesPage(event)) return;
         event.preventDefault();
         if (closest(event, LISTS) || isCovered()) return;
         // On a touch screen the pointers do the same already. Only Safari sends these events, and always in this shape.

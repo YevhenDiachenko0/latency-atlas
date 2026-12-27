@@ -2,6 +2,7 @@
 import { RAD, vectorOf } from '../model/geometry.ts';
 import type { Point, Vector } from '../types.ts';
 import { nextFrame, wait } from '../ui/frames.ts';
+import { inBackground } from './background.ts';
 import type { Picture } from './pictures.ts';
 import { cam } from './projection.ts';
 import { type CAMERA, EARTH, HALO } from './shaders.ts';
@@ -34,8 +35,6 @@ export const groundLight: GroundLight = {
   rainFrom: null,
   rainTo: null,
 };
-
-type Sun = { lon: number; lat: number };
 
 /** The pictures on the globe: heights, their shading, distance to the coast, and city lights. */
 export type TextureName = 'elev' | 'shade' | 'sdf' | 'night';
@@ -99,18 +98,31 @@ function startProgram(gl: WebGL2RenderingContext, source: Source<string>): WebGL
   return program;
 }
 
+/** After this time in ms the page asks for the result, whatever the browser says. */
+const LONGEST_WAIT = 8000;
+
 /** Every browser on an iPhone and Safari on a Mac know this event, and no other browser does. */
 const isSafari = 'GestureEvent' in window;
-/** The usual time that Safari needs to translate the programs, in ms. */
+/**
+ * In Safari the page stands still from the first question about a program until it's translated.
+ * So a second thread translates the same programs first, and then the page gets them from Safari's memory at once.
+ */
+const TRANSLATE = `(sources) => {
+  const start = ${startProgram};
+  const gl = new OffscreenCanvas(8, 8).getContext('webgl2');
+  return sources.map((source) => start(gl, source)).map((program) => gl.getProgramParameter(program, gl.LINK_STATUS));
+}`;
+/** False if this Safari can't do that, or if it takes too long. */
+const translatedBefore = (): Promise<boolean> =>
+  inBackground(TRANSLATE, [EARTH, HALO], LONGEST_WAIT).then(
+    () => true,
+    () => false,
+  );
+/** The usual time that Safari needs to translate the programs, in ms. Before version 17 a second thread can't do it, so there the page asks late. */
 const SAFARI_NEEDS = 250;
-/** After this time the page asks for the result, whatever the browser says. */
-const LONGEST_WAIT = 3000;
-
 /** Waits until the browser has translated the programs. Meanwhile the page loads its pictures and answers the visitor. */
 async function translated(gl: WebGL2RenderingContext, programs: WebGLProgram[]): Promise<void> {
   gl.flush();
-  // In Safari the page stands still from the first question until the programs are ready. So it asks late, and only once.
-  if (isSafari) return wait(SAFARI_NEEDS);
   const parallel: { COMPLETION_STATUS_KHR: number } | null = gl.getExtension('KHR_parallel_shader_compile');
   if (!parallel) return;
   const isReady = (program: WebGLProgram) => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) !== false;
@@ -170,6 +182,7 @@ function gridTriangles(): Uint32Array {
 }
 
 async function makeParts(gl: WebGL2RenderingContext): Promise<Parts> {
+  const known = isSafari && (await translatedBefore());
   const ground = startProgram(gl, EARTH);
   const halo = startProgram(gl, HALO);
   const triangles = gridTriangles();
@@ -180,7 +193,8 @@ async function makeParts(gl: WebGL2RenderingContext): Promise<Parts> {
     canvas: buffer(gl, gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3])),
   };
   gl.enableVertexAttribArray(0);
-  await translated(gl, [ground, halo]);
+  if (!isSafari) await translated(gl, [ground, halo]);
+  else if (!known) await wait(SAFARI_NEEDS);
   return { ...parts, ground: finishProgram(gl, ground, EARTH), halo: finishProgram(gl, halo, HALO) };
 }
 
@@ -196,12 +210,12 @@ function setCamera(gl: WebGL2RenderingContext, at: Places<(typeof CAMERA)[number
 }
 
 /** The glow of the air around the globe, brighter on the side of the sun. */
-function drawHalo(gl: WebGL2RenderingContext, { halo, canvas }: Parts, sun: Sun): void {
-  const dl = (sun.lon - cam.lon) * RAD;
-  const lat = sun.lat * RAD;
-  const lat0 = cam.lat * RAD;
-  const x = Math.cos(lat) * Math.sin(dl);
-  const y = Math.cos(lat0) * Math.sin(lat) - Math.sin(lat0) * Math.cos(lat) * Math.cos(dl);
+function drawHalo(gl: WebGL2RenderingContext, { halo, canvas }: Parts, sun: Vector): void {
+  const lon = cam.lon * RAD;
+  const lat = cam.lat * RAD;
+  // How far the sun stands to the right of the view, and how far above it.
+  const x = sun[1] * Math.cos(lon) - sun[0] * Math.sin(lon);
+  const y = sun[2] * Math.cos(lat) - (sun[0] * Math.cos(lon) + sun[1] * Math.sin(lon)) * Math.sin(lat);
   const cosR = Math.cos(cam.r);
   const sinR = Math.sin(cam.r);
   gl.disable(gl.DEPTH_TEST);
@@ -230,7 +244,7 @@ function setRain(gl: WebGL2RenderingContext, at: Places<EarthUniform>, from: Poi
 const setVector = (gl: WebGL2RenderingContext, at: WebGLUniformLocation | null, v: Vector): void =>
   gl.uniform3f(at, v[0], v[1], v[2]);
 
-function drawGround(gl: WebGL2RenderingContext, parts: Parts, textures: Textures, sun: Sun): void {
+function drawGround(gl: WebGL2RenderingContext, parts: Parts, textures: Textures, sun: Vector): void {
   const { program, at } = parts.ground;
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
@@ -238,7 +252,8 @@ function drawGround(gl: WebGL2RenderingContext, parts: Parts, textures: Textures
   setCamera(gl, at);
   gl.uniform2f(at.look, cam.lon * RAD, cam.lat * RAD);
   gl.uniform2f(at.turn, Math.cos(cam.r), Math.sin(cam.r));
-  setVector(gl, at.sun, vectorOf(sun.lon, sun.lat));
+  setVector(gl, at.sun, sun);
+  gl.uniform4f(at.coarser, coarser.elev, coarser.shade, coarser.sdf, coarser.night);
   setVector(gl, at.newsFrom, vectorOf(groundLight.newsLon, groundLight.newsLat));
   gl.uniform1f(at.newsReach, groundLight.newsReach);
   gl.uniform1f(at.newsLight, groundLight.newsLight);
@@ -265,12 +280,19 @@ const POINTS_PER_FRAME = 2048 * 1024;
 
 let parts: Parts | null = null;
 
+/** A sharper picture starts as coarse as the one before it, so nothing jumps. This says how many times each picture is still halved. */
+const coarser: Record<TextureName, number> = { elev: 0, shade: 0, sdf: 0, night: 0 };
+/** Time in ms in which a picture becomes twice as sharp. */
+const SHARPEN = 500;
+
 export const earth = {
-  /** The first pictures are there, so the Earth can be drawn. */
+  /** All four pictures are there, so the Earth can be drawn. */
   ready: false,
   /** Null if the browser has no WebGL2. The page then shows coasts as lines. */
   gl: null as WebGL2RenderingContext | null,
   textures: {} as Textures,
+  /** Width of each picture. */
+  widths: {} as Partial<Record<TextureName, number>>,
 
   /** Prepares the graphics card, and says if the browser has WebGL2. It runs again when the browser has lost and restored the context. */
   async init(canvas: HTMLCanvasElement): Promise<boolean> {
@@ -281,19 +303,25 @@ export const earth = {
   },
 
   /**
-   * Puts a picture on the globe. A sharper one replaces the first one.
-   * A large picture goes to the graphics card in strips, one for each frame, so that everything keeps moving.
+   * Puts a picture on the globe. A sharper one replaces the first one, at once or softly.
+   * A large picture goes to the graphics card in strips. Before each one it waits for `turn`, so that everything keeps moving.
    */
-  async setPicture(name: TextureName, picture: Picture): Promise<void> {
+  async setPicture(
+    name: TextureName,
+    picture: Picture,
+    softly: boolean,
+    turn: () => Promise<unknown> = nextFrame,
+  ): Promise<void> {
     const { gl, textures } = this;
-    if (!gl) return;
     const { width, height, samples } = picture;
+    // A coarse picture that comes late changes nothing.
+    if (!gl || width < (this.widths[name] ?? 0)) return;
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(width, height))) + 1, gl.R8, width, height);
     const rows = Math.ceil(POINTS_PER_FRAME / width);
     for (let top = 0; top < height; top += rows) {
-      if (top > 0) await nextFrame();
+      if (top > 0) await turn();
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       const strip = Math.min(rows, height - top);
@@ -310,10 +338,36 @@ export const earth = {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     if (sharper) gl.texParameterf(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    if (softly) coarser[name] += Math.log2(width / (this.widths[name] ?? width));
+    this.widths[name] = width;
+    this.ready = TEXTURES.every(([name]) => textures[name]);
+  },
+
+  /** Brings the new pictures closer to their full sharpness. True while they change. */
+  sharpen(dt: number): boolean {
+    let changes = false;
+    for (const [name] of TEXTURES) {
+      if (!coarser[name]) continue;
+      coarser[name] = Math.max(0, coarser[name] - dt / SHARPEN);
+      changes = true;
+    }
+    return changes;
+  },
+
+  /** Waits until the graphics card has drawn everything so far. Its first frame takes the longest. */
+  async drawn(): Promise<void> {
+    const { gl } = this;
+    const sync = gl?.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!gl || !sync) return;
+    gl.flush();
+    const end = performance.now() + LONGEST_WAIT;
+    const waits = () => !gl.isContextLost() && gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED;
+    while (waits() && performance.now() < end) await nextFrame();
+    gl.deleteSync(sync);
   },
 
   /** Draws one frame. The camera and groundLight are shared objects, so a frame needs hardly any new ones. */
-  draw(sun: Sun): void {
+  draw(sun: Vector): void {
     const { gl } = this;
     if (!this.ready || !gl || !parts) return;
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);

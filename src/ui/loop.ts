@@ -1,7 +1,8 @@
 // Draws the map again for every frame while it is on the screen.
-import { flyTo, stepFlight, type Turn, target, turnOf } from '../map/camera.ts';
+import { flyTo, stepFlight, type Turn, target, turnOf, wholeEarth } from '../map/camera.ts';
 import { earth, groundLight } from '../map/earth.ts';
 import { drawEffects } from '../map/effects.ts';
+import { showLand } from '../map/land.ts';
 import { drawStillLayer } from '../map/network.ts';
 import { EARTH_RADIUS, LIGHT } from '../model/geometry.ts';
 import { city, pointOf, WEATHERS } from '../model/routes.ts';
@@ -11,9 +12,10 @@ import { awake, wake } from './frames.ts';
 import { drawCoarser, drawSharper } from './layout.ts';
 import { clockIn, handover, runClock, showClock, showSlowness } from './playback.ts';
 import { currentRace, drawRaceMessages } from './race.ts';
+
 import { live, S, type ShockResult } from './state.ts';
 import { showProgress } from './status.ts';
-import { holdCamera } from './still.ts';
+import { isHeld, moveSunlight, sunlight } from './still.ts';
 
 // ---------- light on the ground
 
@@ -104,13 +106,14 @@ function checkPace(now: number, sinceLast: number): void {
   frames++;
   if (frames <= 90) return;
   if (slowest && usual > slowest * 0.9) {
-    // The pixels are not the reason. A phone that saves power shows only 30 frames a second, for example.
+    // The pixels are not the reason.
     hopeless = true;
     drawSharper();
     return;
   }
   slowest = 0;
-  if (usual > 27 && drawCoarser()) {
+  // A phone that saves power shows only 30 frames a second, one every 33 ms. Fewer pixels wouldn't change that.
+  if (usual > 36 && drawCoarser()) {
     slowest = usual;
     frames = 0;
     usual = 16;
@@ -130,7 +133,7 @@ function followNews(): void {
   const far = S.t > Math.max(0, turn.at - clockIn(TURN / 2)) && S.t < R.T * 1.1;
   if (far === S.farSide) return;
   S.farSide = far;
-  flyTo(far ? turn.aim : target(), TURN);
+  flyTo(far ? { ...wholeEarth(), lon: turn.lon, lat: turn.lat } : target(), TURN);
   if (live.flight) live.flight.dip = 0.06;
 }
 
@@ -145,10 +148,13 @@ export function tick(now: number): void {
   last = null;
   if (!live.seen) return;
   checkPace(now, sinceLast);
-  if (!holdCamera()) stepFlight(dt);
-  const changedLight = lightGround(now, dt);
+  if (!isHeld()) stepFlight(dt);
+  if (showLand(dt)) live.dirty = true;
+  const sunMoves = moveSunlight(dt);
+  const sharpens = earth.sharpen(dt);
+  const changedLight = lightGround(now, dt) || sunMoves || sharpens;
   const changedMap = live.dirty;
-  if (changedLight || changedMap) earth.draw(S.sun);
+  if (changedLight || changedMap) earth.draw(sunlight);
   if (changedMap) {
     drawStillLayer();
     live.dirty = false;

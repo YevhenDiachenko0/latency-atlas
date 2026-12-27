@@ -6,6 +6,7 @@ import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { setTimeout as nap } from 'node:timers/promises';
 import * as esbuild from 'esbuild';
+import { DATA } from '../src/data/index.ts';
 import { lightRoute, route } from '../src/model/routes.ts';
 import { labeledTime } from '../src/text/format.ts';
 import { STEPS } from '../src/text/lesson.ts';
@@ -115,7 +116,12 @@ describe('the built pages in Google Chrome', { skip }, () => {
   test('the drawn Earth takes the place of the still picture', async () => {
     const tab = await chrome.open(DESKTOP);
     await tab.open(`${address}/`);
-    await tab.until(() => document.getElementById('still')?.className === 'gone');
+    await tab.until(() => {
+      const [picture, earth] = ['still', 'gl'].map((id) =>
+        getComputedStyle(document.getElementById(id) ?? document.body),
+      );
+      return picture.visibility === 'hidden' && earth.opacity === '1';
+    });
   });
 
   test('rain makes the route slower', async () => {
@@ -152,6 +158,17 @@ describe('the built pages in Google Chrome', { skip }, () => {
     await desktop.click('#theory');
     await expectWords(desktop, '#time', labeledTime(route('chi', 'nyc', 'rain')));
     await desktop.click('#opt');
+  });
+
+  test('the news reaches all cities at the end of the clock, and none at the start', async () => {
+    const others = DATA.cities.length - 1;
+    await desktop.click('#m-shock');
+    await expectWords(desktop, '#later', `News in all ${others} cities`);
+    await desktop.run(() => document.getElementById('jbox')?.focus());
+    await desktop.press('PageDown', 10);
+    await expectWords(desktop, '#later', `News in 0 of ${others} cities`);
+    await desktop.click('#m-trade');
+    await desktop.until(() => document.getElementById('later')?.hidden === true);
   });
 
   test('the offline file works without a network', async () => {

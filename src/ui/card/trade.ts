@@ -48,12 +48,11 @@ function carrier({ best, glass, dead }: TradeResult): string {
   return fastestInWords(best, glass);
 }
 
-/** A shortwave link that is open for only a part of the day. */
+/** A shortwave link that is open for only a part of the day. Only Chicago to Tokyo has hours, so its two figures stand here. */
 function openingHours(best: LinkRoute): string {
-  const leg = best.legs.find(({ E }) => E.hrs);
-  if (!leg) return '';
+  if (!best.legs.some(({ E }) => E.hrs)) return '';
   const otherwise = route(S.a, S.b, S.weather === 'rain' ? 'both' : 'storm');
-  return `The shortwave link runs only part of the day, about ${leg.E.hrs} hours in its operator’s example. At other times the message needs ${labeledTime(otherwise)}.`;
+  return `The shortwave link runs only part of the day: for July 2024 its operator gives two figures, about 12 and about 6 hours. At other times the message needs ${labeledTime(otherwise)}.`;
 }
 
 /** On routes from and to Los Angeles the card says that we found no radio there, except on those along the West Coast. */
@@ -92,14 +91,6 @@ function remarks(best: LinkRoute): string {
 
 const lightLimit = ({ light }: TradeResult): string =>
   `Light needs about ${formatTime(light.ms)} for the shortest path of ${formatKm(light.len)} km, and no signal can be faster.`;
-function comparedWithLight(R: TradeResult): string {
-  const { best, light } = R;
-  const share = (light.ms / best.ms) * 100;
-  // An upper limit of the time is a lower limit of the speed.
-  const speed =
-    labelBefore(best) === 'under ' ? `over ${Math.floor(share)}` : `${labelBefore(best)}${Math.round(share)}`;
-  return `<p>${lightLimit(R)} With all detours, the message covers this distance at ${speed}% of light speed.</p>`;
-}
 
 // ---------- each leg
 
@@ -134,15 +125,12 @@ function narrowest({ legs }: LinkRoute): string {
 }
 
 function remarksOnTheTime(best: LinkRoute): string {
-  const parts: string[] = [];
-  if (isApproximate(best))
-    parts.push(
-      best.est
-        ? '“About” means that the time is at least partly calculated, rough or measured on an ordinary network.'
-        : '“About” means that we added up the times of several links.',
-    );
-  if (best.legs.length > 1) parts.push('The steps are rounded, so they may not add up exactly.');
-  return parts.length ? `<p class="note">${parts.join(' ')}</p>` : '';
+  // With one link the row "Time" says it already.
+  if (best.legs.length < 2) return '';
+  const about = best.est
+    ? '“About” means that the time of at least one link is calculated, rough or measured on an ordinary network.'
+    : '“About” means that we added up the times of several links.';
+  return `<p class="note">${about} The steps are rounded, so they may not add up exactly.</p>`;
 }
 
 // ---------- other ways, and the cities
@@ -189,7 +177,10 @@ function alternatives({ best, glass, sat, light }: TradeResult): string {
 function cities(): string {
   const both = [city[S.a], city[S.b]];
   const [, equinix] = /Equinix ([A-Z]+\d+)/.exec(both.flatMap((c) => c.dc.map(([, where]) => where)).join()) ?? [];
-  const notes = [equinix ? `The company Equinix runs data centers such as ${equinix}.` : '', cityCaveats(both)];
+  const notes = [
+    equinix ? `Names such as “Equinix ${equinix}” are data centers of the company Equinix.` : '',
+    cityCaveats(both),
+  ];
   return `<p class="clk">${notes.join(' ').trim()}</p><div class="ends">${cityBlock(S.a)}${cityBlock(S.b)}</div>`;
 }
 
@@ -204,7 +195,7 @@ function weather({ clear }: TradeResult): string {
 /** Why this way is the fastest, what else there is, and the two cities. */
 function details(R: TradeResult): string {
   const about = S.actual
-    ? `${explanation(R)}${comparedWithLight(R)}${remarks(R.best)}${weather(R)}`
+    ? `${explanation(R)}<p>${lightLimit(R)}</p>${remarks(R.best)}${weather(R)}`
     : `<p>${lightLimit(R)}</p>`;
   return `<div class="say">${about}</div>${alternatives(R)}<h3>Cities</h3>${cities()}`;
 }

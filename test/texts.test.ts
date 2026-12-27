@@ -60,7 +60,7 @@ function figures(): Figure[] {
     ['radio towers, just under 4 ms', 4, towers, 0.01],
     ['fiber-optic cable, 7.35 ms', 7.35, cable, 0.006],
     ['because light needs about 3.97 ms for the shortest path', 3.97, distance('chi', 'nyc') / LIGHT, 0.005],
-    ['A firm with only the cable is more than 3 ms late', 3.34, cable - towers, 0.34],
+    ['a firm with only the cable is more than 3 ms late', 3.34, cable - towers, 0.34],
     // speed
     ['about 5,550 km', 5550, atlantic, 40],
     ['Microwave towers 18.5 ms', 18.5, atlantic / AIR, 0.05],

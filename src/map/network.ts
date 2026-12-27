@@ -35,6 +35,8 @@ function drawAllLinks(pen: Pen): void {
   let focus = 1;
   if (trade) focus = 0.62;
   if (radio) focus = 0.4;
+  // The news draws its own way over these lines.
+  if (S.mode === 'shock') focus = 0.65;
   if (trade && !S.actual) return;
   for (const link of allLinks) {
     // A link with stops runs over other links, which are drawn anyway.

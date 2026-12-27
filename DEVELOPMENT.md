@@ -43,7 +43,7 @@ npm run dev
 
 The map draws a frame only when something asks for one. After a change that the map has to show, set `live.dirty` (`src/ui/state.ts`). For something that moves on its own, call `wake()` (`src/ui/frames.ts`) in every frame until it stands still.
 
-The Earth comes in four steps: a still picture inside the page (`src/still.webp`), a small Earth inside the script (`src/data/first-earth.webp`), the pictures `src/*-s.webp`, and the sharp ones `src/*-l.webp`. If you change one of the pictures `-s`, run `node tools/pictures/first-earth.ts` and then `npm run pictures`.
+The Earth comes in four steps: a still picture inside the page (`src/still.webp`), a small Earth inside the script (`src/data/first-earth.webp`), the pictures `src/*-s.webp`, and the sharp ones `src/*-l.webp`. The map gets ready unseen in front of the still picture and then fades in once. Later pictures and lines wait until nobody moves the map, and then fade in too (`src/ui/load.ts`). If you change one of the pictures `-s`, run `node tools/pictures/first-earth.ts` and then `npm run pictures`.
 
 ## Change a number
 
@@ -85,4 +85,4 @@ The page describes three rules in words. These are their limits:
 
 `NAME="Another name"` in front of the command changes the name of the site.
 
-GitHub publishes the page at https://marketsinmilliseconds.com after every merge (`.github/workflows/deploy.yml`): it runs the tests, builds with `SITE`, and uploads `site/` to Cloudflare with `tools/publish.ts`. That script needs only Node.js, so nothing is installed next to the key. The public address is set in the Cloudflare dashboard, at the Worker `latency-atlas`. To publish again without a merge, open Actions on GitHub, choose "deploy" and press "Run workflow". GitHub needs two secrets for this in the environment `production`: `CLOUDFLARE_API_TOKEN`, which may edit Workers, and `CLOUDFLARE_ACCOUNT_ID`.
+GitHub publishes the page at https://marketsinmilliseconds.com after every merge (`.github/workflows/deploy.yml`): it runs the tests, builds with `SITE`, and uploads `site/` to Cloudflare with `tools/publish.ts`. That script needs only Node.js, so nothing is installed next to the key. New scripts and pictures go online a minute before the pages that need them, because a new version takes some time to reach all of Cloudflare's computers. The scripts and pictures of the last 20 versions stay online for pages that somebody opened earlier. `/files.json` on the site is the list for that. The public address is set in the Cloudflare dashboard, at the Worker `latency-atlas`. To publish again without a merge, open Actions on GitHub, choose "deploy" and press "Run workflow". GitHub needs two secrets for this in the environment `production`: `CLOUDFLARE_API_TOKEN`, which may edit Workers, and `CLOUDFLARE_ACCOUNT_ID`.

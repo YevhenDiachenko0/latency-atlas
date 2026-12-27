@@ -4,7 +4,7 @@
 const RAIN_LOSS: [frequency: number, loss: number][] = [
   [6, 0.35],
   [11, 2.05],
-  [18, 4.9],
+  [18, 4.87],
   [23, 7],
   [80, 18.9],
 ];

@@ -101,6 +101,14 @@ test('every number of a source leads to a title and an address', () => {
   expectNone(wrong, `Give the source a title and its full address. ${IN_RESEARCH}`);
 });
 
+test('every source has a date, or a year in its title', () => {
+  const undated = facts.src.filter(([title, , date]) => !date && !/\b(19|20)\d\d\b/.test(title));
+  expectNone(
+    undated.map(([title]) => title),
+    'Write the month in which you read the page into its name in research/names.json, such as "read December 2026".',
+  );
+});
+
 test(`no quote from a source is longer than ${LONGEST_QUOTE} words`, () => {
   const long = Object.entries(facts.links).flatMap(([key, { t }]) => {
     const words = t?.p.trim().split(/\s+/).length ?? 0;
