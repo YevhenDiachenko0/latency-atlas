@@ -70,11 +70,13 @@ export interface Race extends RaceView {
   lanes: Lane[];
   /** All lanes of the simple view are equally long. Without motion their length shows the time. */
   even: boolean;
+  /** Whether the window has room for the side view of this race. */
+  roomForSide: boolean;
 }
 
-/** Heights in pixels of a lane in the simple view: usual, and with the text above the line. */
+/** Heights in pixels of a lane in the simple view: usual, and with the text above the line. In a low window six of those would reach the answer. */
 const SLIM = 21;
-const STACKED = 33;
+const stacked = (): number => (innerHeight < 540 ? 29 : 33);
 
 /** Room on the left for the names, in pixels. */
 function leftMargin(view: RaceView): number {
@@ -92,12 +94,18 @@ function rightMargin(view: RaceView): number {
   return 170;
 }
 
-/** The side view is up to 350 pixels high, and on a narrow canvas its words don't fit. */
-export const roomForSideView = (w: number): boolean => w >= 240 && innerHeight >= 600;
+/** What stands above and below the side view: the answer with its sentence, and the row of buttons. In pixels. */
+const AROUND_SIDE_VIEW = 310;
 
-/** Plans the race for a canvas of this width. */
+/** Plans the race for a canvas of this width. The side view of six ways can be too high for the window, and on a narrow canvas its words don't fit. */
 export function planRace(R: TradeResult | ShockResult, w: number): Race {
-  const deep = S.sideView && roomForSideView(w);
+  const side = planView(R, w, true);
+  const roomForSide = w >= 240 && innerHeight >= Math.max(600, side.h + AROUND_SIDE_VIEW);
+  return { ...(S.sideView && roomForSide ? side : planView(R, w, false)), roomForSide };
+}
+
+/** The race from the side (`deep`) or as thin lines. */
+function planView(R: TradeResult | ShockResult, w: number, deep: boolean): Omit<Race, 'roomForSide'> {
   const small = w < 560;
   const stack = !deep && R.mode === 'trade' && w < 262;
   const view: RaceView = { mode: R.mode, deep, small, stack, longest: R.T };
@@ -105,7 +113,7 @@ export function planRace(R: TradeResult | ShockResult, w: number): Race {
   let y = deep ? 24 : 0;
   // `height` counts in the side view only.
   const place = (height: number): LanePlace => {
-    const h = deep ? height : stack ? STACKED : SLIM;
+    const h = deep ? height : stack ? stacked() : SLIM;
     const lanePlace = { y, h };
     y += h;
     return lanePlace;
