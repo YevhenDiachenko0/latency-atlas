@@ -30,8 +30,8 @@ function flags(): string[] {
   return [...FLAGS, ...WITHOUT_GRAPHICS_CARD, ...asRoot];
 }
 
-/** Longest time to wait for the page, in ms. */
-const PATIENCE = 20_000;
+/** Longest time to wait for the page, in ms. GitHub's computer has no graphics card and needs about 20 seconds to start a map. */
+const PATIENCE = 60_000;
 
 // ---------- the wire to Chrome
 
