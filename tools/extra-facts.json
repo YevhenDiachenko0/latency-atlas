@@ -18,7 +18,7 @@
   ]
  },
  "hibernia": {
-  "n": "Both figures are from September 2015, just before the cable opened. In 2012 the builder aimed for 59.6 ms there and back, 5.2 ms less than the fastest older cable.",
+  "n": "Both figures are from September 2015, just before the cable opened. In 2012 the builder aimed for 59.6 ms there and back, 5.2 ms less than the fastest older cable. Today the cable is called EXA Express.",
   "src": [
    {
     "title": "International Business Times on Hibernia Express, 2015",
@@ -47,7 +47,7 @@
   ]
  },
  "nj-radio": {
-  "n": "Anova connects Mahwah and Carteret with lasers and millimeter waves. Its data sheet of October 2026 shows the time improving from 192 to 187 µs. The fiber time is from Zayo, and all these times are one way.",
+  "n": "The operator Anova connects Mahwah and Carteret with lasers and millimeter waves. Its data sheet of October 2026 shows the time improving from 192 to 187 µs. The time by cable is from the cable company Zayo, and all these times are one way.",
   "src": [
    {
     "title": "Anova, New Jersey wireless data sheet, October 2026",
@@ -70,7 +70,7 @@
   ]
  },
  "fade-margin": {
-  "n": "Engineers call this spare power the fade margin. With it they calculate how long rain will stop a link in an average year.",
+  "n": "Every link between two towers has spare power, called the fade margin. Rain stops the link when it takes more than that.",
   "src": [
    {
     "title": "ITU-R Recommendation P.530-19, design of terrestrial line-of-sight systems, 2025",
@@ -115,7 +115,7 @@
   ]
  },
  "aurora": {
-  "n": "The exchange is CME. From late 2027 it plans to move to a new Google Cloud site, also in Aurora.",
+  "n": "From late 2027 CME plans to move to a new Google Cloud site, also in Aurora.",
   "src": [
    {
     "title": "Databento, Where is the CME matching engine located?, December 2025",
@@ -177,7 +177,7 @@
   ]
  },
  "one-wavelength": {
-  "n": "The firms Ciena and Meta reached this rate in a test over 16,608 km across the Pacific, reported in 2026. All colors together carried 18 Tbit/s in one pair of fibers.",
+  "n": "A message uses only one of the many colors of light in a fiber. So the last two times are calculated with 800 Gbit/s. The firms Ciena and Meta reached this rate with one color in a test across the Pacific, reported in 2026.",
   "src": [
    {
     "title": "RCR Wireless on the Ciena and Meta test, March 2026",
@@ -195,7 +195,7 @@
   ]
  },
  "price-nyse-lowlat": {
-  "n": "This is the faster of the exchange’s two fiber lines, called “Optic Low Latency Circuit” in the price list of December 18, 2026. A new connection costs $5,000 more, once.",
+  "n": "This is the faster of the exchange’s two cable links, called “Optic Low Latency Circuit” in the price list of December 18, 2026. A new connection costs $5,000 more, once.",
   "src": [
    {
     "title": "NYSE, Connectivity Fee Schedule",
@@ -208,7 +208,7 @@
   ]
  },
  "last-metres": {
-  "n": "Bloomberg found the buyer and the price in county records. One property expert called the price probably twice what the field is worth.",
+  "n": "Bloomberg found the buyer and the price in county records.",
   "src": [
    {
     "title": "Data Center Knowledge (Bloomberg), Furious Land War Erupts Outside CME Data Center, 2017",
@@ -259,7 +259,7 @@
     "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote96.pdf"
    }
   ],
-  "n": "This can happen under a clear sky, mainly on hops longer than a few kilometers."
+  "n": "Copies of the signal can also arrive by different paths and cancel each other. Both can happen under a clear sky, mainly on links longer than a few kilometers."
  },
  "may-2024-g5": {
   "more": [
@@ -282,7 +282,7 @@
     "date": "2022-04"
    }
   ],
-  "n": "Such a hop needs high sites, large dishes and good weather, so reliable networks use shorter ones. US license records show one of 96 km by McKay Brothers, from Chicago across the end of Lake Michigan.",
+  "n": "Such a hop needs high sites, large dishes and good weather, so reliable networks use shorter ones. US license records show one of 96 km by the network operator McKay Brothers, from Chicago across the end of Lake Michigan.",
   "drop": [
    "nsdi22spring_prepub_bhattacherjee"
   ]
@@ -337,7 +337,7 @@
     "date": "2026-11-13"
    }
   ],
-  "n": "These are Cboe’s own figures. On December 14, 2026, it widened the slow line from 100 to 500 Mbit/s."
+  "n": "These are Cboe’s own figures, and on a 1 Gbit/s line the average wait was only 0.033 ms. On December 14, 2026, Cboe widened the slow line from 100 to 500 Mbit/s."
  },
  "race": {
   "n": "In a study of London shares the first to arrive lost about 4% of the races, because exchange computers have small random delays."
@@ -346,10 +346,10 @@
   "n": "The study covers nine weeks of 2015. From these the authors estimate about £60 million a year for the UK and $2.3 to $8.4 billion for the world. Counted at the price one second later, the winner lost money in about one race in five."
  },
  "race-count": {
-  "n": "The study counted a race only if one firm succeeded and another failed. Half of these shares had 352 races a day or fewer, and a few busy ones raise the average. Races made up about a fifth of all trading in these shares, or 10% to 44% with other definitions."
+  "n": "These are the shares in the FTSE 100 index, and half of them had 352 races a day or fewer. A race counted only if one firm succeeded and another failed. With other definitions races made up 10% to 44% of all trading."
  },
  "few-firms": {
-  "n": "In more than four out of five races, the first firm that came too late was also one of these six. The data covers shares in the FTSE 100 index in 2015."
+  "n": "In more than four out of five races, the first firm to lose was also one of these six. The data covers shares in the FTSE 100 index in 2015."
  },
  "arms-race": {
   "n": "The study covers one pair, a future and a fund on the S&P 500. The authors estimate a profit of about $75 million a year from it, after paying the spread but before the cost of fast equipment. In the crisis of 2008 the profit on each contract was a little higher.",
@@ -374,7 +374,7 @@
   ]
  },
  "batch-auctions": {
-  "n": "This is called a batch auction. Speed still helps if news comes just before it ends. Taiwan’s exchange held one every five seconds until March 2020. After that, trading costs rose compared with Korea, but the pandemic had just begun.",
+  "n": "Speed still helps if news comes just before the auction ends. Taiwan’s exchange held one every five seconds until March 2020. After that, trading costs rose compared with Korea, but the pandemic had just begun.",
   "more": [
    {
     "title": "Budish, Cramton and Shim, The High-Frequency Trading Arms Race, conference version of the 2015 Quarterly Journal of Economics paper",
@@ -403,14 +403,14 @@
   "n": "The US regulator SEC studied 46 brokers that serve private investors. In early 2022 they sent 87.3% of their orders in S&P 500 shares to wholesalers and 9.1% to exchanges. A broker must still look for the best result for its customers."
  },
  "retail-time": {
-  "n": "In December 2026 Schwab gave an average of 50 milliseconds and E*TRADE 20 to 30, for orders that can trade at once. The two measure in different ways. The comparison with races is our own: 50,000 µs ÷ 46 µs is about 1,000.",
+  "n": "In December 2026 Schwab gave an average of 50 milliseconds and E*TRADE 20 to 30, for orders that can trade at once. The two measure in different ways.",
   "more": []
  },
  "race-length": {
   "n": "The lead is the time between the winner and the first firm that came too late. Most often it’s 5 to 10 µs, the middle value is 46 µs and the average 79 µs. The study covers London shares on 43 days in 2015 and leaves out leads above 500 µs."
  },
  "do-not-race": {
-  "n": "The London study puts the cost of races at about 0.005% of a trade. Its authors say that ordinary households don’t need to worry about this, but that it matters for large investors. The comparison with fees is our own.",
+  "n": "The study puts the cost of races at about 0.005% of a trade and says that it matters for large investors. The comparison with fees is our own.",
   "more": [
    {
     "title": "Barber and Odean, Trading Is Hazardous to Your Wealth, Journal of Finance 55(2), 2000",
@@ -561,7 +561,7 @@
   "n": "The data is from 2015. In about 70% of the races nobody tried to cancel within the short time that defines a race. Two of the six leading firms did both on a large scale: they offered prices and traded at the old prices of others."
  },
  "race-cost-to-others": {
-  "n": "It’s 4.20 pounds if you count all trading, and 5.30 if you leave out the trades in races. On average an immediate trade of 100,000 pounds cost just over 30 pounds, counted from the middle between bid and ask."
+  "n": "It’s £4.20 if you count all trading, and £5.30 if you leave out the trades in races. An immediate trade of £100,000 cost just over £30 on average, counted from the middle between bid and ask. In the authors’ model it would cost 17% less without races."
  },
  "jf-ended": {
   "n": "The first operator began to sell such prices in the winter of 2012 to 2013, and others followed. The study covers 2011 to 2014."
@@ -570,10 +570,10 @@
   "n": "The International Cable Protection Committee gives this estimate for all telecom cables at sea. Not every fault is a break, because equipment can fail too. In 2025 more than 170 repairs were reported."
  },
  "mw-sla": {
-  "n": "Heavy rain can stop Nasdaq’s tower link to Chicago, so around 2014 its customers had to take the data by fiber too. Nasdaq promised a working link for 99.7% of the service hours. On one of two networks that allowed about 34 minutes a month without service: 21 days × 9 hours × 0.3%."
+  "n": "Heavy rain can stop Nasdaq’s tower link to Chicago, so around 2014 its customers had to take the data by cable too. Nasdaq promised a working link for 99.7% of the service hours. On one of two networks that allowed about 34 minutes a month without service: 21 days × 9 hours × 0.3%."
  },
  "rain-80ghz": {
-  "n": "We used a formula of the UN agency ITU for waves that swing sideways. Waves that swing up and down lose a little less: 18.2 dB per km instead of 18.9 at 80 GHz."
+  "n": "We used a formula of the UN agency ITU for waves that swing sideways. Waves that swing up and down lose a little less: 18.2 dB per km instead of 18.9 at 80 GHz, so 1.5% is left instead of 1.3%."
  },
  "rain-cell-example": {
   "n": "Our own calculation for 50 mm of rain an hour: a signal loses about 19 dB per km at 80 GHz and 2 dB at 11 GHz. At 6 GHz it loses only 3.5 dB in 10 km, so about 45% of the power arrives. Real rain is uneven, and engineers correct for that."
@@ -598,10 +598,10 @@
   "n": "In fog so thick that you see only about 50 m, a radio at 80 GHz loses less than 2 dB per km (our own calculation)."
  },
  "one-link-degraded": {
-  "n": "The tests ran between November 2019 and October 2020. Without error correction even tiny faults count. The authors saw trading networks keep working in worse weather than this."
+  "n": "In a test of one such network on 11 Saturdays in 2019 and 2020, 72 hours in all, weather disturbed it for 12 hours. Maintenance or other causes stopped it for 4. Even tiny faults counted, and the authors saw trading networks keep working in worse weather."
  },
  "corridor-always-up": {
-  "n": "The study measured the reaction at one options exchange."
+  "n": "The study looked at the main reaction in every 15-minute period of market hours, at one options exchange."
  },
  "flare-mechanism": {
   "n": "This layer, called D, weakens the signal on normal days too, but much less."
@@ -651,7 +651,7 @@
   "n": "The US agency NOAA calls this level R4. Such flares don’t come evenly, and several years bring none."
  },
  "gstorm-mechanism": {
-  "n": "How strong a storm will be depends on which way the cloud’s magnetic field points. A satellite can measure that only 15 to 60 minutes before the cloud arrives."
+  "n": "How strong a storm will be depends on which way the magnetic field of this matter points. A satellite can measure that only 15 to 60 minutes before the matter arrives."
  },
  "gstorm-effect": {
   "n": "Operators can change to lower frequencies, so a storm doesn’t always stop a link."
@@ -660,13 +660,13 @@
   "n": "The storm widens the zone of the polar lights, and this zone absorbs radio signals."
  },
  "route-latitudes": {
-  "n": "The degrees are our own calculation. What counts is how close to the magnetic pole the signal touches the ionosphere."
+  "n": "The shortest path from Chicago to Tokyo climbs to 63° north, the one from New York to London only to 54° (our own calculation). What counts is how close to the magnetic pole the signal touches the ionosphere."
  },
  "hf-predawn": {
-  "n": "Calling this the hardest time is our own conclusion. What counts is dawn at the points between the two ends where the wave reaches the ionosphere."
+  "n": "Just before dawn only the lower frequencies work. What counts is dawn at the points between the two ends where the wave reaches the ionosphere."
  },
  "hf-availability": {
-  "n": "Raft picked five days in July 2024 for each link and sets the hours to its customers’ needs. On those days 92 to 96% of the messages arrived, but in a week in March only 73 to 94% from Chicago to Tokyo. In 2023 the testing firm STAC checked two Raft links, which work only from Chicago to London. They were up for 98% of a daily 12-hour window.",
+  "n": "The operator Raft chose five days per link in July 2024 for its figures, close to the peak of the solar cycle, and it sets the hours to its customers’ needs. For Chicago to Tokyo its text says about 12 hours a day, in two periods, but its table about 6. In 2023 the testing firm STAC found two Raft links from Chicago to London working for 98% of a daily 12-hour window.",
   "more": [
    {
     "title": "STAC, audit of two Raft Chicago to London shortwave links, 2023",
@@ -680,7 +680,7 @@
   ]
  },
  "scale-g5": {
-  "n": "The US agency NOAA calls this level G5. Its scale gives an average of about 4 such storms in an 11-year cycle, but a NOAA news release of 2022 says 2 to 3."
+  "n": "The US agency NOAA calls the strongest storms G5. By its scale they come on about four days in an 11-year cycle, but not evenly. A NOAA news release of 2022 says 2 to 3 times."
  },
  "laser-rain": {
   "n": "Our own calculation for 50 mm of rain an hour: a laser loses roughly 11 to 20 dB per km, depending on the size of the drops, and a radio at 80 GHz loses 18 to 19 dB."
@@ -705,7 +705,7 @@
   ]
  },
  "tower-hop-typical": {
-  "n": "These are middle values for April 2020, 36 km for Webline Holdings and 48.5 km for New Line Networks."
+  "n": "The middle values for April 2020 were 36 km in the network of Webline Holdings and 48.5 km in that of New Line Networks."
  },
  "horizon-formula": {
   "n": "Over flat land and in normal air, two towers of 100 m can stand up to about 82 km apart and still see each other. Real links need spare height, so their hops are shorter.",
@@ -728,7 +728,7 @@
   ]
  },
  "hcf-trading-history": {
-  "n": "A press report names Anova, McKay Brothers, BSO, DRW and Jump Trading, but no routes."
+  "n": "A press report names the network operators Anova, McKay Brothers and BSO and the trading firms DRW and Jump Trading, but no routes."
  },
  "hcf-microsoft": {
   "n": "Microsoft doesn’t say if it counts whole cables or each fiber inside them. We know of no independent check."
@@ -746,7 +746,7 @@
   "n": "The MAREA cable across the Atlantic is fairly direct, but at 6,644 km it’s about 10% longer than the shortest line between its ends (our own calculation). The lines on land to the data centers come on top."
  },
  "hf-band": {
-  "n": "Shortwave is also called HF, for high frequency. In the US a single channel is only about 0.01 MHz (10 kHz) wide.",
+  "n": "Shortwave, also called HF for high frequency, runs from 3 to 30 MHz, so all of it is 27 MHz wide. In the US a single channel is only about 0.01 MHz (10 kHz) wide.",
   "more": [
    {
     "title": "NTIA, comments to the FCC on RM-11953, with a Coast Guard annex, 2023",
@@ -756,7 +756,7 @@
   ]
  },
  "hf-window": {
-  "n": "At night the layers lose free electrons, so the highest usable frequency falls. On long routes one end can be in the dark, which lowers the upper limit, and the other in daylight, which raises the lower one.",
+  "n": "Shortwave works only between a lowest and a highest frequency, and operators change theirs during the day. At night the layers lose free electrons, so the highest one falls, and in daylight the lowest one rises. On long routes one end can be in the dark and the other in daylight, so both limits count.",
   "more": [
    {
     "title": "ITU-R Recommendation P.533-14, Method for the prediction of the performance of HF circuits, 2019",
@@ -769,7 +769,7 @@
   "n": "By day the ionosphere has up to four layers: D, E, F1 and F2. At night mainly F2 is left, the highest one, from about 210 km up. The lower border isn’t sharp: some sources put it at 50 km, others at 80."
  },
  "mw-radio-rate": {
-  "n": "The figures are for 15 tower networks between Chicago and New Jersey, licensed by 2012. One channel could carry about 140 to 190 Mbit/s, and 165 is the middle value of the 15 by our own calculation. Some networks had two such channels."
+  "n": "The figures are for 15 tower networks between Chicago and New Jersey, licensed by 2012. One channel was 30 to 40 MHz wide and could carry about 140 to 190 Mbit/s. The middle value of the 15 is 165 by our own calculation, and some networks had two such channels."
  },
  "hf-audit-rate": {
   "n": "The testing firm STAC checked this link of the operator Raft. We calculated the rate: 6 bits ÷ 0.005 s = 1,200 bits a second, if no code is lost. It’s one service, not the limit of shortwave."
@@ -787,13 +787,13 @@
   ]
  },
  "msg-itch-add": {
-  "n": "Our own sum for message type A of Nasdaq’s format ITCH 5.0: 32 bytes before the price and 4 for the price. The extra bytes that the network adds to every packet aren’t counted."
+  "n": "News of a new order takes 36 bytes in Nasdaq’s format ITCH 5.0. That’s our own sum: 32 bytes before the price and 4 for the price. The extra bytes that the network adds to every packet aren’t counted."
  },
  "msg-fix": {
-  "n": "By our count, the example from the crypto exchange Gemini has 152 characters, one byte each. Real FIX orders are often longer. In Nasdaq’s own format, OUCH, an order takes at least 47 bytes."
+  "n": "The order sent as text is an example from the crypto exchange Gemini in the format FIX. By our count it has 152 characters, one byte each. Real FIX orders are often longer. In Nasdaq’s own format, OUCH, an order takes at least 47 bytes."
  },
  "feed-opra-plan": {
-  "n": "The feed is called OPRA, and the plan is for one of the two copies that it sends. Our own calculation of the rate: 0.511 gigabits ÷ 0.01 s = 51 Gbit/s. From January 2027 the plan is 0.539 gigabits."
+  "n": "OPRA, the price feed for US options, told its users to plan for this maximum in the second half of 2026. It’s for one of the two copies that OPRA sends. Our own calculation of the rate: 0.511 gigabits ÷ 0.01 s = 51 Gbit/s."
  },
  "trim-bits": {
   "n": "Each bit is 0 or 1, so every extra bit doubles the number of codes: 2 × 2 × 2 × 2 × 2 × 2 = 64."
@@ -815,7 +815,7 @@
   "n": "Around 2014 a radio service of Nasdaq and CME sent only the prices of 18 funds and US government bonds to Chicago. The number of price levels changed to fit the link."
  },
  "trim-snapshots": {
-  "n": "In 2020 Quincy Data sent only the latest state by tower, with the trades added together."
+  "n": "In 2020 the operator Quincy Data sent only the latest state of the order book by tower, not every change. It added the trades together."
  },
  "nj-full-feeds": {
   "n": "Nasdaq sends its complete order book this way. It doesn’t repeat lost radio packets, so users should take the fiber copy too."
@@ -836,7 +836,7 @@
   "n": "In 2018 the operator Anova gave a similar figure: 150 Mbit/s in each direction, from Aurora near Chicago to Washington DC."
  },
  "nj-10g": {
-  "n": "The operator Anova gives 10 Gbit/s for its laser links in New Jersey. One customer can rent from 10 Mbit/s to over 1 Gbit/s."
+  "n": "The operator Anova gives 10 Gbit/s for its laser links in New Jersey, which it combines with millimeter waves. One customer can rent from 10 Mbit/s to over 1 Gbit/s."
  },
  "sat-starlink": {
   "n": "One customer’s dish gets far less. SpaceX gave a middle value of over 200 Mbit/s for downloads in 2025.",
@@ -849,16 +849,16 @@
   ]
  },
  "hcf-tests": {
-  "n": "Microsoft sent the light around a loop of about 360 km again and again. After 6,117 km the rate was still 10.3 Tbit/s."
+  "n": "Microsoft sent the light around a loop of about 360 km again and again. After 1,439 km the rate was 25.6 Tbit/s, and after 6,117 km still 10.3."
  },
  "cab-dunant": {
-  "n": "The owner, Google, gave this figure. It’s what the cable was built for, not the traffic in it."
+  "n": "The owner, Google, gave this figure. It’s what the cable was built for, not the traffic in it. One pair, with one fiber for each direction, can carry about 21 Tbit/s (250 ÷ 12)."
  },
  "no-service": {
   "n": "We last searched on December 26, 2026. A private link could stay secret."
  },
  "shell-1-plan": {
-  "n": "SpaceX planned 72 orbits with 22 satellites each, 550 km up, at an angle of 53 degrees to the equator. The US regulator FCC allowed this layout in December 2019."
+  "n": "SpaceX planned 72 orbits with 22 satellites each, 550 km up, at an angle of 53 degrees to the equator, and the US regulator FCC allowed this in December 2019. We use only satellites at least 25 degrees above the horizon."
  },
  "vacuum-speed": {
   "n": ""
@@ -896,13 +896,13 @@
   ]
  },
  "hop-delay-assumptions": {
-  "n": "A study of 2022 assumes 10 ms per satellite for computing, waiting and sending together. It quotes another one that assumes 1 ms for the computing alone."
+  "n": "We found no published measurement of this delay. A study of 2022 assumes 10 ms per satellite for computing, waiting and sending together, and quotes another one that assumes 1 ms for the computing alone."
  },
  "laser-range": {
   "n": "A study of 2021 calculates 5,016 km if the beam stays 80 km above the ground. SpaceX gave 5,400 km as its longest laser link in 2024."
  },
  "phase-unknown": {
-  "n": "There are 72 possible shifts, and studies use different ones. We tried all 72: from London to Johannesburg the best case takes 33.5 to 35.0 ms, and the fixed grid 35 to 95 ms."
+  "n": "SpaceX’s filings don’t say clearly how the orbits are arranged, so we use the arrangement that keeps all satellites farthest apart. Over all 72 possible ones, London to Johannesburg takes 33.5 to 35.0 ms in the best case and 35 to 95 ms on the fixed grid."
  },
  "cable-solar": {
   "n": "Long sea cables need powered amplifiers along the way. One researcher warns that an extreme solar storm could make them fail. Google’s engineers expect no damage, even from a storm as strong as the one of 1859.",
@@ -963,7 +963,7 @@
   ]
  },
  "good-or-bad-race": {
-  "n": "The study covers the 100 most traded German shares that also trade in London, from March 2017 to August 2018. For the first kind of gap, it finds wider spreads but prices that take in public news faster.",
+  "n": "The study covers the 100 most traded German shares that also trade in London, from March 2017 to August 2018. After news the spreads became wider, but prices took in the news faster.",
   "src": [
    {
     "title": "Rzayev, Ibikunle and Steffen, Journal of Financial Markets, 2023",
