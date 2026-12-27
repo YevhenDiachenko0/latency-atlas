@@ -226,7 +226,7 @@ function drawDot(pen: Pen, dot: Dot): void {
   pen.fill();
 }
 
-/** A possible place for a name, and the side of the dot on which it stands: -1 is left or above, 1 is right or below. */
+/** A possible place for a name, and the side of the dot on which it stands: -1 is left or above, 1 is right or below. Corners have 0.7. */
 interface Side {
   x: number;
   y: number;
@@ -341,7 +341,10 @@ function placeName(pen: Pen, dot: Dot, room: Room): void {
   }
 }
 
-/** Six places for the arrival time: beyond the name, on its other side, under, above, right and left of the dot. */
+/**
+ * Finds a place for the arrival time and returns its box. effects.ts writes the time there when the message arrives.
+ * There are six places: beyond the name, on its other side, under, above, right and left of the dot.
+ */
 function placeArrival(pen: Pen, text: string, name: Label, dotX: number, dotY: number): Box {
   pen.font = ARRIVAL_FONT;
   const width = pen.measureText(text).width;
