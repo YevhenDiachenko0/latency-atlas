@@ -69,6 +69,8 @@ function drawThinLinks(pen: Pen, R: ShockResult | RadioResult, strength: number)
     // The mode radio draws its radio links in full.
     if (!cable && radio) continue;
     let opacity = cable ? 0.3 : 0.55;
+    // All links is the map of the cables too. In the other mode the news runs over them.
+    if (cable && radio) opacity = 0.6;
     if (!works(link, WEATHERS[S.weather])) opacity = 0.1;
     if (onlyCables) opacity = 0.75;
     pen.globalAlpha = strength * opacity * (radio ? 1 : 0.62);

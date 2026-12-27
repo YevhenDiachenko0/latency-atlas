@@ -1,11 +1,11 @@
 // Decides where the camera looks: at a route, at a part of the world or at the whole Earth. It also flies there.
-import { angleBetween, RAD, vectorOf, wrapLongitude } from '../model/geometry.ts';
+import { angleBetween, RAD, turnTowards, vectorOf, wrapLongitude } from '../model/geometry.ts';
 import { city, pointOf } from '../model/routes.ts';
 import type { Point } from '../types.ts';
 import { sharedSpot } from '../ui/canvas.ts';
 import { $, calm, wide } from '../ui/dom.ts';
 import { wake } from '../ui/frames.ts';
-import { live, type Region, S, type ShockResult } from '../ui/state.ts';
+import { live, type Region, S } from '../ui/state.ts';
 import { type Aim, cam, equalEarthX, equalEarthY, project } from './projection.ts';
 
 /** A point that has to be in the picture. The points of a route have this form too. */
@@ -295,47 +295,6 @@ export function target(): Aim {
   return { ...wholeEarth(), lon, lat: lat * 0.5 };
 }
 
-// ---------- the turn of the globe to the cities that still wait for the news
-
-export interface Turn {
-  /** Time on the clock in ms. */
-  at: number;
-  /** Where the globe looks then. */
-  lon: number;
-  lat: number;
-}
-/** A city this far from the middle of the view, in radians, can still be seen well. It's 80 degrees. */
-const WELL_SEEN = 1.4;
-/** The far view doesn't look from farther north or south than this, in degrees. */
-const HIGHEST_VIEW = 25;
-
-/** One side of the globe can't show all cities. This finds the other view, and the moment to turn there that hides the fewest arrivals. */
-export function turnOf({ hits }: ShockResult): Turn {
-  const { lon: nearLon, lat: nearLat } = target();
-  const seenFrom = (lon: number, lat: number): boolean[] =>
-    hits.map(({ id }) => angleBetween([lon, lat], pointOf(id)) < WELL_SEEN);
-  const near = seenFrom(nearLon, nearLat);
-  // The far view looks at the middle of all cities that the near one can't show.
-  const [x, y, z] = hits
-    .filter((_, i) => !near[i])
-    .map(({ id }) => vectorOf(...pointOf(id)))
-    .reduce((sum, point) => [sum[0] + point[0], sum[1] + point[1], sum[2] + point[2]], [0, 0, 0]);
-  const lon = Math.atan2(y, x) / RAD;
-  const lat = clamp(Math.atan2(z, Math.hypot(x, y)) / RAD, -HIGHEST_VIEW, HIGHEST_VIEW);
-  const far = seenFrom(lon, lat);
-  // The list starts with the nearest city in time. Before the turn the near view shows the arrivals, after it the far one.
-  let hidden = far.filter((seen) => !seen).length;
-  let fewest = hidden;
-  let at = 0;
-  hits.forEach((_, i) => {
-    hidden += Number(!near[i]) - Number(!far[i]);
-    if (hidden > fewest) return;
-    fewest = hidden;
-    at = hits[Math.min(i + 1, hits.length - 1)].r.ms;
-  });
-  return { at, lon, lat };
-}
-
 // ---------- the flight
 
 /** Starts a flight. With reduced motion it's over at once. */
@@ -352,8 +311,21 @@ export function flyTo(to: Aim, ms = 1500): void {
 }
 export const flyToTarget = (ms?: number): void => flyTo(target(), ms);
 
+/** Time of a flight home around the Earth, in ms. */
+const AROUND = 5200;
+/** Flies home in this direction, slowly enough to look at the cities on the way. */
+export function flyHomeAround(onward: 1 | -1): void {
+  flyTo(target(), AROUND);
+  if (live.flight) Object.assign(live.flight, { onward, dip: 0 });
+}
+
 /** Slow at the start and at the end. */
 const ease = (t: number): number => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+/** The same, but with an even pace on most of the way: it speeds up in the first fifth and slows down in the last one. */
+const easeEvenly = (t: number): number => {
+  if (t > 0.5) return 1 - easeEvenly(1 - t);
+  return t < 0.2 ? (t * t) / 0.32 : (t - 0.1) / 0.8;
+};
 
 /** Moves the camera on by `dt` ms. It runs for every frame of a flight and makes no new objects. */
 export function stepFlight(dt: number): void {
@@ -361,8 +333,8 @@ export function stepFlight(dt: number): void {
   if (!flight) return;
   const { from, to } = flight;
   flight.t = Math.min(1, flight.t + dt / flight.ms);
-  const e = ease(flight.t);
-  cam.lon = wrapLongitude(from.lon + wrapLongitude(to.lon - from.lon) * e);
+  const e = flight.onward ? easeEvenly(flight.t) : ease(flight.t);
+  cam.lon = wrapLongitude(from.lon + turnTowards(from.lon, to.lon, flight.onward) * e);
   cam.lat = from.lat + (to.lat - from.lat) * e;
   cam.ox = from.ox + (to.ox - from.ox) * e;
   cam.oy = from.oy + (to.oy - from.oy) * e;
