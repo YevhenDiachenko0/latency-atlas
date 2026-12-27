@@ -3,7 +3,7 @@ import { type Aim, pairCount, satelliteWins } from '../model/duel.ts';
 import { city, route } from '../model/routes.ts';
 import { satelliteStats } from '../model/satellites.ts';
 import type { LinkRoute, Medium } from '../types.ts';
-import { escapeHtml, formatTime, isApproximate, labeledTime } from './format.ts';
+import { escapeHtml, formatTime, isApproximate, labeledTime, printedMs, valueAndUnit } from './format.ts';
 import { MAP } from './pages.ts';
 
 /** Pairs of cities that the section shows as examples. */
@@ -36,9 +36,11 @@ function byWhat(r: LinkRoute): string {
   return `by ${[...new Set(words)].join(' and ')}`;
 }
 
+/** A time in ms, rounded like the one that stands beside it, so that readers can check the difference. */
+const asPrinted = (ms: number): number => Number(valueAndUnit(ms)[0]);
 /** How far the satellites are ahead of the best route, or behind it. */
 function difference(ground: LinkRoute, satellite: number): string {
-  const ahead = ground.ms - satellite;
+  const ahead = asPrinted(printedMs(ground)) - asPrinted(satellite);
   let sign = '';
   // The time on the ground may be an upper limit: then the satellites win by at most this much, or lose by at least this much.
   if (ground.lim) sign = ahead > 0 ? 'up to ' : 'at least ';

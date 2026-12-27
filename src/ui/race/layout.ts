@@ -174,7 +174,7 @@ export function laneName(lane: WayLane): string {
 /** What stops the message on a lane in this weather. */
 export function blockedBy(lane: RadioLane): string {
   const weather = WEATHERS[S.weather];
-  if (lane.k === 'wish') return weather.hf ? 'rain blocks it' : 'storm blocks it';
+  if (lane.k === 'wish') return lane.r.legs[0].m === 'hf' ? 'storm blocks it' : 'rain blocks it';
   const rain = !weather.mw && lane.r.legs.some((leg) => leg.m === 'mw' || leg.E.hy);
   const storm = !weather.hf && lane.r.legs.some((leg) => leg.m === 'hf');
   if (rain && storm) return 'blocked';

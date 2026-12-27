@@ -92,7 +92,7 @@ function cityList(menu: CityMenu): string {
     return `<div class="r"><h2>${escapeHtml(region)}</h2>${cities.map(row).join('')}</div>`;
   };
   const usual = (): string =>
-    USUAL.filter((id) => id !== other)
+    USUAL.filter((id) => single || id !== other)
       .map((id) => `<button type="button" data-u="${id}">${escapeHtml(city[id].n)}</button>`)
       .join('');
   const fastest = (): string => {

@@ -5,7 +5,7 @@ import type { Market } from '../types.ts';
 const NC = 'Data center not confirmed';
 const EWIN = 'Aruba IT3 data center near Bergamo, Italy, since 2022';
 const NIGHT_US =
-  'Since December 2026 five exchanges, including Nasdaq, have also been open at night: 21:00 to 04:00 New York time.';
+  'Since December 2026 five exchanges, including Nasdaq, have been open from Sunday 21:00 to Friday 20:00 New York time, with a daily break from 20:00 to 21:00.';
 const CN: Partial<Market> = { lunch: ['11:30', '13:00'] };
 const CNF: Partial<Market> = { lunch: ['11:30', '13:30'] };
 const SUN5: Partial<Market> = { days: 'Sun Mon Tue Wed Thu' };
@@ -25,7 +25,7 @@ export const markets: Record<string, Market> = {
     mk: 'NYSE and Nasdaq shares',
     open: '09:30',
     close: '16:00',
-    more: 'Since December 2026 five exchanges, including Nasdaq, have also been open at night: 21:00 to 04:00, Sunday to Thursday.',
+    more: 'Since December 2026 five exchanges, including Nasdaq, have been open from Sunday 21:00 to Friday 20:00, with a daily break from 20:00 to 21:00.',
   },
   chi: {
     dc: [
@@ -205,7 +205,7 @@ export const markets: Record<string, Market> = {
     mk: 'Xetra shares',
     open: '09:00',
     close: '17:30',
-    more: 'The Eurex futures listed below trade from 01:10 to 22:00. Private investors can also trade shares from 08:00 to 22:00.',
+    more: 'The Eurex futures listed below trade from 01:10 to 22:00, in summer from 02:10. Private investors can also trade shares from 08:00 to 22:00.',
   },
   zrh: {
     dc: [['SIX Swiss Exchange', 'Equinix ZH4, Zurich']],
@@ -386,12 +386,15 @@ export const markets: Record<string, Market> = {
     open: '09:30',
     close: '14:57',
     ...CN,
-    more: 'Since July 2026 you can also trade shares at the closing price from 15:05 to 15:30.',
+    more: 'Since July 2026 you can also trade shares at the closing price from 15:05 to 15:30, as in Shanghai.',
   },
   sha: {
     dc: [
       ['Shanghai Stock Exchange', 'Two data centers in Pudong: Jinqiao and Waigaoqiao'],
-      ['Shanghai Futures Exchange', 'Zhangjiang data center, Pudong, as of 2018'],
+      [
+        'Shanghai Futures Exchange',
+        'Data center not confirmed. In 2025 the exchange called its site in Zhangjiang, Pudong, the backup',
+      ],
       ['China Financial Futures Exchange', 'Tangzhen data center, Pudong, reported to be in use since October 2025'],
     ],
     firms: ['Jump Trading', 'Optiver', 'Susquehanna (SIG)', 'Tower Research'],
