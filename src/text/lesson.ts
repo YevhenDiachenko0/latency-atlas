@@ -137,7 +137,7 @@ export const STEPS: Step[] = [
     c: FUTURE_AFTER,
     n: FUND_STALE,
     h: '2 ms: old prices in New Jersey',
-    p: '<p>The future went up by 0.25. One share of the fund costs about a tenth of the index, so its value went up by about 2.5 cents, to about $500.03. But the news hasn’t reached New Jersey yet, so the fund is still for sale at $500.01 and $500.02. Such an old price is called a stale quote.</p>',
+    p: '<p>The future went up by 0.25. One share of the fund costs about a tenth of the index, so a share is now worth about 2.5 cents more, about $500.03. But the news hasn’t reached New Jersey yet, so the fund is still for sale at $500.01 and $500.02. Such an old price is called a stale quote.</p>',
   },
   {
     t: 4,
@@ -154,21 +154,21 @@ export const STEPS: Step[] = [
     n: FUND_BOUGHT,
     race: 2,
     h: 'Microseconds later: the fast trader is first',
-    p: '<p>The fast trader bought 6,000 shares at $500.01 and 5,000 at $500.02. At the new price of $500.03 that’s a gain of $170 before fees. The market maker canceled too late and lost the same amount.</p>',
+    p: '<p>The fast trader bought 6,000 shares at $500.01 and 5,000 at $500.02. At the fund’s new value of $500.03 that’s a gain of $170 on paper, before fees. The market maker canceled too late and lost the same amount.</p>',
   },
   {
     t: 7.35,
     c: FUTURE_AFTER,
     n: FUND_AFTER,
     h: '7.35 ms: the news arrives by cable',
-    p: '<p>A firm with only the cable is more than 3 ms late.<sup data-f="link:chi-nyc-mw link:chi-nyc-fib"></sup> So the race is between firms that use towers. They can’t get much faster than 4 ms, because light needs about 3.97 ms for the shortest path to Secaucus in New Jersey.</p>',
+    p: '<p>Light in glass is a third slower than radio, and the cable takes a longer path, so a firm with only the cable is more than 3 ms late.<sup data-f="link:chi-nyc-mw link:chi-nyc-fib"></sup> So the race is between firms that use towers. They can’t get much faster than 4 ms, because light needs about 3.97 ms for the shortest path to Secaucus in New Jersey.</p>',
   },
   {
     t: 7.35,
     c: FUTURE_AFTER,
     n: FUND_AFTER,
     h: 'Cost for other traders',
-    p: '<p>Market makers lose money every time they’re too slow, so they keep the spread slightly wider, and everybody who trades pays a little.<sup data-f="adverse-selection"></sup> A study of London shares puts this cost at about £5 on a trade of £100,000.<sup data-f="race-cost-to-others"></sup></p><p>Three economists propose a market where a lead of a few microseconds almost never helps: the exchange collects all orders for a short time, such as a tenth of a second, and trades them at one price.<sup data-f="batch-auctions"></sup></p>',
+    p: '<p>Market makers lose money every time they’re too slow, so they keep the spread slightly wider, and everybody who trades right away pays a little.<sup data-f="adverse-selection"></sup> A study of London shares puts this cost at about £5 on a trade of £100,000.<sup data-f="race-cost-to-others"></sup></p><p>Three economists propose a market where a lead of a few microseconds almost never helps: the exchange collects all orders for a short time, such as a tenth of a second, and trades them at one price.<sup data-f="batch-auctions"></sup></p>',
   },
 ];
 

@@ -38,7 +38,7 @@ export const notes: Record<string, Note> = {
     ['raft', 'jpny'],
   ],
   'chi-nyc': [
-    'In market hours over three weeks of March 2019 the main reaction in New Jersey to trades in Chicago always came within 4.3 ms. Cable needs longer, so at least one tower network was always working.',
+    'In three weeks of March 2019 traders in New Jersey reacted to trades in Chicago within 4.3 ms, in every 15 minutes of market hours. Cable needs longer, so at least one tower network was working.',
     'nsdi',
   ],
   'tyo-sin': [
@@ -53,6 +53,7 @@ export const notes: Record<string, Note> = {
     'We know of no tower line from California. The only one in the west runs from Seattle to Chicago, and that way takes longer. We found nobody who sells cable and towers here as one route.',
     'gowest',
   ],
+  'sfo-nyc': ['We found nobody who sells cable and towers here as one route.', 'gowest'],
   'lax-chi': [
     'We know of no tower line from California. The only one in the west runs from Seattle to Chicago, and that way takes longer.',
     'gowest',
@@ -68,7 +69,7 @@ export const notes: Record<string, Note> = {
     'enxmove',
   ],
   'chi-tyo': [
-    'When the shortwave link from Chicago isn’t running, messages go by tower to Seattle and from there by cable across the Pacific.',
-    'hours',
+    'When the shortwave link from Chicago isn’t running, the fastest way we know is by tower to Seattle and from there by cable across the Pacific.',
+    'gowest',
   ],
 };

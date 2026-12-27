@@ -32,7 +32,7 @@ const RATES: Rate[] = [
   },
   {
     name: 'Short links in New Jersey',
-    what: 'laser links of one operator, 2026',
+    what: 'laser links, as stated by one operator, 2026',
     bits: 1e10,
     text: '10 Gbit/s',
     medium: 'mw',
@@ -76,7 +76,11 @@ export const MESSAGES: Message[] = [
   { id: 'code', bits: 6, text: 'a 6-bit code' },
   { id: 'add', bits: 288, text: 'news of one new order, 36 bytes' },
   { id: 'fix', bits: 1200, text: 'an order sent as text, about 150 bytes' },
-  { id: 'burst', bits: 5.11e8, text: 'all US option prices in the busiest 10 ms, about 0.5 gigabits' },
+  {
+    id: 'burst',
+    bits: 5.11e8,
+    text: 'all US option prices in the busiest 10 ms, as forecast for 2026, about 0.5 gigabits',
+  },
 ];
 /** Where the lines of the scale stand: 1 kbit/s, 1 Mbit/s, 1 Gbit/s and 1 Tbit/s, in powers of ten above 100 bit/s. */
 const SCALE_LINES = [1, 4, 7, 10];
