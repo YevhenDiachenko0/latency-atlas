@@ -2,7 +2,16 @@
 // drawRace() draws the lanes when something changes. drawRaceMessages() draws the moving dots for every frame on a canvas above them.
 
 import { MEDIA, positionAt } from '../model/routes.ts';
-import { glow, type Pen, raceCanvas, raceMessagesCanvas, raceMessagesPen, racePen, strokeLine } from './canvas.ts';
+import {
+  fillCircle,
+  glow,
+  type Pen,
+  raceCanvas,
+  raceMessagesCanvas,
+  raceMessagesPen,
+  racePen,
+  strokeLine,
+} from './canvas.ts';
 import { $ } from './dom.ts';
 import { wake } from './frames.ts';
 import { planRace, type Race, type WayLane, xAt, xInLane } from './race/layout.ts';
@@ -110,13 +119,21 @@ function drawMessage(pen: Pen, race: Race, lane: WayLane): void {
   pen.arc(x, y, deep ? 3.8 : 3, 0, 7);
   pen.fill();
 }
-/** A light at every city that the news has reached. */
+/** A bright dot for every city that the news has reached, with a glow at first. */
 function drawArrivals(pen: Pen, race: Race, y: number): void {
   if (live.R.mode !== 'shock') return;
   for (const { r, kind } of live.R.hits) {
     // The list starts with the nearest city in time.
     if (r.ms > S.t) return;
-    glow(pen, xAt(race, r.ms), y, 11, MEDIA[kind].c);
+    const x = xAt(race, r.ms);
+    const fresh = 1 - (S.t - r.ms) / (race.longest * 0.1);
+    if (fresh > 0) {
+      pen.globalAlpha = fresh;
+      glow(pen, x, y, 13, MEDIA[kind].c);
+      pen.globalAlpha = 1;
+    }
+    pen.fillStyle = MEDIA[kind].c;
+    fillCircle(pen, x, y, 3.5);
   }
 }
 

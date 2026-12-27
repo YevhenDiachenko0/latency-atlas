@@ -56,7 +56,7 @@ const SCENES: Record<string, Scene> = {
       { at: 2800, click: RAIN },
     ],
   },
-  news: { address: '#shock-nyc', ms: 9000, onMap: true, step: 100, width: 720 },
+  news: { address: '#shock-nyc', ms: 10500, onMap: true, step: 100, width: 720 },
   price: {
     address: '#story',
     ms: 11900,

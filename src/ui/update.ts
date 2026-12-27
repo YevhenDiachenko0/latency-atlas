@@ -29,7 +29,7 @@ import { chosenRoute, mediumFor } from './medium.ts';
 import { restartClock, showSlowness } from './playback.ts';
 import { drawRace } from './race.ts';
 import { type Hit, live, type RadioResult, S, type ShockResult, type TradeResult, type View } from './state.ts';
-import { showCity, showHint, showStatus, showSummary } from './status.ts';
+import { showCity, showHint, showProgress, showStatus, showSummary } from './status.ts';
 
 // ---------- what the map has to show
 /** The direct radio link that physics would allow where none is known. */
@@ -164,6 +164,7 @@ function show(): void {
   showSlowness();
   showSummary();
   drawRace();
+  showProgress(null);
   measureMapPanels();
   live.dirty = true;
 }

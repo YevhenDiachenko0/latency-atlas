@@ -6,6 +6,7 @@ import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { setTimeout as nap } from 'node:timers/promises';
 import * as esbuild from 'esbuild';
+import { DATA } from '../src/data/index.ts';
 import { kindsBetween, lightRoute, route } from '../src/model/routes.ts';
 import { labeledTime } from '../src/text/format.ts';
 import { STEPS } from '../src/text/lesson.ts';
@@ -172,6 +173,17 @@ describe('the built pages in Google Chrome', { skip }, () => {
     await desktop.click('#theory');
     await expectWords(desktop, '#time', labeledTime(route('chi', 'nyc', 'rain')));
     await desktop.click('#opt');
+  });
+
+  test('the news reaches all cities at the end of the clock, and none at the start', async () => {
+    const others = DATA.cities.length - 1;
+    await desktop.click('#m-shock');
+    await expectWords(desktop, '#later', `News in all ${others} cities`);
+    await desktop.run(() => document.getElementById('jbox')?.focus());
+    await desktop.press('PageDown', 10);
+    await expectWords(desktop, '#later', `News in 0 of ${others} cities`);
+    await desktop.click('#m-trade');
+    await desktop.until(() => document.getElementById('later')?.hidden === true);
   });
 
   test('the offline file works without a network', async () => {

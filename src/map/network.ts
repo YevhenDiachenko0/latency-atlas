@@ -28,7 +28,7 @@ export function drawStillLayer(): void {
   drawNames(pen);
 }
 
-/** Every link of the chosen kind as a thin line, fainter while a pair of cities is in focus. Cables alone are bright. */
+/** Every link of the chosen kind as a thin line, fainter while a route or the news runs over them. Cables alone are bright. */
 function drawAllLinks(pen: Pen): void {
   const { R } = live;
   if (!R.mode) return;
@@ -46,7 +46,7 @@ function drawAllLinks(pen: Pen): void {
     let opacity = cable ? 0.3 : 0.55;
     if (!works(link, WEATHERS[S.weather])) opacity = 0.1;
     if (onlyCables) opacity = 0.75;
-    pen.globalAlpha = opacity * (trade ? 0.62 : 1);
+    pen.globalAlpha = opacity * (radio ? 1 : 0.62);
     pen.strokeStyle = MEDIA[link.m].c;
     pen.lineWidth = cable && !onlyCables ? 1 : 1.2;
     trace(pen, link.pts);

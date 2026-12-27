@@ -1,28 +1,35 @@
 // The moving layer of the map, drawn for every frame: messages, satellites, rain, arrivals and spreading news.
 // The names of the cities are on it too, so that nothing moves over them.
 
-import { EARTH_RADIUS, LIGHT, RAD } from '../model/geometry.ts';
-import { city, MEDIA, pointOf, positionAt, WEATHERS, works } from '../model/routes.ts';
+import { EARTH_RADIUS } from '../model/geometry.ts';
+import { MEDIA, pointOf, positionAt, WEATHERS, works } from '../model/routes.ts';
 import { moveSatellites, SATELLITES, type Search, satellitePath, searchOn, startSearch } from '../model/satellites.ts';
 import { formatKm } from '../text/format.ts';
 import type { Leg, LinkRoute, Medium, PathPoint, Route, SatelliteRoute } from '../types.ts';
-import { effectsPen, glow, type Pen, sharedSpot, strokeLine } from '../ui/canvas.ts';
+import {
+  edgedText,
+  effectsPen,
+  fillCircle,
+  glow,
+  type Pen,
+  sharedSpot,
+  strokeCircle,
+  strokeLine,
+} from '../ui/canvas.ts';
 import { calm, FONT } from '../ui/dom.ts';
 import { wake } from '../ui/frames.ts';
-import { type Box, type Handover, live, type RadioResult, S, type ShockResult, type TradeResult } from '../ui/state.ts';
+import { type Box, type Handover, live, type RadioResult, S, type TradeResult } from '../ui/state.ts';
 import { wishBlocked } from '../ui/update.ts';
 import { drawSatellite } from './icons.ts';
 import { crossesMapEdge, IN_THEORY, NO_DASH, trace } from './lines.ts';
 import { cityDots, mapLabels, mapPanels, overlap } from './names.ts';
+import { drawNews, nameColor } from './news.ts';
 import { cam, project } from './projection.ts';
 import { moveSwarm, place, swarm, trackOf } from './tracks.ts';
 
 /** A point on the canvas in pixels. For a text it is the left end of its baseline. */
 type Place = [x: number, y: number];
 // ---------- small helpers
-/** An angle in radians that is surely more than a full turn. */
-const FULL_TURN = 7;
-
 const clamp = (value: number, low: number, high: number): number => Math.max(low, Math.min(high, value));
 const isFree = (box: Box, taken: Box[]): boolean => !taken.some((other) => overlap(box, other));
 const labelBoxes = (): Box[] => mapLabels.map((label) => label.b);
@@ -36,25 +43,6 @@ function projectCity(id: string): void {
 /** The place of the last call of project() is in sight. */
 const inSight = (): boolean =>
   sharedSpot.v > 0 && sharedSpot.x > 0 && sharedSpot.x < cam.w && sharedSpot.y > 0 && sharedSpot.y < cam.h;
-
-function strokeCircle(pen: Pen, x: number, y: number, radius: number): void {
-  pen.beginPath();
-  pen.arc(x, y, radius, 0, FULL_TURN);
-  pen.stroke();
-}
-function fillCircle(pen: Pen, x: number, y: number, radius: number): void {
-  pen.beginPath();
-  pen.arc(x, y, radius, 0, FULL_TURN);
-  pen.fill();
-}
-/** Text with a dark edge, readable on every background. */
-function edgedText(pen: Pen, text: string, x: number, y: number, color: string): void {
-  pen.lineWidth = 4;
-  pen.strokeStyle = 'rgba(5,22,40,.82)';
-  pen.strokeText(text, x, y);
-  pen.fillStyle = color;
-  pen.fillText(text, x, y);
-}
 
 // ---------- a message on its way
 /** The tail of a message has this many pieces. */
@@ -468,85 +456,6 @@ function drawRadio(pen: Pen, R: RadioResult): void {
   }
 }
 
-// ---------- news that spreads to all cities
-/** The flat map ends at these latitudes, in radians. */
-const SOUTH_END = -1.1;
-const NORTH_END = 1.46;
-
-/** Draws the circle around a place that light has reached, and returns its points. The angle is seen from the center of the Earth. */
-function lightCircle(pen: Pen, lon: number, lat: number, angle: number): Place[] {
-  const points: Place[] = [];
-  const sinLat = Math.sin(lat * RAD);
-  const cosLat = Math.cos(lat * RAD);
-  const sinAngle = Math.sin(angle);
-  const cosAngle = Math.cos(angle);
-  let joined = false;
-  let d = 0;
-  pen.beginPath();
-  for (let i = 0; i <= 160; i++) {
-    const bearing = (i / 160) * 2 * Math.PI;
-    const y = Math.asin(sinLat * cosAngle + cosLat * sinAngle * Math.cos(bearing));
-    const x = lon * RAD + Math.atan2(Math.sin(bearing) * sinAngle * cosLat, cosAngle - sinLat * Math.sin(y));
-    project(x / RAD, y / RAD, 0, sharedSpot);
-    if (!sharedSpot.v || (cam.m < 0.5 && (y < SOUTH_END || y > NORTH_END))) {
-      joined = false;
-      continue;
-    }
-    if (joined && !crossesMapEdge(d)) pen.lineTo(sharedSpot.x, sharedSpot.y);
-    else pen.moveTo(sharedSpot.x, sharedSpot.y);
-    joined = true;
-    d = sharedSpot.d;
-    points.push([sharedSpot.x, sharedSpot.y]);
-  }
-  pen.stroke();
-  return points;
-}
-/** Where the word "light" may stand, as shares of the circle, the best first. */
-const WORD_PLACES = [0.2, 0.28, 0.12, 0.7, 0.8, 0.5, 0.05, 0.4, 0.6, 0.9];
-function labelLight(pen: Pen, circle: Place[]): void {
-  const taken: Box[] = [...labelBoxes(), ...mapPanels];
-  for (const share of WORD_PLACES) {
-    const point = circle[Math.floor(share * circle.length)];
-    if (!point) return;
-    const [x, y] = point;
-    if (x <= 20 || x >= cam.w - 60 || y <= 20 || y >= cam.h - 20) continue;
-    if (!isFree([x + 6, y - 14, 36, 18], taken)) continue;
-    pen.globalAlpha = 1;
-    pen.font = `italic 500 14px ${FONT}`;
-    pen.textAlign = 'left';
-    edgedText(pen, 'light', x + 8, y, '#fff');
-    return;
-  }
-}
-/** Light runs away from the first city in a circle, and every city that the news reaches gets a dot and a ring. */
-function drawNews(pen: Pen, R: ShockResult): void {
-  const { lon, lat } = city[S.a];
-  const angle = (S.t * LIGHT) / EARTH_RADIUS;
-  if (angle > 0 && angle < Math.PI) {
-    pen.strokeStyle = '#fff';
-    pen.globalAlpha = 0.95;
-    pen.lineWidth = 1.6;
-    const circle = lightCircle(pen, lon, lat, angle);
-    if (angle > 0.06 && angle < 2.8) labelLight(pen, circle);
-  }
-  pen.globalAlpha = 1;
-  pen.lineWidth = 2;
-  for (const { id, r, kind } of R.hits) {
-    // The list starts with the nearest city in time.
-    if (r.ms > S.t) break;
-    projectCity(id);
-    if (!sharedSpot.v) continue;
-    const share = Math.min(1, (S.t - r.ms) / (R.T * 0.1));
-    pen.globalAlpha = 0.9;
-    pen.fillStyle = MEDIA[kind].c;
-    fillCircle(pen, sharedSpot.x, sharedSpot.y, 5);
-    pen.globalAlpha = 1 - share;
-    pen.strokeStyle = MEDIA[kind].c;
-    strokeCircle(pen, sharedSpot.x, sharedSpot.y, 5 + 26 * share);
-    pen.globalAlpha = 1;
-  }
-}
-
 // ---------- the whole layer
 /** The visitor has chosen the first city: a ring around it, and a line to the mouse. */
 function drawPick(pen: Pen, id: string, now: number): void {
@@ -578,12 +487,12 @@ export function drawEffects(now: number): void {
   } else if (R.mode === 'radio') {
     // With reduced motion the dots wait for the button Play.
     if (!calm || S.radioTime) drawRadio(pen, R);
-  } else if (R.mode === 'shock') drawNews(pen, R);
+  } else if (R.mode === 'shock') drawNews(pen, R, now);
   if (S.pick) drawPick(pen, S.pick, now);
   pen.textAlign = 'left';
   for (const label of mapLabels) {
     pen.font = label.font;
-    edgedText(pen, label.n, label.x, label.y, label.col);
+    edgedText(pen, label.n, label.x, label.y, R.mode === 'shock' ? nameColor(R, label) : label.col);
   }
   if (R.mode === 'trade' && S.actual && !S.pick && S.t >= R.best.ms) drawArrivalTime(pen, R.best);
 }

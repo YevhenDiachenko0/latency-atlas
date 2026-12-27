@@ -1,4 +1,5 @@
 // The five canvases of the map page: Earth, network and effects on the map, and two layers of the race below it.
+import { FULL_CIRCLE } from '../map/icons.ts';
 import { spot } from '../map/projection.ts';
 import { $, type Pen, penOf } from './dom.ts';
 
@@ -46,4 +47,22 @@ export function strokeLine(pen: Pen, x0: number, y0: number, x1: number, y1: num
   pen.moveTo(x0, y0);
   pen.lineTo(x1, y1);
   pen.stroke();
+}
+export function strokeCircle(pen: Pen, x: number, y: number, radius: number): void {
+  pen.beginPath();
+  pen.arc(x, y, radius, 0, FULL_CIRCLE);
+  pen.stroke();
+}
+export function fillCircle(pen: Pen, x: number, y: number, radius: number): void {
+  pen.beginPath();
+  pen.arc(x, y, radius, 0, FULL_CIRCLE);
+  pen.fill();
+}
+/** Text with a dark edge, readable on every background. */
+export function edgedText(pen: Pen, text: string, x: number, y: number, color: string): void {
+  pen.lineWidth = 4;
+  pen.strokeStyle = 'rgba(5,22,40,.82)';
+  pen.strokeText(text, x, y);
+  pen.fillStyle = color;
+  pen.fillText(text, x, y);
 }

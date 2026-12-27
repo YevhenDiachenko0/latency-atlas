@@ -1339,12 +1339,17 @@ body[data-mode="radio"] :is(#ways, #lines, #pace, #more, #xtra p:has(#clock)) {
   position: absolute;
   z-index: 2;
   left: var(--edge);
-  bottom: calc(var(--fh, 120px) + 24px);
+  bottom: calc(var(--fh, 120px) + var(--above-foot, 24px));
   color: #e4dcff;
   font-size: 13.5px;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 10px #04152a;
   pointer-events: none;
+}
+
+[data-mode="shock"] #later {
+  --above-foot: 6px;
+  color: #c4d9e8;
 }
 
 #later[hidden] {
