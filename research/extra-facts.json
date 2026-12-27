@@ -688,7 +688,7 @@
   "n": "Starlink reported 25.7 ms there and back for mid-2025, the middle value in the busiest hours. We assumed no lasers, took away four trips between ground and satellite, 1.8 to 3.6 ms each, and halved the rest: 5.7 to 9.3 ms, some of it in fiber on the ground. A link built for speed might need less. A study measured about 40 ms to the ground station and back in 2022 and 2023.",
   "more": [
    {
-    "title": "Mohan et al., A Multifaceted Look at Starlink Performance, WWW 2024",
+    "title": "Mohan and others, A Multifaceted Look at Starlink Performance, WWW 2024",
     "url": "https://arxiv.org/pdf/2310.09242",
     "date": "2024"
    }
@@ -732,7 +732,7 @@
     "date": "2021"
    },
    {
-    "title": "Castellanos et al. (Google), Solar storms and submarine internet cables, 2022",
+    "title": "Castellanos and others (Google), Solar storms and submarine internet cables, 2022",
     "url": "https://arxiv.org/pdf/2211.07850",
     "date": "2022-11"
    },
