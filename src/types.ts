@@ -189,7 +189,7 @@ export interface Route<L extends Leg = Leg> {
   ms: number;
   len: number;
   /** The way as points, for drawing. */
-  P: PathPoint[];
+  readonly P: PathPoint[];
   /** At least one leg is radio. */
   air?: boolean;
   /** Part of the time is calculated, rounded or measured on an ordinary network. */

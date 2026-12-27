@@ -178,16 +178,17 @@ function tree(from: string, weatherId: WeatherId): Tree {
   const weather = WEATHERS[weatherId];
   const time: Record<string, number> = { [from]: 0 };
   const prev: Tree['prev'] = {};
-  const done = new Set<string>();
-  for (;;) {
-    let next: string | null = null;
-    for (const id in time) if (!done.has(id) && (next === null || time[id] < time[next])) next = id;
-    if (next === null) break;
-    done.add(next);
+  // Places that are reached but not finished, in the order in which they were found.
+  const open = [from];
+  while (open.length) {
+    let first = 0;
+    for (let i = 1; i < open.length; i++) if (time[open[i]] < time[open[first]]) first = i;
+    const [next] = open.splice(first, 1);
     for (const [to, link] of linksFrom[next] ?? []) {
       if (!works(link, weather)) continue;
       const t = time[next] + (link.a === next ? link.ms : link.back);
       if (t < (time[to] ?? Number.POSITIVE_INFINITY)) {
+        if (time[to] === undefined) open.push(to);
         time[to] = t;
         prev[to] = [next, link];
       }
@@ -269,26 +270,40 @@ const bounce = (share: number, hops: number): number => IONOSPHERE * Math.sin(Ma
 
 type RouteFacts<L extends Leg> = Omit<Route<L>, 'legs' | 'P'>;
 
-/** Makes a route from its legs: when each leg starts and ends, and points with place, height and time. */
-export function routeFromLegs<L extends Leg>(newLegs: NewLeg<L>[], more: RouteFacts<L>): Route<L> {
-  const P: PathPoint[] = [];
-  let start = 0;
-  const legs = newLegs.map((leg, li) => {
-    const { E, m, ms } = leg;
-    const hops = hopsOf(m, E);
+/** The points of all legs with place, height and time. */
+function pointsAlong(legs: Leg[]): PathPoint[] {
+  const points: PathPoint[] = [];
+  legs.forEach(({ E, m, ms, rev, t0, hops }, li) => {
     const n = E.pts.length;
     for (let i = 0; i < n; i++) {
-      const j = leg.rev ? n - 1 - i : i;
-      const f = leg.rev ? 1 - E.cum[j] / E.geo : E.cum[j] / E.geo;
+      const j = rev ? n - 1 - i : i;
+      const f = rev ? 1 - E.cum[j] / E.geo : E.cum[j] / E.geo;
       const [lon, lat] = E.pts[j];
-      P.push({ lon, lat, t: start + f * ms, li, f, alt: m === 'hf' ? bounce(f, hops) : 0 });
+      points.push({ lon, lat, t: t0 + f * ms, li, f, alt: m === 'hf' ? bounce(f, hops) : 0 });
     }
-    const t0 = start;
-    start += ms;
-    // The three new fields are all that a new leg lacks.
-    return { ...leg, t0, t1: start, hops } as L;
   });
-  return { ...more, legs, P };
+  return points;
+}
+
+/** Makes a route from its legs: when each leg starts and ends, and the points along the way. */
+export function routeFromLegs<L extends Leg>(newLegs: NewLeg<L>[], more: RouteFacts<L>): Route<L> {
+  let start = 0;
+  const legs = newLegs.map((leg) => {
+    const t0 = start;
+    start += leg.ms;
+    // The three new fields are all that a new leg lacks.
+    return { ...leg, t0, t1: start, hops: hopsOf(leg.m, leg.E) } as L;
+  });
+  // Tables need only the times of many routes, so the points wait until somebody draws the route.
+  let points: PathPoint[] | null = null;
+  return {
+    ...more,
+    legs,
+    get P() {
+      points ??= pointsAlong(legs);
+      return points;
+    },
+  };
 }
 
 /** Where the message is at time t, between two points of the route. */

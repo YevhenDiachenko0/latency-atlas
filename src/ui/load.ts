@@ -96,10 +96,12 @@ async function loadEarth(): Promise<void> {
   relief.heights = relief.read(elev);
   for (const link of allLinks) if (link.m === 'fib') link.shore = shoreOf(link);
   if (canDraw) {
-    earth.setPicture('sdf', sdf);
-    earth.setPicture('elev', elev);
-    earth.setPicture('shade', shade);
-    earth.setPicture('night', night);
+    await Promise.all([
+      earth.setPicture('sdf', sdf),
+      earth.setPicture('elev', elev),
+      earth.setPicture('shade', shade),
+      earth.setPicture('night', night),
+    ]);
     earth.ready = true;
   }
   $('load').hidden = true;
@@ -181,7 +183,6 @@ function sharpPictures(): Picture[] {
 }
 
 async function sharpen(): Promise<void> {
-  loadSources().catch(() => console.warn('The source list did not load'));
   await loadScript('geo.js', 'GEO');
   unpackLines();
   live.dirty = true;
@@ -191,13 +192,18 @@ async function sharpen(): Promise<void> {
   for (const name of sharpPictures()) {
     const picture = await loadPicture(`${name}-l`);
     await cameraRests();
-    earth.setPicture(name, picture);
+    await earth.setPicture(name, picture);
     picture.close();
     live.dirty = true;
   }
 }
 
+/** The sources wait for the light Earth, but they come even if a picture of it is missing. */
 export async function loadMap(): Promise<void> {
+  await showMap();
+  loadSources().catch(() => console.warn('The source list did not load'));
+}
+async function showMap(): Promise<void> {
   try {
     await loadEarth();
     // Now land and sea are known, so the map can also show radio links that would be possible in theory.

@@ -222,6 +222,10 @@ function drawGround(gl: WebGL2RenderingContext, parts: Parts, textures: Textures
   gl.drawElements(gl.TRIANGLES, parts.count, gl.UNSIGNED_INT, 0);
 }
 
+/** The first pictures have 2,048 x 1,024 pixels. That many take about 4 ms. */
+const PIXELS_PER_FRAME = 2048 * 1024;
+const nextFrame = (): Promise<number> => new Promise(requestAnimationFrame);
+
 let parts: Parts | null = null;
 
 export const earth = {
@@ -239,18 +243,32 @@ export const earth = {
     return true;
   },
 
-  /** Puts a picture on the globe. A sharper one replaces the first one. */
-  setPicture(name: TextureName, picture: ImageBitmap): void {
-    const { gl } = this;
+  /**
+   * Puts a picture on the globe. A sharper one replaces the first one.
+   * A large picture goes to the graphics card in strips, one for each frame. At once it would stop everything that moves for about 50 ms.
+   */
+  async setPicture(name: TextureName, picture: ImageBitmap): Promise<void> {
+    const { gl, textures } = this;
     if (!gl) return;
-    const old = this.textures[name];
+    const { width, height } = picture;
     const texture = gl.createTexture();
-    this.textures[name] = texture;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(width, height))) + 1, gl.R8, width, height);
+    const rows = Math.ceil(PIXELS_PER_FRAME / width);
+    for (let top = 0; top < height; top += rows) {
+      if (top > 0) await nextFrame();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.pixelStorei(gl.UNPACK_SKIP_ROWS, top);
+      const strip = Math.min(rows, height - top);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, width, strip, gl.RED, gl.UNSIGNED_BYTE, picture);
+    }
+    // The browser has lost the graphics card in the meantime and starts anew.
+    if (textures !== this.textures) return;
+    const old = textures[name];
+    textures[name] = texture;
     if (old) gl.deleteTexture(old);
     const sharper = gl.getExtension('EXT_texture_filter_anisotropic');
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, picture);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
