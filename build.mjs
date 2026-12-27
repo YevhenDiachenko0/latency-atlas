@@ -1,7 +1,7 @@
 // Builds site/ (small files, loaded step by step) and latency-atlas-offline.html (everything in one file).
 // Usage: npm ci, then npm run build. Without esbuild the scripts are joined but not minified.
 // With the public address of the site in front it also writes the extra pages, the sitemap and the addresses that search engines need: SITE=https://example.org npm run build. NAME="Another name" changes the name of the site.
-import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { privateText } from './tools/private.mjs'; import { pages, links } from './tools/pages.mjs';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { privateText } from './tools/private.mjs'; import { pages } from './tools/pages.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), src = f => path.join(here, 'src', f), out = f => path.join(here, 'site', f), esbuild = await import('esbuild').catch(() => null);
 if (!esbuild) console.log('esbuild is missing, so the files stay large. Run npm ci first.');
 // A number and its unit never stand on two lines: the space between them becomes a no-break space (only texts have a digit, a space and a unit).
@@ -11,10 +11,9 @@ const small = (code, loader) => esbuild ? esbuild.transformSync(code, { minify: 
 const JS = ['data.js','links.js','earth.js', 'routes.js', 'satms.js', 'sat.js', 'lists.js', 'learn.js', 'app.js'], js = small('(() => {\n' + JS.map(read).join('\n') + '\n})();', 'js'), css = small(read('style.css'), 'css');
 const tags = /<script src="data\.js"><\/script>.*<script src="app\.js"><\/script>/, link = '<link rel="stylesheet" href="style.css">', SITE = (process.env.SITE || '').replace(/\/+$/, '');
 if (SITE && !/^https?:\/\/[^/]+$/.test(SITE)) throw Error('SITE must look like https://example.org');
-const page = read('index.html'), OWN = /<title>([^<:]+)/.exec(page)[1].trim(), NAME = (process.env.NAME || OWN).trim(), raw = page.replaceAll(OWN, () => NAME.replace(/&/g, '&amp;').replace(/</g, '&lt;')), MORE = '<!-- more pages -->\n'; // NAME="Another name" npm run build gives the site another name
- if (!raw.includes(MORE)) throw Error('index.html lost the place for more pages');
-let html = raw.replace(MORE, ''), web = !SITE ? html : raw.replace(/<meta name="claude:search"[^>]*>\n/, '').replace('content="preview.jpg"', `content="${SITE}/preview.jpg"`).replace('<meta property="og:type"', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:site_name" content="${NAME}">\n<meta property="og:type"`)
-  .replace(/<link rel="icon"[^>]*>/, m => `${m}\n<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">\n<link rel="apple-touch-icon" href="/icon-192.png">\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE + '/' })}</script>`).replace(MORE, () => links({ SITE }));
+const page = read('index.html'), OWN = /<title>([^<:]+)/.exec(page)[1].trim(), NAME = (process.env.NAME || OWN).trim(), html = page.replaceAll(OWN, () => NAME.replace(/&/g, '&amp;').replace(/</g, '&lt;')); // NAME="Another name" npm run build gives the site another name
+const web = !SITE ? html : html.replace(/<meta name="claude:search"[^>]*>\n/, '').replace('content="preview.jpg"', `content="${SITE}/preview.jpg"`).replace('<meta property="og:type"', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:site_name" content="${NAME}">\n<meta property="og:type"`)
+  .replace(/<link rel="icon"[^>]*>/, m => `${m}\n<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">\n<link rel="apple-touch-icon" href="/icon-192.png">\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE + '/' })}</script>`);
 if (!tags.test(html) || !html.includes(link)) throw Error('index.html changed shape');
 fs.rmSync(out(''), { recursive: true, force: true }); fs.mkdirSync(out(''));
 fs.writeFileSync(out('index.html'), web.replace(link, () => `<style>${css}</style>\n<link rel="preload" href="atlas.js" as="script">`).replace(tags, () => `<script src="atlas.js" onerror="const s=document.createElement('script');s.src='atlas.js?again';document.head.append(s)"></script>`));

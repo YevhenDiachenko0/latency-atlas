@@ -3,7 +3,7 @@
 import { execFileSync } from 'child_process'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { serve } from './serve.mjs'; import { chrome, nap } from './chrome.mjs'; import { engine } from './engine.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = process.env.OUT || root, { city } = engine(), slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const PAIRS = JSON.parse(fs.readFileSync(path.join(root, 'pages/pairs.json'), 'utf8')), all = ['preview', ...PAIRS.map(p => `${p.a}-${p.b}`)], names = process.argv.slice(2).length ? process.argv.slice(2) : all;
-const BARE = ':root{--top:0px!important}#burn,#card,#head,#foot,#toc,#tip,#later,.skip{display:none!important}html{overflow:hidden}';
+const BARE = '#card,#head,#foot,#toc,#tip,#later,.skip{display:none!important}html{overflow:hidden}';
 const TITLE = `#post{position:absolute;left:64px;top:58px;z-index:9;color:#fff}#post b{display:block;font-size:88px;font-weight:300;letter-spacing:-.045em;line-height:1}#post p{font-size:28px;line-height:1.3;margin:22px 0 0;color:#dcebf7;letter-spacing:-.01em}#key2{position:absolute;left:64px;bottom:50px;z-index:9;display:grid;gap:9px;font-size:22px;color:#e6f2fb;font-weight:500}#key2 i{display:inline-block;width:34px;height:4px;border-radius:2px;margin-right:12px;vertical-align:6px}`;
 async function still(name, port) {
   const first = name === 'preview', spec = first ? { a: 'nyc', b: 'tyo' } : PAIRS.find(p => `${p.a}-${p.b}` === name) || (() => { throw Error(`no pair ${name}`); })(), tab = await chrome({ w: 1200, h: 630, scale: 2 });
