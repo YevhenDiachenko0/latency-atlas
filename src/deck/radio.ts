@@ -24,11 +24,8 @@ const few = (): number => (innerWidth <= 560 ? 6 : 8);
 
 function drawTabs(): void {
   $('airtabs').innerHTML = Object.entries(RADIO_TABS)
-    .map(([tab, name]) => {
-      const count = ALL.filter((row) => radioTab(row) === tab).length;
-      if (!count) return '';
-      return `<button type="button" data-k="${tab}" aria-pressed="${tab === open}">${name} ${count}</button>`;
-    })
+    .filter(([tab]) => ALL.some((row) => radioTab(row) === tab))
+    .map(([tab, name]) => `<button type="button" data-k="${tab}" aria-pressed="${tab === open}">${name}</button>`)
     .join('');
 }
 
@@ -41,10 +38,8 @@ function drawRows(): void {
 }
 /** Hides all rows but the first ones behind a button. */
 function showFew(): void {
-  const { length } = openRows();
   $('airlist').classList.remove('all');
-  $('airall').textContent = `Show all ${length}`;
-  $('airall').hidden = length <= few();
+  $('airall').hidden = openRows().length <= few();
 }
 
 function showAll(): void {

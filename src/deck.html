@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <title>How high-frequency trading works: speed, costs and latency</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="How firms trade in milliseconds: one price move from Chicago to New Jersey step by step, what the bid-ask spread costs, and how fast microwave towers, shortwave radio, cable and simulated laser satellites are, with times between 16 cities and a source for every link.">
+<meta name="description" content="How firms trade in milliseconds: one price move from Chicago to New Jersey step by step, what the bid-ask spread costs, and how fast microwave towers, shortwave radio, cable and simulated laser satellites are, with times between major cities and a source for every link.">
 <meta name="theme-color" content="#04152a">
 <meta property="og:type" content="article">
 <meta property="og:title" content="How high-frequency trading works: speed, costs and latency">
-<meta property="og:description" content="How firms trade in milliseconds: one price move from Chicago to New Jersey step by step, what the bid-ask spread costs, and how fast microwave towers, shortwave radio, cable and simulated laser satellites are, with times between 16 cities and a source for every link.">
+<meta property="og:description" content="How firms trade in milliseconds: one price move from Chicago to New Jersey step by step, what the bid-ask spread costs, and how fast microwave towers, shortwave radio, cable and simulated laser satellites are, with times between major cities and a source for every link.">
 <meta property="og:image" content="preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -123,7 +123,7 @@
   <div class="tabs"><a id="airmap" href="../#radio">All links on map</a><div class="seg" id="airtabs" role="group" aria-label="Kind of radio link"></div></div>
   <p id="airnote" class="fine">A row opens the fastest route between the two cities on the map. It can use another link.</p>
   <ul id="airlist"></ul>
-  <button type="button" id="airall" hidden></button>
+  <button type="button" id="airall" hidden>Show all</button>
   <details class="cites"></details>
 </section>
 
@@ -183,20 +183,20 @@
 
 <section class="band ledger" id="links">
   <header><h2>Sources</h2><p class="lede" id="ledsay"></p></header>
-  <dl class="labels kinds5"><div><dt class="pf">Published <span data-n="Published"></span></dt><dd>From the operator, a research paper or an internet carrier. Operators’ times are their own claims, which we didn’t measure.</dd></div><div><dt class="pf upper">Upper limit <span data-n="Upper limit"></span></dt><dd>The operator gives only a limit, so we write “under”.</dd></div><div><dt class="pf rough">Rough figure <span data-n="Rough figure"></span></dt><dd>Rounded, typical or second-hand.</dd></div><div><dt class="pf ordinary">Ordinary network <span data-n="Ordinary network"></span></dt><dd>Measured on the network of an internet carrier, a cloud company or a research network. A private line may be faster.</dd></div><div><dt class="pf calculated">Calculated <span data-n="Calculated"></span></dt><dd>No operator publishes a time. Open the link to see how we calculate it.</dd></div></dl>
+  <dl class="labels kinds5"><div><dt class="pf">Published</dt><dd>From the operator, a research paper or an internet carrier. Operators’ times are their own claims, which we didn’t measure.</dd></div><div><dt class="pf upper">Upper limit</dt><dd>The operator gives only a limit, so we write “under”.</dd></div><div><dt class="pf rough">Rough figure</dt><dd>Rounded, typical or second-hand.</dd></div><div><dt class="pf ordinary">Ordinary network</dt><dd>Measured on the network of an internet carrier, a cloud company or a research network. A private line may be faster.</dd></div><div><dt class="pf calculated">Calculated</dt><dd>No operator publishes a time. Open the link to see how we calculate it.</dd></div></dl>
   <p class="fine">We write “about” before the last three kinds and before sums of several links.</p>
   <div class="tabs"><div class="seg" id="ledkind" role="group" aria-label="Kind of link"></div><p id="ledsum" aria-live="polite"></p><input type="search" id="ledq" placeholder="City, cable or company" aria-label="Find a link by city, cable or company" autocomplete="off" spellcheck="false"></div>
   <div id="ledhead" role="group" aria-label="Sort the links"><button type="button" data-by="name" aria-pressed="false">Link</button><button type="button" data-by="ms" aria-pressed="false">One-way time</button><span>Source type</span><span>Operator or cable</span><button type="button" data-by="bw" aria-pressed="false">Bandwidth</button></div>
   <div id="ledger"></div>
-  <button type="button" id="ledall" hidden></button>
-  <details id="allsrc"><summary>All sources</summary><ul id="srcs"></ul></details>
+  <button type="button" id="ledall" hidden>Show all</button>
+  <details id="allsrc"><summary>All sources, A to Z</summary><ul id="srcs"></ul></details>
 </section>
 
 <section class="band how" id="how">
   <h2>Method</h2>
   <div class="cols">
     <div><h3>Round trips</h3><p>Every time is one way, unless the text says “there and back” or “round trip”. If a source gives only the round trip, we show half of it.<sup data-f="one-way-round-trip"></sup> News stories often don’t say which one they mean: the published “under 58.95 ms” for New York to London is there and back. One way is under 29.5 ms.<sup data-f="hibernia-press"></sup></p></div>
-    <div><h3>About this page</h3><p>Nothing here is investment advice. The page is independent, and naming a firm doesn’t mean that it supports this page. Company names and trademarks belong to their owners.</p><p>The page uses no cookies and collects no data about you. The company that hosts it may keep its usual log of visits.</p></div>
+    <div><h3>About this page</h3><p>Nothing here is investment advice. The page is independent, and naming a firm doesn’t mean that it supports this page. Company names and trademarks belong to their owners.</p></div>
     <div><details class="old"><summary>Calculated times</summary><p>For a cable we measure the path on the map and add the usual detour: <span class="fit" data-v="sea"></span>% at sea and <span class="fit" data-v="land"></span>% on land. Then we divide by the speed of light in glass, 204.2 km per millisecond.<sup data-f="glass-group-index"></sup> If the length or the delay of a cable is published, we use that instead.</p><p>Both percentages come from <span class="fit" data-v="n"></span> cable links whose time and path we know. Eight of ten of these times lie between <span class="fit" data-v="lo"></span>% below and <span class="fit" data-v="hi"></span>% above our calculation. A few are off by more than half.</p><p>For towers we add 3% to the straight path, or 0.5% to the path from tower to tower if we know it. Then we divide by the speed in air, 299.7 km per millisecond. The thin dashed lines on the map show links that could exist in theory: the straight path plus 1.5% for towers or 4.4% for shortwave.</p></details>
       <details class="old"><summary>Satellite times</summary><p>We find the shortest chain of radio and laser beams and divide its length by the speed of light. We do this for 40 moments during about one orbit and show the median (the middle value). Every laser counts as available and already aimed. SpaceX’s plan doesn’t say clearly how far the satellites of one orbit are shifted against those of the next, so we chose a value. The times on the fixed grid depend a lot on it, but those in the best case hardly change.<sup data-f="phase-unknown"></sup></p></details>
       <details class="old"><summary>Conflicting sources</summary><ol class="rule"><li>We show the time that an operator publishes.</li><li>If there is none, or if an ordinary network is more than 1% faster, we show the network’s time.</li><li>If the network needs more than one and a half times our calculated time, its traffic takes a detour, so we show our calculation. We also do this for a few cables whose length or delay is published.</li></ol></details></div>

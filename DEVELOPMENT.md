@@ -1,6 +1,6 @@
 # Development
 
-A static site with two pages: the map, and a deck at `/how-it-works/` with the lessons, the tables, the glossary, the sources and the method. It needs no server code, loads nothing from other websites and sets no cookies.
+A static site with two pages: the map, and a deck at `/how-it-works/` with the lessons, the tables, the glossary, the sources and the method. It needs no server code, sets no cookies and loads nothing from other websites. Only Cloudflare adds its Web Analytics script on the live site.
 
 ## Commands
 

@@ -13,13 +13,13 @@ addEventListener('hashchange', toDeck);
 document.documentElement.classList.toggle('waiting', !/^(#nyc-lon)?$/.test(location.hash));
 </script>
 <title>Markets in Milliseconds: high-frequency trading latency map</title>
-<meta name="claude:search" content="Interactive globe and map of trading latency between 69 cities. Pick two cities and see how long a message takes by microwave towers, shortwave radio, cable and simulated laser satellites, with one-way times in milliseconds, routes, operators, bandwidth and sources. Add heavy rain or a solar storm and see which links still work. Short lessons explain order books, bid-ask spreads, price impact and the speed races of high-frequency trading.">
+<meta name="claude:search" content="Interactive globe and map of trading latency between cities around the world. Pick two cities and see how long a message takes by microwave towers, shortwave radio, cable and simulated laser satellites, with one-way times in milliseconds, routes, operators, bandwidth and sources. Add heavy rain or a solar storm and see which links still work. Short lessons explain order books, bid-ask spreads, price impact and the speed races of high-frequency trading.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="How fast high-frequency trading data travels: a map of latency between 69 cities, such as New York, London, Chicago and Tokyo, with one-way times in milliseconds by microwave towers, shortwave radio, cable and simulated laser satellites.">
+<meta name="description" content="How fast high-frequency trading data travels: a map of latency between cities such as New York, London, Chicago and Tokyo, with one-way times in milliseconds by microwave towers, shortwave radio, cable and simulated laser satellites.">
 <meta name="theme-color" content="#071d33">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Markets in Milliseconds: high-frequency trading latency map">
-<meta property="og:description" content="Trading latency between 69 cities: one-way times in milliseconds by microwave, shortwave radio, cable and simulated satellites, on an interactive map.">
+<meta property="og:description" content="Trading latency between cities around the world: one-way times in milliseconds by microwave, shortwave radio, cable and simulated satellites, on an interactive map.">
 <meta property="og:image" content="preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -40,7 +40,7 @@ document.documentElement.classList.toggle('waiting', !/^(#nyc-lon)?$/.test(locat
   </section>
   <noscript><p>The map needs JavaScript. You can read <a href="how-it-works/">how it works</a> without it.</p></noscript>
   <div id="head">
-    <div class="top" id="brand"><div class="name"><h1>Markets in Milliseconds</h1><p class="built">Built by <a href="https://www.linkedin.com/in/yevhendiachenko" target="_blank" rel="noopener">Yevhen Diachenko</a></p></div><span class="sub">How fast trading data travels between 69 cities</span><a href="how-it-works/" id="howto">How it works</a><button type="button" id="about" aria-expanded="false" aria-controls="credit">About</button></div>
+    <div class="top" id="brand"><div class="name"><h1>Markets in Milliseconds</h1><p class="built">Built by <a href="https://www.linkedin.com/in/yevhendiachenko" target="_blank" rel="noopener">Yevhen Diachenko</a></p></div><a href="how-it-works/" id="howto">How it works</a><button type="button" id="about" aria-expanded="false" aria-controls="credit">About</button></div>
     <div id="mode"><div class="seg" role="group" aria-label="What to show"><button type="button" id="m-trade" aria-pressed="true">Two cities</button><button type="button" id="m-shock" aria-pressed="false">All cities</button><button type="button" id="m-radio" aria-pressed="false">All links</button></div><button type="button" id="famous" aria-haspopup="dialog" aria-expanded="false">Routes<span> to try</span></button></div>
     <div id="ask"><button type="button" id="from" aria-haspopup="dialog" aria-expanded="false"><span class="sr">From </span><span class="n">New York</span></button><button type="button" id="swap" aria-label="Swap the two cities"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg></button><button type="button" id="to" class="tolab" aria-haspopup="dialog" aria-expanded="false"><span class="sr">To </span><span class="n">London</span></button></div>
     <div id="answer"><p id="time" aria-live="polite"></p><button type="button" id="sources" aria-expanded="false" aria-controls="card">Sources</button></div>

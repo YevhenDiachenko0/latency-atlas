@@ -6,15 +6,15 @@ At some point I became interested in finance and the latencies between the world
 
 ### A message from New York to Tokyo
 
-![Shortwave radio, cable and simulated satellites race from New York to Tokyo](docs/race.gif)
+![A message goes from New York to Tokyo by microwave and shortwave radio, and arrives before the one by cable](docs/race.gif)
 
 ### Rain between Chicago and New York
 
 ![Heavy rain blocks the microwave towers and the message goes by cable](docs/rain.gif)
 
-### News from New York to 68 cities
+### News from New York
 
-![News spreads from New York around the globe](docs/news.gif)
+![News spreads from New York around the globe, behind a dashed ring that moves at the speed of light](docs/news.gif)
 
 ### One price move, from Chicago to New Jersey
 

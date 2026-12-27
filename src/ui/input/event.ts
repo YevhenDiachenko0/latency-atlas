@@ -16,10 +16,10 @@ export type XY = [x: number, y: number];
 /** A finger on a button may still mean the map: it does as soon as it moves this many pixels. */
 const SWIPE = 10;
 /** The way of a swipe, or null while it's still a tap. */
-export function swipeFrom([x, y]: XY, { clientX, clientY }: MouseEvent): 'across' | 'along' | null {
+export function swipeFrom([x, y]: XY, { clientX, clientY }: MouseEvent, least = SWIPE): 'across' | 'along' | null {
   const across = Math.abs(clientX - x);
   const along = Math.abs(clientY - y);
-  if (Math.max(across, along) < SWIPE) return null;
+  if (Math.max(across, along) < least) return null;
   return across < along ? 'along' : 'across';
 }
 

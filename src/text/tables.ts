@@ -2,7 +2,7 @@
 
 import { facts } from '../data/facts.ts';
 import { DATA } from '../data/index.ts';
-import { allLinks, city, MEDIA, mainMedium, route, usedLinks } from '../model/routes.ts';
+import { allLinks, city, MEDIA, mainMedium, route } from '../model/routes.ts';
 import type { Link, RadioRow, Timed, WeatherId } from '../types.ts';
 import { escapeHtml, formatTime, iconSvg, isApproximate, labelBefore, labeledTime, printedMs } from './format.ts';
 import {
@@ -147,9 +147,7 @@ export const sortRadioRows = (rows: RadioListRow[]): RadioListRow[] =>
 
 /** What the list holds, in one paragraph. */
 export function radioListIntro(): string {
-  const rows = radioRows();
-  const count = (state: RadioListRow['st']) => rows.filter((row) => row.st === state && row.k !== 'none').length;
-  return `In December 2026 we found ${count('live')} radio and laser links in service or announced. For ${count('old')} more we have only an old time.`;
+  return 'We found these radio and laser links in service or announced in December 2026. For some others we have only an old time.';
 }
 
 const AIR_PICTURE: Record<RadioListRow['k'], string> = {
@@ -226,5 +224,5 @@ export const FIRST_LINKS = 10;
 
 /** What the list holds, in one paragraph. */
 export function linkListIntro(): string {
-  return `The map uses ${usedLinks.length} links between cities. Open one to see its path, sources and other known times. Links that our routes don’t use aren’t here.`;
+  return 'These are the links that our routes use. Open one to see its path, sources and other known times.';
 }

@@ -2,7 +2,7 @@
   "name": "latency-atlas",
   "version": "1.0.0",
   "private": true,
-  "description": "Interactive map of trading latency between 69 cities: microwave towers, shortwave radio, cables and simulated laser satellites",
+  "description": "Interactive map of trading latency between cities: microwave towers, shortwave radio, cables and simulated laser satellites",
   "license": "MIT",
   "type": "module",
   "engines": {

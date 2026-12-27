@@ -240,10 +240,6 @@ html:has([data-page="map"]) {
   inset: -8px 0 -1px;
 }
 
-.top .sub {
-  color: var(--soft);
-}
-
 #howto,
 #about {
   position: relative;
@@ -900,7 +896,7 @@ html:has([data-page="map"]) {
 
 #card .kind {
   display: grid;
-  grid-template-columns: 18px 1fr auto;
+  grid-template-columns: 18px 1fr;
   gap: 10px;
   align-items: center;
 }
@@ -1612,12 +1608,6 @@ body.picking .tolab {
   }
 }
 
-@media (max-width: 840px) {
-  .top .sub {
-    display: none;
-  }
-}
-
 @media (max-width: 560px) {
   #head {
     right: var(--edge);
@@ -1900,7 +1890,7 @@ body.picking .tolab {
 }
 
 /* Here the lower panel can reach up to the sentence, so the sentence stays beside it. */
-@media (min-width: 560px) and (max-width: 1060px) and (max-height: 370px) {
+@media (min-width: 560px) and (max-width: 1060px) and (max-height: 350px) {
   #head > :is(#why, #hint) {
     padding-right: clamp(344px, 44vw, 420px);
   }
@@ -1925,6 +1915,20 @@ body.picking .tolab {
 }
 
 @media (pointer: coarse) {
+  /* On some phones the page begins at the very edge of the screen, where the system may take a tap for itself. So the first line stands lower, and its links reach down. */
+  #head {
+    top: 20px;
+  }
+
+  :is(#howto, #about)::after {
+    inset: -11px -8px -15px;
+  }
+
+  [data-page="map"] #credit.open {
+    top: 56px;
+    max-height: calc(100dvh - 68px);
+  }
+
   #picker input {
     height: 44px;
     font-size: 16px;

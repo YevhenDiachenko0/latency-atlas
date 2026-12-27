@@ -3,7 +3,6 @@
 import { facts } from '../data/facts.ts';
 import { escapeHtml } from '../text/format.ts';
 import { evidence, type Note, sourceList } from '../text/notes.ts';
-import { allSources } from '../text/sources.ts';
 import type { Facts } from '../types.ts';
 import { $ } from '../ui/dom.ts';
 
@@ -69,8 +68,6 @@ export function showAllNotes(): void {
   if (!all) return;
   numberNotes(document.body);
   for (const list of document.querySelectorAll<HTMLElement>('details.cites')) fillSourceList(list, all);
-  const title = $('srcs').previousElementSibling;
-  if (title) title.textContent = `All sources, A to Z: ${allSources().size.toLocaleString('en-GB')}`;
 }
 function fillSourceList(list: HTMLElement, all: Facts): void {
   const names = notesOf(partOf(list));
