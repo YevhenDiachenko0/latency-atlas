@@ -4,6 +4,7 @@ import { formatTime, iconSvg } from '../text/format.ts';
 import { $, calm } from './dom.ts';
 import { wake } from './frames.ts';
 import { type Handover, live, S, type TradeResult } from './state.ts';
+import { heldLong } from './still.ts';
 
 const SPEEDS: [pace: number, name: string][] = [
   [1, 'normal'],
@@ -108,7 +109,7 @@ function noticeArrival(R: TradeResult, step: number, now: number): void {
 export function runClock(now: number, dt: number): void {
   if (!S.play || S.pick) return;
   // The message waits until the camera is more than half way there.
-  if (live.flight && live.flight.t < 0.55 && S.t === 0) return;
+  if (live.flight && live.flight.t < 0.55 && S.t === 0 && !heldLong()) return;
   const { R } = live;
   if (S.t < pastEnd()) {
     let step = (dt / runTime()) * R.T;

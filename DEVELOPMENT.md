@@ -20,7 +20,7 @@ npm run dev
 | `npm run data`     | Makes the data files of the page from `research/` and prints what changed                |
 | `npm run build`    | Makes `site/` for the web and `latency-atlas-offline.html`, both pages in one file       |
 | `npm run serve`    | Shows `site/` at `http://127.0.0.1:8080`                                                 |
-| `npm run pictures` | Records the pictures of the README and the preview that other sites show                 |
+| `npm run pictures` | Records the pictures of the README, the preview for other sites and the still Earth      |
 
 ## Folders
 

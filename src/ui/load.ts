@@ -157,6 +157,7 @@ async function showMap(): Promise<void> {
     keepClock();
   } catch (error) {
     $('load').textContent = 'The picture of the Earth didn’t load. The links and numbers still work.';
+    $('load').classList.add('failed');
     console.error(error);
     return;
   }

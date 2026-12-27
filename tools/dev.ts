@@ -15,7 +15,7 @@ function partsOfPages(): string[] {
   const src = path.join(root, 'src');
   const files = fs.readdirSync(src, { recursive: true, encoding: 'utf8' });
   return files
-    .filter((file) => /^(?:text|model|data)[\\/]|\.svg$|\.html$/.test(file))
+    .filter((file) => /^(?:text|model|data)[\\/]|\.svg$|\.html$|^still\.webp$/.test(file))
     .map((file) => path.join(src, file));
 }
 
