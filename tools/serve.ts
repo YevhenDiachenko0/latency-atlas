@@ -23,8 +23,8 @@ const TYPES: Record<string, string> = {
 /** The file that an address means, or null. It never leaves the folder, also not over a link in the file system. */
 function findFile(folder: string, url: string): string | null {
   try {
-    const { pathname } = new URL(url, 'http://127.0.0.1');
-    let file = path.join(folder, decodeURIComponent(pathname));
+    const [address] = url.split(/[?#]/);
+    let file = path.join(folder, decodeURIComponent(address));
     if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     file = fs.realpathSync(file);
     return file.startsWith(folder + path.sep) ? file : null;

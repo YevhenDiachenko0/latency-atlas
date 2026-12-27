@@ -150,7 +150,7 @@ export function csv(rows: string[][]): string {
   return `${rows.map((row) => row.map(cell).join(',')).join('\n')}\n`;
 }
 
-/** Every number in the list, once and in order. */
+/** The numbers of all lists, each one once. */
 export const once = (...lists: (number[] | undefined)[]): number[] => [...new Set(lists.flatMap((list) => list ?? []))];
 
 /** The remark and the sources behind the name of a note. A name that starts with link: has only sources. */
