@@ -168,8 +168,8 @@ function fitCanvas(): void {
   const pixels = Math.round(width * density);
   if (width !== size || canvas.width !== pixels) {
     size = width;
-    canvas.width = pixels;
     canvas.height = pixels;
+    canvas.width = pixels;
   }
   pen.setTransform(density, 0, 0, density, 0, 0);
   pen.clearRect(0, 0, size, size);

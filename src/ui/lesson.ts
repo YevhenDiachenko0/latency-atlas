@@ -24,8 +24,8 @@ function put(dot: SVGCircleElement, path: SVGPathElement, share: number): void {
   dot.setAttribute('cy', String(y));
 }
 function clockText(): string {
-  if (time < 0.005) return '0 ms';
-  return `${time.toFixed(time % 1 ? 2 : 0)} ms`;
+  const number = time < 0.005 ? '0' : time.toFixed(time % 1 ? 2 : 0);
+  return `${number} ms`;
 }
 /** The two messages on their way at this moment of the story. */
 function drawRoad(): void {
