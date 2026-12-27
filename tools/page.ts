@@ -9,7 +9,7 @@ import { duelRows, winsInWords } from '../src/text/duel.ts';
 import { labeledTime } from '../src/text/format.ts';
 import { bookInChicago, bookInNewJersey, ROAD, STEP_BUTTONS, STEPS } from '../src/text/lesson.ts';
 import { proofLabel } from '../src/text/links.ts';
-import { type Note, sourceList } from '../src/text/notes.ts';
+import { evidence, type Note, sourceList } from '../src/text/notes.ts';
 import { MESSAGES, rateRows } from '../src/text/rates.ts';
 import {
   FIRST_LINKS,
@@ -68,6 +68,8 @@ function fillNotes(deck: string, all: Facts): string {
     return section.replace(NOTE_OR_LIST, (found, word?: string, statement?: string, inDrawing?: string) => {
       const list = lists > 1 ? id + lists : id;
       if (statement) {
+        const { remarks, sources } = evidence(statement, all);
+        if (!remarks.length && !sources.length) throw new Error(`Nothing stands behind the statement "${statement}"`);
         const number = add(statement);
         const note = `<sup data-f="${statement}"><a href="#${list}-${number}" aria-label="Note ${number}: sources">${number}</a></sup>`;
         // The number never starts a new line.
