@@ -85,7 +85,7 @@ function usePublicNames(html: string, names: PublicNames): string {
 const ASK_AGAIN = [
   "const s=document.createElement('script')",
   's.src=this.src',
-  "s.onerror=()=>{const p=document.getElementById('load');if(p){p.className='failed';p.textContent='The map didn’t load. Please load the page again.'}}",
+  "s.onerror=()=>{const p=document.getElementById('load');if(p){p.className='seen';p.textContent='The map didn’t load. Please load the page again.'}}",
   'document.head.append(s)',
 ].join(';');
 /** Puts the styles into the page, so that it needs only one more file to start. If that file gets lost on the way, the page asks for it again. */

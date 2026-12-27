@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
+import { setTimeout as nap } from 'node:timers/promises';
 import * as esbuild from 'esbuild';
 import { lightRoute, route } from '../src/model/routes.ts';
 import { labeledTime } from '../src/text/format.ts';
@@ -188,6 +189,15 @@ describe('the built pages in Google Chrome', { skip }, () => {
     await phone.click('#tomap');
     await shown('#stage');
     await expectWords(phone, '#time', labeledTime(route('nyc', 'lon', 'clear')));
+    // The links are still there after the camera has moved.
+    await nap(1000);
+    const drawn = await phone.run(() => {
+      const canvas = document.getElementById('net');
+      if (!(canvas instanceof HTMLCanvasElement) || !canvas.width) return false;
+      const points = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+      return points?.some((value) => value > 0) ?? false;
+    });
+    assert.ok(drawn, 'The map is empty after a visit to the deck. Look at fitStage in src/ui/layout.ts.');
   });
 
   test('the console shows no error', () => {

@@ -139,7 +139,7 @@ export function tick(now: number): void {
   last = null;
   if (!live.seen) return;
   checkPace(now, sinceLast);
-  if (!holdCamera(dt)) stepFlight(dt);
+  if (!holdCamera()) stepFlight(dt);
   const changedLight = lightGround(now, dt);
   const changedMap = live.dirty;
   if (changedLight || changedMap) earth.draw(S.sun);
