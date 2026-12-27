@@ -1937,7 +1937,8 @@
      "date": "2026-12"
     }
    }
-  ]
+  ],
+  "capof": "another company's line"
  },
  "chi-sfo-fib": {
   "noold": 1,
@@ -3387,7 +3388,8 @@
      "date": "2026-12"
     }
    }
-  ]
+  ],
+  "capof": "one possible cable, design"
  },
  "mba-nbo-fib": {
   "set": {
@@ -3408,7 +3410,7 @@
    "value": 100,
    "unit": "Gbit/s",
    "of": "service on sale",
-   "text": "The carrier Liquid announced lines with this bandwidth here in 2017. In September 2024 Kenya Pipeline said that an internet provider would get 1.6 Tbit/s on its fiber between the two cities.",
+   "text": "The carrier Liquid announced lines with this bandwidth here in 2017. In September 2024 the Kenya Pipeline Company said that an internet provider would get 1.6 Tbit/s on the company's fiber between the two cities.",
    "src": [
     {
      "title": "TechCentral, Liquid Telecom upgrades East Africa fibre ring, 2017",
@@ -3492,5 +3494,8 @@
     }
    ]
   }
+ },
+ "fra-zrh-mw": {
+  "capof": "SIX's whole network"
  }
 }
