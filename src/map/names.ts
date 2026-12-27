@@ -494,9 +494,7 @@ function distanceTo(route: Route, lift: number, x: number, y: number): number {
   return nearest;
 }
 
-/** Lines this close to each other touch, in pixels. */
-const TOUCHING = 0.001;
-/** A name stands only where its own line is the nearest one, or touches the nearest one. */
+/** A name stands only where its own line is the nearest one. */
 function lightIsNearest(x: number, y: number, room: Room): boolean {
   let own = 1e9;
   let other = 1e9;
@@ -507,7 +505,7 @@ function lightIsNearest(x: number, y: number, room: Room): boolean {
       else other = Math.min(other, distance);
     }
   }
-  return own < other + TOUCHING;
+  return own < other;
 }
 
 /** Writes "light limit" beside the dotted line. There are no words when the cable or the towers lie on top of it. */
