@@ -30,7 +30,7 @@ function flags(): string[] {
   return [...FLAGS, ...WITHOUT_GRAPHICS_CARD, ...asRoot];
 }
 
-/** Longest time to wait for the page, in ms. On GitHub's computer, without a graphics card, the globe takes up to 20 seconds. */
+/** Longest time to wait for the page, in ms. GitHub's computer has no graphics card and needs about 20 seconds to start a map. */
 const PATIENCE = 60_000;
 
 // ---------- the wire to Chrome

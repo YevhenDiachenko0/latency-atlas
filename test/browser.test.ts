@@ -97,7 +97,7 @@ describe('the built pages in Google Chrome', { skip }, () => {
 
   test('the map starts with the answer that stands in its HTML', async () => {
     const tab = await chrome.open(DESKTOP);
-    // This needs only the script. The globe takes about 20 seconds more on GitHub's computer, which has no graphics card.
+    // This needs only the script, so it doesn't wait for the globe.
     await tab.send('Page.navigate', { url: `${address}/` });
     await tab.until(() => document.body?.dataset.mode === 'trade');
     const changed = await tab.run(async () => {
