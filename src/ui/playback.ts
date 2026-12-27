@@ -16,10 +16,10 @@ const speedNow = (): number => SPEEDS.findIndex(([pace]) => pace === S.pace);
 /** Real time in ms from the start of the message to the end of the clock. */
 const runTime = (): number => (S.mode === 'trade' ? 6200 : 9500) / S.pace;
 /** How far the clock runs in this real time, both in ms. */
-export const clockIn = (ms: number): number => (ms / runTime()) * live.R.T;
+const clockIn = (ms: number): number => (ms / runTime()) * live.R.T;
 /** The clock runs on for a tenth of its time, so that the end stays on the screen for a moment. */
 const pastEnd = (): number => live.R.T * 1.1;
-/** Wait in ms before the message starts again. The news waits longer: all cities are lit, and the globe turns back. */
+/** Wait in ms before the message starts again. The news waits longer, because all cities are lit then. */
 const PAUSE = 700;
 const PAUSE_OF_NEWS = 2400;
 /** The clock almost stands still for this long when the radio message arrives, in ms. */
@@ -123,7 +123,8 @@ export function runClock(now: number, dt: number): void {
     }
     S.t += step;
   } else {
-    live.hold += dt;
+    // After the news the globe first comes home around the Earth.
+    if (R.mode !== 'shock' || !live.flight) live.hold += dt;
     const satellites = R.mode === 'trade' && R.live && !calm;
     const pause = R.mode === 'shock' ? PAUSE_OF_NEWS : PAUSE;
     if (live.hold > (satellites ? HANDOVER_MS : pause)) {

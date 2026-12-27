@@ -133,3 +133,9 @@ export function cableLine(via: Point[]): Line {
   const factor = straight.km / round.km;
   return { pts: round.pts, cum: round.cum.map((v) => v * factor), km: straight.km };
 }
+
+/** Degrees from one longitude to another, the short way or in this direction: 1 is east, -1 is west. */
+export function turnTowards(from: number, to: number, onward?: 1 | -1): number {
+  const way = wrapLongitude(to - from);
+  return onward && way * onward < 0 ? way + 360 * onward : way;
+}

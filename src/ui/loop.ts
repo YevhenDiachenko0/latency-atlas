@@ -1,16 +1,17 @@
 // Draws the map again for every frame while it is on the screen.
-import { flyTo, stepFlight, type Turn, target, turnOf, wholeEarth } from '../map/camera.ts';
+import { flyHomeAround, flyTo, stepFlight, target, wholeEarth } from '../map/camera.ts';
 import { earth, groundLight } from '../map/earth.ts';
 import { drawEffects } from '../map/effects.ts';
 import { showLand } from '../map/land.ts';
 import { drawStillLayer, showNetwork } from '../map/network.ts';
 import { EARTH_RADIUS, LIGHT } from '../model/geometry.ts';
 import { city, pointOf, WEATHERS } from '../model/routes.ts';
+import { type Turn, turnOf } from '../model/tour.ts';
 import type { LinkLeg, LinkRoute } from '../types.ts';
 import { calm } from './dom.ts';
 import { awake, wake } from './frames.ts';
 import { drawCoarser, drawSharper } from './layout.ts';
-import { clockIn, handover, runClock, showClock, showSlowness } from './playback.ts';
+import { handover, runClock, showClock, showSlowness } from './playback.ts';
 import { currentRace, drawRaceMessages } from './race.ts';
 import { live, S, type ShockResult } from './state.ts';
 import { showProgress } from './status.ts';
@@ -123,15 +124,23 @@ function checkPace(now: number, sinceLast: number): void {
 const TURN = 2200;
 /** The turn for the news that spreads now. */
 let turn: (Turn & { R: ShockResult }) | null = null;
-/** The globe turns once to the cities that still wait, never against the hand of the reader. */
+/** The globe turns to the cities that still wait and comes home around the Earth, never against the hand of the reader. */
 function followNews(): void {
   const { R } = live;
   if (R.mode !== 'shock' || !S.view || calm || S.turnedByHand) return;
-  if (turn?.R !== R) turn = { ...turnOf(R), R };
-  // It starts early, so that it's half done at the right moment.
-  const far = S.t > Math.max(0, turn.at - clockIn(TURN / 2)) && S.t < R.T * 1.1;
+  if (turn?.R !== R) {
+    const { lon, lat } = target();
+    const arrivals = R.hits.map(({ id, r }) => ({ id, ms: r.ms }));
+    turn = { ...turnOf(arrivals, [lon, lat]), R };
+  }
+  const over = S.t >= R.T * 1.1;
+  const far = S.t > turn.at && !over;
   if (far === S.farSide) return;
   S.farSide = far;
+  if (over) {
+    flyHomeAround(turn.onward);
+    return;
+  }
   flyTo(far ? { ...wholeEarth(), lon: turn.lon, lat: turn.lat } : target(), TURN);
   if (live.flight) live.flight.dip = 0.06;
 }

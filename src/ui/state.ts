@@ -186,6 +186,8 @@ export interface Flight {
   ms: number;
   /** How far the camera steps back in the middle of the way. */
   dip: number;
+  /** Goes around the Earth in this direction and not the short way: 1 is east, -1 is west. */
+  onward?: 1 | -1;
 }
 
 export interface Live {

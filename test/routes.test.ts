@@ -3,7 +3,8 @@ import test from 'node:test';
 import { DATA } from '../src/data/index.ts';
 import { kmBetween, LIGHT } from '../src/model/geometry.ts';
 import { city, isChosen, kindsBetween, pointOf, route, WEATHERS, weatherWithOnly } from '../src/model/routes.ts';
-import type { LinkLeg, WeatherId } from '../src/types.ts';
+import { sees, turnOf, wayHome } from '../src/model/tour.ts';
+import type { LinkLeg, Point, WeatherId } from '../src/types.ts';
 import { expectNone } from '../tools/expect.ts';
 
 /** What the checks need from a route. The points for drawing are left out, because they would fill the memory. */
@@ -170,4 +171,20 @@ test('no route passes a city much earlier than the route to that city arrives', 
     }
   }
   expectNone([...early.values()], 'One of the times is probably wrong. Compare their sources, then correct research/.');
+});
+
+test('while news spreads, the globe shows every city with its light on', () => {
+  const hidden = weathers.flatMap((weather) =>
+    cities.flatMap((from) => {
+      const others = cities.filter((to) => to !== from);
+      const arrivals = others.map((id) => ({ id, ms: trip(from, id, weather).ms })).sort((p, q) => p.ms - q.ms);
+      const home: Point = [city[from].lon, city[from].lat * 0.5];
+      const { lon, lat, onward } = turnOf(arrivals, home);
+      const views = wayHome([lon, lat], home, onward);
+      return others
+        .filter((id) => !views.some((view) => sees(view, id)))
+        .map((id) => `${city[id].n}, news from ${city[from].n} ${inWeather(weather)}`);
+    }),
+  );
+  expectNone(hidden, 'Change the views in src/model/tour.ts.');
 });
