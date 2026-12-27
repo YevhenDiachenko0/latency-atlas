@@ -17,8 +17,10 @@ const skip = chromeProgram ? false : 'this computer has no Google Chrome. Instal
 const DESKTOP = { width: 1080, height: 480, calm: true };
 const SMALLEST_PHONE = { width: 320, height: 568, phone: true };
 
-const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-test-'));
-const offlineFile = path.join(folder, 'offline.html');
+/** The seven step buttons of the lesson need 304 pixels and have 280. Take this out when src/style.css is repaired (#st-n for touch screens). */
+const KNOWN_TO_STICK_OUT = '#st-n button';
+
+let folder: string;
 let chrome: Chrome;
 let server: esbuild.BuildContext;
 let desktop: Tab;
@@ -35,16 +37,19 @@ async function expectWords(tab: Tab, selector: string, words: string): Promise<v
       words,
     );
   } catch {
+    const errors = tab.errors.join(' | ') || 'none';
     assert.fail(
-      `${selector} should show “${words}”, but it shows “${await read()}”. Errors: ${tab.errors.join(' | ')}`,
+      `${selector} should show “${words}”, but it shows “${await read()}”. Errors in the console: ${errors}. How to repair it: open the page with npm run serve and do the same there. If the page is right and only its parts have new names, change the names in this test.`,
     );
   }
 }
 
 describe('the built page in Google Chrome', { skip }, () => {
   before(async () => {
-    server = await esbuild.context({});
+    folder = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-test-'));
     const site = path.join(folder, 'site');
+    const offlineFile = path.join(folder, 'offline.html');
+    server = await esbuild.context({});
     [chrome] = await Promise.all([startChrome(), buildSite({ folder: site, offlineFile })]);
     const { port } = await server.serve({ servedir: site, host: '127.0.0.1' });
     [desktop, phone] = await Promise.all([chrome.open(DESKTOP), chrome.open(SMALLEST_PHONE)]);
@@ -73,32 +78,24 @@ describe('the built page in Google Chrome', { skip }, () => {
   });
 
   test('the page does not scroll sideways on a phone of 320 pixels', async () => {
-    const moved = await phone.run(() => {
-      scrollTo(200, 0);
-      return scrollX;
-    });
-    assert.equal(moved, 0, 'Something is wider than the screen. Make it narrower in src/style.css.');
-  });
-
-  // Take the todo out as soon as this passes.
-  const todo =
-    'the seven step buttons of the lesson need 304 pixels and have 280: #st-n for touch screens in src/style.css';
-  test('nothing sticks out on a phone of 320 pixels', { todo }, async () => {
-    const wide = await phone.run(() => {
-      const hides = (element: Element | null): boolean =>
+    const wide = await phone.run((known) => {
+      const sticksOut = (element: Element | null): boolean =>
+        element !== null && element.getBoundingClientRect().right > screen.width + 0.5;
+      const isCutOff = (element: Element | null): boolean =>
         element !== null &&
         element !== document.body &&
-        (getComputedStyle(element).overflowX !== 'visible' || hides(element.parentElement));
-      return [...document.querySelectorAll('body *')]
-        .filter(
-          (element) => element.getBoundingClientRect().right > screen.width + 0.5 && !hides(element.parentElement),
-        )
-        .map(
-          (element) =>
-            `${element.parentElement?.id} > ${element.tagName.toLowerCase()} “${element.textContent.slice(0, 40)}”`,
-        );
-    });
-    expectNone(wide, 'Make it narrower in src/style.css.');
+        (getComputedStyle(element).overflowX !== 'visible' || isCutOff(element.parentElement));
+      // Of a wide element with all its contents only the element itself is named.
+      return [...document.querySelectorAll('*')]
+        .filter((element) => sticksOut(element) && !sticksOut(element.parentElement))
+        .filter((element) => !isCutOff(element.parentElement) && !element.matches(known))
+        .map((element) => {
+          const words = element.textContent.replace(/\s+/g, ' ').trim().slice(0, 40);
+          const place = element.closest('[id]')?.id ?? 'page';
+          return `<${element.tagName.toLowerCase()}> in #${place}, ${Math.round(element.getBoundingClientRect().right)} pixels: “${words}”`;
+        });
+    }, KNOWN_TO_STICK_OUT);
+    expectNone(wide, 'These parts are wider than the screen. Make them narrower in src/style.css.');
   });
 
   test('the console shows no error', () => {

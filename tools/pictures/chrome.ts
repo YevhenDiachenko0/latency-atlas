@@ -190,7 +190,10 @@ function makeTab(send: Tab['send']): Tab {
     async until(ready, ...args) {
       const end = Date.now() + PATIENCE;
       while (!(await tab.run(ready, ...args))) {
-        if (Date.now() > end) throw new Error(`The page did not get ready: ${ready} with ${JSON.stringify(args)}`);
+        if (Date.now() > end)
+          throw new Error(
+            `The page did not get ready. We waited for ${ready}. Errors: ${tab.errors.join(' | ') || 'none'}`,
+          );
         await nap(20);
       }
     },
