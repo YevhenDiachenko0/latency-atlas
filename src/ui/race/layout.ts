@@ -80,7 +80,7 @@ const STACKED = 33;
 function leftMargin(view: RaceView): number {
   if (view.deep || view.mode === 'shock') return 10;
   if (view.stack) return 4;
-  return view.small ? 78 : 142;
+  return view.small ? 90 : 142;
 }
 /** Room on the right for the times, in pixels. */
 function rightMargin(view: RaceView): number {

@@ -437,6 +437,7 @@ html:has([data-page="map"]) {
 }
 
 #picker .c i {
+  flex: none;
   font-style: normal;
   font-size: 13px;
   color: var(--mute);
@@ -1182,8 +1183,8 @@ label.row:hover {
   right: 0;
   bottom: 48px;
   width: min(312px, 100%);
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
   padding: 14px;
   border-radius: 14px;
@@ -1198,9 +1199,14 @@ label.row:hover {
   background: rgba(143, 211, 255, 0.1);
 }
 
+#xtra .seg button {
+  flex: 1;
+}
+
 #xtra > button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 34px;
   padding: 0 12px;
@@ -1234,7 +1240,7 @@ label.row:hover {
 }
 
 #xtra p {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   font-size: 13px;
   line-height: 1.45;
   color: var(--soft);
@@ -1606,6 +1612,24 @@ body.picking .tolab {
     background: rgba(5, 22, 41, 0.8);
   }
 
+  #wx span,
+  #info span,
+  #famous span {
+    display: none;
+  }
+
+  #row {
+    gap: 4px;
+  }
+
+  #hero :is(#info, #opt) {
+    padding: 0 12px;
+  }
+
+  #wx button {
+    padding: 0 8px;
+  }
+
   #later {
     bottom: 14px;
   }
@@ -1620,13 +1644,6 @@ body.picking .tolab {
     width: min(440px, 64vw);
     max-height: none;
     border-radius: 16px 0 0 16px;
-  }
-}
-
-@media (min-width: 560px) and (max-width: 1060px) and (min-aspect-ratio: 5 / 4) {
-  #wx span,
-  #info span {
-    display: none;
   }
 }
 
