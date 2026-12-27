@@ -1,0 +1,15 @@
+{
+  "name": "latency-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive map of trading latency between 69 cities: microwave towers, shortwave radio, cables and simulated laser satellites",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node tools/serve.mjs",
+    "test": "node tools/test.mjs",
+    "pictures": "node tools/stills.mjs && node tools/gif.mjs"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

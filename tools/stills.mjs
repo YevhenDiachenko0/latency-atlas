@@ -1,0 +1,20 @@
+// Makes the still pictures, 1200 by 630 pixels: src/preview.jpg for links to the page, and pages/img/ for the pages about a pair of cities.
+// Usage: node tools/stills.mjs [preview | nyc-lon ...]     Without names it makes all of them. Needs Google Chrome on a Mac and ffmpeg.
+import { execFileSync } from 'child_process'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { serve } from './serve.mjs'; import { chrome, nap } from './chrome.mjs'; import { engine } from './engine.mjs';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = process.env.OUT || root, { city } = engine(), slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const PAIRS = JSON.parse(fs.readFileSync(path.join(root, 'pages/pairs.json'), 'utf8')), all = ['preview', ...PAIRS.map(p => `${p.a}-${p.b}`)], names = process.argv.slice(2).length ? process.argv.slice(2) : all;
+const BARE = ':root{--top:0px!important}#burn,#card,#head,#foot,#toc,#tip,#later,.skip{display:none!important}html{overflow:hidden}';
+const TITLE = `#post{position:absolute;left:64px;top:58px;z-index:9;color:#fff}#post b{display:block;font-size:88px;font-weight:300;letter-spacing:-.045em;line-height:1}#post p{font-size:28px;line-height:1.3;margin:22px 0 0;color:#dcebf7;letter-spacing:-.01em}#key2{position:absolute;left:64px;bottom:50px;z-index:9;display:grid;gap:9px;font-size:22px;color:#e6f2fb;font-weight:500}#key2 i{display:inline-block;width:34px;height:4px;border-radius:2px;margin-right:12px;vertical-align:6px}`;
+async function still(name, port) {
+  const first = name === 'preview', spec = first ? { a: 'nyc', b: 'tyo' } : PAIRS.find(p => `${p.a}-${p.b}` === name) || (() => { throw Error(`no pair ${name}`); })(), tab = await chrome({ w: 1200, h: 630, scale: 2 });
+  try {
+    await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: `Date.now = () => ${Date.UTC(2026, 11, 27, 7, 20)}` }); // the same day and night in every picture
+    await tab.send('Page.navigate', { url: `http://127.0.0.1:${port}/src/index.html#${spec.a}-${spec.b}` }); await nap(3500);
+    await tab.js(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(BARE + (first ? TITLE : ''))}; document.head.append(s); if (${first}) { const d = document.createElement('div'); d.id = 'post'; d.innerHTML = '<b>' + document.querySelector('h1').textContent.replace(/ (?=\\S+$)/, '<br>') + '</b><p>How fast does a price<br>cross the world?</p>'; const k = document.createElement('div'); k.id = 'key2'; k.innerHTML = [['#ff5c8a', 'microwave towers'], ['#ffb877', 'shortwave radio'], ['#8fd3ff', 'cable'], ['#a98dff', 'satellites (simulated)']].map(([c, t]) => '<span><i style="background:' + c + '"></i>' + t + '</span>').join(''); document.getElementById('hero').append(d, k); } S.over = 1; S.sats = ${spec.sats !== false}; update(); return 1; })()`);
+    await tab.js(`(() => { measureUI(); const v = ${JSON.stringify(spec.view || null)}, to = target(); go(${first} ? { ...to, k: to.k * .6, cx: 872, cy: to.cy + 18 } : { ...to, ...v }, 1); return 1; })()`); // the page frames the route by itself
+    await nap(700); await tab.js(`S.play = false; S.t = 1e9; dirty = true; 1`); await nap(900);
+    const png = path.join(tab.tmp, 'still.png'), jpg = first ? path.join(OUT, 'src/preview.jpg') : path.join(OUT, 'pages/img', slug(`${city[spec.a].n} ${city[spec.b].n}`) + '.jpg'); await tab.shot(png); fs.mkdirSync(path.dirname(jpg), { recursive: true });
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', 'scale=1200:630:flags=lanczos', '-q:v', '3', jpg]); console.log(name.padEnd(8), (fs.statSync(jpg).size / 1024).toFixed(0) + ' KB', await tab.js('[cam.lon, cam.lat, cam.k, cam.m, cam.ox].map(v => +v.toFixed(2)).join()'));
+  } finally { await tab.close(); }
+}
+const server = await serve(root, 0), todo = [...names]; await Promise.all([1, 2, 3, 4].map(async () => { while (todo.length) await still(todo.shift(), server.address().port); })); server.close(); process.exit(0);

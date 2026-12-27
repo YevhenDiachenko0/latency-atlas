@@ -1,0 +1,9 @@
+// Works out all satellite times beforehand. usage: node satms.js <part> <parts>   writes one part, run the parts side by side
+//                                          node satms.js join <parts>     joins them into src/satms.js
+const fs = require('fs'), vm = require('vm'), P = require('path').join(__dirname, '../src') + '/', T = (process.env.PARTS || __dirname + '/..') + '/satms-part-', [, , a1, a2] = process.argv;
+if (a1 === 'join') { const o = {}; for (let i = 0; i < +a2; i++) Object.assign(o, JSON.parse(fs.readFileSync(T + i + '.json'))); fs.writeFileSync(P + 'satms.js', '// Simulated satellite times, one way in milliseconds, over 40 moments of the shell in sat.js: middle value, lowest and highest if lasers may aim at any satellite in sight. Fourth: middle value with a fixed grid of four lasers.\nconst SATMS = ' + JSON.stringify(o) + ';\n'); console.log(Object.keys(o).length, 'pairs'); process.exit(); }
+vm.runInThisContext(['data.js', 'links.js', 'earth.js', 'routes.js', 'sat.js'].map(f => fs.readFileSync(P + f, 'utf8')).join('\n') + '\nglobalThis.X={DATA,satRoute,moveSats,SAT,km,at,C};');
+const ids = X.DATA.cities.map(c => c.id), sky = Array.from({ length: 40 }, (_, i) => X.moveSats(i * X.SAT.period / 40 * 1.07, new Float32Array(X.SAT.n * 3))), o = {}, r = n => +n.toFixed(n < 10 ? 2 : 1);
+const mid = v => v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2, times = (a, b, grid) => sky.map(s => X.satRoute(a, b, s, grid)).filter(Boolean).map(q => q.km / X.C).sort((p, q) => p - q);
+let n = 0; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { if (n++ % +a2 !== +a1) continue; const a = ids[i], b = ids[j]; if (X.km(X.at(a), X.at(b)) < 1000) continue; const v = times(a, b, 0); if (v.length < 20) continue; o[a + '-' + b] = [mid(v), v[0], v[v.length - 1], mid(times(a, b, 1))].map(r); }
+fs.writeFileSync(T + a1 + '.json', JSON.stringify(o)); console.log(a1, Object.keys(o).length);

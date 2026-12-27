@@ -1,0 +1,8 @@
+const X=require('./check.js');const D=X.DATA,ids=D.cities.map(c=>c.id);let n=0,fast=0,none=0,order=0,chg=[];
+for(const a of ids)for(const b of ids){if(a===b)continue;n++;const m={};for(const s of ['clear','rain','storm','both']){const r=X.route(a,b,s);if(!r){none++;continue}m[s]=r.ms;if(r.ms<X.km(X.at(a),X.at(b))/X.C-1e-6)fast++;}
+ if(m.rain<m.clear-1e-6||m.storm<m.clear-1e-6||m.both<Math.max(m.rain,m.storm)-1e-6){order++;chg.push(a+'-'+b+' '+JSON.stringify(m))}}
+console.log({n,fast,none,order});if(fast||none||order)process.exitCode=1;console.log(chg.slice(0,10).join('\n'));
+// a city reached through another city should not be much quicker than that other city's own card
+let odd=[];for(const a of ids)for(const b of ids){if(a===b)continue;const r=X.route(a,b,'clear');let t=0;for(const l of r.legs.slice(0,-1)){t+=l.ms;if(ids.includes(l.to)&&l.to!==a){const q=X.route(a,l.to,'clear');if(q.ms>t+1)odd.push([a,l.to,'via route to',b,t.toFixed(1),'card',q.ms.toFixed(1)].join(' '))}}}
+const u={};for(const o of odd){const k=o.split(' via')[0];u[k]=u[k]||o}console.log('stops passed over 1 ms earlier than their own card:',Object.keys(u).length);console.log(Object.values(u).slice(0,25).join('\n'));
+for(const p of ['hkg-tyo','tyo-hkg','nyc-tlv','tlv-nyc','tyo-sin','sin-tyo','nyc-lon','chi-nyc','lax-nyc','nyc-tyo','tyo-nyc','nyc-nbo','kyi-lon','lon-chi','zrh-mad']){const [a,b]=p.split('-');console.log(p,['clear','rain','storm','both'].map(s=>{const r=X.route(a,b,s);return (r.est||r.sum?'~':r.lim?'<':'')+r.ms.toFixed(2)}).join(' '),X.route(a,b,'clear').legs.map(l=>(l.E.hy?'hy':l.m)+':'+l.to).join(' '))}

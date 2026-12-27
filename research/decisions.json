@@ -1,0 +1,3476 @@
+{
+ "_": "Decisions made by hand after the research. take: use this cross-check as the link's time, the researched time becomes a cross-check. calc: show our own sum, the known time says too little. set: a time found after the research. kind: what kind of figure the researched time is, where the research named another one. check: a cross-check found later. nocheck: a cross-check that is not used, with the reason. noold: the researched time is not even kept as a cross-check, because we could not read its source. cap: another bandwidth figure, or the link whose figure is used. capof: corrects what the bandwidth figure belongs to. _drop: sources that are not used at all, with the reason. _len: whose length the researched km figure is, where it is not simply the length of the link. _print: the words that the source really prints, and our own remark beside them. date: corrects the date of the researched time. An empty text in _len prints no length, because the path already gives it.",
+ "_drop": [
+  {
+   "host": "hatsnet.io",
+   "why": "Not used: indicative values"
+  },
+  {
+   "host": "packetfabric.com",
+   "why": "Not used: rounded to whole milliseconds"
+  }
+ ],
+ "_len": {
+  "nyc-lon-fib": "The sea cable is 4,600 km long.",
+  "lis-sao-fib": "EllaLink is 5,900 km long from Sines to Fortaleza.",
+  "mad-sao-fib": "EllaLink is 5,900 km long from Sines to Fortaleza.",
+  "hkg-szx-fib": "China Telecom’s line from Dongguan is 110 km long.",
+  "osa-tyo-fib": "Optage’s route is about 540 km long.",
+  "khv-tyo-fib": "Each of the two RJCN sea cables is about 900 km long.",
+  "fra-hkg-fib": "RETN says 15,000 km, but light covers only about 14,400 km of fiber in this time.",
+  "hel-fra-fib": "C-Lion1 is 1,172 km long.",
+  "dub-cph-fib": "The two sea parts are 962 km long together.",
+  "vie-waw-fib": "The route of euNetworks is 1,178 km long.",
+  "lon-par-fib": "CrossChannel Fibre is 550 km long.",
+  "mia-for-fib": "The whole Monet cable is 10,556 km long.",
+  "for-sao-fib": "The whole Monet cable is 10,556 km long.",
+  "mia-bog-fib": "CFX-1 is 2,438 km long.",
+  "bog-for-fib": "The whole GlobeNet system is 23,500 km long.",
+  "mia-scl-fib": "SAm-1 is a ring of 25,000 km.",
+  "mia-lim-fib": "",
+  "bue-sao-fib": "Malbec is 2,600 km long.",
+  "lim-scl-fib": "The whole Mistral cable is 7,300 km long.",
+  "doh-dxb-fib": "The whole FOG cable is 1,300 km long.",
+  "suz-jed-fib": "The whole SEA-ME-WE 4 cable is 18,800 km long.",
+  "adn-fjr-fib": "The whole AAE-1 cable is 25,000 km long.",
+  "adn-mba-fib": "The whole EASSy cable is 10,500 km long.",
+  "lua-los-fib": "The whole WACS cable is 14,530 km long.",
+  "los-lon-fib": "Glo-1 is 9,800 km long.",
+  "lis-cpt-fib": "The whole Equiano cable is 15,000 km long.",
+  "syd-gum-fib": "JGA South is 7,081 km long.",
+  "syd-tyo-fib": "The two parts of JGA are about 9,700 km long together.",
+  "dal-lax-fib": "Zayo’s route is about 3,200 km long.",
+  "nyc-was-fib": "Lightpath’s route is 520 km long.",
+  "was-mia-fib": "The whole Beach Route network is about 2,250 km long.",
+  "cmh-was-fib": "Zayo’s route is about 640 km long.",
+  "han-sgn-fib": "MobiFone’s network is 1,400 km long.",
+  "sin-jkt-fib": "The Matrix cable is 1,055 km long.",
+  "sin-jkt-fib2": "The Matrix cable is 1,055 km long.",
+  "che-sin-fib": "i2i is 3,100 km long, and TIC is 3,175 km.",
+  "nyc-dub-fib": "The sea cable is 5,536 km long.",
+  "bos-lon-fib": "The sea part is 5,921 km long.",
+  "was-mad-fib": "MAREA is about 6,600 km long.",
+  "was-par-fib": "Dunant is about 6,600 km long.",
+  "nyc-cph-fib": "The sea cable is 7,851 km long, by EXA’s figure.",
+  "xia-sha-fib": "",
+  "khi-mrs-fib": "",
+  "hel-sto-fib": "",
+  "fra-mil-fib": "",
+  "zrh-mil-fib": "EXA’s cable is 335 km long.",
+  "khi-fjr-fib": "TW1 is 1,237 km long here.",
+  "bom-che-fib": "Constl’s route is 1,450 km long.",
+  "lax-scl-fib": "Curie is 10,476 km long.",
+  "nyc-sao-fib": "Seabras-1 is about 10,800 km long.",
+  "for-lua-fib": "SACS is 6,165 km long.",
+  "syd-akl-fib": "Tasman Global Access is 2,288 km long.",
+  "sin-per-fib": "The Australia Singapore Cable is about 4,600 km long, INDIGO West 4,725 km.",
+  "gum-tyo-fib": "The sea cable is about 2,600 km long.",
+  "lax-tpe-fib": "With its Philippine branch the cable is 11,806 km long.",
+  "lax-tyo-fib": "Unity is 9,620 km long.",
+  "akl-lax-fib": "",
+  "lax-sin-fib": "Bifrost’s main line is 16,556 km long.",
+  "sin-hkg-fib": "SEA-H2X is about 3,000 km long.",
+  "hil-syd-fib": "The way from Sydney to Hillsboro is 13,540 km long.",
+  "fjr-mba-fib": "TEAMS is 5,054 km long."
+ },
+ "lon-sin-fib": {
+  "take": 74.31,
+  "kind": "measured",
+  "cap": {
+   "text": "For scale, SEA-ME-WE 5 has been designed for 39.6 Tbit/s since December 2021.",
+   "src": [
+    {
+     "title": "Transworld, corporate profile, 2025",
+     "url": "https://www.tw1.com/wp-content/uploads/2025/07/Transworld-Associates-Corporate-Profile.pdf",
+     "date": "2025-07",
+     "quote": "increasing SMW5 design capacity to 39.6 Tbps"
+    }
+   ]
+  }
+ },
+ "lon-ist-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 19.895,
+   "printed": "39.79 ms",
+   "ends": "London to Istanbul",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RETN, route tool on its network map, London to Istanbul, December 2026",
+     "url": "https://rtt.retn.net/?route=51.506415--0.127201:London,41.008857-28.96747:Istanbul",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "nocheck": [
+   19.8
+  ],
+  "check": [
+   {
+    "one_way_ms": 21.992,
+    "what": "RIPE Atlas: median round trip 43.98 ms, London to Istanbul, December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 79219926, probe 6879, December 2026",
+     "url": "https://atlas.ripe.net/measurements/79219926/results?search=6879",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 17.775,
+    "what": "EXA Infrastructure: 35.55 ms round trip, Slough to Istanbul, by radio to Frankfurt, February 2026",
+    "src": {
+     "title": "EXA Infrastructure: city to city delay table, 2026",
+     "url": "https://cdn.prod.website-files.com/6a60b9fb992ebef7c486c538/6aaabd7cfcf255ec5854ad3f_exa-infrastructure-finance-hybrid-route-matrix-23-feb-26.pdf",
+     "date": "2026-02"
+    }
+   }
+  ],
+  "capof": "another company’s line, Turkey to Frankfurt"
+ },
+ "fra-dxb-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 42.805,
+   "printed": "8.91 + 4.15 + 9.14 + 7.32 + 56.09 = 85.61 ms there and back",
+   "ends": "Frankfurt to Dubai",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RETN, live round-trip map, December 2026",
+     "url": "https://rtt.retn.net/",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "nocheck": [
+   44.8
+  ],
+  "check": [
+   {
+    "one_way_ms": 43.5,
+    "what": "AMEER2, joint route of Jawwal, Batelco and others, Frankfurt to Dubai, 87 ms there and back",
+    "src": {
+     "title": "Jawwal, wholesale page on the AMEER2 alliance, 2026",
+     "url": "https://www.jawwal.ps/en/wholesales/9898/9906/9908",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 45.751,
+    "what": "RIPE Atlas: median round trip 91.50 ms from Frankfurt to Dubai, December 1 to 25, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 82189855, probe 7725, December 2026",
+     "url": "https://atlas.ripe.net/measurements/82189855/results?search=7725",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "cap": {
+   "value": 10,
+   "unit": "Gbit/s",
+   "of": "service on sale",
+   "text": "RETN's largest standard line for one customer. It sells this service in both cities, and 100 Gbit/s on request.",
+   "src": [
+    {
+     "title": "RETN, Ethernet and VPN service, 2026",
+     "url": "https://retn.net/products/ethernet-vpn",
+     "date": "2026-12"
+    },
+    {
+     "title": "RETN, list of its sites and services, 2026",
+     "url": "https://retn.net/network/points-of-presence",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "lon-jnb-fib": {
+  "capof": "another company’s line to Lisbon",
+  "nocheck": [
+   75.9
+  ],
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 75.88,
+   "printed": "151.76 ms",
+   "ends": "London to Johannesburg",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 207142179, December 2026",
+     "url": "https://atlas.ripe.net/measurements/207142179/",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "akl-lax-fib": {
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 60.89,
+   "printed": "121.78 ms",
+   "ends": "Los Angeles to Auckland",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 159455583, probe 6989, December 2026",
+     "url": "https://atlas.ripe.net/measurements/159455583/results?search=6989",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "nocheck": [
+   60.9
+  ],
+  "cap": {
+   "value": 100,
+   "unit": "Tbit/s",
+   "of": "one possible cable, design",
+   "text": "This is all of Southern Cross NEXT. The operator says more than this. Submarine Networks gives 72 Tbit/s as the first design.",
+   "src": [
+    {
+     "title": "Southern Cross, NEXT cable page, read December 2026",
+     "url": "https://www.southerncrosscables.com/next",
+     "date": "2026-12"
+    },
+    {
+     "title": "Submarine Networks, Southern Cross NEXT cable, 2026",
+     "url": "https://www.submarinenetworks.com/en/systems/trans-pacific/southern-cross-next",
+     "date": "2026"
+    }
+   ]
+  }
+ },
+ "lax-sin-fib": {
+  "take": 80.8,
+  "kind": "measured"
+ },
+ "vie-zrh-fib": {
+  "take": 5.63,
+  "kind": "measured"
+ },
+ "vie-mil-fib": {
+  "take": 5.685,
+  "kind": "measured"
+ },
+ "fra-sto-fib": {
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 9.02,
+   "printed": "18.04 ms",
+   "ends": "Frankfurt to Stockholm",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 84292484, probe 7831, December 2026",
+     "url": "https://atlas.ripe.net/measurements/84292484/results?search=7831",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "nocheck": [
+   9.52
+  ],
+  "check": [
+   {
+    "one_way_ms": 9.45,
+    "what": "Telia Carrier, now Arelion, Stockholm to Frankfurt on its own fiber, 18.9 ms there and back, 2019",
+    "src": {
+     "title": "Telia Carrier (now Arelion) and Stockholm Data Parks: delays from Stockholm, 2019",
+     "url": "https://stockholmdataparks.com/wp-content/uploads/telia_carrier_sdp_latency_whitepaper_2019-12-11.pdf",
+     "date": "2019-12"
+    }
+   }
+  ],
+  "cap": "osl-fra-fib",
+  "capof": "Arelion’s service on sale"
+ },
+ "ams-sto-fib": {
+  "take": 8.33,
+  "kind": "measured"
+ },
+ "sin-per-fib": {
+  "take": 22.985,
+  "kind": "measured"
+ },
+ "lis-sao-fib": {
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 52,
+   "printed": "São Paulo 104ms",
+   "ends": "Lisbon to São Paulo",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RandHost, Lisbon to Brazil, what it measured in December 2026",
+     "url": "https://randhost.com/blog/lisbon-brazil-latency",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "for-sao-fib": {
+  "take": 20.78,
+  "kind": "published",
+  "capof": "one possible cable, design"
+ },
+ "ala-kyi-fib": {
+  "take": 39.5,
+  "kind": "published"
+ },
+ "sin-kyi-fib": {
+  "take": 79.21,
+  "kind": "published"
+ },
+ "hil-sea-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 1.78,
+   "printed": "3.56 ms round trip",
+   "ends": "data centers PDX10 in Hillsboro and the Westin Building in Seattle",
+   "date": "2026-11",
+   "src": [
+    {
+     "title": "Megaport, network latency times between its data centers, November 2026",
+     "url": "https://www.megaport.com/network-latency/",
+     "date": "2026-11",
+     "quote": "select a location from the drop-down menu below to see the round-trip delay"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 2.025,
+    "what": "RIPE Atlas test, 4.05 ms there and back, middle value for a week, December 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 30738785, probe 1005829, December 2026",
+     "url": "https://atlas.ripe.net/measurements/30738785/results?search=1005829",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "cmh-was-fib": {
+  "calc": "The public internet takes a long way round here."
+ },
+ "pek-sel-fib": {
+  "calc": "This network takes a long way round, twice the length of the direct cables."
+ },
+ "han-can-fib": {
+  "calc": "This network takes a long way round, by Hong Kong."
+ },
+ "can-szx-fib": {
+  "calc": "Rounded to whole milliseconds, so it says little about 98 km."
+ },
+ "doh-dxb-fib": {
+  "calc": "This limit is three times as long as the direct cable needs.",
+  "capof": "one possible cable, design"
+ },
+ "fjr-dxb-fib": {
+  "calc": "This limit is three times as long as the road needs."
+ },
+ "fra-par-fib": {
+  "noold": 1,
+  "set": {
+   "kind": "published",
+   "one_way_ms": 3.95,
+   "printed": "7.90 ms round trip",
+   "ends": "data centers FRA13 in Frankfurt and PAR5 in Saint-Denis by Paris",
+   "date": "2026-11",
+   "src": [
+    {
+     "title": "Megaport, network latency times between its data centers, November 2026",
+     "url": "https://www.megaport.com/network-latency/",
+     "date": "2026-11",
+     "quote": "select a location from the drop-down menu below to see the round-trip delay"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 3.959,
+    "what": "RIPE Atlas test, 7.92 ms there and back, middle value for a week, December 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 29656930, probe 6846, December 2026",
+     "url": "https://atlas.ripe.net/measurements/29656930/results?search=6846",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 4.63,
+    "what": "RETN's live map, 9.26 ms there and back, December 2026",
+    "src": {
+     "title": "RETN, route tool on its network map, Frankfurt to Paris, December 2026",
+     "url": "https://rtt.retn.net/?route=50.112076-8.683403:Frankfurt,48.856651-2.351691:Paris",
+     "date": "2026-12",
+     "quote": "generated dynamically based on statistics from RETN IP / MPLS routers"
+    }
+   }
+  ]
+ },
+ "par-mrs-fib": {
+  "take": 5.1,
+  "kind": "published"
+ },
+ "fra-ist-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 14.76,
+   "printed": "29.52 ms",
+   "ends": "Frankfurt to Istanbul",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RETN, route tool on its network map, Frankfurt to Istanbul, December 2026",
+     "url": "https://rtt.retn.net/?route=50.112076-8.683403:Frankfurt,41.008857-28.96747:Istanbul",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 15.495,
+    "what": "EXA Infrastructure: 30.99 ms round trip, Frankfurt to Istanbul, February 2026",
+    "src": {
+     "title": "EXA Infrastructure: city to city delay table, 2026",
+     "url": "https://cdn.prod.website-files.com/6a60b9fb992ebef7c486c538/6aaabd7cfcf255ec5854ad3f_exa-infrastructure-finance-hybrid-route-matrix-23-feb-26.pdf",
+     "date": "2026-02"
+    }
+   }
+  ],
+  "cap": {
+   "value": 300,
+   "unit": "Gbit/s",
+   "of": "another company’s line",
+   "text": "This isn't RETN's line. Türk Telekom used lines of up to this size between Turkey and Frankfurt in 2024.",
+   "src": [
+    {
+     "title": "Converge Digest, Türk Telekom and Nokia trial, 2024",
+     "url": "https://convergedigest.blogspot.com/2024/06/turk-telekom-carries-800gbps-over.html",
+     "date": "2024-06"
+    }
+   ]
+  },
+  "capof": "another company’s line"
+ },
+ "mtz-jnb-fib": {
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 4.5,
+   "printed": "9",
+   "ends": "Mtunzini to Johannesburg",
+   "date": "2026-12",
+   "note": "SEACOM’s live table of its own network, Johannesburg to Mtunzini, 9 ms there and back, December 26, 2026",
+   "src": [
+    {
+     "title": "SEACOM, live latency matrix of its own network, 26 December 2026",
+     "url": "https://latency.seacom.com/",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "los-lon-fib": {
+  "nocheck": [
+   40
+  ],
+  "why": "Zenlayer’s limit of 80 ms there and back does not fit any of these cables: Glo-1 alone is 9,800 km long."
+ },
+ "jnb-cpt-fib": {
+  "capof": "one fibre"
+ },
+ "lis-cpt-fib": {
+  "check": [
+   {
+    "one_way_ms": 56.735,
+    "what": "RIPE Atlas, Lisbon to Cape Town, 113.47 ms there and back, middle value of 24 hours, December 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 86150185, December 2026",
+     "url": "https://atlas.ripe.net/measurements/86150185/",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "mia-mex-fib": {
+  "capof": "another company’s line",
+  "nocheck": [
+   32.74,
+   33.18,
+   29.83
+  ],
+  "check": [
+   {
+    "one_way_ms": 28.5,
+    "what": "Zenlayer's private network, Miami to Mexico City, 57 ms there and back, average of 24 hours, December 2026",
+    "src": {
+     "title": "Zenlayer, latency between cities on its public and private networks, December 2026",
+     "url": "https://www.zenlayer.com/global-network/performance/",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 28.64,
+    "what": "EdgeUno's own network, Miami to Mexico City, 57.27 ms there and back, its live page on December 26, 2026",
+    "src": {
+     "title": "EdgeUno, live times between its sites, December 26, 2026",
+     "url": "https://edgeuno.com/latency",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 33.18,
+    "what": "RIPE Atlas, from the Telmex network in Mexico City to Miami, 66.36 ms there and back, middle value for December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 70014499, probe 1003057, December 2026",
+     "url": "https://atlas.ripe.net/measurements/70014499/results?search=1003057",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "fra-ruh-fib": {
+  "take": 37.3,
+  "kind": "measured"
+ },
+ "_print": {
+  "for-sns-fib": [
+   "< 60 ms",
+   "there and back"
+  ],
+  "nyc-lon-fib": [
+   "latency as low as 59.0ms RTD",
+   "RTD means there and back"
+  ],
+  "mad-sao-fib": [
+   "< 120 ms",
+   "there and back"
+  ],
+  "nyc-tlv-fib": [
+   "less than 117ms",
+   "there and back, “Average latency” by its footnote"
+  ],
+  "mad-mex-fib": [
+   "120",
+   "there and back, the middle value, in ms"
+  ],
+  "cgo-pek-fib": [
+   "9ms",
+   "there and back, average of 24 hours"
+  ],
+  "tpe-tyo-fib": [
+   "28.295",
+   "operational latency in ms, there and back by our reading, the sheet doesn't say, and 28.35 is promised"
+  ],
+  "sha-pek-fib": [
+   "北京16.6ms",
+   "there and back"
+  ],
+  "sel-pus-fib": [
+   "3.5ms(일방향)",
+   "one way, and 7 ms there and back"
+  ],
+  "xia-szx-fib": [
+   "29ms",
+   "there and back, average of 24 hours"
+  ],
+  "cgo-can-fib": [
+   "21ms",
+   "there and back, average of 24 hours"
+  ],
+  "hkg-szx-fib": [
+   "0.93ms",
+   "there and back"
+  ],
+  "sha-tyo-fib": [
+   "22.1",
+   "operational latency in ms, there and back by our reading, the sheet doesn't say, and 22.2 is promised"
+  ],
+  "pus-osa-fib": [
+   "13",
+   "there and back, the middle value, in ms"
+  ],
+  "xia-pek-fib": [
+   "16ms",
+   "there and back, average of 24 hours"
+  ],
+  "sha-dlc-fib": [
+   "30.9",
+   "in ms, there and back, from a test, and 31.4 is promised"
+  ],
+  "can-hkg-fib": [
+   "3ms",
+   "there and back, average of 24 hours"
+  ],
+  "hkg-tpe-fib": [
+   "12.49",
+   "operational latency in ms, there and back by our reading, the sheet doesn't say, and 12.6 is promised"
+  ],
+  "xia-sha-fib": [
+   "27ms",
+   "there and back, average of 24 hours"
+  ],
+  "cgo-dlc-fib": [
+   "35.65",
+   "there and back, in ms, though the page prints no unit"
+  ],
+  "mow-ala-fib": [
+   "",
+   "13.90 + 36.02 = 49.92 ms there and back, our sum of two lines on RETN’s map"
+  ],
+  "lon-tyo-fib": [
+   "137.90",
+   "there and back, in ms, and 99 of 100 messages are at least this fast"
+  ],
+  "lon-hkg-fib": [
+   "150.0 ms",
+   "there and back"
+  ],
+  "khv-tyo-fib": [
+   "25.483 ms 25.503 ms 25.451 ms",
+   "there and back, three tests"
+  ],
+  "mow-kho-fib": [
+   "",
+   "13.90 + 4.04 + 32.43 = 50.37 ms there and back, our sum of three lines on RETN’s map"
+  ],
+  "fra-tyo-fib": [
+   "133.94 ms",
+   "there and back"
+  ],
+  "lon-sha-fib": [
+   "less than 125 milliseconds",
+   "there and back"
+  ],
+  "fra-sin-fib": [
+   "",
+   "145.82 ms there and back, the middle value"
+  ],
+  "fra-cph-fib": [
+   "",
+   "6.12 + 4.52 = 10.64 ms there and back, our sum of two lines on RETN’s map"
+  ],
+  "osl-sto-fib": [
+   "6,8",
+   "there and back, in ms"
+  ],
+  "nsk-irk-fib": [
+   "",
+   "20.49 ms there and back, the middle value of a week"
+  ],
+  "cph-sto-fib": [
+   "6,9",
+   "there and back, in ms"
+  ],
+  "osl-ams-fib": [
+   "12,6",
+   "there and back, in ms"
+  ],
+  "hel-fra-fib": [
+   "19,8",
+   "there and back, in ms"
+  ],
+  "kyi-vie-fib": [
+   "",
+   "13.3 + 3.44 = 16.74 ms there and back, our sum of two lines on RETN’s map"
+  ],
+  "kyi-sto-fib": [
+   "",
+   "11.42 + 5.7 + 3.57 + 6.28 = 26.97 ms there and back, our sum of four lines on RETN’s map"
+  ],
+  "dub-cph-fib": [
+   "20",
+   "there and back, the middle value, in ms"
+  ],
+  "hel-kyi-fib": [
+   "",
+   "6.23 + 3.57 + 5.7 + 11.42 = 26.92 ms there and back, our sum of four lines on RETN’s map"
+  ],
+  "fra-vie-fib": [
+   "",
+   "10.37 ms there and back, the middle value of a week"
+  ],
+  "osl-cph-fib": [
+   "7ms",
+   "there and back"
+  ],
+  "fra-mow-fib": [
+   "31,4мс",
+   "there and back"
+  ],
+  "fra-waw-fib": [
+   "13.6 ms",
+   "there and back"
+  ],
+  "osl-lon-fib": [
+   "14,5",
+   "there and back, in ms"
+  ],
+  "cph-ams-fib": [
+   "9 ms",
+   "there and back"
+  ],
+  "kyi-fra-fib": [
+   "",
+   "13.3 + 4.15 + 8.91 = 26.36 ms there and back, our sum of three lines on RETN’s map"
+  ],
+  "waw-tlv-fib": [
+   "57",
+   "there and back, the middle value, in ms"
+  ],
+  "cph-waw-fib": [
+   "",
+   "4.52 + 3.94 + 5.2 + 3.86 = 17.52 ms there and back, our sum of four lines on RETN’s map"
+  ],
+  "cph-kyi-fib": [
+   "",
+   "4.52 + 3.94 + 5.2 + 3.86 + 11.42 = 28.94 ms there and back, our sum of five lines on RETN’s map"
+  ],
+  "vie-waw-fib": [
+   "",
+   "2.92 + 9.14 = 12.06 ms there and back, our sum of two lines on RETN’s map"
+  ],
+  "mow-nsk-fib": [
+   "",
+   "38.74 ms there and back, the middle value of a week"
+  ],
+  "osl-fra-fib": [
+   "14.4",
+   "there and back, in ms"
+  ],
+  "hel-sto-fib": [
+   "4.45 milliseconds",
+   "there and back"
+  ],
+  "kyi-ist-fib": [
+   "",
+   "13.3 + 9.14 + 7.32 = 29.76 ms there and back, our sum of three lines on RETN’s map"
+  ],
+  "vie-tlv-fib": [
+   "46",
+   "there and back, the middle value, in ms"
+  ],
+  "sto-waw-fib": [
+   "",
+   "6.28 + 3.57 + 5.7 = 15.55 ms there and back, our sum of three lines on RETN’s map"
+  ],
+  "dxb-kyi-fib": [
+   "",
+   "56.09 + 7.32 + 9.14 + 13.3 = 85.85 ms there and back, our sum of four lines on RETN’s map"
+  ],
+  "fra-ams-fib": [
+   "5,5",
+   "there and back, in ms"
+  ],
+  "par-mad-fib": [
+   "15.13 ms",
+   "there and back"
+  ],
+  "fra-mrs-fib": [
+   "14ms",
+   "there and back, average of 24 hours on its private network"
+  ],
+  "lis-mad-fib": [
+   "",
+   "7.43 ms there and back, the middle value of a week"
+  ],
+  "fra-mil-fib": [
+   "8.30 ms",
+   "there and back"
+  ],
+  "lon-mad-fib": [
+   "21,92",
+   "there and back, in ms"
+  ],
+  "lon-lis-fib": [
+   "24 ms",
+   "there and back, the lowest time that at least 8 addresses support"
+  ],
+  "ams-lis-fib": [
+   "28 ms",
+   "there and back, the lowest time that at least 8 addresses support"
+  ],
+  "fra-lis-fib": [
+   "30 ms",
+   "there and back, the lowest time that at least 8 addresses support"
+  ],
+  "lon-ams-fib": [
+   "4,6",
+   "there and back, in ms"
+  ],
+  "zrh-mil-fib": [
+   "3,39",
+   "there and back, in ms"
+  ],
+  "mil-mrs-fib": [
+   "7.3",
+   "there and back, in ms"
+  ],
+  "par-lis-fib": [
+   "22,08",
+   "there and back, in ms"
+  ],
+  "mil-lis-fib": [
+   "28 ms",
+   "there and back, the lowest time that at least 8 addresses support"
+  ],
+  "mia-for-fib": [
+   "62ms",
+   "there and back by our reading, the article doesn’t say"
+  ],
+  "mia-bog-fib": [
+   "37",
+   "there and back, average in ms, rounded from 37.31"
+  ],
+  "bog-for-fib": [
+   "74",
+   "there and back, average in ms, rounded from 74.15"
+  ],
+  "mia-scl-fib": [
+   "",
+   "87.77 ms there and back, the middle value of a week"
+  ],
+  "lax-scl-fib": [
+   "",
+   "106.40 ms there and back, the middle value of a week"
+  ],
+  "scl-bue-fib": [
+   "20 ms",
+   "there and back, rounded from 19.77 to 19.84"
+  ],
+  "bue-sao-fib": [
+   "26.7 milliseconds",
+   "there and back by our reading, the article doesn’t say"
+  ],
+  "lim-scl-fib": [
+   "30",
+   "there and back, average in ms, rounded from 29.60"
+  ],
+  "mia-lim-fib": [
+   "",
+   "58.40 ms there and back, the middle value for December 1 to 25"
+  ],
+  "nyc-sao-fib": [
+   "100.78 ms",
+   "there and back"
+  ],
+  "sao-mex-fib": [
+   "162",
+   "there and back, average in ms, rounded from 161.7"
+  ],
+  "for-lua-fib": [
+   "Luanda - Fortaleza: 63ms",
+   "there and back"
+  ],
+  "los-lon-fib": [
+   "London – Lagos = 98ms",
+   "there and back by our reading, the slide doesn’t say"
+  ],
+  "mad-doh-fib": [
+   "86",
+   "there and back, the middle value, in ms"
+  ],
+  "mba-nbo-fib": [
+   "",
+   "5.25 ms there and back, the middle value of a week"
+  ],
+  "jnb-cpt-fib": [
+   "",
+   "15.88 ms there and back, the middle value, and 15.82 ms at best"
+  ],
+  "lis-los-fib": [
+   "70 ms",
+   "there and back, the fastest way to local internet users"
+  ],
+  "mad-tlv-fib": [
+   "56",
+   "there and back, the middle value, in ms"
+  ],
+  "dxb-jnb-fib": [
+   "103",
+   "there and back, the middle value, in ms"
+  ],
+  "ruh-dxb-fib": [
+   "",
+   "13.03 ms there and back, the middle value of a week"
+  ],
+  "mba-mtz-fib": [
+   "37.031",
+   "there and back, in ms, and 37.088 in the other direction"
+  ],
+  "cpt-los-fib": [
+   "",
+   "54.92 ms there and back, the middle value, and 54.98 ms in the other direction"
+  ],
+  "fra-ist-fib": [
+   "29.52 ms",
+   "there and back"
+  ],
+  "lon-ruh-fib": [
+   "78.4 ms",
+   "there and back"
+  ],
+  "lon-cpt-fib": [
+   "",
+   "132.28 ms there and back, the middle value of a week, and 132.35 ms in the other direction"
+  ],
+  "syd-akl-fib": [
+   "",
+   "23.42 ms there and back, the middle value, by our own calculation"
+  ],
+  "syd-gum-fib": [
+   "69.738",
+   "there and back, in ms"
+  ],
+  "gum-tyo-fib": [
+   "28.304",
+   "there and back, in ms"
+  ],
+  "gum-sin-fib": [
+   "",
+   "65.03 ms there and back, the middle value, by our own calculation"
+  ],
+  "mnl-gum-fib": [
+   "32 ms",
+   "there and back"
+  ],
+  "syd-tlv-fib": [
+   "205.0 ms",
+   "there and back"
+  ],
+  "syd-tyo-fib": [
+   "98.042",
+   "there and back, in ms"
+  ],
+  "sin-syd-fib": [
+   "less than 87ms",
+   "there and back"
+  ],
+  "syd-bom-fib": [
+   "137.3 ms",
+   "there and back"
+  ],
+  "chi-tyo-fib": [
+   "118.7 ms",
+   "there and back"
+  ],
+  "akl-mex-fib": [
+   "",
+   "169.1 ms there and back, our sum of 166 ms from Auckland to Querétaro (Microsoft, July 2026) and 3.1 ms from there to Mexico City (EdgeUno)"
+  ],
+  "mex-tyo-fib": [
+   "",
+   "138.67 ms there and back, the middle value of six hours"
+  ],
+  "lax-tyo-fib": [
+   "",
+   "98.01 ms there and back, the middle value of 24 hours"
+  ],
+  "gum-lax-fib": [
+   "",
+   "109.22 ms there and back, the middle value of 24 hours"
+  ],
+  "chi-sha-fib": [
+   "145",
+   "there and back, in ms, from a test, and 146.5 is promised"
+  ],
+  "syd-mex-fib": [
+   "",
+   "173.62 ms there and back, the middle value of 24 hours"
+  ],
+  "chi-lon-hy": [
+   "33.79",
+   "one way, in ms"
+  ],
+  "was-fra-hy": [
+   "33.808",
+   "one way, in ms"
+  ],
+  "chi-fra-hy": [
+   "36.063",
+   "one way, in ms"
+  ],
+  "nyc-fra-hy": [
+   "31.963",
+   "one way, in ms"
+  ],
+  "cmh-dub-hy": [
+   "31.45",
+   "one way, in ms"
+  ],
+  "han-sgn-fib": [
+   "19ms",
+   "there and back, average of 24 hours"
+  ],
+  "sgn-sin-fib": [
+   "19ms",
+   "there and back, average of 24 hours"
+  ],
+  "hkg-mnl-fib": [
+   "14ms",
+   "there and back, average of 24 hours"
+  ],
+  "sin-kul-fib": [
+   "5ms",
+   "there and back, average of 24 hours"
+  ],
+  "sin-jkt-fib": [
+   "11ms",
+   "there and back, average of 24 hours"
+  ],
+  "sin-tyo-fib2": [
+   "63.266",
+   "operational latency in ms, there and back by our reading, the sheet doesn't say, and 63.35 is promised"
+  ],
+  "sin-tpe-fib": [
+   "40.75",
+   "operational latency in ms, there and back by our reading, the sheet doesn't say, and 40.85 is promised"
+  ],
+  "sgn-hkg-fib": [
+   "",
+   "25.80 ms there and back, the middle value for December 1 to 25"
+  ],
+  "mnl-sin-fib": [
+   "29ms",
+   "there and back, average of 24 hours"
+  ],
+  "mnl-tyo-fib": [
+   "47ms",
+   "there and back, average of 24 hours"
+  ],
+  "kul-bkk-fib": [
+   "",
+   "21.00 ms there and back, the middle value of a week"
+  ],
+  "sin-hkg-fib": [
+   "28.83",
+   "operational latency in ms, there and back by our reading, the sheet doesn't say, and 28.88 is promised"
+  ],
+  "bkk-tyo-fib": [
+   "less than 65 ms round-trip delay",
+   "there and back"
+  ],
+  "nyc-bos-fib": [
+   "5.84 ms",
+   "there and back"
+  ],
+  "chi-dal-fib": [
+   "",
+   "20.0 ms there and back, the middle value of a week"
+  ],
+  "dal-mia-fib": [
+   "",
+   "27.88 ms there and back, the middle value of a week"
+  ],
+  "chi-cmh-fib": [
+   "7.84 ms",
+   "there and back"
+  ],
+  "dal-mex-fib": [
+   "",
+   "24.5 ms there and back, the middle value of a week"
+  ],
+  "dal-lax-fib": [
+   "",
+   "26.54 ms there and back, the middle value of a week"
+  ],
+  "sfo-mex-fib": [
+   "",
+   "48.44 ms there and back, the middle value of a week"
+  ],
+  "nyc-mex-fib": [
+   "63",
+   "there and back, average in ms, rounded from 62.8"
+  ],
+  "mia-lax-fib": [
+   "",
+   "53.75 ms there and back, the middle value of a week"
+  ],
+  "nyc-was-fib": [
+   "4.93 ms",
+   "there and back"
+  ],
+  "was-mia-fib": [
+   "",
+   "20.87 ms there and back, the middle value of a week"
+  ],
+  "chi-sfo-fib": [
+   "",
+   "42.69 ms there and back, the middle value of a week"
+  ],
+  "hil-sea-fib": [
+   "3.56 ms",
+   "there and back"
+  ],
+  "mtl-nyc-fib": [
+   "7.40 ms",
+   "there and back"
+  ],
+  "nyc-lax-fib": [
+   "",
+   "55.53 ms there and back, the middle value of a week"
+  ],
+  "chi-tor-fib": [
+   "10.99",
+   "there and back, in ms, the operator’s estimate"
+  ],
+  "was-dal-fib": [
+   "",
+   "26.14 ms there and back, the middle value for December 25, 2026"
+  ],
+  "lax-sfo-fib": [
+   "",
+   "7.59 ms there and back, the middle value of the public results"
+  ],
+  "chi-was-fib": [
+   "",
+   "14.57 ms there and back, the middle value of a week"
+  ],
+  "cmh-nyc-fib": [
+   "",
+   "13.50 ms there and back, the middle value of a week"
+  ],
+  "mtl-tor-fib": [
+   "",
+   "7.13 ms there and back, the middle value of the public results"
+  ],
+  "sea-mex-fib": [
+   "",
+   "66.83 ms there and back, the middle value of the public results"
+  ],
+  "sfo-dal-fib": [
+   "",
+   "36.08 ms there and back, the middle value of the public results"
+  ],
+  "mia-mex-fib": [
+   "50ms",
+   "there and back, average of 24 hours on its public network"
+  ],
+  "per-syd-fib": [
+   "under 20 milliseconds",
+   "one way, because light in fiber needs 32 ms there and back even on a straight line"
+  ],
+  "syd-lax-fib": [
+   "~66msec",
+   "one way, by the length of the cable"
+  ],
+  "lon-mil-mw": [
+   "3,340 µs",
+   "one way, so 3.34 ms"
+  ],
+  "sha-cgo-fib": [
+   "13.2ms",
+   "there and back"
+  ],
+  "szx-sha-fib": [
+   "16.04ms",
+   "there and back"
+  ],
+  "hkg-tyo-fib": [
+   "40.01ms",
+   "there and back"
+  ],
+  "hkg-sha-fib": [
+   "16.5ms",
+   "there and back"
+  ],
+  "hkg-tyo-hy": [
+   "39.05ms",
+   "there and back"
+  ],
+  "hkg-pus-fib": [
+   "29.59ms",
+   "there and back"
+  ],
+  "kyi-waw-fib": [
+   "11.42",
+   "there and back, in ms"
+  ],
+  "chi-nyc-fib": [
+   "14.69",
+   "there and back, in ms"
+  ],
+  "lon-fra-fib": [
+   "8.364 milliseconds",
+   "there and back"
+  ],
+  "lon-tyo-hy": [
+   "under 130ms via a hybrid fiber and microwave path",
+   "there and back"
+  ],
+  "lon-syd-fib": [
+   "240.1ms",
+   "there and back"
+  ],
+  "nyc-tor-fib": [
+   "The RTD is less than 9ms",
+   "RTD means there and back"
+  ],
+  "mrs-tlv-fib": [
+   "37ms",
+   "there and back"
+  ],
+  "lis-jnb-fib": [
+   "123 milliseconds",
+   "most likely there and back"
+  ],
+  "jed-ruh-fib": [
+   "15ms",
+   "there and back, average of 24 hours"
+  ],
+  "hkg-syd-fib": [
+   "117.53ms",
+   "there and back"
+  ],
+  "chi-sin-fib": [
+   "186.47ms",
+   "there and back"
+  ],
+  "chi-hkg-fib": [
+   "160.63ms",
+   "there and back"
+  ],
+  "tyo-dlc-fib": [
+   "54.0",
+   "there and back, in ms"
+  ],
+  "lax-hkg-fib": [
+   "140.3",
+   "there and back, in ms"
+  ],
+  "lax-tpe-fib": [
+   "127",
+   "there and back, average of 24 hours, in ms"
+  ],
+  "akl-hil-fib": [
+   "127 ms",
+   "there and back by our reading"
+  ],
+  "akl-sea-fib": [
+   "131 ms",
+   "there and back by our reading"
+  ],
+  "lon-waw-fib": [
+   "22.1 ms",
+   "there and back"
+  ],
+  "lon-sto-fib": [
+   "19,4",
+   "there and back, in ms"
+  ],
+  "dxb-sin-fib": [
+   "74ms RTD",
+   "there and back"
+  ],
+  "lon-dxb-fib": [
+   "93ms RTD",
+   "there and back"
+  ],
+  "lon-bom-fib": [
+   "104.42 ms RTD",
+   "there and back"
+  ],
+  "khi-mrs-fib": [
+   "Latency 93 ms",
+   "there and back by our reading, the page doesn't say"
+  ],
+  "lis-cpt-fib": [
+   "latency of ±110 ms between South Africa and Europe",
+   "most likely there and back"
+  ],
+  "cpt-lua-fib": [
+   "Cape Town - Luanda: 35ms",
+   "most likely there and back"
+  ],
+  "was-tyo-fib": [
+   "135.4 ms",
+   "there and back, the middle value"
+  ],
+  "osa-tyo-fib": [
+   "5.5 ms between Tokyo and Osaka",
+   "there and back"
+  ],
+  "was-par-fib": [
+   "Dunant Paris – Ashburn 38ms",
+   "one way by our reading, the page doesn’t say"
+  ],
+  "chi-mil-hy": [
+   "37.086",
+   "one way, in ms"
+  ],
+  "chi-nyc-mw": [
+   "3995 µs",
+   "one way, so 3.995 ms"
+  ],
+  "fra-mil-mw": [
+   "1,749 µs",
+   "one way, so 1.749 ms"
+  ],
+  "lon-fra-mw": [
+   "2,286 µs",
+   "one way, so 2.286 ms"
+  ],
+  "chi-lon-hf": [
+   "23.x milliseconds one-way",
+   "so between 23 and 24"
+  ],
+  "nyc-dub-fib": [
+   "60.58 ms",
+   "there and back"
+  ],
+  "was-mad-fib": [
+   "",
+   "75.29 ms there and back, the middle value of a week"
+  ],
+  "lon-ist-fib": [
+   "39.79 ms",
+   "there and back"
+  ],
+  "fra-sto-fib": [
+   "",
+   "18.04 ms there and back, the middle value for December 1 to 25"
+  ],
+  "akl-lax-fib": [
+   "",
+   "121.78 ms there and back, the middle value for December 1 to 25"
+  ],
+  "lon-jnb-fib": [
+   "",
+   "151.76 ms there and back, the middle value of a week"
+  ],
+  "hil-tyo-fib": [
+   "85.31 milliseconds",
+   "there and back by our reading, the brochure doesn't say"
+  ],
+  "fra-dxb-fib": [
+   "",
+   "8.91 + 4.15 + 9.14 + 7.32 + 56.09 = 85.61 ms there and back, our sum of five lines on RETN’s map"
+  ],
+  "lis-sao-fib": [
+   "104ms",
+   "there and back, the lowest time that at least 17 addresses on six networks support"
+  ],
+  "sha-tyo-hy": [
+   "less than 22.86 milliseconds (ms) round trip",
+   "so under 11.43 ms one way, which we round up to 11.5"
+  ],
+  "bog-lim-fib": [
+   "38",
+   "there and back, average in ms, rounded from 37.64"
+  ],
+  "chi-mia-fib": [
+   "",
+   "29.76 ms there and back, the middle value of a week"
+  ],
+  "chi-lax-fib": [
+   "",
+   "38.60 ms there and back, the middle value of a week"
+  ],
+  "chi-mtl-fib": [
+   "",
+   "15.86 ms there and back, the middle value of a week"
+  ],
+  "dal-sea-fib": [
+   "38.90 ms",
+   "there and back"
+  ],
+  "sfo-sea-fib": [
+   "17.40 ms",
+   "there and back"
+  ],
+  "lax-mex-fib": [
+   "45.41 ms",
+   "there and back"
+  ],
+  "tor-was-fib": [
+   "",
+   "13.34 ms there and back, the middle value of a week"
+  ],
+  "hil-syd-fib": [
+   "133 ms",
+   "there and back by our reading"
+  ],
+  "ams-par-fib": [
+   "7,08",
+   "there and back, in ms"
+  ],
+  "par-zrh-fib": [
+   "",
+   "9.00 ms there and back, the middle value of a week"
+  ],
+  "mad-mrs-fib": [
+   "14.56",
+   "there and back, in ms"
+  ],
+  "mad-mil-fib": [
+   "",
+   "9.93 + 10.83 = 20.76 ms there and back, our sum of two lines on RETN's map"
+  ],
+  "par-vie-fib": [
+   "",
+   "16.44 ms there and back, the middle value of a week"
+  ],
+  "ist-vie-fib": [
+   "",
+   "7.32 + 9.14 + 3.44 = 19.90 ms there and back, our sum of three lines on RETN's map"
+  ],
+  "ist-mil-fib": [
+   "25,83",
+   "there and back, in ms"
+  ],
+  "sto-vie-fib": [
+   "",
+   "22.99 ms there and back, the middle value of a week"
+  ],
+  "hel-waw-fib": [
+   "",
+   "6.23 + 3.57 + 5.70 = 15.50 ms there and back, our sum of three lines on RETN's map"
+  ],
+  "ams-waw-fib": [
+   "",
+   "18.14 ms there and back, the middle value of a week"
+  ],
+  "ams-dub-fib": [
+   "",
+   "12.75 ms there and back, the middle value of a week"
+  ],
+  "fra-tlv-fib": [
+   "49ms",
+   "there and back"
+  ],
+  "hel-mow-fib": [
+   "",
+   "13.06 ms there and back, the middle value of a week"
+  ],
+  "mow-waw-fib": [
+   "17,1 мс",
+   "there and back"
+  ],
+  "ala-fra-fib": [
+   "",
+   "70.42 ms there and back, the middle value of a week"
+  ],
+  "mrs-sin-fib": [
+   "",
+   "134.00 ms there and back, the middle value of a week"
+  ],
+  "bkk-sin-fib": [
+   "",
+   "23.44 ms there and back, the middle value of a week"
+  ],
+  "bkk-hkg-fib": [
+   "",
+   "42.31 ms there and back, the middle value of a week"
+  ],
+  "mrs-bkk-fib": [
+   "",
+   "155.50 ms there and back for the whole test, the middle value of a week"
+  ],
+  "mrs-sgn-fib": [
+   "",
+   "152.98 ms there and back for the whole test, the middle value of a week"
+  ],
+  "jnb-sin-fib": [
+   "113ms",
+   "there and back, average of 24 hours"
+  ],
+  "fjr-mba-fib": [
+   "",
+   "6.98 ms and 56.69 ms there and back, the middle values of a week"
+  ],
+  "osa-tpe-fib": [
+   "",
+   "28.09 ms there and back, the middle value of a week"
+  ],
+  "dxb-ist-fib": [
+   "56.09",
+   "there and back, in ms"
+  ],
+  "kho-pek-fib": [
+   "51.82",
+   "there and back, in ms"
+  ],
+  "ist-waw-fib": [
+   "",
+   "7.32 + 9.14 + 4.30 + 3.36 + 5.51 = 29.63 ms there and back, our sum of five lines on RETN's map"
+  ],
+  "nbo-sin-fib": [
+   "98ms",
+   "there and back, average of 24 hours on its private network"
+  ],
+  "khi-sin-fib": [
+   "76ms",
+   "there and back, average of 24 hours on its private network"
+  ],
+  "fra-pek-fib": [
+   "112ms",
+   "there and back, average of 24 hours on its private network"
+  ],
+  "dal-tor-fib": [
+   "29.11 ms",
+   "there and back"
+  ],
+  "cmh-tor-fib": [
+   "17.41 ms",
+   "there and back"
+  ],
+  "sea-tor-fib": [
+   "",
+   "48.46 ms there and back, the middle value of a week"
+  ],
+  "lax-lis-fib": [
+   "",
+   "130.79 ms there and back, the middle value of a week"
+  ],
+  "chi-cpt-fib": [
+   "",
+   "183.29 ms there and back, the middle value of a week"
+  ],
+  "mil-ruh-fib": [
+   "",
+   "69.44 ms there and back, the middle value of a week"
+  ],
+  "ala-sto-fib": [
+   "",
+   "64.99 ms there and back, the middle value of a week"
+  ],
+  "pek-szx-fib": [
+   "30ms",
+   "there and back, average of 24 hours on its private network"
+  ],
+  "fra-par-fib": [
+   "7.90 ms",
+   "there and back"
+  ]
+ },
+ "akl-hil-fib": {
+  "cap": {
+   "value": 10,
+   "unit": "Tbit/s",
+   "of": "one fiber pair, first design",
+   "text": "This is Hawaiki’s only fiber pair between New Zealand and Hawaii. The whole cable was quoted at 43 Tbit/s in 2018 and at 67 Tbit/s in 2019.",
+   "src": [
+    {
+     "title": "Submarine Networks, Hawaiki cable system",
+     "url": "https://www.submarinenetworks.com/en/systems/australia-usa/hawaiki-cable",
+     "date": "2026"
+    },
+    {
+     "title": "Hawaiki launch press release, on Submarine Networks, 2018",
+     "url": "https://www.submarinenetworks.com/en/systems/australia-usa/hawaiki-cable/hawaiki-cable-system-is-ready-for-service",
+     "date": "2018-07"
+    },
+    {
+     "title": "Lightwave on the Hawaiki link to Los Angeles, 2019",
+     "url": "https://www.lightwaveonline.com/network-design/high-speed-networks/article/14035259/hawaiki-submarine-cable-adds-link-to-los-angeles-via-sea-us-submarine-network",
+     "date": "2019-06"
+    }
+   ]
+  }
+ },
+ "akl-sea-fib": {
+  "cap": {
+   "value": 10,
+   "unit": "Tbit/s",
+   "of": "one fiber pair, first design",
+   "text": "This is Hawaiki’s only fiber pair between New Zealand and Hawaii. The whole cable was quoted at 43 Tbit/s in 2018 and at 67 Tbit/s in 2019.",
+   "src": [
+    {
+     "title": "Submarine Networks, Hawaiki cable system",
+     "url": "https://www.submarinenetworks.com/en/systems/australia-usa/hawaiki-cable",
+     "date": "2026"
+    },
+    {
+     "title": "Hawaiki launch press release, on Submarine Networks, 2018",
+     "url": "https://www.submarinenetworks.com/en/systems/australia-usa/hawaiki-cable/hawaiki-cable-system-is-ready-for-service",
+     "date": "2018-07"
+    },
+    {
+     "title": "Lightwave on the Hawaiki link to Los Angeles, 2019",
+     "url": "https://www.lightwaveonline.com/network-design/high-speed-networks/article/14035259/hawaiki-submarine-cable-adds-link-to-los-angeles-via-sea-us-submarine-network",
+     "date": "2019-06"
+    }
+   ]
+  }
+ },
+ "kyi-waw-fib": {
+  "cap": "kyi-vie-fib"
+ },
+ "kyi-ist-fib": {
+  "cap": {
+   "value": 10,
+   "unit": "Gbit/s",
+   "of": "service on sale",
+   "text": "RETN's largest standard line for one customer. It sells this service in both cities, and 100 Gbit/s on request.",
+   "src": [
+    {
+     "title": "RETN, Ethernet and VPN service, 2026",
+     "url": "https://retn.net/products/ethernet-vpn",
+     "date": "2026-12"
+    },
+    {
+     "title": "RETN, list of its sites and services, 2026",
+     "url": "https://retn.net/network/points-of-presence",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "dxb-kyi-fib": {
+  "cap": {
+   "value": 10,
+   "unit": "Gbit/s",
+   "of": "service on sale",
+   "text": "RETN's largest standard line for one customer. It sells this service in both cities, and 100 Gbit/s on request.",
+   "src": [
+    {
+     "title": "RETN, Ethernet and VPN service, 2026",
+     "url": "https://retn.net/products/ethernet-vpn",
+     "date": "2026-12"
+    },
+    {
+     "title": "RETN, list of its sites and services, 2026",
+     "url": "https://retn.net/network/points-of-presence",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "cph-kyi-fib": {
+  "cap": "kyi-vie-fib"
+ },
+ "kyi-fra-fib": {
+  "cap": "kyi-vie-fib"
+ },
+ "cph-ams-fib": {
+  "cap": "ams-sto-fib"
+ },
+ "chi-nyc-mw": {
+  "cap": {
+   "value": 167,
+   "unit": "Mbit/s",
+   "of": "one whole network, 2012",
+   "text": "Calculated from the licenses of 2012, so it's old. It's the middle value of 15 tower networks, with all channels of each added up. In tests of 2019 and 2020 scientists got at least 120 Mbit/s on one line. One customer gets far less: McKay Brothers sold lines of 10 Mbit/s here in 2025.",
+   "src": [
+    {
+     "title": "Laughlin, Aguirre and Grundfest, Chicago to New York study, 2013",
+     "url": "https://arxiv.org/pdf/1302.5966",
+     "date": "2013-02"
+    },
+    {
+     "title": "Bhattacherjee et al., cISP, USENIX NSDI conference, 2022",
+     "url": "https://www.usenix.org/system/files/nsdi22-paper-bhattacherjee.pdf",
+     "date": "2022-04"
+    },
+    {
+     "title": "McKay Brothers, long-haul networks, archived April 2025",
+     "url": "https://web.archive.org/web/20250423214753/https://www.mckay-brothers.com/long-haul-networks/",
+     "date": "2025-04"
+    }
+   ]
+  },
+  "set": {
+   "kind": "published",
+   "one_way_ms": 3.995,
+   "printed": "3995 µs",
+   "ends": "Aurora, Illinois to Secaucus, New Jersey",
+   "date": "2025-11",
+   "src": [
+    {
+     "title": "Anova, terms for US market data, November 2025",
+     "url": "https://anovafn.com/terms-and-conditions-usmarketdata/",
+     "date": "2025-11"
+    }
+   ]
+  },
+  "nocheck": [
+   4.2,
+   4.07,
+   3.962
+  ],
+  "check": [
+   {
+    "one_way_ms": 4,
+    "what": "Study with market data of March 2019, from a CME trade to the first answer on the Cboe exchange in Secaucus, reaction time of the traders included",
+    "src": {
+     "title": "Bhattacherjee et al., cISP, USENIX NSDI conference, 2022",
+     "url": "https://www.usenix.org/system/files/nsdi22-paper-bhattacherjee.pdf",
+     "date": "2022-04"
+    }
+   },
+   {
+    "one_way_ms": 3.85,
+    "what": "Study of 2022, own tests on one tower line to Secaucus, 7.7 ms round trip over 1,139.5 km, which fits downtown Chicago and not Aurora",
+    "src": {
+     "title": "Bhattacherjee et al., cISP, USENIX NSDI conference, 2022",
+     "url": "https://www.usenix.org/system/files/nsdi22-paper-bhattacherjee.pdf",
+     "date": "2022-04"
+    }
+   }
+  ]
+ },
+ "chi-was-mw": {
+  "capof": "one line, 2018",
+  "check": [
+   {
+    "one_way_ms": 4,
+    "what": "McKay Brothers, Aurora to Ashburn, less than 4 ms one way, operator limit, October 2026",
+    "src": {
+     "title": "McKay Brothers to Ashburn and Columbus, 2026",
+     "url": "https://quincy-data.com/media/20261029-mckay-brothers-links-illinois-nj-columbus-ashburn",
+     "date": "2026-10"
+    }
+   },
+   {
+    "one_way_ms": 7.285,
+    "what": "RIPE Atlas: 14.57 ms there and back from Chicago to central Washington, middle value for one week, December 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 29400470, probe 1008190, December 2026",
+     "url": "https://atlas.ripe.net/measurements/29400470/results?search=1008190",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "nocheck": [
+   7.3
+  ]
+ },
+ "chi-sea-mw": {
+  "capof": "one customer, sold until 2025",
+  "check": [
+   {
+    "one_way_ms": 9.5,
+    "what": "Chicago to Seattle by microwave in a straight line, sum of August 2016, Bloomberg as reported by Inside Towers",
+    "src": {
+     "title": "Inside Towers on the western towers, citing Bloomberg, 2016",
+     "url": "https://insidetowers.com/stock-traders-envision-a-tower-based-info-highway-across-the-u-s-and-beyond/",
+     "date": "2016-08"
+    }
+   }
+  ]
+ },
+ "sha-sin-fib": {
+  "capof": "another company’s line, offered in 2021"
+ },
+ "lax-hkg-fib": {
+  "capof": "one customer’s line, offered in 2021"
+ },
+ "chi-sha-fib": {
+  "capof": "one customer’s line, offered in 2021"
+ },
+ "chi-tyo-fib": {
+  "capof": "another company’s line, sold in 2017"
+ },
+ "osl-cph-fib": {
+  "capof": "another company’s line"
+ },
+ "khi-mrs-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 46.5,
+   "printed": "Latency 93 ms",
+   "ends": "Pakistan to France on the PEACE cable",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "PEACE Cable, product page, read December 2026",
+     "url": "http://www.peacecable.com/product/index.html",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "capof": "one section, design"
+ },
+ "tpe-tyo-fib": {
+  "cap": {
+   "value": 144,
+   "unit": "Tbit/s",
+   "of": "one possible cable, design",
+   "text": "This is SJC2.",
+   "src": [
+    {
+     "title": "Submarine Networks on SJC2",
+     "url": "https://www.submarinenetworks.com/en/systems/intra-asia/sjc2",
+     "date": "2025-07",
+     "quote": "a total system capacity of 144 Tbps"
+    }
+   ]
+  }
+ },
+ "dxb-sin-fib": {
+  "capof": "another cable, design"
+ },
+ "sin-bom-fib": {
+  "capof": "another cable, design"
+ },
+ "nyc-sao-fib": {
+  "capof": "another cable, design"
+ },
+ "fra-waw-fib": {
+  "capof": "another company’s line"
+ },
+ "lon-zrh-fib": {
+  "capof": "another company’s line"
+ },
+ "fra-mrs-fib": {
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 7,
+   "printed": "14ms",
+   "ends": "Frankfurt to Marseille",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "Zenlayer, latency between cities on its public and private networks, December 2026",
+     "url": "https://www.zenlayer.com/global-network/performance/",
+     "date": "2026-12"
+    },
+    {
+     "title": "Zenlayer documentation, what the backbone table shows",
+     "url": "https://docs.console.zenlayer.com/welcome/platform/looking-glass/private-backbone-latency",
+     "date": "2025"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 7.833,
+    "what": "RIPE Atlas: median round trip 15.67 ms, Frankfurt to Marseille, December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 85987221, probe 6857, December 2026",
+     "url": "https://atlas.ripe.net/measurements/85987221/results?search=6857",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "capof": "another company’s line"
+ },
+ "xia-pek-fib": {
+  "capof": "another company’s line"
+ },
+ "xia-sha-fib": {
+  "capof": "another company’s line"
+ },
+ "jed-ruh-fib": {
+  "noold": 1,
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 7.5,
+   "printed": "15ms",
+   "ends": "Jeddah to Riyadh",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "Zenlayer, latency between cities on its public and private networks, December 2026",
+     "url": "https://www.zenlayer.com/global-network/performance/",
+     "date": "2026-12"
+    },
+    {
+     "title": "Zenlayer documentation, what the public table shows",
+     "url": "https://docs.console.zenlayer.com/welcome/platform/looking-glass/public-transit-latency",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "nocheck": [
+   7.8
+  ],
+  "check": [
+   {
+    "one_way_ms": 7.88,
+    "what": "RIPE Atlas, 15.76 ms there and back from Jeddah to Riyadh, middle value for December 1 to 25, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 30684668, probe 1015936, December 2026",
+     "url": "https://atlas.ripe.net/measurements/30684668/results?search=1015936",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "capof": "one possible line, design"
+ },
+ "sto-tyo-fib": {
+  "kind": "quoted"
+ },
+ "syd-lax-fib": {
+  "kind": "quoted"
+ },
+ "mow-ala-fib": {
+  "kind": "published"
+ },
+ "mow-kho-fib": {
+  "kind": "published"
+ },
+ "nyc-was-fib": {
+  "noold": 1,
+  "set": {
+   "kind": "published",
+   "one_way_ms": 2.465,
+   "printed": "4.93 ms round trip",
+   "ends": "data centers CoreSite NY1 in Manhattan and VA1 in Reston",
+   "date": "2026-11",
+   "src": [
+    {
+     "title": "Megaport, network latency times between its data centers, November 2026",
+     "url": "https://www.megaport.com/network-latency/",
+     "date": "2026-11",
+     "quote": "select a location from the drop-down menu below to see the round-trip delay"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 2.785,
+    "what": "EXA Infrastructure: 5.57 ms round trip, New York or New Jersey to Ashburn, February 2026",
+    "src": {
+     "title": "EXA Infrastructure: city to city delay table, 2026",
+     "url": "https://cdn.prod.website-files.com/6a60b9fb992ebef7c486c538/6aaabd7cfcf255ec5854ad3f_exa-infrastructure-finance-hybrid-route-matrix-23-feb-26.pdf",
+     "date": "2026-02"
+    }
+   },
+   {
+    "one_way_ms": 2.552,
+    "what": "RIPE Atlas test, Ashburn to New York, 5.10 ms there and back, middle value for a week, December 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 29786041, probe 7348, December 2026",
+     "url": "https://atlas.ripe.net/measurements/29786041/results?search=7348",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "chi-sfo-fib": {
+  "noold": 1,
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 21.346,
+   "printed": "42.69 ms",
+   "ends": "San Jose to Chicago",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 23077549, probe 6973, December 2026",
+     "url": "https://atlas.ripe.net/measurements/23077549/results?search=6973",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "nyc-lax-fib": {
+  "noold": 1,
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 27.763,
+   "printed": "",
+   "ends": "Secaucus, New Jersey, to Los Angeles",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 22587455, probe 6927, December 2026",
+     "url": "https://atlas.ripe.net/measurements/22587455/results?search=6927",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "cap": {
+   "value": 400,
+   "unit": "Gbit/s",
+   "of": "another company’s line",
+   "text": "This is Zayo's line for one customer. In 2025 Zayo said that its whole North American network offers this size.",
+   "src": [
+    {
+     "title": "Zayo on its 400G network, July 2025",
+     "url": "https://www.zayo.com/resources/building-the-foundation-for-the-future-zayos-100-400g-enabled-network-purpose-built-ai-routes-and-ip-expansion/",
+     "date": "2025-07"
+    }
+   ]
+  }
+ },
+ "sgn-hkg-fib": {
+  "nocheck": [
+   20.8
+  ],
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 12.9,
+   "printed": "25.80 ms",
+   "ends": "Hong Kong to Ho Chi Minh City",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 80341969, probe 7030, December 2026",
+     "url": "https://atlas.ripe.net/measurements/80341969/results?search=7030",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "capof": "one possible cable, design"
+ },
+ "mia-lim-fib": {
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 29.2,
+   "printed": "58.40 ms",
+   "ends": "Lima to Miami",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 22525080, probe 21699, December 2026",
+     "url": "https://atlas.ripe.net/measurements/22525080/results?search=21699",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 32,
+    "what": "Zenlayer, Miami to Lima over the public internet, 64 ms there and back, average of 24 hours, December 2026",
+    "src": {
+     "title": "Zenlayer, latency between cities on its public and private networks, December 2026",
+     "url": "https://www.zenlayer.com/global-network/performance/",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "capof": "one possible cable"
+ },
+ "nyc-lon-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 29.5,
+   "printed": "latency as low as 59.0ms RTD",
+   "ends": "Slough to Secaucus, New Jersey",
+   "date": "2026-08",
+   "src": [
+    {
+     "title": "EXA Infrastructure, financial markets data sheet, August 2026",
+     "url": "https://exainfra.net/media/0cflyov1/exa-infrastructure-financial-markets-datasheet-082026.pdf",
+     "date": "2026-08"
+    }
+   ]
+  }
+ },
+ "chi-bom-hy": {
+  "nocheck": [
+   88.475
+  ],
+  "check": [
+   {
+    "one_way_ms": 91.555,
+    "what": "BSO, another operator, Mumbai to Aurora, 183.11 ms there and back, November 2026",
+    "src": {
+     "title": "BSO, low latency routes",
+     "url": "https://www.bso.co/all-insights/low-latency-mumbai-india-connectivity",
+     "date": "2026-11"
+    }
+   }
+  ]
+ },
+ "nyc-tlv-fib": {
+  "kind": "quoted",
+  "nocheck": [
+   60.5,
+   67.8
+  ],
+  "check": [
+   {
+    "one_way_ms": 60,
+    "what": "Exelera, Tel Aviv to New York, 120 ms there and back, its own list",
+    "src": {
+     "title": "Exelera, home page, read December 2026",
+     "url": "https://www.exelera.net/en/",
+     "date": "2025-11"
+    }
+   },
+   {
+    "one_way_ms": 61.33,
+    "what": "RIPE Atlas, test servers in Petah Tikva near Tel Aviv and in Piscataway, New Jersey, 122.66 ms there and back, middle value for December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 18023610, probe 6664, December 2026",
+     "url": "https://atlas.ripe.net/measurements/18023610/results?search=6664",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "mil-mrs-fib": {
+  "date": "about 2021",
+  "check": [
+   {
+    "one_way_ms": 3.545,
+    "what": "RETN's network map: 7.09 ms round trip, Milan to Marseille, December 2026",
+    "src": {
+     "title": "RETN, route tool on its network map, Milan to Marseille, December 2026",
+     "url": "https://rtt.retn.net/?route=45.467956-9.181779:Milan,43.303068-5.378483:Marseille",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "lon-fra-mw": {
+  "cap": {
+   "value": 10,
+   "unit": "Mbit/s",
+   "of": "another company's line, 2025",
+   "text": "McKay Brothers listed this size in April 2025 for its European radio network, London to Frankfurt included. Anova, ICE and DRW NX give no figure.",
+   "src": [
+    {
+     "title": "McKay Brothers, long-haul networks, archived April 2025",
+     "url": "https://web.archive.org/web/20250423214753/https://www.mckay-brothers.com/long-haul-networks/",
+     "date": "2025-04"
+    }
+   ]
+  },
+  "set": {
+   "kind": "published",
+   "one_way_ms": 2.286,
+   "printed": "2,286 µs",
+   "ends": "Slough LD4 to Frankfurt FR2",
+   "date": "2025-11",
+   "src": [
+    {
+     "title": "Anova, terms for transatlantic market data, November 2025",
+     "url": "https://anovafn.com/terms-and-conditions-tamarketdata/",
+     "date": "2025-11"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 2.297,
+    "what": "Quincy Data on McKay's network, live line from Slough LD4 to Frankfurt FR2, 2.297 ms one way, November 2017",
+    "src": {
+     "title": "Quincy Data, table of its live lines in Europe, November 2017",
+     "url": "https://web.archive.org/web/20211103202008im_/https://www.quincy-data.com/wp-content/uploads/2014/10/QED-Latency-EMEA-Nov-v2-1024x569.jpg",
+     "date": "2017-11"
+    }
+   }
+  ]
+ },
+ "nyc-tor-mw": {
+  "cap": {
+   "value": 20,
+   "unit": "Mbit/s",
+   "of": "largest service on sale, 2025",
+   "text": "McKay Brothers listed lines of 5, 10 and 20 Mbit/s from Mahwah to Toronto in April 2025. ICE sells 1 to 10 Mbit/s on its own line.",
+   "src": [
+    {
+     "title": "McKay Brothers, long-haul networks, archived April 2025",
+     "url": "https://web.archive.org/web/20250423214753/https://www.mckay-brothers.com/long-haul-networks/",
+     "date": "2025-04"
+    },
+    {
+     "title": "ICE wireless to Toronto, latency table",
+     "url": "https://www.ice.com/market-data/connectivity-and-feeds/wireless/toronto",
+     "date": "2026"
+    }
+   ]
+  }
+ },
+ "sin-tyo-hy": {
+  "cap": {
+   "value": 10,
+   "unit": "Mbit/s",
+   "of": "service on sale, 2025",
+   "text": "McKay Brothers listed this size in June 2025 for its Asian network of microwave and cable, which joins these two data centers. Today it gives none.",
+   "src": [
+    {
+     "title": "McKay Brothers, products, archived June 2025",
+     "url": "https://web.archive.org/web/20250616024553/https://www.mckay-brothers.com/product-page/",
+     "date": "2025-06"
+    }
+   ]
+  }
+ },
+ "sha-tyo-hy": {
+  "cap": {
+   "value": 10,
+   "unit": "Mbit/s",
+   "of": "service on sale, 2025",
+   "text": "McKay Brothers listed this size in June 2025 for its Asian network of microwave and cable, which joins these two data centers. Today it gives none.",
+   "src": [
+    {
+     "title": "McKay Brothers, products, archived June 2025",
+     "url": "https://web.archive.org/web/20250616024553/https://www.mckay-brothers.com/product-page/",
+     "date": "2025-06"
+    }
+   ]
+  }
+ },
+ "hkg-tyo-hy": {
+  "cap": {
+   "value": 10,
+   "unit": "Mbit/s",
+   "of": "another company’s line, 2025",
+   "text": "This is the line of McKay Brothers, by its product page of June 2025. FlareTel publishes no figure.",
+   "src": [
+    {
+     "title": "McKay Brothers, products, archived June 2025",
+     "url": "https://web.archive.org/web/20250616024553/https://www.mckay-brothers.com/product-page/",
+     "date": "2025-06"
+    }
+   ]
+  }
+ },
+ "auh-doh-fib": {
+  "capof": "whole cable"
+ },
+ "cgo-can-fib": {
+  "capof": "another company’s line, offered in 2020"
+ },
+ "cgo-pek-fib": {
+  "capof": "another company’s line, offered in 2020"
+ },
+ "sha-cgo-fib": {
+  "capof": "another company’s line, offered in 2020"
+ },
+ "fra-zrh-fib": {
+  "capof": "another company’s line"
+ },
+ "lon-fra-fib": {
+  "capof": "another company’s line"
+ },
+ "szx-sha-fib": {
+  "capof": "another company’s line"
+ },
+ "xia-szx-fib": {
+  "capof": "another company’s line"
+ },
+ "sns-mad-fib": {
+  "capof": "another company’s line"
+ },
+ "lon-waw-fib": {
+  "capof": "another company’s line"
+ },
+ "hkg-sha-fib": {
+  "capof": "another company’s line, offered in 2021"
+ },
+ "sin-syd-fib": {
+  "capof": "another company’s line, Perth-Singapore part"
+ },
+ "can-hkg-fib": {
+  "capof": "another company’s line, Guangzhou to Shenzhen"
+ },
+ "han-sgn-fib": {
+  "capof": "another company’s backbone, in use at its start in 2016"
+ },
+ "dxb-bom-fib": {
+  "capof": "one possible cable, design"
+ },
+ "mnl-sin-fib": {
+  "capof": "one possible cable, design"
+ },
+ "mnl-tyo-fib": {
+  "capof": "one possible cable, design"
+ },
+ "mia-bog-fib": {
+  "capof": "one possible cable, design"
+ },
+ "sin-tpe-fib": {
+  "capof": "one possible cable, design"
+ },
+ "hkg-tpe-fib": {
+  "capof": "one possible cable, design"
+ },
+ "sha-tyo-fib": {
+  "capof": "one possible cable, design"
+ },
+ "hkg-pus-fib": {
+  "capof": "one possible cable, design"
+ },
+ "vie-tlv-fib": {
+  "capof": "one possible cable, design",
+  "nocheck": [
+   31.715
+  ],
+  "check": [
+   {
+    "one_way_ms": 31.72,
+    "what": "RIPE Atlas, test servers in Vienna and in Petah Tikva near Tel Aviv, 63.44 ms there and back, middle value for December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 23312089, probe 7484, December 2026",
+     "url": "https://atlas.ripe.net/measurements/23312089/results?search=7484",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "sgn-sin-fib": {
+  "nocheck": [
+   11.67
+  ],
+  "check": [
+   {
+    "one_way_ms": 11.38,
+    "what": "RIPE Atlas, Singapore to Ho Chi Minh City, 22.75 ms there and back, middle value for December 1 to 25, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 80341969, probe 6918, December 2026",
+     "url": "https://atlas.ripe.net/measurements/80341969/results?search=6918",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "capof": "one possible cable, design"
+ },
+ "hkg-mnl-fib": {
+  "capof": "one possible cable, design"
+ },
+ "sin-kul-fib": {
+  "capof": "one possible cable, design"
+ },
+ "sin-jkt-fib": {
+  "capof": "one possible cable, design"
+ },
+ "mia-scl-fib": {
+  "capof": "one possible cable",
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 43.885,
+   "printed": "87.77 ms median round trip",
+   "ends": "RIPE Atlas probe 6643 in Miami to the router agr61.scl01 of Cogent in Santiago",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public traceroute measurement 169403061, probe 6643, December 2026",
+     "url": "https://atlas.ripe.net/measurements/169403061/results?search=6643",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "sin-hkg-fib": {
+  "capof": "another cable, design"
+ },
+ "vie-waw-fib": {
+  "cap": {
+   "value": 400,
+   "unit": "Gbit/s",
+   "of": "service on sale",
+   "text": "One customer’s line. RETN has sold lines of this size across its European network since 2023.",
+   "src": [
+    {
+     "title": "RETN, 400G upgrade of its European network, 2023",
+     "url": "https://retn.net/news-events/RETN_Completes_Upgrade_of_Pan_European_Network_to_Offer_400G",
+     "date": "2023-08"
+    }
+   ]
+  }
+ },
+ "cgo-dlc-fib": {
+  "cap": "tyo-dlc-fib"
+ },
+ "sha-dlc-fib": {
+  "cap": "tyo-dlc-fib"
+ },
+ "chi-syd-fib": {
+  "cap": {
+   "text": "Avelacom sells lines of up to 100 Gbit/s, but gives no figure for this route.",
+   "src": [
+    {
+     "title": "Avelacom, network services page, read December 2026",
+     "url": "https://avelacom.com/services/network-services",
+     "date": "2026",
+     "quote": "Wavelengths can be provisioned at 10Gbps, 40Gbps and 100Gbps options."
+    }
+   ]
+  }
+ },
+ "was-tyo-fib": {
+  "cap": {
+   "text": "Avelacom sells lines of up to 100 Gbit/s, but gives no figure for this route.",
+   "src": [
+    {
+     "title": "Avelacom, network services page, read December 2026",
+     "url": "https://avelacom.com/services/network-services",
+     "date": "2026",
+     "quote": "Wavelengths can be provisioned at 10Gbps, 40Gbps and 100Gbps options."
+    }
+   ]
+  }
+ },
+ "chi-tor-mw": {
+  "capof": "service on sale, 2025"
+ },
+ "nyc-cmh-mw": {
+  "nocheck": [
+   7.6
+  ],
+  "check": [
+   {
+    "one_way_ms": 6.75,
+    "what": "RIPE Atlas: 13.50 ms there and back from Columbus to a router of Cogent in New York, middle value for one week, December 2026",
+    "src": {
+     "title": "RIPE Atlas, public traceroute 23871033, probe 1009793, December 2026",
+     "url": "https://atlas.ripe.net/measurements/23871033/results?search=1009793",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "fra-mil-mw": {
+  "capof": "another company's network, 2025",
+  "set": {
+   "kind": "published",
+   "one_way_ms": 1.749,
+   "printed": "1,749 µs",
+   "ends": "Frankfurt FR2 to Euronext's data center in Bergamo",
+   "date": "2025-11",
+   "src": [
+    {
+     "title": "Anova, terms for transatlantic market data, November 2025",
+     "url": "https://anovafn.com/terms-and-conditions-tamarketdata/",
+     "date": "2025-11"
+    }
+   ]
+  }
+ },
+ "lon-zrh-mw": {
+  "capof": "service on sale until 2026",
+  "check": [
+   {
+    "one_way_ms": 5.2,
+    "what": "Quincy Data on McKay's network, London Metal Exchange data to Zurich ZH4 in less than 5.20 ms over microwave and fiber, operator limit, November 2017",
+    "src": {
+     "title": "Quincy Data in Milan and Zurich, 2017",
+     "url": "https://quincy-data.com/media/20171120-quincy-extreme-data-service-extended-to-milan-and-zurich",
+     "date": "2017-11"
+    }
+   },
+   {
+    "one_way_ms": 6.5,
+    "what": "SIX: fiber from the Swiss stock exchange to London and back takes around 13 ms, June 2021",
+    "src": {
+     "title": "SIX on microwave to Zurich, 2021",
+     "url": "https://www.six-group.com/en/blog/microwave-technology-data-center.html",
+     "date": "2021-06"
+    }
+   }
+  ]
+ },
+ "lon-mil-mw": {
+  "cap": {
+   "value": 10,
+   "unit": "Mbit/s",
+   "of": "another company's line, 2025",
+   "text": "McKay Brothers listed this size in April 2025 for its European radio network, London to Bergamo included. Euronext sells its line in steps of 1 Mbit/s, or of 0.5 for ETF trading. Anova and DRW NX give no figure.",
+   "src": [
+    {
+     "title": "McKay Brothers, long-haul networks, archived April 2025",
+     "url": "https://web.archive.org/web/20250423214753/https://www.mckay-brothers.com/long-haul-networks/",
+     "date": "2025-04"
+    },
+    {
+     "title": "Euronext, wireless network page, read December 2026",
+     "url": "https://www.euronext.com/en/products-services/euronext-wireless-network-ewin",
+     "date": "2026"
+    }
+   ]
+  },
+  "set": {
+   "kind": "published",
+   "one_way_ms": 3.34,
+   "printed": "3,340 µs",
+   "ends": "Slough LD4 to Euronext's data center in Bergamo",
+   "date": "2025-11",
+   "src": [
+    {
+     "title": "Anova, terms for transatlantic market data, November 2025",
+     "url": "https://anovafn.com/terms-and-conditions-tamarketdata/",
+     "date": "2025-11"
+    }
+   ]
+  },
+  "nocheck": [
+   3.4
+  ],
+  "check": [
+   {
+    "one_way_ms": 3.4,
+    "what": "Quincy Data on McKay's network, live line from Interxion in London to I.Net in Milan, under 3.40 ms, and from Slough under 3.50 ms, operator limits, November 2017",
+    "src": {
+     "title": "Quincy Data, table of its live lines in Europe, November 2017",
+     "url": "https://web.archive.org/web/20211103202008im_/https://www.quincy-data.com/wp-content/uploads/2014/10/QED-Latency-EMEA-Nov-v2-1024x569.jpg",
+     "date": "2017-11"
+    }
+   }
+  ]
+ },
+ "lon-mad-mw": {
+  "check": [
+   {
+    "one_way_ms": 9.24,
+    "what": "Quincy Data on McKay's network, live line from Slough LD4 to the Madrid exchange, under 9.24 ms, operator limit, November 2017",
+    "src": {
+     "title": "Quincy Data, table of its live lines in Europe, November 2017",
+     "url": "https://web.archive.org/web/20211103202008im_/https://www.quincy-data.com/wp-content/uploads/2014/10/QED-Latency-EMEA-Nov-v2-1024x569.jpg",
+     "date": "2017-11"
+    }
+   }
+  ]
+ },
+ "chi-lon-hf": {
+  "capof": "another company's link",
+  "check": [
+   {
+    "one_way_ms": 33.79,
+    "what": "Anova, radio on land and an Atlantic cable, Aurora to Slough, one way, data sheet of October 2026",
+    "src": {
+     "title": "Anova, transatlantic data sheet, October 2026",
+     "url": "https://anovafn.com/wp-content/uploads/2026/10/AFN_Data_Sheet_Update-Transatlantic-v4.pdf",
+     "date": "2026-10"
+    }
+   }
+  ]
+ },
+ "nyc-dub-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 30.29,
+   "printed": "60.58 ms",
+   "ends": "New York to Dublin",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RETN, route tool on its network map, New York to Dublin, December 2026",
+     "url": "https://rtt.retn.net/?route=40.714545--74.007139:New%20York,53.342925--6.250047:Dublin",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "capof": "whole AEC-1 cable, design"
+ },
+ "was-mad-fib": {
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 37.646,
+   "printed": "75.29 ms",
+   "ends": "Ashburn, Virginia, to Madrid",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 31465364, probe 7668, December 2026",
+     "url": "https://atlas.ripe.net/measurements/31465364/results?search=7668",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "dal-mia-fib": {
+  "noold": 1,
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 13.94,
+   "printed": "27.88 ms",
+   "ends": "Miami to Dallas",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 29748329, probe 6643, December 2026",
+     "url": "https://atlas.ripe.net/measurements/29748329/results?search=6643",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "nocheck": [
+   14.205
+  ],
+  "check": [
+   {
+    "one_way_ms": 14.205,
+    "what": "RIPE Atlas median round trip 28.41 ms between a second Miami host (Vultr, probe 6452) and Dallas, December 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 29748329, probe 6452, December 2026",
+     "url": "https://atlas.ripe.net/measurements/29748329/results?search=6452",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "lon-sto-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 9.7,
+   "printed": "19,4",
+   "ends": "Stockholm to London",
+   "date": "2025-10",
+   "src": [
+    {
+     "title": "Tampnet Carrier: table of delays between cities, October 2025",
+     "url": "https://www.tampnet.com/hubfs/carrier%20rtd%20october%202025.png",
+     "date": "2025-10"
+    }
+   ]
+  }
+ },
+ "fra-mil-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 4.15,
+   "printed": "8.30 ms",
+   "ends": "Frankfurt to Milan",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "Aristo Networks, latency matrix, read December 2026",
+     "url": "https://aristonetworks.net/latency",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "nocheck": [
+   4.15
+  ],
+  "capof": "another company’s line"
+ },
+ "lon-ams-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 2.3,
+   "printed": "4,6",
+   "ends": "Amsterdam to London",
+   "date": "2025-10",
+   "src": [
+    {
+     "title": "Tampnet Carrier: table of delays between cities, October 2025",
+     "url": "https://www.tampnet.com/hubfs/carrier%20rtd%20october%202025.png",
+     "date": "2025-10"
+    }
+   ]
+  },
+  "capof": "one possible cable, design"
+ },
+ "fra-ams-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 2.75,
+   "printed": "5,5",
+   "ends": "Amsterdam to Frankfurt",
+   "date": "2025-10",
+   "src": [
+    {
+     "title": "Tampnet Carrier: table of delays between cities, October 2025",
+     "url": "https://www.tampnet.com/hubfs/carrier%20rtd%20october%202025.png",
+     "date": "2025-10"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 2.72,
+    "what": "RETN, live round-trip map: 5.44 ms there and back between Amsterdam and Frankfurt, December 2026",
+    "src": {
+     "title": "RETN, live round-trip map, December 2026",
+     "url": "https://rtt.retn.net/",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 2.5,
+    "what": "Zenlayer: 5 ms there and back between Amsterdam and Frankfurt on its private network, average of 24 hours, December 2026",
+    "src": {
+     "title": "Zenlayer, latency between cities on its public and private networks, December 2026",
+     "url": "https://www.zenlayer.com/global-network/performance/",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "cap": {
+   "value": 400,
+   "unit": "Gbit/s",
+   "of": "service on sale",
+   "text": "A line for one customer. Tampnet sells lines from 1 Gbit/s up to this size.",
+   "src": [
+    {
+     "title": "Tampnet Carrier: wavelength service and network, 2026",
+     "url": "https://www.tampnet.com/carrier",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "nyc-was-mw": {
+  "nocheck": [
+   2.6
+  ],
+  "check": [
+   {
+    "one_way_ms": 2.552,
+    "what": "RIPE Atlas: 5.10 ms there and back by fiber from Ashburn to New York, the fastest of more than 300 public tests, December 25, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 29786041, probe 7348, December 2026",
+     "url": "https://atlas.ripe.net/measurements/29786041/results?search=7348",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "osl-lon-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 7.25,
+   "printed": "14,5",
+   "ends": "Oslo to London",
+   "date": "2025-10",
+   "src": [
+    {
+     "title": "Tampnet Carrier: table of delays between cities, October 2025",
+     "url": "https://www.tampnet.com/hubfs/carrier%20rtd%20october%202025.png",
+     "date": "2025-10"
+    }
+   ]
+  },
+  "nocheck": [
+   8.35
+  ],
+  "check": [
+   {
+    "one_way_ms": 8.346,
+    "what": "RIPE Atlas, 16.69 ms there and back between London and Oslo, middle value for December 20 to 27, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 27262110, probe 7666, December 2026",
+     "url": "https://atlas.ripe.net/measurements/27262110/results?search=7666",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "cap": {
+   "value": 400,
+   "unit": "Gbit/s",
+   "of": "service on sale",
+   "text": "One customer’s line. Tampnet sells lines from 1 Gbit/s up to this size.",
+   "src": [
+    {
+     "title": "Tampnet Carrier: wavelength service and network, 2026",
+     "url": "https://www.tampnet.com/carrier",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "osl-ams-fib": {
+  "check": [
+   {
+    "one_way_ms": 6.8,
+    "what": "Tampnet, Oslo to Amsterdam through Kristiansand, 13.6 ms there and back, October 2025",
+    "src": {
+     "title": "Tampnet Carrier: table of delays between cities, October 2025",
+     "url": "https://www.tampnet.com/hubfs/carrier%20rtd%20october%202025.png",
+     "date": "2025-10"
+    }
+   }
+  ],
+  "capof": "one possible line"
+ },
+ "suz-jed-fib": {
+  "cap": {
+   "value": 5.6,
+   "unit": "Tbit/s",
+   "of": "one possible cable, design",
+   "text": "This is the cable IMEWE after its upgrade of 2016. Another upgrade followed in 2019. For SEA-ME-WE 4 as a whole, its supplier Ciena gives 122 Tbit/s since 2024, but not how much of it can pass between Suez and Jeddah.",
+   "src": [
+    {
+     "title": "Submarine Networks, IMEWE cable system",
+     "url": "https://submarinenetworks.com/en/systems/asia-europe-africa/imewe",
+     "date": "2026-12"
+    },
+    {
+     "title": "Lightwave: Ciena upgrades SEA-ME-WE 4, 2024",
+     "url": "https://www.lightwaveonline.com/optical-tech/article/14310307/ciena-powers-upgrade-to-sea-me-we-4-submarine-cable-system",
+     "date": "2024-03"
+    }
+   ]
+  }
+ },
+ "ruh-dxb-fib": {
+  "capof": "one possible cable, design",
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 6.514,
+   "printed": "13.03 ms",
+   "ends": "Dubai to Riyadh",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 23020628, probe 1009978, December 2026",
+     "url": "https://atlas.ripe.net/measurements/23020628/results?search=1009978",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 8.5,
+    "what": "Zenlayer, Riyadh to Dubai, 17 ms round trip on its private and its public network, average of 24 hours, December 26, 2026",
+    "src": {
+     "title": "Zenlayer, latency between cities on its public and private networks, December 2026",
+     "url": "https://www.zenlayer.com/global-network/performance/",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "sha-pus-fib": {
+  "capof": "one possible cable, design"
+ },
+ "per-syd-fib": {
+  "capof": "one line, at launch in 2015",
+  "nocheck": [
+   22.915
+  ],
+  "check": [
+   {
+    "one_way_ms": 21.89,
+    "what": "RIPE Atlas median round trip 43.78 ms from the AWS region in Sydney to a Perth anchor (AS4826), December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 84198276, probe 1003383, December 2026",
+     "url": "https://atlas.ripe.net/measurements/84198276/results?search=1003383",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "hil-tyo-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 42.655,
+   "printed": "85.31 milliseconds",
+   "ends": "Hillsboro to Tokyo",
+   "date": "2023-12",
+   "src": [
+    {
+     "title": "NTT, brochure on sea cables, December 2023 (archived copy)",
+     "url": "https://web.archive.org/web/20260617041533/https://services.global.ntt/-/media/ntt/global/insights-and-resources/latest-thinking/subsea-cables-the-internets-hidden-backbone-latest-thinking.pdf",
+     "date": "2023-12"
+    }
+   ]
+  },
+  "cap": {
+   "value": 8.4,
+   "unit": "Tbit/s",
+   "of": "whole cable, design",
+   "text": "This is PC-1 after an upgrade in July 2013. NTT's data sheet of 2021 lists lines of 10 and 100 Gbit/s from Hillsboro.",
+   "src": [
+    {
+     "title": "Submarine Networks, PC-1 cable system overview",
+     "url": "https://www.submarinenetworks.com/en/systems/trans-pacific/pc-1/pc-1-cable-system",
+     "date": "2013-07"
+    },
+    {
+     "title": "NTT, Subsea Connect data sheet, November 2021 (archived copy)",
+     "url": "https://web.archive.org/web/20230803065929/https://services.global.ntt/-/media/ntt/global/insights-and-resources/data-sheets/global-data-centers---subsea-connect-data-sheet.pdf",
+     "date": "2021-11"
+    }
+   ]
+  }
+ },
+ "mow-nsk-fib": {
+  "capof": "another cable, design",
+  "nocheck": [
+   22.08
+  ],
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 19.369,
+   "printed": "38.74 ms",
+   "ends": "Moscow to Novosibirsk",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 20920692, probe 30511, December 2026",
+     "url": "https://atlas.ripe.net/measurements/20920692/results?search=30511",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 20.123,
+    "what": "RIPE Atlas median round trip 40.25 ms from a probe in Novosibirsk to a Moscow anchor, December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 11105391, probe 1000055, December 2026",
+     "url": "https://atlas.ripe.net/measurements/11105391/results?search=1000055",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 17.837,
+    "what": "RIPE Atlas median round trip 35.67 ms for the same pair, September 10 to 17, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 20920692, probe 30511, September 2026",
+     "url": "https://atlas.ripe.net/measurements/20920692/results?search=30511",
+     "date": "2026-09"
+    }
+   }
+  ]
+ },
+ "nsk-irk-fib": {
+  "capof": "another cable, design",
+  "noold": 1,
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 10.244,
+   "printed": "20.49 ms",
+   "ends": "Irkutsk to Novosibirsk",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public name server measurement 10301, probe 18691, December 2026",
+     "url": "https://atlas.ripe.net/measurements/10301/results?search=18691",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "khv-tyo-fib": {
+  "cap": {
+   "value": 640,
+   "unit": "Gbit/s",
+   "of": "whole cable system, design",
+   "text": "This is RJCN, the cable of Rostelecom and KDDI, with both sea cables together. In 2011 only 40 Gbit/s was in use.",
+   "src": [
+    {
+     "title": "KDDI on the Russia-Japan Cable Network, 2006 (copy at Submarine Networks)",
+     "url": "https://submarinenetworks.com/en/systems/asia-europe-africa/rjcn/cama-rjcn",
+     "date": "2006-12"
+    },
+    {
+     "title": "NEC on the Russia-Japan Cable Network, 2006 (copy at Submarine Networks)",
+     "url": "https://www.submarinenetworks.com/en/systems/asia-europe-africa/rjcn/rjcn-goes-to-nec",
+     "date": "2006-12"
+    },
+    {
+     "title": "Submarine Networks, RJCN cable overview, 2011",
+     "url": "https://submarinenetworks.com/en/systems/asia-europe-africa/rjcn/rjcn-cable-system",
+     "date": "2011-07"
+    }
+   ]
+  }
+ },
+ "lon-ruh-fib": {
+  "nocheck": [
+   39.8
+  ]
+ },
+ "syd-tlv-fib": {
+  "nocheck": [
+   139.84
+  ],
+  "check": [
+   {
+    "one_way_ms": 139.815,
+    "what": "RIPE Atlas: median round trip 279.63 ms from Sydney to Petah Tikva near Tel Aviv, December 19 to 25, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 23312089, probe 7078, December 2026",
+     "url": "https://atlas.ripe.net/measurements/23312089/results?search=7078",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "lon-lis-fib": {
+  "capof": "another company’s line",
+  "check": [
+   {
+    "one_way_ms": 14.2,
+    "what": "RIPE Atlas: median round trip 28.40 ms from Lisbon to London, December 19 to 25, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 18394609, probe 6328, December 2026",
+     "url": "https://atlas.ripe.net/measurements/18394609/results?search=6328",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "chi-was-fib": {
+  "noold": 1,
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 7.285,
+   "printed": "14.57 ms",
+   "ends": "central Chicago to central Washington",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 29400470, probe 1008190, December 2026",
+     "url": "https://atlas.ripe.net/measurements/29400470/results?search=1008190",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "nocheck": [
+   7.32
+  ],
+  "check": [
+   {
+    "one_way_ms": 7.663,
+    "what": "RIPE Atlas: median round trip 15.33 ms from Chicago to Ashburn, December 19 to 25, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 143241219, probe 6629, December 2026",
+     "url": "https://atlas.ripe.net/measurements/143241219/results?search=6629",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "capof": "another company’s line"
+ },
+ "cmh-nyc-fib": {
+  "noold": 1,
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 6.75,
+   "printed": "13.50 ms",
+   "ends": "Columbus to a router of Cogent in New York",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public traceroute 23871033, probe 1009793, time to the router be4985.ccr41.jfk02, December 2026",
+     "url": "https://atlas.ripe.net/measurements/23871033/results?search=1009793",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 8.326,
+    "what": "RIPE Atlas: median round trip 16.65 ms from the Amazon cloud in Ohio to New York, December 19 to 25, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 23871034, probe 1003386, December 2026",
+     "url": "https://atlas.ripe.net/measurements/23871034/results?search=1003386",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "capof": "another company’s line"
+ },
+ "chi-fra-hy": {
+  "nocheck": [
+   36
+  ],
+  "check": [
+   {
+    "one_way_ms": 36.362,
+    "what": "Anova's market data service, Aurora to Frankfurt, one way, service level in its terms of November 2025",
+    "src": {
+     "title": "Anova, terms for transatlantic market data, November 2025",
+     "url": "https://anovafn.com/terms-and-conditions-tamarketdata/",
+     "date": "2025-11"
+    }
+   }
+  ]
+ },
+ "chi-mil-hy": {
+  "check": [
+   {
+    "one_way_ms": 37.416,
+    "what": "Anova's market data service, Aurora to Bergamo, one way, service level in its terms of November 2025",
+    "src": {
+     "title": "Anova, terms for transatlantic market data, November 2025",
+     "url": "https://anovafn.com/terms-and-conditions-tamarketdata/",
+     "date": "2025-11"
+    }
+   }
+  ]
+ },
+ "fra-hkg-fib": {
+  "nocheck": [
+   84.49
+  ],
+  "check": [
+   {
+    "one_way_ms": 84.49,
+    "what": "RIPE Atlas, fastest pair of test servers in Frankfurt and Hong Kong, 168.98 ms there and back, middle value for December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 29716323, probe 7491, December 2026",
+     "url": "https://atlas.ripe.net/measurements/29716323/results?search=7491",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "akl-mex-fib": {
+  "noold": 1,
+  "nocheck": [
+   97.4
+  ],
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 84.55,
+   "printed": "",
+   "ends": "",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "Microsoft, Azure network round-trip latency statistics, 2026",
+     "url": "https://learn.microsoft.com/en-us/azure/networking/azure-network-latency",
+     "date": "2026-07"
+    },
+    {
+     "title": "EdgeUno, live times between its sites, December 26, 2026",
+     "url": "https://edgeuno.com/latency",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 86.04,
+    "what": "RIPE Atlas, test servers in Auckland and Querétaro, 172.07 ms there and back, middle value for December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 64763092, probe 7726, December 2026",
+     "url": "https://atlas.ripe.net/measurements/64763092/results?search=7726",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "mad-doh-fib": {
+  "check": [
+   {
+    "one_way_ms": 90,
+    "what": "Zenlayer's public network, Madrid to Doha, 180 ms there and back, average of 24 hours, December 2026",
+    "src": {
+     "title": "Zenlayer, latency between cities on its public and private networks, December 2026",
+     "url": "https://www.zenlayer.com/global-network/performance/",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "ams-lis-fib": {
+  "capof": "another company’s line",
+  "check": [
+   {
+    "one_way_ms": 15.44,
+    "what": "RIPE Atlas, the fastest public test from Lisbon to Amsterdam, 30.88 ms there and back, middle value for December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 179959124, probe 6328, December 2026",
+     "url": "https://atlas.ripe.net/measurements/179959124/results?search=6328",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "mil-lis-fib": {
+  "capof": "another company’s line",
+  "check": [
+   {
+    "one_way_ms": 15.2,
+    "what": "RIPE Atlas, test servers in Lisbon and in Rozzano near Milan, 30.40 ms there and back, middle value for December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 17996320, probe 6328, December 2026",
+     "url": "https://atlas.ripe.net/measurements/17996320/results?search=6328",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "fra-lis-fib": {
+  "capof": "another company’s line",
+  "check": [
+   {
+    "one_way_ms": 16.78,
+    "what": "RIPE Atlas, the fastest public test from Lisbon to Frankfurt, 33.57 ms there and back, middle value for December 19 to 26, 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 160208095, probe 6328, December 2026",
+     "url": "https://atlas.ripe.net/measurements/160208095/results?search=6328",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "lon-cpt-fib": {
+  "noold": 1,
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 66.1,
+   "printed": "",
+   "ends": "RIPE Atlas servers in Cape Town and in Slough near London",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 29786034, probe 7462, December 2026",
+     "url": "https://atlas.ripe.net/measurements/29786034/results?search=7462",
+     "date": "2026-12"
+    },
+    {
+     "title": "RIPE Atlas, public ping measurement 86146889, probe 6945, December 2026",
+     "url": "https://atlas.ripe.net/measurements/86146889/results?search=6945",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "capof": "one possible cable, design",
+  "nocheck": [
+   69.3
+  ],
+  "check": [
+   {
+    "one_way_ms": 69.25,
+    "what": "Neotel, tests of the new cable WACS alone in early 2012, from its station at Yzerfontein to the one at Highbridge in the UK, 138.5 ms there and back",
+    "src": {
+     "title": "TechCentral, the WACS cable goes live, May 2012",
+     "url": "https://techcentral.co.za/650m-wacs-lights-up-africas-west-coast/185885/",
+     "date": "2012-05"
+    }
+   }
+  ]
+ },
+ "waw-tlv-fib": {
+  "cap": {
+   "value": 7.6,
+   "unit": "Tbit/s",
+   "of": "one possible cable, design",
+   "text": "This is JONAH with its two fiber pairs, at the opening in 2012. We found no newer figure.",
+   "src": [
+    {
+     "title": "Lightwave: JONAH submarine cable turned up, 2012",
+     "url": "https://www.lightwaveonline.com/network-design/article/16664888/bezeq-and-alcatellucent-turn-up-jonah-submarine-cable",
+     "date": "2012-01",
+     "quote": "total data capacity of 7.6 Tbps between Tel Aviv, Israel, and Bari, Italy"
+    }
+   ]
+  }
+ },
+ "lis-mad-fib": {
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 3.715,
+   "printed": "",
+   "ends": "",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 29010619, probe 6328, December 2026",
+     "url": "https://atlas.ripe.net/measurements/29010619/results?search=6328",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "nyc-mex-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 31.41,
+   "printed": "62.82 ms",
+   "ends": "",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "EdgeUno, live times between its sites, December 26, 2026",
+     "url": "https://edgeuno.com/latency",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "nocheck": [
+   24
+  ],
+  "check": [
+   {
+    "one_way_ms": 30.5,
+    "what": "Zenlayer's public network, New York to Mexico City, 61 ms there and back, average of 24 hours, December 2026",
+    "src": {
+     "title": "Zenlayer, latency between cities on its public and private networks, December 2026",
+     "url": "https://www.zenlayer.com/global-network/performance/",
+     "date": "2026-12"
+    }
+   }
+  ],
+  "cap": "sao-mex-fib"
+ },
+ "dal-mex-fib": {
+  "nocheck": [
+   11
+  ],
+  "check": [
+   {
+    "one_way_ms": 13.16,
+    "what": "EdgeUno's own network, Dallas to Mexico City, 26.32 ms there and back, its live page on December 26, 2026",
+    "src": {
+     "title": "EdgeUno, live times between its sites, December 26, 2026",
+     "url": "https://edgeuno.com/latency",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "fra-vie-fib": {
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 5.186,
+   "printed": "10.373 ms median round trip",
+   "ends": "RIPE Atlas test servers in Frankfurt (6724) and Vienna",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 32438033, probe 6724, December 2026",
+     "url": "https://atlas.ripe.net/measurements/32438033/results?search=6724",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "nocheck": [
+   5.75
+  ],
+  "check": [
+   {
+    "one_way_ms": 5.303,
+    "what": "RIPE Atlas test from another server in Frankfurt, 10.61 ms there and back, middle value for a week, December 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 32438033, probe 6784, December 2026",
+     "url": "https://atlas.ripe.net/measurements/32438033/results?search=6784",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 5.45,
+    "what": "Aristo Networks, 10.90 ms there and back, December 2026",
+    "src": {
+     "title": "Aristo Networks, latency matrix, read December 2026",
+     "url": "https://aristonetworks.net/latency",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 5.53,
+    "what": "RIPE Atlas test on Colt's network, 11.06 ms there and back, middle value for a week, December 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 94268743, probe 7196, December 2026",
+     "url": "https://atlas.ripe.net/measurements/94268743/results?search=7196",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 5.8,
+    "what": "Quantcom's brochure of June 2026. It doesn't say so, but this must be one way",
+    "src": {
+     "title": "Quantcom, brochure on its line from Frankfurt to Vienna, June 2026",
+     "url": "https://www.quantcom.cz/files/q_E_No_spolecnosti_A4_web_5005ea12b7.pdf",
+     "date": "2026-06",
+     "quote": "Frankfurt – Vienna 5.8 ms"
+    }
+   }
+  ]
+ },
+ "kul-bkk-fib": {
+  "noold": 1,
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 10.502,
+   "printed": "21.004 ms median round trip",
+   "ends": "RIPE Atlas test servers in Bangkok (7854) and Cyberjaya",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public ping measurement 110938249, probe 7854, December 2026",
+     "url": "https://atlas.ripe.net/measurements/110938249/results?search=7854",
+     "date": "2026-12"
+    }
+   ]
+  },
+  "check": [
+   {
+    "one_way_ms": 10.571,
+    "what": "RIPE Atlas test in the other direction, 21.14 ms there and back, middle value for a week, December 2026",
+    "src": {
+     "title": "RIPE Atlas, public ping measurement 238571816, probe 7565, December 2026",
+     "url": "https://atlas.ripe.net/measurements/238571816/results?search=7565",
+     "date": "2026-12"
+    }
+   },
+   {
+    "one_way_ms": 11.5,
+    "what": "Amazon cloud, 23.00 ms there and back, December 2026",
+    "src": {
+     "title": "CloudPing, times between Amazon's cloud regions, December 2026",
+     "url": "https://www.cloudping.co/",
+     "date": "2026-12"
+    }
+   }
+  ]
+ },
+ "mba-nbo-fib": {
+  "set": {
+   "kind": "measured",
+   "one_way_ms": 2.626,
+   "printed": "5.252 ms median round trip",
+   "ends": "RIPE Atlas probe 7369 in Nairobi to a router of Wavex in Mombasa",
+   "date": "2026-12",
+   "src": [
+    {
+     "title": "RIPE Atlas, public traceroute measurement 170771688, probe 7369, December 2026",
+     "url": "https://atlas.ripe.net/measurements/170771688/results?search=7369",
+     "date": "2026-12"
+    }
+   ]
+  }
+ },
+ "chi-cmh-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 3.92,
+   "printed": "7.84 ms round trip",
+   "ends": "data centers CoreSite CH1 in Chicago and Bresco in Columbus",
+   "date": "2026-11",
+   "src": [
+    {
+     "title": "Megaport, network latency times between its data centers, November 2026",
+     "url": "https://www.megaport.com/network-latency/",
+     "date": "2026-11",
+     "quote": "select a location from the drop-down menu below to see the round-trip delay"
+    }
+   ]
+  }
+ },
+ "nyc-bos-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 2.92,
+   "printed": "5.84 ms round trip",
+   "ends": "data centers 165 Halsey in Newark and CoreSite BO1 in Somerville",
+   "date": "2026-11",
+   "src": [
+    {
+     "title": "Megaport, network latency times between its data centers, November 2026",
+     "url": "https://www.megaport.com/network-latency/",
+     "date": "2026-11",
+     "quote": "select a location from the drop-down menu below to see the round-trip delay"
+    }
+   ]
+  }
+ },
+ "par-mad-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 7.565,
+   "printed": "15.13 ms round trip",
+   "ends": "data centers PAR5 in Saint-Denis by Paris and MD2 in Alcobendas by Madrid",
+   "date": "2026-11",
+   "src": [
+    {
+     "title": "Megaport, network latency times between its data centers, November 2026",
+     "url": "https://www.megaport.com/network-latency/",
+     "date": "2026-11",
+     "quote": "select a location from the drop-down menu below to see the round-trip delay"
+    }
+   ]
+  }
+ },
+ "mtl-nyc-fib": {
+  "set": {
+   "kind": "published",
+   "one_way_ms": 3.7,
+   "printed": "7.40 ms round trip",
+   "ends": "data centers MTL-1 in Montreal and CoreSite NY1 in Manhattan",
+   "date": "2026-11",
+   "src": [
+    {
+     "title": "Megaport, network latency times between its data centers, November 2026",
+     "url": "https://www.megaport.com/network-latency/",
+     "date": "2026-11",
+     "quote": "select a location from the drop-down menu below to see the round-trip delay"
+    }
+   ]
+  }
+ }
+}

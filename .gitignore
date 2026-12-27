@@ -1,0 +1,11 @@
+# made by the build
+site/
+latency-atlas-offline.html
+node_modules/
+
+# stays on your computer
+private-words.txt
+.env*
+*.pem
+*.key
+.DS_Store

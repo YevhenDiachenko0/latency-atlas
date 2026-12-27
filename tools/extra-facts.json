@@ -1,0 +1,1019 @@
+{
+ "nsdi-watch": {
+  "n": "One link was watched for 72 hours. The 4.3 ms is from three weeks of futures and share prices in March 2019, during market hours.",
+  "src": [
+   {
+    "title": "Bhattacherjee et al., cISP: A Speed-of-Light Internet Service Provider, NSDI 2022",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi22spring_prepub_bhattacherjee.pdf"
+   }
+  ]
+ },
+ "raft-hours": {
+  "n": "The operator’s own report for July 2024, close to the peak of the solar cycle, when shortwave works best on calm days.",
+  "src": [
+   {
+    "title": "Raft Technologies on the availability of its links, 2024",
+    "url": "https://raft-tech.com/bulletin/record-high-availability/"
+   }
+  ]
+ },
+ "hibernia": {
+  "n": "Both figures are from September 2015, just before the cable opened. In 2012 the builder aimed for 59.6 ms there and back, 5.2 ms less than the fastest older cable.",
+  "src": [
+   {
+    "title": "International Business Times on Hibernia Express, 2015",
+    "url": "https://www.ibtimes.com/fastest-fiber-optic-cable-north-atlantic-light-commercial-traffic-2097898"
+   }
+  ],
+  "more": [
+   {
+    "title": "Markets Media on the race for the fastest Atlantic cable, 2012",
+    "url": "https://www.marketsmedia.com/speed-king-transatlantic-race-hots/",
+    "date": "2012-04-23"
+   },
+   {
+    "title": "Equinix on Hibernia Express, 2015",
+    "url": "https://www.prnewswire.com/news-releases/equinix-connects-hibernia-express-sub-sea-cable-between-new-york-and-london-300170989.html"
+   }
+  ]
+ },
+ "blink": {
+  "n": "",
+  "src": [
+   {
+    "title": "BioNumbers, duration of a blink",
+    "url": "https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706"
+   }
+  ]
+ },
+ "nj-radio": {
+  "n": "Anova connects Mahwah and Carteret with lasers and millimeter waves. Its data sheet of October 2026 shows the time improving from 192 to 187 µs. The fiber time is from Zayo, and all these times are one way.",
+  "src": [
+   {
+    "title": "Anova, New Jersey wireless data sheet, October 2026",
+    "url": "https://anovafn.com/wp-content/uploads/2026/10/AFN_Data_Sheet_Update-NJET_Wireless-v2.pdf",
+    "date": "2026-10"
+   },
+   {
+    "title": "Zayo, New Jersey triangle latency overview",
+    "url": "https://www.zayo.com/wp-content/uploads/NJ-Triangle-Latency-Overview.pdf"
+   }
+  ]
+ },
+ "rain-size": {
+  "n": "Our own calculation: in a second the wave covers about 300,000 km and swings 6 billion times, so one swing is 50 mm long. At 80 GHz it’s 3.75 mm.",
+  "src": [
+   {
+    "title": "FCC, OET Bulletin 70, Millimeter Wave Propagation, 1997",
+    "url": "https://transition.fcc.gov/Bureaus/Engineering_Technology/Documents/bulletins/oet70/oet70a.pdf"
+   }
+  ]
+ },
+ "fade-margin": {
+  "n": "Engineers call this spare power the fade margin. With it they calculate how long rain will stop a link in an average year.",
+  "src": [
+   {
+    "title": "ITU-R Recommendation P.530-19, design of terrestrial line-of-sight systems, 2025",
+    "url": "https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.530-19-202509-I!!PDF-E.pdf"
+   }
+  ]
+ },
+ "future-def": {
+  "n": "A future on the S&P 500 ends with a payment that depends on the index, so nobody delivers any shares. If you bought one, you can also sell it again before it ends.",
+  "src": [
+   {
+    "title": "US Commodity Futures Trading Commission, Futures Glossary",
+    "url": "https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CFTCGlossary/index.htm"
+   }
+  ],
+  "more": [
+   {
+    "title": "Baron, Brogaard and Kirilenko, Risk and Return in High Frequency Trading, CFTC working paper, 2014",
+    "url": "https://www.cftc.gov/idc/groups/public/@economicanalysis/documents/file/oce_riskandreturn0414.pdf",
+    "date": "2014-04"
+   }
+  ]
+ },
+ "etf-def": {
+  "n": "Some ETFs own bonds or other things instead of shares.",
+  "src": [
+   {
+    "title": "FINRA, Exchange-Traded Funds and Products",
+    "url": "https://www.finra.org/investors/investing/investment-products/exchange-traded-funds-and-products"
+   },
+   {
+    "title": "US Commodity Futures Trading Commission, Futures Glossary",
+    "url": "https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CFTCGlossary/index.htm"
+   }
+  ],
+  "more": [
+   {
+    "title": "Laughlin, Aguirre and Grundfest, Chicago to New York study, 2013",
+    "url": "https://arxiv.org/pdf/1302.5966",
+    "date": "2013-02"
+   }
+  ]
+ },
+ "aurora": {
+  "n": "The exchange is CME. From late 2027 it plans to move to a new Google Cloud site, also in Aurora.",
+  "src": [
+   {
+    "title": "Databento, Where is the CME matching engine located?, December 2025",
+    "url": "https://databento.com/blog/cme-colocation"
+   }
+  ],
+  "more": [
+   {
+    "title": "CME Group announcement on its move to the cloud, reprinted by Markets Media, October 2026",
+    "url": "https://www.marketsmedia.com/cme-accelerates-progress-on-migrating-markets-to-the-cloud/",
+    "date": "2026-10"
+   }
+  ]
+ },
+ "tower-tight": {
+  "n": "In the US license records of April 2020, a study found nine complete tower lines from Aurora near Chicago to Secaucus in New Jersey. It calculated their times from the tower positions, without the delay of the equipment. Radio that needs no license isn’t in these records.",
+  "src": [
+   {
+    "title": "Bhattacherjee et al., A Bird’s Eye View of the World’s Fastest Networks, IMC 2020",
+    "url": "https://bdebopam.github.io/papers/imc2020-hft.pdf"
+   }
+  ],
+  "more": [
+   {
+    "title": "JJ1WTL, a radio amateur, on the tower licenses in Tokyo, with a table of dishes",
+    "url": "https://jj1wtl.seesaa.net/article/517567284.html"
+   },
+   {
+    "title": "Bloomberg on trading radio, at Data Center Knowledge, 2018",
+    "url": "https://www.datacenterknowledge.com/networking/hft-traders-dust-off-19th-century-tool-in-search-of-market-edge"
+   },
+   {
+    "title": "JJ1WTL, table of license holders in Japan and their parent companies, 2023",
+    "url": "https://jj1wtl.seesaa.net/article/500304565.html",
+    "date": "2023-08-09"
+   }
+  ]
+ },
+ "exchange-time": {
+  "n": "This is Eurex’s own middle value for futures orders over fast connections on one day, August 19, 2026.",
+  "src": [
+   {
+    "title": "Eurex and Deutsche Börse, Insights into Trading System Dynamics, September 2026, page 17",
+    "url": "https://www.eurex.com/resource/blob/48918/29de469336f30d21ea1b8e0225899b4c/data/presentation-insights-into-trading-system-dynamics.pdf"
+   }
+  ]
+ },
+ "hcf-hong-kong": {
+  "n": "The whole line, from Dongguan to Hong Kong, is 110 km long. A signal needs 0.93 ms there and back, reports the newspaper Hubei Daily.",
+  "src": [
+   {
+    "title": "Hubei Daily on the hollow-core line, 5 November 2025 (in Chinese)",
+    "url": "https://news.hubeidaily.net/pc/c_4744999.html"
+   },
+   {
+    "title": "ZTE, entry in the Lightwave innovation awards, February 2026",
+    "url": "https://www.lightwaveonline.com/home/product/55354921/zte-leading-practices-of-hcf-system-in-multiple-scenarios"
+   }
+  ]
+ },
+ "one-wavelength": {
+  "n": "The firms Ciena and Meta reached this rate in a test over 16,608 km across the Pacific, reported in 2026. All colors together carried 18 Tbit/s in one pair of fibers.",
+  "src": [
+   {
+    "title": "RCR Wireless on the Ciena and Meta test, March 2026",
+    "url": "https://www.rcrwireless.com/20260320/network-infrastructure/ciena-meta"
+   }
+  ]
+ },
+ "fibre-pair-two": {
+  "n": "",
+  "src": [
+   {
+    "title": "SubTel Forum, How Submarine Fiber-Optic Cables Work",
+    "url": "https://subtelforum.com/how-submarine-cables-work/"
+   }
+  ]
+ },
+ "price-nyse-lowlat": {
+  "n": "This is the faster of the exchange’s two fiber lines, called “Optic Low Latency Circuit” in the price list of December 18, 2026. A new connection costs $5,000 more, once.",
+  "src": [
+   {
+    "title": "NYSE, Connectivity Fee Schedule",
+    "url": "https://www.nyse.com/publicdocs/nyse/Wireless_Connectivity_Fees_and_Charges.pdf"
+   },
+   {
+    "title": "NYSE Chicago, notice on its connectivity fees, Federal Register, 20 December 2023",
+    "url": "https://www.federalregister.gov/documents/2023/12/20/2023-27910/self-regulatory-organizations-nyse-chicago-inc-notice-of-filing-and-immediate-effectiveness-of"
+   }
+  ]
+ },
+ "last-metres": {
+  "n": "Bloomberg found the buyer and the price in county records. One property expert called the price probably twice what the field is worth.",
+  "src": [
+   {
+    "title": "Data Center Knowledge (Bloomberg), Furious Land War Erupts Outside CME Data Center, 2017",
+    "url": "https://www.datacenterknowledge.com/business/furious-land-war-erupts-outside-cme-data-center"
+   }
+  ]
+ },
+ "three-towns": {
+  "n": "We calculated the 56 km from Mahwah to Carteret. Data from Nasdaq suggests that news of a trade in Carteret reaches the other two towns at about the speed of radio.",
+  "src": [
+   {
+    "title": "Traders Magazine (Nasdaq research), How Trades Speed Between Venues",
+    "url": "https://www.tradersmagazine.com/tech-tuesday/tech-tuesday-how-trades-speed-between-venues/"
+   }
+  ]
+ },
+ "who-buys": {
+  "n": "Quincy Data uses the towers of McKay Brothers. It says that every customer gets the prices at the same time.",
+  "src": [
+   {
+    "title": "McKay Brothers, services for market participants, read December 2026",
+    "url": "https://mckay-brothers.com/services/participants"
+   },
+   {
+    "title": "Quincy Data, market data by radio, read December 2026",
+    "url": "https://www.quincy-data.com/"
+   }
+  ],
+  "more": [
+   {
+    "title": "Sniper in Mahwah on the towers across the Channel, 2015",
+    "url": "https://sniperinmahwah.wordpress.com/2015/01/14/hft-in-my-backyard-v/"
+   },
+   {
+    "title": "Bloomberg on trading radio, at Data Center Knowledge, 2018",
+    "url": "https://www.datacenterknowledge.com/networking/hft-traders-dust-off-19th-century-tool-in-search-of-market-edge"
+   },
+   {
+    "title": "Bhattacherjee et al., A Bird’s Eye View of the World’s Fastest Networks, IMC 2020",
+    "url": "https://bdebopam.github.io/papers/imc2020-hft.pdf"
+   }
+  ]
+ },
+ "multipath": {
+  "more": [
+   {
+    "title": "Dutton, On the Climatology of Ground-Based Radio Ducts, NBS Technical Note 96, 1961",
+    "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote96.pdf"
+   }
+  ],
+  "n": "This can happen under a clear sky, mainly on hops longer than a few kilometers."
+ },
+ "may-2024-g5": {
+  "more": [
+   {
+    "title": "NOAA Space Weather Scales",
+    "url": "https://www.spaceweather.gov/noaa-scales-explanation"
+   }
+  ],
+  "n": "This storm came on May 10, 2024, the one before it on October 31, 2003."
+ },
+ "tower-hop-max": {
+  "more": [
+   {
+    "title": "Bhattacherjee et al., A Bird’s Eye View of the World’s Fastest Networks, IMC 2020",
+    "url": "https://bdebopam.github.io/papers/imc2020-hft.pdf"
+   },
+   {
+    "title": "Bhattacherjee et al., cISP, NSDI 2022",
+    "url": "https://www.usenix.org/system/files/nsdi22-paper-bhattacherjee.pdf",
+    "date": "2022-04"
+   }
+  ],
+  "n": "Such a hop needs high sites, large dishes and good weather, so reliable networks use shorter ones. US license records show one of 96 km by McKay Brothers, from Chicago across the end of Lake Michigan.",
+  "drop": [
+   "nsdi22spring_prepub_bhattacherjee"
+  ]
+ },
+ "gstorm": {
+  "more": [
+   {
+    "title": "NOAA SWPC, Coronal Mass Ejections",
+    "url": "https://www.swpc.noaa.gov/phenomena/coronal-mass-ejections"
+   }
+  ]
+ },
+ "why-low-freq": {
+  "more": [
+   {
+    "title": "Anova, wireless network page, read December 2026",
+    "url": "https://anovafn.com/wireless/"
+   },
+   {
+    "title": "ETSI White Paper No. 10, millimetre wave transmission, 2015",
+    "url": "https://www.etsi.org/images/files/ETSIWhitePapers/etsi_wp10_field_proven_experience_of_mwt_20150923.pdf",
+    "date": "2015-09"
+   },
+   {
+    "title": "BSO, RF Ultra, its New Jersey radio network",
+    "url": "https://www.bso.co/bso-ultra/ultra-low-latency-radio-frequency"
+   }
+  ],
+  "n": "Below 6 GHz it’s hard to get a wide channel that nobody else disturbs. In 2020 one fast network between Chicago and New Jersey used mainly 6 GHz, another mainly 11 GHz."
+ },
+ "laser-fog": {
+  "more": [
+   {
+    "title": "Anova, wireless network page, read December 2026",
+    "url": "https://anovafn.com/wireless/"
+   }
+  ],
+  "n": "If you can see only 200 m in the fog, a laser loses 85 dB per km, and at 50 m about 340 dB. The formula is from the UN agency ITU: 17 ÷ the distance you can see, in km."
+ },
+ "fib-pair": {
+  "more": [],
+  "n": "Meta said in 2024 that its cable Anjana is designed for about 20 Tbit/s in each pair of fibers. Older or shorter cables can differ.",
+  "drop": [
+   "iscpc.org/news/media-enquiries"
+  ]
+ },
+ "queue-cboe": {
+  "more": [
+   {
+    "title": "Cboe, notice of November 13, 2026, on more bandwidth for its slow feeds",
+    "url": "https://www.cboe.com/notices/content/?id=62524",
+    "date": "2026-11-13"
+   }
+  ],
+  "n": "These are Cboe’s own figures. On December 14, 2026, it widened the slow line from 100 to 500 Mbit/s."
+ },
+ "race": {
+  "n": "In a study of London shares the first to arrive lost about 4% of the races, because exchange computers have small random delays."
+ },
+ "race-total": {
+  "n": "The study covers nine weeks of 2015. From these the authors estimate about £60 million a year for the UK and $2.3 to $8.4 billion for the world. Counted at the price one second later, the winner lost money in about one race in five."
+ },
+ "race-count": {
+  "n": "The study counted a race only if one firm succeeded and another failed. Half of these shares had 352 races a day or fewer, and a few busy ones raise the average. Races made up about a fifth of all trading in these shares, or 10% to 44% with other definitions."
+ },
+ "few-firms": {
+  "n": "In more than four out of five races, the first firm that came too late was also one of these six. The data covers shares in the FTSE 100 index in 2015."
+ },
+ "arms-race": {
+  "n": "The study covers one pair, a future and a fund on the S&P 500. The authors estimate a profit of about $75 million a year from it, after paying the spread but before the cost of fast equipment. In the crisis of 2008 the profit on each contract was a little higher.",
+  "retitle": {
+   "f69665": [
+    "Budish, Cramton and Shim, The High-Frequency Trading Arms Race, conference version of the 2015 Quarterly Journal of Economics paper",
+    "2013-09-17"
+   ]
+  }
+ },
+ "evidence-for": {
+  "n": "“Cheaper” means a narrower spread. For smaller companies the study found no clear effect. A later study found that on average fast traders help prices follow lasting changes in value."
+ },
+ "evidence-against": {
+  "n": "The study covers funds that trade mainly in New Jersey.",
+  "more": [
+   {
+    "title": "Shkilko and Sokolov, Every Cloud Has a Silver Lining, working paper version of November 2016 (NBER)",
+    "url": "https://conference.nber.org/conf_papers/f90113/f90113.pdf",
+    "date": "2016-11"
+   }
+  ]
+ },
+ "batch-auctions": {
+  "n": "This is called a batch auction. Speed still helps if news comes just before it ends. Taiwan’s exchange held one every five seconds until March 2020. After that, trading costs rose compared with Korea, but the pandemic had just begun.",
+  "more": [
+   {
+    "title": "Budish, Cramton and Shim, The High-Frequency Trading Arms Race, conference version of the 2015 Quarterly Journal of Economics paper",
+    "url": "https://conference.nber.org/conf_papers/f69665.pdf",
+    "date": "2013-09-17"
+   }
+  ]
+ },
+ "who-pays-spread": {
+  "n": "Sometimes the trading firm that takes your order gives you a slightly better price than the one on your screen.",
+  "more": [
+   {
+    "title": "Joel Hasbrouck, NYU Stern, Securities Trading: Principles and Procedures, version 14a",
+    "url": "https://pages.stern.nyu.edu/~jh4/STPP/drafts/STPPms14a.pdf",
+    "date": "2024-01-25"
+   }
+  ]
+ },
+ "small-order-cost": {
+  "n": "Nobody has to trade with you at the middle price. Fees come on top."
+ },
+ "walk-the-book": {
+  "n": ""
+ },
+ "retail-path": {
+  "n": "The US regulator SEC studied 46 brokers that serve private investors. In early 2022 they sent 87.3% of their orders in S&P 500 shares to wholesalers and 9.1% to exchanges. A broker must still look for the best result for its customers."
+ },
+ "retail-time": {
+  "n": "In December 2026 Schwab gave an average of 50 milliseconds and E*TRADE 20 to 30, for orders that can trade at once. The two measure in different ways. The comparison with races is our own: 50,000 µs ÷ 46 µs is about 1,000.",
+  "more": []
+ },
+ "race-length": {
+  "n": "The lead is the time between the winner and the first firm that came too late. Most often it’s 5 to 10 µs, the middle value is 46 µs and the average 79 µs. The study covers London shares on 43 days in 2015 and leaves out leads above 500 µs."
+ },
+ "do-not-race": {
+  "n": "The London study puts the cost of races at about 0.005% of a trade. Its authors say that ordinary households don’t need to worry about this, but that it matters for large investors. The comparison with fees is our own.",
+  "more": [
+   {
+    "title": "Barber and Odean, Trading Is Hazardous to Your Wealth, Journal of Finance 55(2), 2000",
+    "url": "https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/individual_investor_performance_final.pdf",
+    "date": "2000-04"
+   }
+  ],
+  "drop": [
+   "fgv/eesptd/525"
+  ]
+ },
+ "day-trading": {
+  "n": "The study covers 19,646 beginners. Another one found that in Taiwan about 15% of day traders made a profit after costs in an average year, but less than 1% did so reliably."
+ },
+ "tick-to-trade": {
+  "n": "The firm STAC ran this test for the makers of the chip. The clock started when the chip had all the information it needed. Decisions that need more calculation than this simple reaction take longer."
+ },
+ "speed-bump": {
+  "n": "On Eurex a speed bump for options on French shares made spreads narrower. On Canada’s TSX Alpha some orders could avoid the delay, and trading became more expensive in the whole market.",
+  "more": [
+   {
+    "title": "SEC order on an IEX rule, Federal Register, September 1, 2020",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2020-09-01/pdf/2020-19204.pdf",
+    "date": "2020-09-01"
+   }
+  ]
+ },
+ "bid-ask-spread": {
+  "n": "Both prices are valid only for a limited number of shares or contracts, and they can change before your order arrives."
+ },
+ "order-book": {
+  "n": "Some orders are hidden from the public data. In US shares, trades outside the exchanges have often made up more than half of all trading since the end of 2024."
+ },
+ "market-order": {
+  "n": "When prices move fast, the price you get can differ from the one on your screen."
+ },
+ "limit-order": {
+  "n": "If a trade is possible at once, the order works like a market order that stops at your limit. If not, others can trade with it while it waits in the order book.",
+  "more": [
+   {
+    "title": "Joel Hasbrouck, NYU Stern, Securities Trading: Principles and Procedures, version 14a",
+    "url": "https://pages.stern.nyu.edu/~jh4/STPP/drafts/STPPms14a.pdf",
+    "date": "2024-01-25"
+   }
+  ]
+ },
+ "price-impact": {
+  "n": "Nobody can see how the price would have moved without the order, so studies estimate the effect. Many find that an order twice as big moves the price less than twice as far."
+ },
+ "price-time-priority": {
+  "n": "At the same price, many markets put visible orders before hidden ones. Some futures markets split a trade among all orders at the best price, and larger orders get more.",
+  "more": [
+   {
+    "title": "Aquilina, Budish and O’Neill, Quantifying the High-Frequency Trading Arms Race, 2021",
+    "url": "https://bfi.uchicago.edu/wp-content/uploads/BFI_WP_202086.pdf",
+    "date": "2021-07"
+   }
+  ]
+ },
+ "market-maker": {
+  "n": "The spread must cover costs, risk and losses to traders who know more or are faster. In a study of 2013 one fast firm earned money on the spread but lost money on the shares it held.",
+  "more": [
+   {
+    "title": "Aquilina, Budish and O’Neill, Quantifying the High-Frequency Trading Arms Race, 2021",
+    "url": "https://bfi.uchicago.edu/wp-content/uploads/BFI_WP_202086.pdf",
+    "date": "2021-07"
+   }
+  ]
+ },
+ "latency-arbitrage": {
+  "n": "It isn’t front running, which means trading ahead of an order that you know about. US rules forbid brokers to trade ahead of their customers’ orders, and EU law treats knowledge of a customer’s pending order as inside information."
+ },
+ "adverse-selection": {
+  "n": "A study of currency trading shows this for speed: on days when fast traders bought or sold at old prices more often, the spread was wider.",
+  "more": [
+   {
+    "title": "Foucault, Kozhan and Tham, Toxic Arbitrage, Review of Financial Studies, 2017",
+    "url": "https://ideas.repec.org/a/oup/rfinst/v30y2017i4p1053-1094..html",
+    "date": "2017"
+   }
+  ]
+ },
+ "tick-basis-point": {
+  "n": "The size of a tick depends on the market and the product. Some trades happen between two ticks, for example in the middle between bid and ask."
+ },
+ "colocation": {
+  "n": "It can also be a group of buildings. Colocation shortens the way only to the exchanges in that place.",
+  "more": [
+   {
+    "title": "Cboe Futures Exchange, connectivity manual, latency equalization",
+    "url": "https://www.cboe.com/document/tech-spec/content/technical-specifications/cboe-titanium-cboe-futures-exchange-connectivity-manual/ordering-cross-connects-to-cboe/latency-equalization"
+   },
+   {
+    "title": "Joel Hasbrouck, NYU Stern, Securities Trading: Principles and Procedures, version 14a",
+    "url": "https://pages.stern.nyu.edu/~jh4/STPP/drafts/STPPms14a.pdf",
+    "date": "2024-01-25"
+   }
+  ]
+ },
+ "equal-cables": {
+  "n": "EU rules demand equal cables for customers of the same service. Eurex says that its cables differ by at most 0.35 m, or 1.75 nanoseconds of travel time.",
+  "retitle": {
+   "eurex": [
+    "Eurex and Deutsche Börse, Insights into Trading System Dynamics, September 2026, pages 21 and 50",
+    "2026-09",
+    "https://www.eurex.com/resource/blob/48918/29de469336f30d21ea1b8e0225899b4c/data/presentation-insights-into-trading-system-dynamics.pdf#page=21"
+   ]
+  }
+ },
+ "one-way-round-trip": {
+  "n": "The way back can take a different path. To measure one way you need a clock at each end, and both must show exactly the same time.",
+  "more": [
+   {
+    "title": "IETF, RFC 2681, A Round-trip Delay Metric for IPPM, 1999",
+    "url": "https://www.rfc-editor.org/rfc/rfc2681.txt",
+    "date": "1999-09"
+   }
+  ],
+  "drop": [
+   "STPPms14a"
+  ]
+ },
+ "two-places": {
+  "n": "Traders keep the two prices close: they buy what gets too cheap and sell the other. Small gaps remain, because a future and a fund have different costs.",
+  "src": [
+   {
+    "title": "Laughlin, Aguirre and Grundfest, Chicago to New York study, 2013",
+    "url": "https://arxiv.org/pdf/1302.5966",
+    "date": "2013-02"
+   },
+   {
+    "title": "Budish, Cramton and Shim, The High-Frequency Trading Arms Race, conference version of 2013",
+    "url": "https://conference.nber.org/conf_papers/f69665.pdf",
+    "date": "2013-09"
+   }
+  ]
+ },
+ "futures-lead": {
+  "n": "The study counted only moments when a trader could have made a profit. When the fund moved first, the reason may have been news about a single company.",
+  "retitle": {
+   "f69665": [
+    "Budish, Cramton and Shim, The High-Frequency Trading Arms Race, conference version of the 2015 Quarterly Journal of Economics paper",
+    "2013-09-17"
+   ]
+  }
+ },
+ "race-winners": {
+  "n": "The data is from 2015. In about 70% of the races nobody tried to cancel within the short time that defines a race. Two of the six leading firms did both on a large scale: they offered prices and traded at the old prices of others."
+ },
+ "race-cost-to-others": {
+  "n": "It’s 4.20 pounds if you count all trading, and 5.30 if you leave out the trades in races. On average an immediate trade of 100,000 pounds cost just over 30 pounds, counted from the middle between bid and ask."
+ },
+ "jf-ended": {
+  "n": "The first operator began to sell such prices in the winter of 2012 to 2013, and others followed. The study covers 2011 to 2014."
+ },
+ "cable-faults": {
+  "n": "The International Cable Protection Committee gives this estimate for all telecom cables at sea. Not every fault is a break, because equipment can fail too. In 2025 more than 170 repairs were reported."
+ },
+ "mw-sla": {
+  "n": "Heavy rain can stop Nasdaq’s tower link to Chicago, so around 2014 its customers had to take the data by fiber too. Nasdaq promised a working link for 99.7% of the service hours. On one of two networks that allowed about 34 minutes a month without service: 21 days × 9 hours × 0.3%."
+ },
+ "rain-80ghz": {
+  "n": "We used a formula of the UN agency ITU for waves that swing sideways. Waves that swing up and down lose a little less: 18.2 dB per km instead of 18.9 at 80 GHz."
+ },
+ "rain-cell-example": {
+  "n": "Our own calculation for 50 mm of rain an hour: a signal loses about 19 dB per km at 80 GHz and 2 dB at 11 GHz. At 6 GHz it loses only 3.5 dB in 10 km, so about 45% of the power arrives. Real rain is uneven, and engineers correct for that."
+ },
+ "db-meaning": {
+  "n": "Every 10 dB of loss leaves one tenth of the power, so 30 dB leaves 0.1%. A loss of 3 dB leaves about half.",
+  "more": [
+   {
+    "title": "ITU-R Recommendation V.574-5, Use of the decibel and the neper, 2015",
+    "url": "https://www.itu.int/dms_pubrec/itu-r/rec/v/R-REC-V.574-5-201508-I!!PDF-E.pdf",
+    "date": "2015-08"
+   }
+  ],
+  "drop": [
+   "530-19"
+  ]
+ },
+ "duct": {
+  "n": "Layered air can also guide the signal like a pipe, called a duct, and make it stronger for a while."
+ },
+ "hybrid-laser-radio": {
+  "n": "In fog so thick that you see only about 50 m, a radio at 80 GHz loses less than 2 dB per km (our own calculation)."
+ },
+ "one-link-degraded": {
+  "n": "The tests ran between November 2019 and October 2020. Without error correction even tiny faults count. The authors saw trading networks keep working in worse weather than this."
+ },
+ "corridor-always-up": {
+  "n": "The study measured the reaction at one options exchange."
+ },
+ "flare-mechanism": {
+  "n": "This layer, called D, weakens the signal on normal days too, but much less."
+ },
+ "flare-day-only": {
+  "n": "A link suffers if its wave crosses this layer in daylight, even if its stations are in the dark. Particles from the same eruption can also weaken or stop shortwave near the poles, day and night, for up to ten days.",
+  "more": [
+   {
+    "title": "Australian Bureau of Meteorology, Introduction to HF Radio Propagation, older edition",
+    "url": "https://www.sws.bom.gov.au/Category/Educational/Other%20Topics/Radio%20Communication/Intro%20to%20HF%20Radio.pdf"
+   }
+  ]
+ },
+ "flare-no-warning": {
+  "n": "A flare’s X-rays reach us together with its light, about 8 minutes after they leave the sun. Forecasters can only say how likely a flare is in the next days.",
+  "more": [
+   {
+    "title": "NASA, Solar Storms and Flares",
+    "url": "https://science.nasa.gov/sun/solar-storms-and-flares/"
+   }
+  ]
+ },
+ "flare-duration": {
+  "n": "The shortest blackouts last about 10 minutes, rare ones several hours. Lower frequencies lose more and recover later, so a higher one may still work."
+ },
+ "scale-r2": {
+  "n": "The US agency NOAA calls this level R2. The number is an average, and more of these flares come around the peak of the cycle.",
+  "more": [
+   {
+    "title": "Australian Bureau of Meteorology, Introduction to HF Radio Propagation, 2016",
+    "url": "https://www.sws.bom.gov.au/Category/Educational/Other%20Topics/Radio%20Communication/Intro_HF_Radio.pdf",
+    "date": "2016"
+   }
+  ]
+ },
+ "scale-r3": {
+  "n": "The US agency NOAA calls this level R3. The number is an average: around the peak of the cycle these flares come more often.",
+  "more": [
+   {
+    "title": "Australian Bureau of Meteorology, Introduction to HF Radio Propagation, 2016",
+    "url": "https://www.sws.bom.gov.au/Category/Educational/Other%20Topics/Radio%20Communication/Intro_HF_Radio.pdf",
+    "date": "2016"
+   }
+  ]
+ },
+ "scale-r4": {
+  "n": "The US agency NOAA calls this level R4. Such flares don’t come evenly, and several years bring none."
+ },
+ "gstorm-mechanism": {
+  "n": "How strong a storm will be depends on which way the cloud’s magnetic field points. A satellite can measure that only 15 to 60 minutes before the cloud arrives."
+ },
+ "gstorm-effect": {
+  "n": "Operators can change to lower frequencies, so a storm doesn’t always stop a link."
+ },
+ "gstorm-polar": {
+  "n": "The storm widens the zone of the polar lights, and this zone absorbs radio signals."
+ },
+ "route-latitudes": {
+  "n": "The degrees are our own calculation. What counts is how close to the magnetic pole the signal touches the ionosphere."
+ },
+ "hf-predawn": {
+  "n": "Calling this the hardest time is our own conclusion. What counts is dawn at the points between the two ends where the wave reaches the ionosphere."
+ },
+ "hf-availability": {
+  "n": "Raft picked five days in July 2024 for each link and sets the hours to its customers’ needs. On those days 92 to 96% of the messages arrived, but in a week in March only 73 to 94% from Chicago to Tokyo. In 2023 the testing firm STAC checked two Raft links, which work only from Chicago to London. They were up for 98% of a daily 12-hour window.",
+  "more": [
+   {
+    "title": "STAC, audit of two Raft Chicago to London shortwave links, 2023",
+    "url": "https://docs.stacresearch.com/news/RFT230516",
+    "date": "2023-09"
+   },
+   {
+    "title": "SIDC, Royal Observatory of Belgium, Solar Cycle 25 reached its maximum in October 2024",
+    "url": "https://sidc.be/article/solar-cycle-25-reached-its-maximum-october-2024"
+   }
+  ]
+ },
+ "scale-g5": {
+  "n": "The US agency NOAA calls this level G5. Its scale gives an average of about 4 such storms in an 11-year cycle, but a NOAA news release of 2022 says 2 to 3."
+ },
+ "laser-rain": {
+  "n": "Our own calculation for 50 mm of rain an hour: a laser loses roughly 11 to 20 dB per km, depending on the size of the drops, and a radio at 80 GHz loses 18 to 19 dB."
+ },
+ "glass-group-index": {
+  "n": "In a standard fiber from Corning a pulse of light needs 1.468 times as long as in space. Our own calculation: 299.792 km per ms in space ÷ 1.468 = 204.2.",
+  "more": []
+ },
+ "radio-index-air": {
+  "n": "Our own calculation: near the ground a radio signal covers 299.7 km in a millisecond, about 0.03% less than light in space. The speed changes a little with the weather, above all with humidity.",
+  "more": [
+   {
+    "title": "ITU-R Recommendation P.453-14, The radio refractive index, 2019",
+    "url": "https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.453-14-201908-I!!PDF-E.pdf",
+    "date": "2019-08"
+   },
+   {
+    "title": "Bhattacherjee et al., A Bird’s Eye View of the World’s Fastest Networks, IMC 2020",
+    "url": "https://bdebopam.github.io/papers/imc2020-hft.pdf",
+    "date": "2020-10"
+   }
+  ]
+ },
+ "tower-hop-typical": {
+  "n": "These are middle values for April 2020, 36 km for Webline Holdings and 48.5 km for New Line Networks."
+ },
+ "horizon-formula": {
+  "n": "Over flat land and in normal air, two towers of 100 m can stand up to about 82 km apart and still see each other. Real links need spare height, so their hops are shorter.",
+  "more": [
+   {
+    "title": "Bhattacherjee et al., cISP, NSDI 2022",
+    "url": "https://www.usenix.org/system/files/nsdi22-paper-bhattacherjee.pdf",
+    "date": "2022-04"
+   }
+  ]
+ },
+ "hcf-speed": {
+  "n": "Light needs 1.003 times as long in this fiber as in space. By our own calculation it covers 298.9 km in a millisecond (299.792 ÷ 1.003). The fiber has to follow a cable route, so a straight line of radio towers is usually faster.",
+  "more": [
+   {
+    "title": "Bhattacherjee et al., cISP, NSDI 2022",
+    "url": "https://www.usenix.org/system/files/nsdi22-paper-bhattacherjee.pdf",
+    "date": "2022-04"
+   }
+  ]
+ },
+ "hcf-trading-history": {
+  "n": "A press report names Anova, McKay Brothers, BSO, DRW and Jump Trading, but no routes."
+ },
+ "hcf-microsoft": {
+  "n": "Microsoft doesn’t say if it counts whole cables or each fiber inside them. We know of no independent check."
+ },
+ "hcf-not-at-sea": {
+  "n": "We last searched on December 26, 2026. That month Microsoft wrote that it’s still developing this kind of fiber for sea cables."
+ },
+ "hop-max": {
+  "n": "The Earth’s curve sets this limit, for a layer 300 to 320 km up and a beam that starts flat along the ground. At a realistic angle of 4 degrees, an Australian manual gives 3,200 km."
+ },
+ "hf-extra-path": {
+  "n": "Our own calculation: with two hops and a layer 300 km up, the path is 4.4% longer than along the ground, so the signal needs 19.3 ms instead of 18.5. With a layer 400 km up it’s 6.9% longer, and more hops add more."
+ },
+ "cable-longer-sea": {
+  "n": "The MAREA cable across the Atlantic is fairly direct, but at 6,644 km it’s about 10% longer than the shortest line between its ends (our own calculation). The lines on land to the data centers come on top."
+ },
+ "hf-band": {
+  "n": "Shortwave is also called HF, for high frequency. In the US a single channel is only about 0.01 MHz (10 kHz) wide.",
+  "more": [
+   {
+    "title": "NTIA, comments to the FCC on RM-11953, with a Coast Guard annex, 2023",
+    "url": "https://www.ntia.doc.gov/sites/default/files/publications/ntia-comments-shortwave-pfr-regarding-2-25-mhz-rm-11953.pdf",
+    "date": "2023"
+   }
+  ]
+ },
+ "hf-window": {
+  "n": "At night the layers lose free electrons, so the highest usable frequency falls. On long routes one end can be in the dark, which lowers the upper limit, and the other in daylight, which raises the lower one.",
+  "more": [
+   {
+    "title": "ITU-R Recommendation P.533-14, Method for the prediction of the performance of HF circuits, 2019",
+    "url": "https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.533-14-201908-I!!PDF-E.pdf",
+    "date": "2019-08"
+   }
+  ]
+ },
+ "iono-layers": {
+  "n": "By day the ionosphere has up to four layers: D, E, F1 and F2. At night mainly F2 is left, the highest one, from about 210 km up. The lower border isn’t sharp: some sources put it at 50 km, others at 80."
+ },
+ "mw-radio-rate": {
+  "n": "The figures are for 15 tower networks between Chicago and New Jersey, licensed by 2012. One channel could carry about 140 to 190 Mbit/s, and 165 is the middle value of the 15 by our own calculation. Some networks had two such channels."
+ },
+ "hf-audit-rate": {
+  "n": "The testing firm STAC checked this link of the operator Raft. We calculated the rate: 6 bits ÷ 0.005 s = 1,200 bits a second, if no code is lost. It’s one service, not the limit of shortwave."
+ },
+ "trim-codes": {
+  "n": "The operators Quincy Data and Raft planned such codes in 2020. The S&P 500 future would get 6 to 8 codes, and futures on oil, gold and US government bonds 2 or 4 each."
+ },
+ "serialisation-formula": {
+  "n": "This is for one link. Some devices on the way wait for a whole packet of data before they pass it on, and each of them adds the time again. Waiting in a queue comes on top.",
+  "more": [
+   {
+    "title": "Peterson and Davie, Computer Networks: A Systems Approach, section 1.2, Requirements",
+    "url": "https://book.systemsapproach.org/foundation/requirements.html"
+   }
+  ]
+ },
+ "msg-itch-add": {
+  "n": "Our own sum for message type A of Nasdaq’s format ITCH 5.0: 32 bytes before the price and 4 for the price. The extra bytes that the network adds to every packet aren’t counted."
+ },
+ "msg-fix": {
+  "n": "By our count, the example from the crypto exchange Gemini has 152 characters, one byte each. Real FIX orders are often longer. In Nasdaq’s own format, OUCH, an order takes at least 47 bytes."
+ },
+ "feed-opra-plan": {
+  "n": "The feed is called OPRA, and the plan is for one of the two copies that it sends. Our own calculation of the rate: 0.511 gigabits ÷ 0.01 s = 51 Gbit/s. From January 2027 the plan is 0.539 gigabits."
+ },
+ "trim-bits": {
+  "n": "Each bit is 0 or 1, so every extra bit doubles the number of codes: 2 × 2 × 2 × 2 × 2 × 2 = 64."
+ },
+ "feed-cme-1g": {
+  "n": "The exchange said so in 2026, for all its futures and options together. It planned to stop sending the feed over 1 Gbit/s lines from June 27, 2026, but we found no confirmation that it did.",
+  "retitle": {
+   "cme-group-to-replace-end-of-life": [
+    "FX News Group, on the first CME Group notice, August 2025",
+    "2025-08-14"
+   ],
+   "cme-group-extends-deadline-for-network-equipment": [
+    "FX News Group, quoting a CME Group notice, April 2026",
+    "2026-04-03"
+   ]
+  }
+ },
+ "trim-levels": {
+  "n": "Around 2014 a radio service of Nasdaq and CME sent only the prices of 18 funds and US government bonds to Chicago. The number of price levels changed to fit the link."
+ },
+ "trim-snapshots": {
+  "n": "In 2020 Quincy Data sent only the latest state by tower, with the trades added together."
+ },
+ "nj-full-feeds": {
+  "n": "Nasdaq sends its complete order book this way. It doesn’t repeat lost radio packets, so users should take the fiber copy too."
+ },
+ "price-nyse-carteret": {
+  "n": "Price list of December 18, 2026. A new link also costs $10,000 once."
+ },
+ "two-meanings": {
+  "n": "Radio engineers also use the word for the width of a channel, measured in hertz (swings a second)."
+ },
+ "mw-six-10": {
+  "n": "SIX runs the Swiss stock exchange. The radio itself may carry more than this."
+ },
+ "mw-ice-toronto": {
+  "n": "On the line to Toronto ICE rented out 1 to 10 Mbit/s in December 2026."
+ },
+ "mw-anova-dc": {
+  "n": "In 2018 the operator Anova gave a similar figure: 150 Mbit/s in each direction, from Aurora near Chicago to Washington DC."
+ },
+ "nj-10g": {
+  "n": "The operator Anova gives 10 Gbit/s for its laser links in New Jersey. One customer can rent from 10 Mbit/s to over 1 Gbit/s."
+ },
+ "sat-starlink": {
+  "n": "One customer’s dish gets far less. SpaceX gave a middle value of over 200 Mbit/s for downloads in 2025.",
+  "more": [
+   {
+    "title": "SpaceX, Starlink Progress Report 2025",
+    "url": "https://www.starlink.com/public-files/starlinkProgressReport_2025.pdf",
+    "date": "2025"
+   }
+  ]
+ },
+ "hcf-tests": {
+  "n": "Microsoft sent the light around a loop of about 360 km again and again. After 6,117 km the rate was still 10.3 Tbit/s."
+ },
+ "cab-dunant": {
+  "n": "The owner, Google, gave this figure. It’s what the cable was built for, not the traffic in it."
+ },
+ "no-service": {
+  "n": "We last searched on December 26, 2026. A private link could stay secret."
+ },
+ "shell-1-plan": {
+  "n": "SpaceX planned 72 orbits with 22 satellites each, 550 km up, at an angle of 53 degrees to the equator. The US regulator FCC allowed this layout in December 2019."
+ },
+ "vacuum-speed": {
+  "n": ""
+ },
+ "v1-no-lasers": {
+  "n": "Lasers came with version 1.5. By one study’s count, almost all satellites with lasers at the end of 2025 flew in other orbits than the ones we simulate."
+ },
+ "delay-beyond-travel": {
+  "n": "Starlink reported 25.7 ms there and back for mid-2025, the middle value in the busiest hours. We assumed no lasers, took away four trips between ground and satellite, 1.8 to 3.6 ms each, and halved the rest: 5.7 to 9.3 ms, some of it in fiber on the ground. A link built for speed might need less."
+ },
+ "grid-of-four": {
+  "n": "SpaceX doesn’t publish how it links its real satellites. Researchers have proposed better patterns than this grid.",
+  "more": [
+   {
+    "title": "Birkel, Hamad and Steinhorst (Technical University of Munich), Fuel as Identity: Authenticating Inter-Satellite Laser Links after Total Key Compromise, preprint 2026",
+    "url": "https://arxiv.org/pdf/2611.34470",
+    "date": "2026-11-25"
+   }
+  ]
+ },
+ "grid-choice": {
+  "n": "Our own calculation for 2,250 pairs of cities: trips that run mainly north to south take 38% longer than in the best case, and trips that run mainly east to west 3% longer. These are middle values."
+ },
+ "lasers-v2": {
+  "n": "The type V2 Mini has three lasers, says SpaceX."
+ },
+ "lasers-v3": {
+  "n": "Starlink’s new type V3 carries six lasers of 400 Gbit/s, reports the news site ISPreview. Only 48 of these satellites were in their working orbit on December 25, 2026.",
+  "more": [
+   {
+    "title": "Jonathan McDowell, Starlink statistics, December 25, 2026",
+    "url": "https://planet4589.org/space/con/star/stats.html",
+    "date": "2026-12-25"
+   }
+  ]
+ },
+ "hop-delay-assumptions": {
+  "n": "A study of 2022 assumes 10 ms per satellite for computing, waiting and sending together. It quotes another one that assumes 1 ms for the computing alone."
+ },
+ "laser-range": {
+  "n": "A study of 2021 calculates 5,016 km if the beam stays 80 km above the ground. SpaceX gave 5,400 km as its longest laser link in 2024."
+ },
+ "phase-unknown": {
+  "n": "There are 72 possible shifts, and studies use different ones. We tried all 72: from London to Johannesburg the best case takes 33.5 to 35.0 ms, and the fixed grid 35 to 95 ms."
+ },
+ "cable-solar": {
+  "n": "Long sea cables need powered amplifiers along the way. One researcher warns that an extreme solar storm could make them fail. Google’s engineers expect no damage, even from a storm as strong as the one of 1859.",
+  "more": [
+   {
+    "title": "Jyothi, Solar Superstorms: Planning for an Internet Apocalypse, SIGCOMM 2021",
+    "url": "https://ics.uci.edu/~sabdujyo/papers/sigcomm21-cme.pdf",
+    "date": "2021"
+   },
+   {
+    "title": "Castellanos et al. (Google), Solar storms and submarine internet cables, 2022",
+    "url": "https://arxiv.org/pdf/2211.07850",
+    "date": "2022-11"
+   },
+   {
+    "title": "Shkilko and Sokolov, Every Cloud Has a Silver Lining, 2016",
+    "url": "https://conference.nber.org/conf_papers/f90113/f90113.pdf",
+    "date": "2016-11"
+   }
+  ]
+ },
+ "hibernia-press": {
+  "n": "The press release of 2015 says under 58.95 ms, between data centers in Secaucus and Slough.",
+  "src": [
+   {
+    "title": "Equinix on Hibernia Express, 2015",
+    "url": "https://www.prnewswire.com/news-releases/equinix-connects-hibernia-express-sub-sea-cable-between-new-york-and-london-300170989.html",
+    "date": "2015-11-03"
+   }
+  ]
+ },
+ "london-price-lag": {
+  "n": "Six stocks in March and August 2023, between Cboe in Slough and the London Stock Exchange, whose computers then stood in the City of London. The authors don’t name the cause of the two peaks. A radio line on almost the same way took 134 µs in 2017, and fiber from Slough to a data center nearby takes 232 µs. The London Stock Exchange itself estimated 275 µs to its own. Some of the pairs are orders that one trader sent to both places.",
+  "src": [
+   {
+    "title": "Oxera, The functioning of equity trading markets in the UK, October 2024, page 68",
+    "url": "https://oxera.com/wp-content/uploads/2024/10/Oxera-report-on-UK-equity-market-October-2024.pdf"
+   }
+  ],
+  "more": [
+   {
+    "title": "Quincy Data, table of its live lines in Europe, November 2017",
+    "url": "https://web.archive.org/web/20211103202008im_/https://www.quincy-data.com/wp-content/uploads/2014/10/QED-Latency-EMEA-Nov-v2-1024x569.jpg"
+   },
+   {
+    "title": "Zayo, routes to the London Stock Exchange",
+    "url": "https://www.zayo.com/wp-content/uploads/High-Speed-to-New-LSE-Route-Overview.pdf"
+   }
+  ]
+ },
+ "frankfurt-london-lag": {
+  "n": "The 100 most traded German shares that also trade on Cboe in Slough, March 2017 to August 2018. Counted are trades that came within 10 ms of a price change on Xetra in Frankfurt. The authors give 2.3 ms for the towers and about 4.2 ms for fiber, one way.",
+  "src": [
+   {
+    "title": "Rzayev, Ibikunle and Steffen, Journal of Financial Markets, 2023",
+    "url": "https://researchonline.lse.ac.uk/id/eprint/119989/1/Rzayev_market_quality_implications_published.pdf"
+   }
+  ]
+ },
+ "good-or-bad-race": {
+  "n": "The study covers the 100 most traded German shares that also trade in London, from March 2017 to August 2018. For the first kind of gap, it finds wider spreads but prices that take in public news faster.",
+  "src": [
+   {
+    "title": "Rzayev, Ibikunle and Steffen, Journal of Financial Markets, 2023",
+    "url": "https://researchonline.lse.ac.uk/id/eprint/119989/1/Rzayev_market_quality_implications_published.pdf"
+   }
+  ]
+ },
+ "anova-targets": {
+  "n": "The operator measures these times and promises to use “commercially reasonable efforts” to keep them. They run from the device that receives a message to the device that delivers it, so they include its own equipment.",
+  "src": [
+   {
+    "title": "Anova, contract terms for Europe, November 2025",
+    "url": "https://anovafn.com/terms-and-conditions-tamarketdata/"
+   },
+   {
+    "title": "Anova, contract terms for the US, November 2025",
+    "url": "https://anovafn.com/terms-and-conditions-usmarketdata/"
+   }
+  ]
+ },
+ "hft-def": {
+  "n": "The definition in EU law has three parts: a network built to keep delays short, computers that decide on orders without a person, and a high number of orders, quotes or cancellations each day.",
+  "src": [
+   {
+    "title": "European Securities and Markets Authority, EU directive MiFID II, Article 4: Definitions, read in December 2026",
+    "url": "https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mifid-ii/article-4-definitions"
+   }
+  ]
+ },
+ "option-def": {
+  "n": "The right to buy is called a call, the right to sell a put. Whoever sells the option has to trade if the buyer uses this right.",
+  "src": [
+   {
+    "title": "FINRA, Options, read in December 2026",
+    "url": "https://www.finra.org/investors/investing/investment-products/options"
+   },
+   {
+    "title": "US Commodity Futures Trading Commission, Futures Glossary",
+    "url": "https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CFTCGlossary/index.htm"
+   }
+  ]
+ },
+ "home-race": {
+  "n": "Our own calculation. Half of the London races were won by less than 46 µs, and 50 milliseconds are 50,000 µs. That is about 1,000 times as long.",
+  "src": [
+   {
+    "title": "Aquilina, Budish and O’Neill, FCA Occasional Paper 50, 2020",
+    "url": "https://www.fca.org.uk/publication/occasional-papers/occasional-paper-50.pdf",
+    "date": "2020-01"
+   }
+  ]
+ }
+}
