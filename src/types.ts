@@ -331,6 +331,8 @@ declare global {
     GEO?: Lines;
     /** The names of the files on the public site by those that they have everywhere else. */
     NAMES?: Record<string, string>;
+    /** The answers to the first pictures, by name. The build writes the script that asks for them into the page. */
+    EARLY?: Record<string, Promise<Response>>;
     /** The offline file carries its pictures here. */
     ATLAS?: Record<string, string>;
     /** The offline file carries the programs of both pages here. */

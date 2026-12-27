@@ -10,6 +10,7 @@ import type {
   Route,
   SatelliteRoute,
   SatelliteStats,
+  Vector,
   WeatherId,
 } from '../types.ts';
 import { calm } from './dom.ts';
@@ -43,8 +44,8 @@ export interface State {
   menu: 'from' | 'to' | 'famous' | null;
   /** Mouse on the map in pixels. */
   pointer: [x: number, y: number] | null;
-  /** Place where the sun stands overhead. */
-  sun: { lon: number; lat: number };
+  /** Points to the sun. */
+  sun: Vector;
   /** The kind of link that the visitor wants to see. A pair of cities without this kind shows all. */
   medium: MediumChoice;
   /** Shown in the mode trade: what is built, and what exists only in theory. Light always shows. */
@@ -192,6 +193,8 @@ export interface Live {
   /** The still layer and the Earth have to be drawn again. Setting this also asks for a frame. */
   dirty: boolean;
   flight: Flight | null;
+  /** Moment when the visitor last moved the map by hand. */
+  movedAt: number;
   /** How long the clock has been waiting at the end, in ms. */
   hold: number;
   /** Pixels of the canvas per pixel of the page. */
@@ -218,6 +221,7 @@ export const live: Live = {
     if (value) wake();
   },
   flight: null,
+  movedAt: Number.NEGATIVE_INFINITY,
   hold: 0,
   dpr: 1,
   arrivalLabel: null,

@@ -8,6 +8,7 @@ import { effectsCanvas } from '../canvas.ts';
 import { pickCity, unpick } from '../choose.ts';
 import { $ } from '../dom.ts';
 import { live, S } from '../state.ts';
+import { isHeld } from '../still.ts';
 import { closest, onClick, swipeFrom, type XY } from './event.ts';
 import { hideTip, showTip } from './tip.ts';
 
@@ -40,12 +41,14 @@ const inRange = (lat: number): number => Math.max(-75, Math.min(80, lat));
 /** Ends a flight, because the visitor moves the map. Between the globe and the flat map it can't stop. */
 function takeOver(): void {
   live.flight = null;
+  live.movedAt = performance.now();
   cam.m = S.view;
   S.turnedByHand = true;
 }
 
 /** Turns the Earth by a distance in pixels. */
 function pan(dx: number, dy: number): void {
+  if (isHeld()) return;
   takeOver();
   const turn = cam.r * cam.m;
   const east = dx * Math.cos(turn) - dy * Math.sin(turn);
@@ -59,6 +62,7 @@ function pan(dx: number, dy: number): void {
 const ZOOM = 1.45;
 /** Zooms and keeps the place under the pointer where it is. */
 function zoom(factor: number, pointer?: XY): void {
+  if (isHeld()) return;
   takeOver();
   const whole = wholeEarth();
   const k = cam.k * factor;
@@ -144,6 +148,7 @@ function move(event: PointerEvent): void {
     else drag(from, to);
     return;
   }
+  if (isHeld()) return;
   const id = cityAt(x, y);
   effectsCanvas.style.cursor = id ? 'pointer' : 'grab';
   hover(id);
@@ -153,7 +158,7 @@ function move(event: PointerEvent): void {
 
 function release(event: PointerEvent): void {
   const wasDown = pointers.delete(event.pointerId);
-  if (wasDown && moved < 6 && event.type === 'pointerup') {
+  if (wasDown && moved < 6 && event.type === 'pointerup' && !isHeld()) {
     const [x, y] = onStage(event);
     // A finger is less exact than a mouse.
     const id = cityAt(x, y, event.pointerType === 'touch' ? 34 : 24);
