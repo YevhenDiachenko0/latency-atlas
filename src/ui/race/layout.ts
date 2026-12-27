@@ -3,7 +3,7 @@
 import { WEATHERS } from '../../model/routes.ts';
 import type { LinkRoute, Route, SatelliteStats } from '../../types.ts';
 import type { Pen } from '../canvas.ts';
-import { calm } from '../dom.ts';
+import { $, calm } from '../dom.ts';
 import { S, type ShockResult, type TradeResult } from '../state.ts';
 import { wishBlocked } from '../update.ts';
 
@@ -74,9 +74,25 @@ export interface Race extends RaceView {
   roomForSide: boolean;
 }
 
-/** Heights in pixels of a lane in the simple view: usual, and with the text above the line. In a low window six of those would reach the answer. */
+/** Height in pixels of a lane in the simple view. With the text above the line it is between the other two. */
 const SLIM = 21;
-const stacked = (): number => (innerHeight < 540 ? 29 : 33);
+const LOWEST_STACKED = 24;
+const HIGHEST_STACKED = 33;
+/** Free pixels between the sentence and the lanes. */
+const BELOW_SENTENCE = 8;
+
+/** Spreads the lanes over the room between the sentence and the buttons, so that they never touch the sentence, however many lines it has. Returns their height. */
+function stackLanes(lanes: Lane[]): number {
+  const sentence = $('why').getBoundingClientRect().bottom + BELOW_SENTENCE;
+  const buttons = $('row').getBoundingClientRect().top - parseFloat(getComputedStyle($('foot')).rowGap);
+  const share = Math.floor((buttons - sentence) / lanes.length);
+  const h = Math.max(LOWEST_STACKED, Math.min(HIGHEST_STACKED, share));
+  for (const [i, lane] of lanes.entries()) {
+    lane.y = i * h;
+    lane.h = h;
+  }
+  return lanes.length * h;
+}
 
 /** Room on the left for the names, in pixels. */
 function leftMargin(view: RaceView): number {
@@ -113,7 +129,7 @@ function planView(R: TradeResult | ShockResult, w: number, deep: boolean): Omit<
   let y = deep ? 24 : 0;
   // `height` counts in the side view only.
   const place = (height: number): LanePlace => {
-    const h = deep ? height : stack ? stacked() : SLIM;
+    const h = deep ? height : SLIM;
     const lanePlace = { y, h };
     y += h;
     return lanePlace;
@@ -137,6 +153,7 @@ function planView(R: TradeResult | ShockResult, w: number, deep: boolean): Omit<
     lanes.push({ k: 'hits', r: null, y, h });
     y += h;
   }
+  if (stack) y = stackLanes(lanes);
   return {
     ...view,
     w,

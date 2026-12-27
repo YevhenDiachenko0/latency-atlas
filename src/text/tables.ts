@@ -45,7 +45,9 @@ export const GRID_CITIES = [
 
 /** A time that fits into a narrow cell: one decimal below 10 ms, then whole numbers. An upper limit is rounded up. */
 function shortTime(time: Timed): string {
-  const { ms } = time;
+  const { ms: exact } = time;
+  // Rounded from the time that the map prints, so that 7.35 becomes 7.4 here.
+  const ms = Number((exact + 1e-7).toFixed(exact < 9.995 ? 2 : 1)) + 1e-7;
   const decimals = ms < 9.95 ? 1 : 0;
   if (!time.lim || isApproximate(time)) return ms.toFixed(decimals);
   const stepsPerMs = 10 ** decimals;
@@ -209,7 +211,7 @@ export function linkRow(link: Link): string {
   const label = proofLabel(link);
   const name = factsOf(link)?.n || (link.op || MEDIA[link.m].n).split(/[.,;]/)[0];
   const bandwidth = formatBandwidth(link);
-  return `<details data-i="${link.i}"><summary>${LINK_PICTURE[linkKind(link)]}<b>${escapeHtml(cityName(link.a))} to ${escapeHtml(cityName(link.b))}</b>${hiddenWords(`, ${KIND_WORDS[linkKind(link)]}`)}<span class="ms"><i>${labelBefore(link).trim()}</i> <span>${formatTime(printedMs(link))}</span></span><span class="pf ${label.split(' ')[0].toLowerCase()}">${label}</span><span class="sy">${escapeHtml(name)}</span><span class="bw${bandwidth ? '' : ' no'}">${bandwidth ? `${bandwidth}<small>${bandwidthScope(link)}</small>` : 'not published'}</span></summary></details>`;
+  return `<details data-i="${link.i}"><summary>${LINK_PICTURE[linkKind(link)]}<b>${escapeHtml(cityName(link.a))} to ${escapeHtml(cityName(link.b))}${link.hy ? `<small>${KIND_WORDS.hy}</small>` : ''}</b>${link.hy ? '' : hiddenWords(`, ${KIND_WORDS[linkKind(link)]}`)}<span class="ms"><i>${labelBefore(link).trim()}</i> <span>${formatTime(printedMs(link))}</span></span><span class="pf ${label.split(' ')[0].toLowerCase()}">${label}</span><span class="sy">${escapeHtml(name)}</span><span class="bw${bandwidth ? '' : ' no'}">${bandwidth ? `${bandwidth}<small>${bandwidthScope(link)}</small>` : 'not published'}</span></summary></details>`;
 }
 
 /** What an open row shows: operator, calculation, sources and other known times. */

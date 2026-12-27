@@ -7,11 +7,15 @@ const ALL = radioRows();
 
 /** What to know about the links of a tab. */
 const TAB_NOTES: Record<string, string> = {
-  metro: 'One-way times between nearby data centers. Some are old, so we give the year.',
+  metro:
+    'One-way times between nearby data centers. Some are old, so we give the year. Millimeter waves are radio waves 1 to 10 mm long, shorter than those of most tower lines.',
   seen: 'None of these is a confirmed radio service. The Japanese stations come from public records, many of them collected by the radio amateur JJ1WTL. US test licenses don’t allow a commercial service.',
   off: 'Some of these links were announced, but we couldn’t find them in service. Others are no longer listed by any operator, though some of those may still run.',
   none: 'We searched public sources in December 2026. A private link may still exist.',
 };
+
+/** The page has this text for its first tab already. */
+const ON_MAP = 'A row opens the fastest route between the two cities on the map. It can use another link.';
 
 /** The open tab. The page already has its rows, because the build writes them. */
 let open = 'mw';
@@ -32,7 +36,7 @@ const openRows = (): RadioListRow[] => sortRadioRows(ALL.filter((row) => radioTa
 
 /** Writes the rows of the open tab. */
 function drawRows(): void {
-  $('airnote').textContent = TAB_NOTES[open] ?? '';
+  $('airnote').textContent = TAB_NOTES[open] ?? ON_MAP;
   $('airlist').innerHTML = openRows().map(radioRowHtml).join('');
 }
 /** Hides all rows but the first ones behind a button. */

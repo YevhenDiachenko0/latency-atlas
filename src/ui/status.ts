@@ -70,7 +70,7 @@ export function showSummary(): void {
 }
 
 function satelliteNews(change: Handover, now: number[] | undefined): string {
-  if (!change.done) return `The satellites keep moving: ${change.sec} s later`;
+  if (!change.done) return change.sec < 1 ? '' : `The satellites keep moving: ${change.sec} s later`;
   return change.ids.join() === now?.join()
     ? `${change.s} s later the path still uses the same satellites`
     : `${change.s} s later other satellites give a shorter path`;

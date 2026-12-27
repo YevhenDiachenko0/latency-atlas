@@ -23,7 +23,7 @@ import { writeAddress } from './address.ts';
 import { buttonsOf } from './buttons.ts';
 import { idealLink } from './card/ideal.ts';
 import { drawCard } from './card.ts';
-import { $, calm, press, wide } from './dom.ts';
+import { $, calm, press } from './dom.ts';
 import { hideTip } from './input/tip.ts';
 import { chosenRoute, mediumFor } from './medium.ts';
 import { restartClock, showSlowness } from './playback.ts';
@@ -173,8 +173,8 @@ function show(): void {
 export function refresh(): void {
   const before = $('foot').offsetHeight;
   show();
-  // A new lane makes the panel higher. On a narrow window it could cover a city, so the camera looks again.
-  if (!wide.matches && !S.turnedByHand && $('foot').offsetHeight !== before) flyToTarget(live.flight ? 1500 : 500);
+  // A new lane makes the panel higher. It could cover a city, so the camera looks again.
+  if (!S.turnedByHand && $('foot').offsetHeight !== before) flyToTarget(live.flight ? 1500 : 500);
   writeAddress(false);
 }
 

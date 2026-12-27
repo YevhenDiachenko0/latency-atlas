@@ -1,4 +1,4 @@
-// Remarks for single pairs.
+// Remarks for single pairs and links.
 import type { Note } from '../types.ts';
 
 export const notes: Record<string, Note> = {
@@ -34,7 +34,7 @@ export const notes: Record<string, Note> = {
   ],
   'nyc-lon': ['The published “under 58.95 ms” for the best cable is there and back.', ['eqx']],
   'nyc-tyo': [
-    'The shortwave operator Raft also lists a direct New York to Tokyo radio link at under 53 ms. By our sum it’s faster by tower to Chicago and then by shortwave. We found no shortwave link for sale from Tokyo to New York, only test stations, so a reply crosses the Pacific by cable.',
+    'The shortwave operator Raft also lists a direct New York to Tokyo radio link at under 53 ms. By our sum it’s faster by tower to Chicago and then by shortwave. We found no shortwave link for sale from Tokyo to New York, only test stations, so a reply crosses the Pacific by cable. Raft’s table gives 62 ms for the best cable but doesn’t name it.',
     ['raft', 'jpny'],
   ],
   'chi-nyc': [
@@ -72,4 +72,9 @@ export const notes: Record<string, Note> = {
     'When the shortwave link from Chicago isn’t running, the fastest way we know is by tower to Seattle and from there by cable across the Pacific.',
     'gowest',
   ],
+};
+
+/** Doubts about a link that the card gives for every route over it. */
+export const doubts: Record<string, string> = {
+  'chi-sea-mw': 'We found no proof that the whole tower line between Chicago and Seattle works today.',
 };

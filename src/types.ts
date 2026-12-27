@@ -92,6 +92,8 @@ export interface LinkData {
   ord?: number;
   /** 1: part radio, part cable. 2: probably so. */
   hy?: number;
+  /** The operator says only that this link is wireless. The kind of radio is our guess. */
+  unsure?: number;
   /** Works only from a to b. */
   one?: number;
   /** About how many hours a day a shortwave link works. */

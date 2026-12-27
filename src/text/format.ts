@@ -44,6 +44,25 @@ export function printedMs(time: Timed): number {
 /** A time with its label, such as "about 12.3 ms". */
 export const labeledTime = (time: Timed): string => labelBefore(time) + formatTime(printedMs(time));
 
+/** A gap below this many ms counts as none. */
+export const NO_GAP = 0.05;
+
+/** How far apart two times are. The gap has as many decimals as the slower time, so that readers can check it with the times beside it. An upper limit makes it "at least" or "up to". */
+export function gapInWords(faster: Timed, slower: Timed): string {
+  const exact = slower.ms - faster.ms;
+  if (slower.ms < 0.995) return `${isApproximate(faster) || isApproximate(slower) ? 'about ' : ''}${formatTime(exact)}`;
+  const decimals = slower.ms < 9.995 ? 2 : 1;
+  const asPrinted = (time: Timed): number => Number((printedMs(time) + 1e-7).toFixed(time.ms < 9.995 ? 2 : 1));
+  const gap = asPrinted(slower) - asPrinted(faster);
+  const say = (ms: number): string => `${ms.toFixed(decimals)} ms`;
+  if (slower.lim && !isApproximate(slower) && !faster.lim) return `up to ${say(gap)}`;
+  if (isApproximate(faster) || isApproximate(slower) || slower.lim) return `about ${say(gap)}`;
+  if (!faster.lim) return say(gap);
+  // Rounded down, because "at least" would be wrong for a higher number.
+  const steps = 10 ** decimals;
+  return `at least ${say(Math.floor(Math.min(gap, exact) * steps + 1e-6) / steps)}`;
+}
+
 export const MONTHS = [
   'January',
   'February',

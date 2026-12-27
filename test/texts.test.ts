@@ -57,7 +57,7 @@ function figures(): Figure[] {
   const atlantic = distance('nyc', 'lon');
   return [
     // the lesson
-    ['radio towers, just under 4 ms', 4, towers, 0.01],
+    ['radio towers, 4.00 ms', 4, towers, 0.006],
     ['fiber-optic cable, 7.35 ms', 7.35, cable, 0.006],
     ['because light needs about 3.97 ms for the shortest path', 3.97, distance('chi', 'nyc') / LIGHT, 0.005],
     ['a firm with only the cable is more than 3 ms late', 3.34, cable - towers, 0.34],
@@ -81,7 +81,7 @@ function figures(): Figure[] {
     ['climbs to 63° north', 63, northernmost('chi', 'tyo'), 0.5],
     ['the one from New York to London only to 54°', 54, northernmost('nyc', 'lon'), 0.5],
     ['a direct New York to Tokyo radio link at under 53 ms', 53, linkTime('nyc-tyo-hf'), 0.001],
-    ['Raft Technologies promises under 29 ms', 29, route('lon', 'nyc', 'clear').ms, 0.001],
+    ['and under 29 ms from London to New York', 29, route('lon', 'nyc', 'clear').ms, 0.001],
   ];
 }
 const lines = texts.map(({ where, html }) => ({ where, text: oneLine(html) }));

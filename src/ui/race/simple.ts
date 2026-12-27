@@ -21,7 +21,7 @@ import {
   xInLane,
 } from './layout.ts';
 
-const middleOf = (race: Race, lane: WayLane): number => lane.y + (race.stack ? 25 : lane.h / 2);
+const middleOf = (race: Race, lane: WayLane): number => lane.y + (race.stack ? Math.min(25, lane.h - 4) : lane.h / 2);
 
 /** Height of the message at time t. */
 export function simpleHeight(race: Race, lane: WayLane, t: number): number {

@@ -1,5 +1,6 @@
 // One route: its time and what carries the message, and the card with the sources and the details.
 
+import { doubts } from '../../data/notes.ts';
 import { LIGHT } from '../../model/geometry.ts';
 import { city, MEDIA, mainMedium, noteOf, ordinaryTime, placeName } from '../../model/routes.ts';
 import { carrierInWords, fastestInWords, oneWay } from '../../text/answer.ts';
@@ -72,6 +73,7 @@ function explanation({ best, glass, kinds }: TradeResult): string {
     const longer = glass.len > best.len ? ', and the cable takes a longer path' : '';
     parts.push(`Light in glass fiber is <a href="${DECK}#media">a third slower than radio</a>${longer}.`);
   }
+  for (const { E } of best.legs) if (doubts[E.id]) parts.push(doubts[E.id]);
   const hours = openingHours(best);
   if (hours) parts.push(hours);
   if (saysCalifornia()) parts.push('We found no radio link for sale from California.');
@@ -97,20 +99,22 @@ const lightLimit = ({ light }: TradeResult): string =>
 
 // ---------- each leg
 
-function legRow(leg: LinkLeg): string {
+/** Short legs stand in ms too, so that all parts of the sum have the same unit. */
+const inMilliseconds = (ms: number): string => (ms < 0.995 ? `${ms.toFixed(2)} ms` : formatTime(ms));
+
+function legRow(leg: LinkLeg, _: number, { length }: LinkLeg[]): string {
   const { E } = leg;
   let medium = '';
   if (E.hy) medium = `<p class="q">${mixedInWords(E)}.</p>`;
   else if (leg.m !== 'fib') medium = `<p class="q">${MEDIA[leg.m].n}, ${formatKm(leg.len)} km.</p>`;
   const about = E.op ? `<p>${escapeHtml(E.op)}</p>` : '';
-  return `<li>${iconSvg(MEDIUM_ICON[leg.m], MEDIA[leg.m].c)}<div><b>${escapeHtml(placeName(leg.from))} to ${escapeHtml(placeName(leg.to))}</b>${about}${medium}</div><b class="t">${labelBefore(E)}${formatTime(leg.ms)}</b>${linkEvidence(E, true)}</li>`;
+  return `<li>${iconSvg(MEDIUM_ICON[leg.m], MEDIA[leg.m].c)}<div><b>${escapeHtml(placeName(leg.from))} to ${escapeHtml(placeName(leg.to))}</b>${about}${medium}</div><b class="t">${labelBefore(E)}${length > 1 ? inMilliseconds(leg.ms) : formatTime(leg.ms)}</b>${linkEvidence(E, true)}</li>`;
 }
 
 /** The times of all legs as a sum. */
 function total(best: LinkRoute): string {
   if (best.legs.length < 2) return '';
-  // Short legs stand in ms too, so that all parts of the sum have the same unit.
-  const times = best.legs.map(({ ms }) => (ms < 0.995 ? ms.toFixed(2) : formatTime(ms).replace(' ms', '')));
+  const times = best.legs.map(({ ms }) => inMilliseconds(ms).replace(' ms', ''));
   return `<p class="total"><span>${times.join(' + ')} =</span> <b>${labeledTime(best)}</b></p>`;
 }
 

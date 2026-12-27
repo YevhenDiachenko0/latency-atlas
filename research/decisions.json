@@ -1303,6 +1303,10 @@
    "2,286 µs",
    "one way, so 2.286 ms"
   ],
+  "nyc-lon-hf": [
+   "Sub 25 ms",
+   "from New York to London"
+  ],
   "chi-lon-hf": [
    "23.x milliseconds one-way",
    "so between 23 and 24"
