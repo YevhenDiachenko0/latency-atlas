@@ -21,6 +21,15 @@ export function unpackLines(): void {
   mapLines = { b: b.map(fine), d: d.map(fine), s: s.map(fine), r: r.map(fine), c: c.map(coarse) };
 }
 
+/** How much of the lines shows, 0 to 1. They fade in when they have loaded. */
+let shown = 0;
+/** Fades them in. True while they change. */
+export function showLand(dt: number): boolean {
+  if (!mapLines || shown === 1) return false;
+  shown = Math.min(1, shown + dt / 600);
+  return true;
+}
+
 /** Goes from 0 to 1 while the visitor zooms in from the first to the second scale. */
 const fadeIn = (from: number, to: number): number => Math.max(0, Math.min(1, (cam.k - from) / (to - from)));
 
@@ -35,7 +44,7 @@ export function drawLand(pen: Pen): void {
     pen.setLineDash(layer === 'd' ? DISPUTED_DASH : NO_DASH);
     pen.strokeStyle = color;
     pen.lineWidth = width;
-    pen.globalAlpha = opacity;
+    pen.globalAlpha = opacity * shown;
     pen.beginPath();
     for (const line of lines[layer]) addLine(pen, line);
     pen.stroke();

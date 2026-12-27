@@ -2,6 +2,7 @@
 import { flyTo, stepFlight, target, wholeEarth } from '../map/camera.ts';
 import { earth, groundLight } from '../map/earth.ts';
 import { drawEffects } from '../map/effects.ts';
+import { showLand } from '../map/land.ts';
 import { drawStillLayer } from '../map/network.ts';
 import { EARTH_RADIUS, LIGHT, wrapLongitude } from '../model/geometry.ts';
 import { city, pointOf, WEATHERS } from '../model/routes.ts';
@@ -13,7 +14,7 @@ import { handover, runClock, showClock, showSlowness } from './playback.ts';
 import { currentRace, drawRaceMessages } from './race.ts';
 import { live, S } from './state.ts';
 import { showSatelliteNews } from './status.ts';
-import { holdCamera } from './still.ts';
+import { isHeld, moveSunlight, sunlight } from './still.ts';
 
 // ---------- light on the ground
 
@@ -104,13 +105,14 @@ function checkPace(now: number, sinceLast: number): void {
   frames++;
   if (frames <= 90) return;
   if (slowest && usual > slowest * 0.9) {
-    // The pixels are not the reason. A phone that saves power shows only 30 frames a second, for example.
+    // The pixels are not the reason.
     hopeless = true;
     drawSharper();
     return;
   }
   slowest = 0;
-  if (usual > 27 && drawCoarser()) {
+  // A phone that saves power shows only 30 frames a second, one every 33 ms. Fewer pixels wouldn't change that.
+  if (usual > 36 && drawCoarser()) {
     slowest = usual;
     frames = 0;
     usual = 16;
@@ -139,10 +141,13 @@ export function tick(now: number): void {
   last = null;
   if (!live.seen) return;
   checkPace(now, sinceLast);
-  if (!holdCamera()) stepFlight(dt);
-  const changedLight = lightGround(now, dt);
+  if (!isHeld()) stepFlight(dt);
+  if (showLand(dt)) live.dirty = true;
+  const sunMoves = moveSunlight(dt);
+  const sharpens = earth.sharpen(dt);
+  const changedLight = lightGround(now, dt) || sunMoves || sharpens;
   const changedMap = live.dirty;
-  if (changedLight || changedMap) earth.draw(S.sun);
+  if (changedLight || changedMap) earth.draw(sunlight);
   if (changedMap) {
     drawStillLayer();
     live.dirty = false;

@@ -4,7 +4,7 @@ import { moveSatellites } from './model/satellites.ts';
 import { sunAt } from './model/sun.ts';
 import { readAddress } from './ui/address.ts';
 import { restoreChoices } from './ui/choose.ts';
-import { nextFrame, startFrames } from './ui/frames.ts';
+import { nextFrame, startFrames, wait } from './ui/frames.ts';
 import { connectInputs } from './ui/input.ts';
 import { fitStage, watchLayout } from './ui/layout.ts';
 import { loadMap, startEarth } from './ui/load.ts';
@@ -39,8 +39,8 @@ live.booted = true;
 
 // Everything that happens later
 watchLayout();
-// The graphics card comes after the first frame, because a weak device needs long to start it.
-nextFrame().then(() => {
+// The graphics card comes after the first frame, because a weak device needs long to start it. A page in the background has no frames.
+Promise.race([nextFrame().then(() => wait(0)), wait(300)]).then(() => {
   startEarth();
   loadMap();
 });

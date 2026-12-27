@@ -115,7 +115,12 @@ describe('the built pages in Google Chrome', { skip }, () => {
   test('the drawn Earth takes the place of the still picture', async () => {
     const tab = await chrome.open(DESKTOP);
     await tab.open(`${address}/`);
-    await tab.until(() => document.getElementById('still')?.className === 'gone');
+    await tab.until(() => {
+      const [picture, earth] = ['still', 'gl'].map((id) =>
+        getComputedStyle(document.getElementById(id) ?? document.body),
+      );
+      return picture.visibility === 'hidden' && earth.opacity === '1';
+    });
   });
 
   test('rain makes the route slower', async () => {

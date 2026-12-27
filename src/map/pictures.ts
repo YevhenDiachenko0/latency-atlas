@@ -1,4 +1,5 @@
 // Turns the pictures of the Earth into numbers, one byte for each point. A second thread does this heavy work, so that the map keeps moving.
+import { inBackground } from './background.ts';
 
 /** A gray picture of the Earth. */
 export interface Picture {
@@ -32,30 +33,6 @@ export async function readPicture(file: Blob): Promise<Picture> {
   return { width, height, samples };
 }
 
-type Answer = Picture | { error: string };
-
-/** What the second thread does: it reads one picture and hands it over without a copy. */
-const THREAD = `onmessage = ({ data }) => (${readPicture})(data).then(
-  (picture) => postMessage(picture, [picture.samples.buffer]),
-  (error) => postMessage({ error: String(error) }),
-)`;
-
-async function readInBackground(file: Blob): Promise<Picture> {
-  const address = URL.createObjectURL(new Blob([THREAD], { type: 'text/javascript' }));
-  const thread = new Worker(address);
-  try {
-    const answer = await new Promise<Answer>((done, failed) => {
-      thread.onmessage = ({ data }: MessageEvent<Answer>) => done(data);
-      thread.onerror = failed;
-      thread.postMessage(file);
-    });
-    if ('error' in answer) throw new Error(answer.error);
-    return answer;
-  } finally {
-    thread.terminate();
-    URL.revokeObjectURL(address);
-  }
-}
-
 /** Reads a picture in the background. Safari before version 16.4 can't do that, so there the page reads it. */
-export const pictureOf = (file: Blob): Promise<Picture> => readInBackground(file).catch(() => readPicture(file));
+export const pictureOf = (file: Blob): Promise<Picture> =>
+  inBackground<Picture>(`${readPicture}`, file).catch(() => readPicture(file));

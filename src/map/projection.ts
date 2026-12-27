@@ -25,10 +25,13 @@ export interface Camera extends Aim {
   w: number;
   h: number;
 }
-export const cam: Camera = { lon: -40, lat: 25, k: 300, ox: 0, oy: 0, m: 0, r: 0, cx: 400, cy: 300, w: 800, h: 600 };
+export const cam: Camera = { lon: -40, lat: 25, k: 300, ox: 0, oy: 0, m: 0, r: 0, cx: 400, cy: 300, w: 0, h: 0 };
 
-/** The place in the middle of src/still.webp, which shows the globe from edge to edge. After a change, record it again. */
-export const STILL = { lon: -42, lat: 26 };
+/**
+ * The place in the middle of src/still.webp, which shows the globe from edge to edge, and the moment of its sunlight.
+ * On December 27, 2026, at 10:30 UTC New York is dark with its city lights, and the sun shines on Africa. After a change, record it again.
+ */
+export const STILL = { lon: -42, lat: 26, time: Date.UTC(2026, 11, 27, 10, 30) };
 
 /** A place on the screen. */
 export interface Spot {

@@ -4,11 +4,9 @@
 //   OUT=/some/folder node tools/pictures/still.ts    into another folder
 // It needs Google Chrome and ffmpeg.
 import path from 'node:path';
+import { STILL } from '../../src/map/projection.ts';
 import { startChrome } from './chrome.ts';
 import { ffmpeg, report, resultFile, untilSharp, withPage } from './page.ts';
-
-/** December 27, 2026, 10:30 UTC. New York is dark with its city lights, and the sun shines on Africa. */
-const MORNING = Date.UTC(2026, 11, 27, 10, 30);
 
 /** Pixels of the finished picture. It's recorded twice as large. */
 const SIZE = 640;
@@ -44,7 +42,7 @@ function addStyle(css: string): void {
 await withPage(async (address, folder) => {
   const chrome = await startChrome();
   try {
-    const before = `Date.now = () => ${MORNING}; (${stopTime})(); (${addStyle})(${JSON.stringify(STYLE)})`;
+    const before = `Date.now = () => ${STILL.time}; (${stopTime})(); (${addStyle})(${JSON.stringify(STYLE)})`;
     const tab = await chrome.open({ width: SIZE, height: SIZE, scale: 2, before });
     await tab.open(address);
     await untilSharp(tab);
