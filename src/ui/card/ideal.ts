@@ -14,7 +14,7 @@ export interface IdealLink {
 
 /** Even a line of towers as straight as possible is a little longer than the shortest path. */
 const TOWER_DETOUR = 1.015;
-/** Two towers cannot stand farther apart than this, in km, so a line cannot cross more water. */
+/** Two towers can stand at most about this far apart, in km, so a line cannot cross more water. */
 const WIDEST_WATER = 90;
 /** Only on routes longer than this, in km, we say what shortwave could do. */
 const SHORTEST_SHORTWAVE = 1500;

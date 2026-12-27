@@ -46,7 +46,7 @@ function openingHours(best: LinkRoute): string {
   return `The shortwave link runs only part of the day, about ${leg.E.hrs} hours in its operator’s example. At other times the message needs ${tm(otherwise)}.`;
 }
 
-/** Los Angeles is a big city without radio, so the card says it. It does not on the routes along the West Coast. */
+/** On routes from and to Los Angeles the card says that we found no radio there, except on those along the West Coast. */
 function saysCalifornia(): boolean {
   const pair = [S.a, S.b];
   return S.sc === 'clear' && pair.includes('lax') && !pair.includes('sfo') && !pair.includes('sea');
@@ -112,7 +112,7 @@ function narrowest({ legs }: LinkRoute): string {
   if (legs.length < 2) return '';
   const [narrow] = legs.filter((leg) => bits(leg.E)).sort((p, q) => bits(p.E) - bits(q.E));
   if (!narrow) return '';
-  // A link whose bandwidth nobody publishes could be even narrower. Only a cable beside a radio link surely is not.
+  // A link whose bandwidth nobody publishes could be even narrower. Only a cable beside a radio link is surely wider.
   const unknown = legs.filter((leg) => !bits(leg.E));
   if (unknown.some((leg) => !isCable(leg) || isCable(narrow))) return '';
   return `<p class="q nar">The link with the lowest bandwidth limits the whole route: ${esc(cityName(narrow.from))} to ${esc(cityName(narrow.to))}, ${rate(narrow.E)}.</p>`;
