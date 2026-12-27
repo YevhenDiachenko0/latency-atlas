@@ -173,24 +173,15 @@ html:has([data-page="map"]) {
   text-decoration: underline;
 }
 
-/* A larger place to tap. */
-:is(#howto, #about)::after {
+/* A larger place to tap. It must not cover the row below the links, or the city above the sources. */
+:is(#howto, #about, #sources)::after {
   content: "";
   position: absolute;
-  inset: -11px -8px;
+  inset: -14px -8px -4px;
 }
 
-#rtitle {
-  display: none;
-  font-size: 28px;
-  font-weight: 350;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  padding: 3px 0 5px;
-}
-
-[data-mode="radio"] #rtitle {
-  display: block;
+#sources::after {
+  inset: -4px -8px -12px;
 }
 
 [data-mode="radio"] #ask {
@@ -244,35 +235,77 @@ html:has([data-page="map"]) {
   background: rgba(143, 211, 255, 0.16);
 }
 
-#why {
+/* The answer: one number, the button for its sources, and one sentence. */
+#answer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+#time {
   font-size: 15px;
-  color: #d3e3ef;
+  line-height: 1.2;
+  color: var(--soft);
+  white-space: nowrap;
 }
 
-#why strong {
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+#time strong {
+  font-size: 34px;
+  font-weight: 350;
+  letter-spacing: -0.03em;
   color: #fff;
+  font-variant-numeric: tabular-nums;
 }
 
-#why .mw {
+#time small {
+  font-size: 20px;
+  letter-spacing: 0;
+}
+
+#sources {
+  position: relative;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: rgba(10, 38, 65, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(143, 211, 255, 0.45);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#sources:hover {
+  background: rgba(24, 62, 97, 0.9);
+}
+
+#hero :is(#sources, #info)[aria-expanded="true"] {
+  background: rgba(214, 236, 250, 0.92);
+  color: var(--navy);
+}
+
+#why {
+  max-width: 62ch;
+  font-size: 14px;
+  color: #d3e3ef;
+  text-wrap: pretty;
+}
+
+:is(#why, .say) .mw {
   color: #ff8fae;
 }
 
-#why .hf {
+:is(#why, .say) .hf {
   color: var(--sand);
 }
 
-#why .fib {
+:is(#why, .say) .fib {
   color: var(--sky);
 }
 
-#why span {
-  display: block;
-  max-width: 46ch;
-  font-size: 13.5px;
-  color: var(--soft);
+:is(#why, .say) b {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 #mode {
@@ -529,22 +562,65 @@ html:has([data-page="map"]) {
   --side: 18px;
   right: 16px;
   top: 16px;
-  bottom: 66px;
   width: 360px;
-  padding: 16px var(--side) 0;
+  /* only as long as its text, and never over the buttons in the corner below */
+  max-height: calc(100% - 82px);
+  padding: 0 var(--side) 14px;
   border-radius: 14px;
+  /* what the keyboard reaches must not hide behind the first line */
+  scroll-padding-top: 64px;
 }
 
 #card:focus {
   outline: 0;
 }
 
-#card.open #det {
+/* The names of the parts and the way out stay in sight while the text scrolls. */
+.first {
   position: sticky;
-  bottom: 0;
-  width: calc(100% + 2 * var(--side));
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
   margin-inline: calc(-1 * var(--side));
-  background: inherit;
+  padding: 0 calc(var(--side) - 12px) 0 var(--side);
+  background: #0a2744;
+}
+
+.first .seg {
+  background: rgba(143, 211, 255, 0.1);
+}
+
+.first .seg button {
+  min-height: 30px;
+  padding: 0 14px;
+}
+
+.first h2 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.first .close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+
+.first .close:hover {
+  background: rgba(143, 211, 255, 0.16);
+  color: #fff;
+}
+
+.first .close .i {
+  width: 20px;
+  height: 20px;
 }
 
 #card h3 {
@@ -558,82 +634,8 @@ html:has([data-page="map"]) {
   font-weight: 600;
 }
 
-.big {
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--soft);
-}
-
-.big b {
-  font-size: 44px;
-  font-weight: 300;
-  letter-spacing: -0.04em;
-  color: #fff;
-  font-variant-numeric: tabular-nums;
-}
-
-.big i {
-  font-style: normal;
-}
-
-.lead p + p {
-  margin-top: 7px;
-  color: #e1edf6;
-}
-
-.lead p + p + p {
-  color: var(--soft);
-}
-
-.lead .s,
-#hero .mini ~ .s {
-  color: #ddd3ff;
-}
-
-.lead b.mw {
-  color: #ff8fae;
-}
-
-.lead b.hf {
-  color: var(--sand);
-}
-
-.lead b.fib {
-  color: var(--sky);
-}
-
-.lead p b {
-  font-weight: 600;
-}
-
-.lead .big b {
-  font-weight: 300;
-}
-
-.scen {
-  border: 0;
-  margin: 12px -8px 0;
-  padding: 0;
-}
-
-.scen legend {
-  padding: 0 8px;
-  margin-bottom: 2px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--sky);
-}
-
-.scen p {
-  padding: 4px 8px 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--mute);
-}
-
 #regs {
-  margin-top: 10px;
+  background: rgba(143, 211, 255, 0.1);
 }
 
 #regs button {
@@ -642,87 +644,41 @@ html:has([data-page="map"]) {
   white-space: nowrap;
 }
 
-.row {
+.skies li {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr) auto;
   gap: 3px 9px;
   align-items: center;
-  padding: 5px 8px 7px;
-  border-radius: 7px;
-  cursor: pointer;
-  color: var(--soft);
+  padding: 5px 0;
   font-size: 13.5px;
   line-height: 1.3;
+  color: var(--soft);
 }
 
-.row .i {
+.skies .now {
+  color: #fff;
+}
+
+.skies .i {
   width: 16px;
   height: 16px;
 }
 
-.row b {
+.skies b {
   font-weight: 600;
-  color: #fff;
   font-variant-numeric: tabular-nums;
 }
 
-.row em {
+.skies em {
   grid-column: 2 / 4;
-  height: 3px;
   display: flex;
   gap: 1px;
+  height: 3px;
 }
 
-.row em i {
-  display: block;
+.skies em i {
   border-radius: 1.5px;
   min-width: 2px;
-}
-
-.row input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.row.lim {
-  cursor: default;
-}
-
-label.row:hover {
-  background: rgba(143, 211, 255, 0.09);
-}
-
-.row:has(:checked) {
-  background: rgba(110, 178, 226, 0.22);
-  color: #fff;
-}
-
-.row:has(:focus-visible) {
-  outline: 2px solid #fff;
-}
-
-.mini .row {
-  grid-template-columns: 16px minmax(0, 1fr);
-}
-
-#det {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 32px;
-  margin-top: 4px;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--sky);
-}
-
-#det:hover {
-  background: rgba(143, 211, 255, 0.12);
-  color: #fff;
 }
 
 .legs li,
@@ -855,27 +811,19 @@ label.row:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.kinds {
-  list-style: none;
-  margin: 12px 0 4px;
-  padding: 0;
-}
-
-.kinds li {
+#card .kind {
   display: grid;
   grid-template-columns: 18px 1fr auto;
   gap: 10px;
   align-items: center;
-  padding: 4px 0;
-  font-size: 13.5px;
 }
 
-.kinds .i {
+.kind .i {
   width: 18px;
   height: 18px;
 }
 
-.kinds span i {
+.kind span i {
   display: block;
   height: 3px;
   border-radius: 2px;
@@ -883,16 +831,12 @@ label.row:hover {
   max-width: 120px;
 }
 
-.kinds b {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
 .rank.air .off {
   opacity: 0.6;
 }
 
-.legs .prov {
+.legs .prov,
+.legs .chk {
   grid-column: 2 / 4;
 }
 
@@ -920,28 +864,23 @@ label.row:hover {
 
 /* card on the map */
 
-#card .lead + .scen {
-  margin-top: 10px;
-}
-
-.say {
-  margin-top: 12px;
-}
-
 .say p {
-  color: #e1edf6;
-}
-
-.say p + p {
+  margin-top: 8px;
   color: var(--soft);
 }
 
-#card h3:focus {
-  outline: 0;
+.say + .rank {
+  margin-top: 10px;
 }
 
-#card.open #det:focus-visible {
-  outline-offset: -3px;
+.say p:first-child {
+  margin-top: 0;
+  color: #e1edf6;
+}
+
+.legs li:first-child {
+  border-top: 0;
+  padding-top: 2px;
 }
 
 #card .prov div {
@@ -970,22 +909,16 @@ label.row:hover {
   grid-column: 2 / 4;
 }
 
-/* lesson to map */
-
-.lead a {
+.say a {
   text-decoration-color: rgba(196, 217, 232, 0.45);
 }
 
-.lead a:hover {
+.say a:hover {
   color: #fff;
   text-decoration-color: currentColor;
 }
 
 /* one opening for every part, one gutter, five text sizes: 13, 14, 15, 17, 18 */
-
-.kinds li {
-  font-size: 14px;
-}
 
 /* small print, the last metres, sources of a city */
 
@@ -1019,14 +952,6 @@ label.row:hover {
     min-height: 44px;
     padding: 11px 0;
   }
-}
-
-.lead .by {
-  margin-top: 9px;
-  min-height: 2.9em;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #e1edf6;
 }
 
 #card .prov a {
@@ -1172,8 +1097,8 @@ label.row:hover {
 }
 
 #wx [aria-pressed="true"] {
-  background: rgba(214, 236, 250, 0.92);
-  color: var(--navy);
+  background: rgba(143, 211, 255, 0.24);
+  color: #fff;
 }
 
 /* The drawer with what a visitor rarely needs. */
@@ -1321,8 +1246,7 @@ body.picking .tolab {
   display: block;
 }
 
-#credit.open .close,
-#card.open #det {
+#credit.open .close {
   min-height: 48px;
   color: var(--sky);
   font-size: 14px;
@@ -1458,7 +1382,8 @@ body.picking .tolab {
     width: min(312px, 100% - 2 * var(--edge));
   }
 
-  #info {
+  #info,
+  #info[hidden] + #opt {
     margin-left: auto;
   }
 
@@ -1474,8 +1399,9 @@ body.picking .tolab {
     z-index: 8;
     inset: auto 0 0;
     width: auto;
-    max-height: 62dvh;
-    padding-top: 18px;
+    /* always the same height, so that the names of the parts stay under the finger */
+    height: min(62dvh, 30rem);
+    max-height: none;
     border-radius: 16px 16px 0 0;
     box-shadow: 0 0 0 100vmax rgba(2, 10, 22, 0.62);
     animation: rise 0.22s ease-out;
@@ -1496,10 +1422,6 @@ body.picking .tolab {
 }
 
 @media (max-width: 560px) {
-  #info span {
-    display: none;
-  }
-
   #head {
     right: var(--edge);
     justify-items: stretch;
@@ -1512,8 +1434,7 @@ body.picking .tolab {
   }
 
   #from,
-  #to,
-  #rtitle {
+  #to {
     font-size: 25px;
     white-space: nowrap;
   }
@@ -1544,6 +1465,22 @@ body.picking .tolab {
 
 /* The names would not fit. The line under the cities says what the weather does. */
 @media (max-width: 384px) {
+  #answer {
+    gap: 10px;
+  }
+
+  #time {
+    font-size: 14px;
+  }
+
+  #time strong {
+    font-size: 28px;
+  }
+
+  #time small {
+    font-size: 17px;
+  }
+
   #wx span {
     display: none;
   }
@@ -1554,6 +1491,18 @@ body.picking .tolab {
 }
 
 @media (max-width: 345px) {
+  #answer {
+    gap: 8px;
+  }
+
+  #time {
+    font-size: 13px;
+  }
+
+  #time strong {
+    font-size: 26px;
+  }
+
   #from,
   #to {
     font-size: 21px;
@@ -1606,14 +1555,13 @@ body.picking .tolab {
     left: auto;
     right: 12px;
     bottom: 12px;
-    width: clamp(292px, 38vw, 390px);
+    width: clamp(304px, 38vw, 390px);
     padding: 12px;
     border-radius: 14px;
     background: rgba(5, 22, 41, 0.8);
   }
 
   #wx span,
-  #info span,
   #famous span {
     display: none;
   }
@@ -1642,8 +1590,58 @@ body.picking .tolab {
   #card.open {
     inset: 0 0 0 auto;
     width: min(440px, 64vw);
-    max-height: none;
+    height: auto;
     border-radius: 16px 0 0 16px;
+  }
+}
+
+/* A low window: the answer stands beside the cities if it fits there. */
+@media (min-width: 560px) and (max-height: 430px) {
+  #head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 14px;
+  }
+
+  #head > :is(.top, #mode, #why, #hint) {
+    flex-basis: 100%;
+  }
+
+  /* The lower panel can reach up to the sentence, so the sentence stays beside it. */
+  #head > :is(#why, #hint) {
+    max-width: none;
+    padding-right: clamp(304px, 38vw, 390px);
+  }
+
+  #from,
+  #to {
+    font-size: clamp(18.5px, 3.2vw, 24px);
+  }
+
+  #ask.long :is(#from, #to) {
+    font-size: clamp(15px, 2.6vw, 22px);
+    padding-right: 14px;
+  }
+
+  #hero #swap {
+    width: 34px;
+  }
+
+  #answer {
+    gap: 10px;
+  }
+
+  #time {
+    font-size: 14px;
+  }
+
+  #time strong {
+    font-size: 24px;
+  }
+
+  #time small {
+    font-size: 16px;
   }
 }
 
@@ -1662,7 +1660,7 @@ body.picking .tolab {
     min-height: 40px;
   }
 
-  #hero :is(.seg button, #famous, #info, #opt, #xtra > button, #det, #swap, #wx button),
+  #hero :is(.seg button, #famous, #info, #opt, #xtra > button, #swap, #wx button),
   #from,
   #to,
   #picker .c {
@@ -1671,6 +1669,10 @@ body.picking .tolab {
 
   #hero .seg button {
     min-width: 44px;
+  }
+
+  .first {
+    min-height: 60px;
   }
 
   #swap {

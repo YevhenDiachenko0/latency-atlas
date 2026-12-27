@@ -110,10 +110,15 @@ function weatherCost(race: Race, lane: WayLane): string {
 type TextPart = [text: string, font: string, color: string];
 const SOFT_FONT = `450 13px ${FONT}`;
 const SOFT_COLOR = '#b7d0e2';
+/** The words before the time. Where the name of the lane has no room for "simulated", the time of the satellites says it. */
+function labelOf(race: Race, lane: WayLane): string {
+  if (lane.k === 'sat' && race.small) return 'simulated ';
+  return lane.k === 'sat' || lane.k === 'wish' ? 'in theory ' : labelBefore(lane.r);
+}
 /** The text on the right: the time and what the weather costs, or why no message arrives. */
 function timeParts(race: Race, lane: WayLane): TextPart[] {
   if (lane.dead && (lane.k === 'air' || lane.k === 'wish')) return [[blockedBy(lane), SOFT_FONT, SOFT_COLOR]];
-  const label = lane.k === 'sat' || lane.k === 'wish' ? 'in theory ' : labelBefore(lane.r);
+  const label = labelOf(race, lane);
   const [number, unit] = valueAndUnit(printedMs(lane.r));
   const fastest = live.R.mode === 'trade' ? live.R.best : null;
   return [

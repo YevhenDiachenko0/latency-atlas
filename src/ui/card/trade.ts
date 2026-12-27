@@ -1,4 +1,4 @@
-// The card of one route: its time, the weather, each leg with its sources, the alternatives and the two cities.
+// One route: its time and what carries the message, and the card with the sources and the details.
 
 import { LIGHT } from '../../model/geometry.ts';
 import { city, MEDIA, noteOf, ordinaryTime, placeName, route } from '../../model/routes.ts';
@@ -12,8 +12,6 @@ import {
   labelBefore,
   labeledTime,
   MEDIUM_ICON,
-  printedMs,
-  valueAndUnit,
 } from '../../text/format.ts';
 import {
   bitsPerSecond,
@@ -21,19 +19,21 @@ import {
   formatBandwidth,
   leadInWords,
   linkEvidence,
-  mediaInWords,
   mixedInWords,
+  NO_FASTER_RADIO,
+  onlySometimes,
+  sayOnlySometimes,
   wayInWords,
 } from '../../text/links.ts';
 import { DECK } from '../../text/pages.ts';
 import { linksByName } from '../../text/sources.ts';
-import type { LinkLeg, LinkRoute } from '../../types.ts';
-import { S, type TradeResult } from '../state.ts';
+import type { LinkLeg, LinkRoute, Route, SatelliteStats } from '../../types.ts';
+import { type Panel, S, type TradeResult } from '../state.ts';
 import { weatherNow } from '../update.ts';
 import { idealLink } from './ideal.ts';
-import { cityBlock } from './market.ts';
-import { beforeNumber, closeButton, colorMedia } from './parts.ts';
-import { weatherEffect, weatherList } from './weather.ts';
+import { cityBlock, cityCaveats } from './market.ts';
+import { type Answer, carrierInWords, mainTime, twoParts } from './parts.ts';
+import { timesInAllWeather, weatherEffect, weatherReason } from './weather.ts';
 
 /** Light in hollow-core fiber, in km per ms. */
 const HOLLOW_CORE = LIGHT * 0.997;
@@ -44,13 +44,14 @@ const SATELLITE_DETOUR = 1.4;
 
 // ---------- the time, and what carries the message
 
-/** Under the big number: what carries the message and how far ahead it is. */
-function carrier({ best, glass }: TradeResult): string {
-  const words = capital(mediaInWords(best));
-  const way = best.legs.some((leg) => leg.E.hy) ? words : colorMedia(words);
+/** What carries the message and how far ahead it is, or what the weather has changed. */
+function carrier({ best, glass, dead }: TradeResult): string {
+  if (dead) return weatherEffect() + sayOnlySometimes(best);
+  if (!S.radio) return weatherEffect();
+  const way = carrierInWords(best);
   if (!best.air) return `${way} only.`;
-  const ahead = leadInWords(best, glass, glass.ms - best.ms).replace(/ (?=[mµ]s$)/, '&nbsp;');
-  return `${way}, ${ahead} faster than the best cable.`;
+  const ahead = leadInWords(best, glass, glass.ms - best.ms);
+  return `${way}, ${ahead} faster than the best cable${onlySometimes(best)}.`;
 }
 
 /** A shortwave link that is open for only a part of the day. */
@@ -67,39 +68,40 @@ function saysCalifornia(): boolean {
   return S.weather === 'clear' && pair.includes('lax') && !pair.includes('sfo') && !pair.includes('sea');
 }
 
-function remarks({ best, glass }: TradeResult): string {
-  const weather = weatherEffect();
+/** The way, and why it is the fastest. */
+function explanation({ best, glass, clear }: TradeResult): string {
   const parts: string[] = [];
-  if (weather) parts.push(weather);
-  else if (best.air) {
-    if (best.legs.length > 1) parts.push(`${capital(wayInWords(best))}.`);
-    if (best.legs.some((leg) => leg.m !== 'fib')) {
-      const longer = glass.len > best.len ? ', and the cable takes a longer path' : '';
-      parts.push(`Light in glass fiber is <a href="${DECK}#media">a third slower than radio</a>${longer}.`);
-    }
+  if (best.air && best.legs.length > 1) parts.push(`${capital(wayInWords(best))}.`);
+  if (best.legs.some((leg) => leg.m !== 'fib')) {
+    const longer = glass.len > best.len ? ', and the cable takes a longer path' : '';
+    parts.push(`Light in glass fiber is <a href="${DECK}#media">a third slower than radio</a>${longer}.`);
   }
   const hours = openingHours(best);
   if (hours) parts.push(hours);
   if (saysCalifornia()) parts.push('We found no radio link for sale from California.');
+  else if (!clear.air && S.radio) parts.push(NO_FASTER_RADIO);
   return parts.length ? `<p>${parts.join(' ')}</p>` : '';
 }
 
-function comparedWithLight({ best, light, sat }: TradeResult): string {
+/** The time there and back, and what we found out about this pair of cities. */
+function remarks(best: LinkRoute): string {
+  const back = route(S.b, S.a, weatherNow());
+  const thereAndBack = {
+    ms: best.ms + back.ms,
+    est: isApproximate(best) || isApproximate(back),
+    lim: best.lim || back.lim,
+  };
+  const note = noteOf(S.a, S.b);
+  const found = note ? ` ${escapeHtml(note[0])} ${linksByName(note[1])}` : '';
+  return `<p>There and back takes ${labeledTime(thereAndBack)}.${found}</p>`;
+}
+
+function comparedWithLight({ best, light }: TradeResult): string {
   const share = (light.ms / best.ms) * 100;
   // An upper limit of the time is a lower limit of the speed.
   const speed =
     labelBefore(best) === 'under ' ? `over ${Math.floor(share)}` : `${labelBefore(best)}${Math.round(share)}`;
-  let text = `Light needs about ${formatTime(light.ms)} for the shortest path of ${formatKm(light.len)} km, and no signal can be faster. With all detours, the message covers this distance at ${speed}% of light speed.`;
-  if (sat && sat.ms < best.ms)
-    text += ` <span class="s">In <a href="${DECK}#space">our simulation</a>, laser satellites need ${formatTime(sat.ms)}, without the delay of real equipment.</span>`;
-  if (sat && sat.ms > light.ms * SATELLITE_DETOUR) {
-    const reason =
-      light.len < SHORT_FOR_SATELLITES
-        ? 'On a route this short, a satellite signal spends much of its time going up 550 km and coming back down.'
-        : 'The shortest path crosses the far north, where none of the simulated satellites flies, so a satellite signal takes a long detour.';
-    text += ` <span class="s">${reason}</span>`;
-  }
-  return `<p>${text}</p>`;
+  return `<p>Light needs about ${formatTime(light.ms)} for the shortest path of ${formatKm(light.len)} km, and no signal can be faster. With all detours, the message covers this distance at ${speed}% of light speed.</p>`;
 }
 
 // ---------- each leg
@@ -143,16 +145,7 @@ function remarksOnTheTime(best: LinkRoute): string {
         : '“About” means that we added up the times of several links.',
     );
   if (best.legs.length > 1) parts.push('The steps are rounded, so they may not add up exactly.');
-  const back = route(S.b, S.a, weatherNow());
-  const thereAndBack = {
-    ms: best.ms + back.ms,
-    est: isApproximate(best) || isApproximate(back),
-    lim: best.lim || back.lim,
-  };
-  parts.push(`There and back takes ${labeledTime(thereAndBack)}.`);
-  const note = noteOf(S.a, S.b);
-  if (note) parts.push(`${escapeHtml(note[0])} ${linksByName(note[1])}`);
-  return `<p class="note">${parts.join(' ')}</p>`;
+  return parts.length ? `<p class="note">${parts.join(' ')}</p>` : '';
 }
 
 // ---------- other ways, and the cities
@@ -160,17 +153,24 @@ function remarksOnTheTime(best: LinkRoute): string {
 const other = (icon: string, text: string, time: string): string =>
   `<li>${icon}<span>${text}</span><b>${time}</b></li>`;
 
-function alternatives({ best, glass, sat }: TradeResult): string {
+/** The way of the satellites, and why it is long on some routes. */
+function satellites(sat: SatelliteStats, light: Route): string {
+  let text = `Laser satellites (<a href="${DECK}#space">simulated</a>, best case), travel time only: ${formatTime(sat.lo)} to ${formatTime(sat.hi)} as they move.`;
+  if (sat.ms > light.ms * SATELLITE_DETOUR)
+    text +=
+      light.len < SHORT_FOR_SATELLITES
+        ? ' On a route this short, the signal spends much of its time going up 550 km and coming back down.'
+        : ' The shortest path crosses the far north, where none of the simulated satellites flies, so the signal takes a long detour.';
+  return other(iconSvg('sat', MEDIA.sat.c), text, formatTime(sat.ms));
+}
+
+function alternatives({ best, glass, sat, light }: TradeResult): string {
   const rows: string[] = [];
   if (best.air) rows.push(other(iconSvg('cable', MEDIA.fib.c), 'Best cable route', labeledTime(glass)));
   const dream = idealLink(S.a, S.b);
   if (dream)
     rows.push(other(iconSvg(MEDIUM_ICON[dream.k], MEDIA[dream.k].c), dream.say, `about ${formatTime(dream.ms)}`));
-  if (sat) {
-    const range = `${formatTime(sat.lo)} to ${formatTime(sat.hi)}`;
-    const text = `Laser satellites (simulated, best case), travel time only: ${range} as they move.`;
-    rows.push(other(iconSvg('sat', MEDIA.sat.c), text, formatTime(sat.ms)));
-  }
+  if (sat) rows.push(satellites(sat, light));
   rows.push(
     other(
       iconSvg('hollow', MEDIA.fib.c),
@@ -187,22 +187,39 @@ function alternatives({ best, glass, sat }: TradeResult): string {
   return `<ul class="alt">${rows.join('')}</ul>`;
 }
 
-/** Many exchanges stand in data centers of one company. The first one of this pair is the example. */
-function equinix(): string {
-  const places = [S.a, S.b].flatMap((id) => city[id].dc.map(([, where]) => where));
-  const [, name] = /Equinix ([A-Z]+\d+)/.exec(places.join()) ?? [];
-  return name ? `<p class="clk">The company Equinix runs data centers such as ${name}.</p>` : '';
+/** The two cities. Many exchanges stand in data centers of one company, and the first one of this pair is the example. */
+function cities(): string {
+  const both = [city[S.a], city[S.b]];
+  const [, equinix] = /Equinix ([A-Z]+\d+)/.exec(both.flatMap((c) => c.dc.map(([, where]) => where)).join()) ?? [];
+  const notes = [equinix ? `The company Equinix runs data centers such as ${equinix}.` : '', cityCaveats(both)];
+  return `<p class="clk">${notes.join(' ').trim()}</p><div class="ends">${cityBlock(S.a)}${cityBlock(S.b)}</div>`;
 }
 
-export function tradeCard(R: TradeResult, inAllWeather: LinkRoute[]): string {
-  const { best } = R;
-  const [number, unit] = valueAndUnit(printedMs(best));
-  return `
-  <div class="lead"><p class="big">${beforeNumber(best)}<b>${number}</b> ${unit} one way</p><p class="by">${carrier(R)}</p></div>
-  ${weatherList(inAllWeather)}
-  <div class="lead say">${remarks(R)}${comparedWithLight(R)}</div>
-  <h3>Route</h3><ol class="legs">${best.legs.map(legRow).join('')}</ol>${total(best)}${narrowest(best)}
-  ${remarksOnTheTime(best)}
-  <h3>Alternatives</h3>${alternatives(R)}
-  <h3>Cities</h3>${equinix()}<div class="ends">${cityBlock(S.a)}${cityBlock(S.b)}</div>${closeButton}`;
+/** The time in each kind of weather, and what the times in bad weather assume. */
+function weather({ clear }: TradeResult): string {
+  // With radio off the text under the time already says why it is always the same.
+  if (!S.radio) return '';
+  const reason = weatherReason();
+  if (!clear.air) return `<h3>Weather</h3><p>${reason || 'Weather doesn’t disturb the light in a cable.'}</p>`;
+  const worst = `The times in rain and in a solar storm are the worst case: <a href="${DECK}#weather">rain blocks every tower</a>, and a solar storm blocks all shortwave.`;
+  return `<h3>Weather</h3>${timesInAllWeather()}${reason ? `<p>${reason}</p>` : ''}<p>${worst}</p>`;
 }
+
+/** Why this way is the fastest, what else there is, and the two cities. */
+const details = (
+  R: TradeResult,
+): string => `<div class="say">${explanation(R)}${comparedWithLight(R)}${remarks(R.best)}${weather(R)}</div>
+  <h3>Alternatives</h3>${alternatives(R)}
+  <h3>Cities</h3>${cities()}`;
+
+/** Each link of the route with its time, path and bandwidth, and who says so. */
+const sources = ({ best }: TradeResult): string =>
+  `<ol class="legs">${best.legs.map(legRow).join('')}</ol>${total(best)}${narrowest(best)}${remarksOnTheTime(best)}`;
+
+export const tradeAnswer = (R: TradeResult): Answer => ({
+  number: `${mainTime(R.best)} one way`,
+  sentence: carrier(R),
+  button: 'Sources',
+});
+export const tradeCard = (R: TradeResult, open: Panel): string =>
+  `${twoParts(open)}${open === 'sources' ? sources(R) : details(R)}`;
