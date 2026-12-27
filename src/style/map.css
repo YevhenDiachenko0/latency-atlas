@@ -393,13 +393,13 @@ html:has([data-page="map"]) {
 .colors {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 2px 18px;
+  gap: 2px clamp(9px, 3vw, 18px);
 }
 
 .colors span {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 #mode {
