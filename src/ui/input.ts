@@ -10,8 +10,6 @@ import { closeMenu, menuInput } from './picker.ts';
 import { S } from './state.ts';
 import { update } from './update.ts';
 
-export { toStage } from './input/jump.ts';
-
 /** Somebody went back in the history or typed another address. */
 function followAddress(): void {
   const before = S.mode;

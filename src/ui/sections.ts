@@ -7,16 +7,17 @@ import { buttonsOf, onButton } from './buttons.ts';
 import { mediaRace, timeScale } from './charts.ts';
 import { costs } from './costs.ts';
 import { $, press } from './dom.ts';
-import { toStage } from './input.ts';
+import { toStage } from './input/jump.ts';
 import { lesson } from './lesson.ts';
-import { metro, tokyo } from './metro.ts';
+import { tokyo } from './metro/tokyo.ts';
+import { metro } from './metro/triangles.ts';
 import { gloss } from './notes.ts';
 import { orb } from './orb.ts';
-import { gridKeys } from './picker.ts';
 import { airList } from './radio.ts';
 import { ledger, ledgers } from './sources.ts';
 import { satelliteDuel } from './space.ts';
 import { live } from './state.ts';
+import { gridKeys } from './times.ts';
 
 const percent = (factor: number): number => Math.round((factor - 1) * 100);
 /** The numbers in the text about calculated times come from the calculation itself. */

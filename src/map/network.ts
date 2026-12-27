@@ -12,9 +12,6 @@ import { NO_DASH, trace } from './lines.ts';
 import { drawNames } from './names.ts';
 import { cam, project } from './projection.ts';
 
-export { split, trace } from './lines.ts';
-export { hit, hits, LAB, measureUI, UI } from './names.ts';
-
 export function drawNet(): void {
   const pen = nx;
   const R = live.R;

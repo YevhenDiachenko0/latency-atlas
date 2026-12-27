@@ -1,9 +1,9 @@
 // The small box beside the city under the mouse: name, main exchange, local time and what a click does.
-import { hit, UI } from '../../map/network.ts';
+import { hit, UI } from '../../map/names.ts';
 import { cam } from '../../map/projection.ts';
 import { city, route } from '../../model/routes.ts';
 import { esc, tm } from '../../text/format.ts';
-import { clock } from '../card.ts';
+import { clock } from '../card/market.ts';
 import { $ } from '../dom.ts';
 import { type Box, S } from '../state.ts';
 import { TAP } from '../status.ts';

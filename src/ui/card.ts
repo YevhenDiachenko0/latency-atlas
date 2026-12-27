@@ -6,10 +6,6 @@ import { routesInAllWeather, weatherButtons } from './card/weather.ts';
 import { $ } from './dom.ts';
 import { live, S } from './state.ts';
 
-export { ideal } from './card/ideal.ts';
-export { clock } from './card/market.ts';
-export { ICO, why } from './card/weather.ts';
-
 /** Draws the card and the weather buttons above the map from live.R. */
 export function card(): void {
   const { R } = live;

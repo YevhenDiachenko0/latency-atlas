@@ -1,4 +1,6 @@
 // The list of all links with their sources, one row each: search, kinds and order. What stands inside a row is written when it's opened.
+
+import { otherNames as AKA } from '../data/other-names.ts';
 import { city, EDGES, LIVE } from '../model/routes.ts';
 import { esc } from '../text/format.ts';
 import { cityName, proof, prov } from '../text/links.ts';
@@ -6,7 +8,7 @@ import { FX } from '../text/sources.ts';
 import { KIND, type LinkKind, linkRank, linkRow, linkSay } from '../text/tables.ts';
 import type { Link } from '../types.ts';
 import { $, press } from './dom.ts';
-import { AKA, plain } from './picker.ts';
+import { plain } from './picker.ts';
 
 type Kind = 'all' | LinkKind;
 const KINDS: Record<Kind, string> = {

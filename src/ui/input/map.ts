@@ -1,6 +1,6 @@
 // The map under the mouse, the fingers and the keys: turn it, zoom it, choose a city on it.
 import { frame, go, home, unproject } from '../../map/camera.ts';
-import { hits, LAB } from '../../map/network.ts';
+import { hits, LAB } from '../../map/names.ts';
 import { cam } from '../../map/projection.ts';
 import { RAD, wrap } from '../../model/geometry.ts';
 import { fcv } from '../canvas.ts';

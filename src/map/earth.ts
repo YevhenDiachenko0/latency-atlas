@@ -219,10 +219,12 @@ export const earth = {
   gl: null as WebGL2RenderingContext | null,
   tex: {} as Textures,
 
-  /** Prepares the graphics card. It runs again when the browser has lost and restored the context. */
-  init(canvas: HTMLCanvasElement): void {
+  /** Prepares the graphics card, and says if the browser has WebGL2. It runs again when the browser has lost and restored the context. */
+  init(canvas: HTMLCanvasElement): boolean {
     this.gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
-    if (this.gl) parts = makeParts(this.gl);
+    if (!this.gl) return false;
+    parts = makeParts(this.gl);
+    return true;
   },
 
   /** Puts a picture on the globe. A sharper one replaces the first one. */

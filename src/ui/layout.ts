@@ -1,13 +1,14 @@
 // Where the controls stand on wide and narrow windows, and how large the canvases are.
 import { frame, target } from '../map/camera.ts';
-import { measureUI } from '../map/network.ts';
+import { measureUI } from '../map/names.ts';
 import { cam } from '../map/projection.ts';
 import { fcv, gcv, ncv } from './canvas.ts';
 import { card } from './card.ts';
 import { $, wide } from './dom.ts';
 import { racePlan } from './input/slider.ts';
 import { storyRoom } from './lesson.ts';
-import { metro, tokyo } from './metro.ts';
+import { tokyo } from './metro/tokyo.ts';
+import { metro } from './metro/triangles.ts';
 import { drawJourney } from './race.ts';
 import { live, S } from './state.ts';
 import { showStatus } from './status.ts';

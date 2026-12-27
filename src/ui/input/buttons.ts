@@ -1,6 +1,6 @@
 // The buttons around the map and the race.
 import { frame } from '../../map/camera.ts';
-import { measureUI } from '../../map/network.ts';
+import { measureUI } from '../../map/names.ts';
 import { card } from '../card.ts';
 import { isWeather, setMode, setPair, setView, setWeather, toggleRadio, toggleSatellites } from '../choose.ts';
 import { $, save, wide } from '../dom.ts';

@@ -2,7 +2,7 @@
 import { ico } from '../text/format.ts';
 import { gridRows, HUB } from '../text/tables.ts';
 import type { WeatherId } from '../types.ts';
-import { ICO } from './card.ts';
+import { ICO } from './card/weather.ts';
 import { $ } from './dom.ts';
 import { closest } from './input/event.ts';
 import { S } from './state.ts';

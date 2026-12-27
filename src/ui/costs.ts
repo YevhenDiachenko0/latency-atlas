@@ -1,11 +1,9 @@
 // What an order costs: the visitor buys or sells shares in an invented order book and sees the bill.
-import { book, cash, lot } from '../text/lesson.ts';
+import { type BookRow, book, cash, lot, type Side } from '../text/lesson.ts';
 import { buttonsOf, onButton } from './buttons.ts';
 import { $, press } from './dom.ts';
 import { mark } from './notes.ts';
 
-/** Offers to sell (ask) and to buy (bid). */
-type Side = 'ask' | 'bid';
 /** What waits at each price, the best price first. */
 const LEVELS: Record<Side, [price: number, shares: number][]> = {
   ask: [
@@ -59,7 +57,6 @@ function cents(dollars: number): string {
   return `${text} cent${text === '1.0' ? '' : 's'}`;
 }
 
-type BookRow = [side: Side, price: number, shares: number, state?: string, text?: string, taken?: number];
 /** The order book from the highest price to the lowest. The order marks what it takes. */
 function bookRows(order: Fill): BookRow[] {
   const action = side === 'ask' ? 'buy' : 'sell';

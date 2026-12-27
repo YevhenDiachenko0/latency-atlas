@@ -1,13 +1,14 @@
 // Works out what the map has to show for the choice of the visitor (solve), and brings the whole page up to date (update).
 import { DATA } from '../data/index.ts';
 import { frame } from '../map/camera.ts';
-import { measureUI } from '../map/network.ts';
+import { measureUI } from '../map/names.ts';
 import { ang } from '../model/geometry.ts';
 import { at, EDGES, linkRoute, route, SCEN, straight, straightRoute, works } from '../model/routes.ts';
 import { satPath, satStats } from '../model/satellites.ts';
 import type { LinkRoute, Medium, Mode, Route, WeatherId } from '../types.ts';
 import { writeAddress } from './address.ts';
-import { card, ideal } from './card.ts';
+import { ideal } from './card/ideal.ts';
+import { card } from './card.ts';
 import { $, calm, press } from './dom.ts';
 import { hideTip } from './input/tip.ts';
 import { restartClock, showSlowness } from './playback.ts';

@@ -1,6 +1,6 @@
 // The card beside the map: weather, details, parts of the world and the routes in its lists.
 import { frame } from '../../map/camera.ts';
-import { measureUI } from '../../map/network.ts';
+import { measureUI } from '../../map/names.ts';
 import { card } from '../card.ts';
 import { isWeather, setPair, setWeather, showPair } from '../choose.ts';
 import { $, wide } from '../dom.ts';

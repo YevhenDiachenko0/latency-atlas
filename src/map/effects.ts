@@ -19,7 +19,8 @@ import {
 } from '../ui/state.ts';
 import { wishDead } from '../ui/update.ts';
 import { sat } from './icons.ts';
-import { hit, hits, LAB, split, trace, UI } from './network.ts';
+import { split, trace } from './lines.ts';
+import { hit, hits, LAB, UI } from './names.ts';
 import { cam, project } from './projection.ts';
 
 /** A point on the canvas in pixels. For a text it is the left end of its baseline. */

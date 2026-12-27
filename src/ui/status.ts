@@ -3,7 +3,7 @@ import { city } from '../model/routes.ts';
 import { fmt, tm } from '../text/format.ts';
 import { lead, path } from '../text/links.ts';
 import type { LinkRoute, WeatherId } from '../types.ts';
-import { why } from './card.ts';
+import { why } from './card/weather.ts';
 import { $, wide } from './dom.ts';
 import { type Handover, live, S } from './state.ts';
 

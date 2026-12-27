@@ -13,9 +13,6 @@ import { S, type State } from './state.ts';
 import { capital } from './status.ts';
 import { mainMedium, wx } from './update.ts';
 
-export { otherNames as AKA } from '../data/other-names.ts';
-export { gridKeys } from './times.ts';
-
 /** The menu for the first city, for the second one, or for routes to try. Each has the name of its button. */
 type Menu = NonNullable<State['menu']>;
 type CityMenu = Exclude<Menu, 'famous'>;
