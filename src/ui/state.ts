@@ -1,7 +1,7 @@
 // What the visitor has chosen (S), and what the page works out from it while it runs (live).
 import type { Aim } from '../map/projection.ts';
 import { sunAt } from '../model/sun.ts';
-import type { LinkRoute, Medium, Mode, Route, SatelliteRoute, SatelliteStats, WeatherId } from '../types.ts';
+import type { LinkRoute, Medium, Mode, Route, SatelliteRoute, SatelliteStats, Vector, WeatherId } from '../types.ts';
 import { calm } from './dom.ts';
 import { wake } from './frames.ts';
 
@@ -33,8 +33,8 @@ export interface State {
   menu: 'from' | 'to' | 'famous' | null;
   /** Mouse on the map in pixels. */
   pointer: [x: number, y: number] | null;
-  /** Place where the sun stands overhead. */
-  sun: { lon: number; lat: number };
+  /** Points to the sun. */
+  sun: Vector;
   /** Shown in the mode trade: what is built, and what exists only in theory. Light always shows. */
   actual: boolean;
   theory: boolean;
@@ -169,6 +169,8 @@ export interface Live {
   /** The still layer and the Earth have to be drawn again. Setting this also asks for a frame. */
   dirty: boolean;
   flight: Flight | null;
+  /** Moment when the visitor last moved the map by hand. */
+  movedAt: number;
   /** How long the clock has been waiting at the end, in ms. */
   hold: number;
   /** Pixels of the canvas per pixel of the page. */
@@ -195,6 +197,7 @@ export const live: Live = {
     if (value) wake();
   },
   flight: null,
+  movedAt: Number.NEGATIVE_INFINITY,
   hold: 0,
   dpr: 1,
   arrivalLabel: null,

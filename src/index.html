@@ -32,7 +32,7 @@ document.documentElement.classList.toggle('waiting', !/^(#nyc-lon)?$/.test(locat
 </head>
 <body data-page="map">
 <!-- icons.svg -->
-<main id="hero">
+<main id="hero" class="early">
   <a class="skip" href="how-it-works/#hubs">Table of all times</a>
   <section id="stage" tabindex="0" role="application" aria-label="World map of trading links. Arrow keys turn the Earth, plus and minus zoom, 0 shows the whole route.">
     <canvas id="gl" aria-hidden="true"></canvas><canvas id="net" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
@@ -70,7 +70,7 @@ document.documentElement.classList.toggle('waiting', !/^(#nyc-lon)?$/.test(locat
     </div>
   </div>
   <aside id="card" aria-labelledby="part" tabindex="-1"></aside>
-  <img id="still" src="still.webp" alt="">
+  <div id="still"><img src="still.webp" alt=""></div>
 </main>
 <!-- footer.html -->
 <script src="map.js"></script>

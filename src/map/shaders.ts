@@ -13,6 +13,7 @@ export const EARTH = {
     'shade',
     'coast',
     'night',
+    'coarser',
     'sun',
     'newsFrom',
     'newsReach',
@@ -89,6 +90,7 @@ uniform sampler2D elevation;  // below .498 is the seabed, above .502 the land
 uniform sampler2D shade;      // slopes in slanting light
 uniform sampler2D coast;      // distance to the coast: .5 is the coast itself, more is land
 uniform sampler2D night;      // city lights
+uniform vec4 coarser;         // how many times each of the four is halved, while a sharper one fades in
 uniform vec3 sun;             // direction of the sun
 uniform vec3 newsFrom;        // the news: where it starts, how far it is, how bright it is, how much it lights the sea
 uniform float newsReach, newsLight, newsGround;
@@ -100,8 +102,8 @@ const vec3 MAGNETIC_POLE = vec3(.0523, -.1524, .9869);
 const float EDGE_FALLOFF = 1.;  // a higher number makes the edge of the globe darker
 
 // cubic smoothing, so that enlarged pixels do not show
-float soft(sampler2D picture, vec2 at) {
-  vec2 size = vec2(textureSize(picture, 0));
+float soft(sampler2D picture, vec2 at, float halved) {
+  vec2 size = vec2(textureSize(picture, 0)) * exp2(-halved);
   vec2 pixel = at * size - .5;
   vec2 f = fract(pixel);
   vec2 corner = pixel - f;
@@ -113,8 +115,8 @@ float soft(sampler2D picture, vec2 at) {
   vec2 g1 = w2 + w3;
   vec2 h0 = (corner - .5 + w1 / g0) / size;
   vec2 h1 = (corner + 1.5 + w3 / g1) / size;
-  float row0 = g0.x * textureLod(picture, h0, 0.).r + g1.x * textureLod(picture, vec2(h1.x, h0.y), 0.).r;
-  float row1 = g0.x * textureLod(picture, vec2(h0.x, h1.y), 0.).r + g1.x * textureLod(picture, h1, 0.).r;
+  float row0 = g0.x * textureLod(picture, h0, halved).r + g1.x * textureLod(picture, vec2(h1.x, h0.y), halved).r;
+  float row1 = g0.x * textureLod(picture, vec2(h0.x, h1.y), halved).r + g1.x * textureLod(picture, h1, halved).r;
   return g0.y * row0 + g1.y * row1;
 }
 
@@ -142,11 +144,11 @@ vec3 landColor(float height, float slope, float close) {
 
 // a sharp core plus a blurred copy for the glow, close up smoothed and thinned out
 vec3 cityLights(float close) {
-  float smoothed = soft(night, place);
+  float smoothed = soft(night, place, coarser.w);
   float glow = texture(night, place, 2.6).r;
   float wideGlow = texture(night, place, 4.4).r;
   float thin = clamp(smoothed - glow * .42 - wideGlow * .36, 0., 1.);
-  float core = mix(texture(night, place).r, smoothed, close);
+  float core = mix(texture(night, place, coarser.w).r, smoothed, close);
   core = mix(core, min(1., thin * thin * 5.5), close);
   vec3 halo = vec3(1., .72, .62) * glow * .85 + vec3(.95, .52, .55) * wideGlow * .55;
   return vec3(1., .90, .80) * core * 1.05 + halo * (1. - close * .86);
@@ -180,9 +182,9 @@ vec3 aurora(vec3 ground, float magneticLatitude, float day) {
 
 void main() {
   vec3 ground = normalize(up);
-  float height = texture(elevation, place).r;
-  float slope = clamp(texture(shade, place).r * 1.28 * .62, 0., 1.);
-  float shore = texture(coast, place).r;
+  float height = texture(elevation, place, coarser.x).r;
+  float slope = clamp(texture(shade, place, coarser.y).r * 1.28 * .62, 0., 1.);
+  float shore = texture(coast, place, coarser.z).r;
   float blur = max(fwidth(shore), .004);
   float land = smoothstep(.5 - blur, .5 + blur, shore);
   float close = smoothstep(700., 3200., scale);
