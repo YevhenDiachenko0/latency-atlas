@@ -75,6 +75,14 @@ export function clock(c: City): MarketClock {
   return { now, open, says: inWords(c, hours), has: sessions.length > 0 };
 }
 
+/** What a reader has to know about the open markets and the firms of these cities. */
+export function cityCaveats(cities: City[]): string {
+  const notes: string[] = [];
+  if (cities.some((c) => clock(c).has)) notes.push('“Open now” and “closed now” ignore holidays.');
+  if (cities.some((c) => c.firms.length)) notes.push('A firm with an office here may trade from somewhere else.');
+  return notes.join(' ');
+}
+
 /** What the card says about one city. */
 export function cityBlock(id: string): string {
   const c = city[id];

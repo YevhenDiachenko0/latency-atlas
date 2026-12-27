@@ -43,7 +43,7 @@ function linkRow(link: Link): string {
 }
 
 const STILL_WORKS: Record<WeatherId, string> = {
-  clear: 'Operators sell or announced every link shown here.',
+  clear: 'Operators sell or have announced every link shown here.',
   rain: 'Shortwave and cable still work.',
   storm: 'Towers and cable still work.',
   both: 'Only cable still works.',
@@ -72,8 +72,8 @@ export function radioCard(R: RadioResult): string {
     const count = working < all.length ? `${working} of ${all.length}` : all.length;
     return `<h3 class="kind">${iconSvg(icon, color)}<span>${name}<i style="background:${line}"></i></span><b>${count}</b></h3><ol class="rank air">${all.map(linkRow).join('')}</ol>`;
   });
-  return `${firstLine('Radio links')}
+  return `${firstLine('All links')}
   <div class="seg" id="regs" role="group" aria-label="Part of the world">${regions.join('')}</div>
   ${lists.join('')}
-  <p class="note"><a href="${DECK}#air">The full list</a> has ${listed} links in service, including rival lines and short links, and also test stations, planned links and links that are gone. Private links are rarely announced.</p>`;
+  <p class="note"><a href="${DECK}#air">The full list</a> has ${listed} links in service or announced, including rival lines and short links. It also has test stations, planned links and links that are gone. Private links are rarely announced.</p>`;
 }

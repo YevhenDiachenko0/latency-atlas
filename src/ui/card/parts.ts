@@ -1,6 +1,7 @@
 // Pieces that the cards of all three modes share.
 import { MEDIA } from '../../model/routes.ts';
-import { iconSvg, labelBefore, printedMs, RADIO_AND_CABLE_STRIPES, valueAndUnit } from '../../text/format.ts';
+import { capital, iconSvg, labelBefore, printedMs, RADIO_AND_CABLE_STRIPES, valueAndUnit } from '../../text/format.ts';
+import { mediaInWords } from '../../text/links.ts';
 import type { LinkRoute, Medium, Timed } from '../../types.ts';
 import type { Panel } from '../state.ts';
 
@@ -27,9 +28,15 @@ export const bar = (route: LinkRoute, longest: number): string =>
     .join('');
 
 const COLOR_OF: Record<string, Medium> = { microwave: 'mw', shortwave: 'hf', cable: 'fib' };
-/** Gives the names of the media the colors that they have on the map. */
-export const colorMedia = (words: string): string =>
-  words.replace(/microwave|shortwave|cable/gi, (word) => `<b class="${COLOR_OF[word.toLowerCase()]}">${word}</b>`);
+/** What carries the message: "Shortwave, then cable". The words have the colors that they have on the map. */
+export function carrierInWords(route: LinkRoute): string {
+  const words = capital(mediaInWords(route));
+  if (route.legs.some((leg) => leg.E.hy)) return words;
+  return words.replace(
+    /microwave|shortwave|cable/gi,
+    (word) => `<b class="${COLOR_OF[word.toLowerCase()]}">${word}</b>`,
+  );
+}
 
 const closeButton = `<button type="button" class="close" aria-label="Close" title="Close">${iconSvg('close')}</button>`;
 const PARTS: [Panel, string][] = [

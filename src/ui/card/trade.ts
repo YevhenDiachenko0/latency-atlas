@@ -19,7 +19,6 @@ import {
   formatBandwidth,
   leadInWords,
   linkEvidence,
-  mediaInWords,
   mixedInWords,
   NO_FASTER_RADIO,
   onlySometimes,
@@ -32,8 +31,8 @@ import type { LinkLeg, LinkRoute, Route, SatelliteStats } from '../../types.ts';
 import { type Panel, S, type TradeResult } from '../state.ts';
 import { weatherNow } from '../update.ts';
 import { idealLink } from './ideal.ts';
-import { cityBlock } from './market.ts';
-import { type Answer, colorMedia, mainTime, twoParts } from './parts.ts';
+import { cityBlock, cityCaveats } from './market.ts';
+import { type Answer, carrierInWords, mainTime, twoParts } from './parts.ts';
 import { timesInAllWeather, weatherEffect, weatherReason } from './weather.ts';
 
 /** Light in hollow-core fiber, in km per ms. */
@@ -49,8 +48,7 @@ const SATELLITE_DETOUR = 1.4;
 function carrier({ best, glass, dead }: TradeResult): string {
   if (dead) return weatherEffect() + sayOnlySometimes(best);
   if (!S.radio) return weatherEffect();
-  const words = capital(mediaInWords(best));
-  const way = best.legs.some((leg) => leg.E.hy) ? words : colorMedia(words);
+  const way = carrierInWords(best);
   if (!best.air) return `${way} only.`;
   const ahead = leadInWords(best, glass, glass.ms - best.ms);
   return `${way}, ${ahead} faster than the best cable${onlySometimes(best)}.`;
@@ -189,11 +187,12 @@ function alternatives({ best, glass, sat, light }: TradeResult): string {
   return `<ul class="alt">${rows.join('')}</ul>`;
 }
 
-/** Many exchanges stand in data centers of one company. The first one of this pair is the example. */
-function equinix(): string {
-  const places = [S.a, S.b].flatMap((id) => city[id].dc.map(([, where]) => where));
-  const [, name] = /Equinix ([A-Z]+\d+)/.exec(places.join()) ?? [];
-  return name ? `<p class="clk">The company Equinix runs data centers such as ${name}.</p>` : '';
+/** The two cities. Many exchanges stand in data centers of one company, and the first one of this pair is the example. */
+function cities(): string {
+  const both = [city[S.a], city[S.b]];
+  const [, equinix] = /Equinix ([A-Z]+\d+)/.exec(both.flatMap((c) => c.dc.map(([, where]) => where)).join()) ?? [];
+  const notes = [equinix ? `The company Equinix runs data centers such as ${equinix}.` : '', cityCaveats(both)];
+  return `<p class="clk">${notes.join(' ').trim()}</p><div class="ends">${cityBlock(S.a)}${cityBlock(S.b)}</div>`;
 }
 
 /** The time in each kind of weather, and what the times in bad weather assume. */
@@ -211,7 +210,7 @@ const details = (
   R: TradeResult,
 ): string => `<div class="say">${explanation(R)}${comparedWithLight(R)}${remarks(R.best)}${weather(R)}</div>
   <h3>Alternatives</h3>${alternatives(R)}
-  <h3>Cities</h3>${equinix()}<div class="ends">${cityBlock(S.a)}${cityBlock(S.b)}</div>`;
+  <h3>Cities</h3>${cities()}`;
 
 /** Each link of the route with its time, path and bandwidth, and who says so. */
 const sources = ({ best }: TradeResult): string =>

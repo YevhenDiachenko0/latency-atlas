@@ -173,11 +173,15 @@ html:has([data-page="map"]) {
   text-decoration: underline;
 }
 
-/* A larger place to tap. */
+/* A larger place to tap. It must not cover the row below the links, or the city above the sources. */
 :is(#howto, #about, #sources)::after {
   content: "";
   position: absolute;
-  inset: -11px -8px;
+  inset: -14px -8px -4px;
+}
+
+#sources::after {
+  inset: -4px -8px -12px;
 }
 
 [data-mode="radio"] #ask {
@@ -1377,7 +1381,8 @@ body.picking .tolab {
     width: min(312px, 100% - 2 * var(--edge));
   }
 
-  #info {
+  #info,
+  #info[hidden] + #opt {
     margin-left: auto;
   }
 
@@ -1393,7 +1398,8 @@ body.picking .tolab {
     z-index: 8;
     inset: auto 0 0;
     width: auto;
-    max-height: 62dvh;
+    /* always the same height, so that the names of the parts stay under the finger */
+    height: min(62dvh, 30rem);
     border-radius: 16px 16px 0 0;
     box-shadow: 0 0 0 100vmax rgba(2, 10, 22, 0.62);
     animation: rise 0.22s ease-out;
@@ -1483,6 +1489,18 @@ body.picking .tolab {
 }
 
 @media (max-width: 345px) {
+  #answer {
+    gap: 8px;
+  }
+
+  #time {
+    font-size: 13px;
+  }
+
+  #time strong {
+    font-size: 26px;
+  }
+
   #from,
   #to {
     font-size: 21px;
@@ -1570,7 +1588,7 @@ body.picking .tolab {
   #card.open {
     inset: 0 0 0 auto;
     width: min(440px, 64vw);
-    max-height: none;
+    height: auto;
     border-radius: 16px 0 0 16px;
   }
 }
@@ -1584,13 +1602,32 @@ body.picking .tolab {
     gap: 0 14px;
   }
 
-  #head > :is(.top, #why, #mode) {
+  #head > :is(.top, #mode, #why, #hint) {
     flex-basis: 100%;
+  }
+
+  /* The lower panel can reach up to the sentence, so the sentence stays beside it. */
+  #head > :is(#why, #hint) {
+    max-width: none;
+    padding-right: clamp(304px, 38vw, 390px);
   }
 
   #from,
   #to {
-    font-size: clamp(22px, 3.7vw, 24px);
+    font-size: clamp(18.5px, 3.2vw, 24px);
+  }
+
+  #ask.long :is(#from, #to) {
+    font-size: clamp(15px, 2.6vw, 22px);
+    padding-right: 14px;
+  }
+
+  #hero #swap {
+    width: 34px;
+  }
+
+  #answer {
+    gap: 10px;
   }
 
   #time {
@@ -1598,7 +1635,7 @@ body.picking .tolab {
   }
 
   #time strong {
-    font-size: 26px;
+    font-size: 24px;
   }
 
   #time small {

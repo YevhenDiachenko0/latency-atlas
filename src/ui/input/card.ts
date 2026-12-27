@@ -74,10 +74,8 @@ export function cardInput(): void {
   onClick('card', click);
   onClick('sources', () => toggle('sources'));
   onClick('info', () => toggle('details'));
-  // A tap beside the sheet closes it.
-  document.addEventListener('pointerdown', (event) => {
-    if (!isSheet() || closest(event, '#card')) return;
-    event.preventDefault();
-    closeCard();
+  // A tap beside the sheet closes it. Everything there is inert, so the tap lands on the frame around it.
+  onClick('hero', (event) => {
+    if (isSheet() && event.target === event.currentTarget) closeCard();
   });
 }

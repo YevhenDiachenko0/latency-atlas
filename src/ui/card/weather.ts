@@ -3,22 +3,23 @@ import { city, route, WEATHERS, works } from '../../model/routes.ts';
 import { escapeHtml, formatTime, iconSvg, isApproximate, labeledTime, WEATHER_ICONS } from '../../text/format.ts';
 import type { LinkLeg, Timed, WeatherId } from '../../types.ts';
 import { live, S, type TradeResult } from '../state.ts';
-import { bar } from './parts.ts';
+import { bar, carrierInWords } from './parts.ts';
 
 const WEATHER: WeatherId[] = ['clear', 'rain', 'storm', 'both'];
 const NAME: Record<WeatherId, string> = {
   clear: 'Clear sky',
   rain: 'Heavy rain',
   storm: 'Solar storm',
-  both: 'Rain and storm',
+  both: 'Rain and solar storm',
 };
 
-/** Four buttons with a picture each. Only the chosen one shows its name. */
+/** Four buttons with a picture each. Only the chosen one shows its name, the longest one in short. */
 export const weatherButtons = (): string =>
   WEATHER.map((id) => {
     const chosen = id === S.weather;
-    const name = chosen ? `<span>${NAME[id]}</span>` : '';
-    return `<button type="button" data-k="${id}" aria-pressed="${chosen}" aria-label="${NAME[id]}" title="${NAME[id]}">${iconSvg(WEATHER_ICONS[id])}${name}</button>`;
+    const name = chosen ? `<span>${id === 'both' ? 'Both' : NAME[id]}</span>` : '';
+    const label = id === 'both' ? `Both: ${NAME[id].toLowerCase()}` : NAME[id];
+    return `<button type="button" data-k="${id}" aria-pressed="${chosen}" aria-label="${label}" title="${NAME[id]}">${iconSvg(WEATHER_ICONS[id])}${name}</button>`;
   }).join('');
 
 /** The time and the parts of the fastest route in each kind of weather. */
@@ -83,19 +84,17 @@ function whyUnchanged({ clear }: TradeResult): string {
 
 /** The weather has cut the usual route, and the message goes another way. */
 function whyChanged({ clear, best }: TradeResult): string {
-  const weather = WEATHERS[S.weather];
-  const noTowers = !weather.mw && clear.legs.some((leg) => leg.m === 'mw' || leg.E.hy);
-  const noShortwave = !weather.hf && clear.legs.some(isShortwave);
+  const noTowers = !WEATHERS[S.weather].mw && clear.legs.some((leg) => leg.m === 'mw' || leg.E.hy);
   const surelyTowers = clear.legs.some((leg) => leg.m === 'mw' || leg.E.hy === 1);
 
-  let reason = 'If the solar storm blocks shortwave';
-  if (noTowers && noShortwave) reason = 'If rain and the solar storm block all radio';
-  else if (noTowers && surelyTowers) reason = 'If heavy rain blocks the towers';
-  else if (noTowers) reason = 'This line probably uses towers. If heavy rain blocks them';
+  let reason = 'the solar storm blocks shortwave';
+  if (S.weather === 'both') reason = 'rain and the solar storm block all radio';
+  else if (noTowers) reason = 'heavy rain blocks the towers';
 
   const almost = best.ms - clear.ms < SAME;
-  const loss = `${slower(clear, best)} slower`;
-  return `${reason}, ${best.air ? 'the message' : 'cable'} is ${almost ? 'almost as fast' : loss}.`;
+  const loss = almost ? 'almost as fast' : `${slower(clear, best)} slower`;
+  const perhaps = noTowers && !surelyTowers ? ' The fastest line probably uses towers.' : '';
+  return `${carrierInWords(best)}, ${loss} if ${reason}.${perhaps}`;
 }
 
 /** More for the details: why nothing changes, or why the message still goes by radio in the rain. */
