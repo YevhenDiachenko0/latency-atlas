@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recalculates the numbers of the web page "The latency atlas" and compares them with the page.
+"""Recalculates the numbers of the web page "Markets in Milliseconds" and compares them with the page.
 
 The page is written in JavaScript. This script shares no code with it. It reads the page's data files as text, works
 everything out again from textbook formulas and from the page's own description of its method, and reports every
@@ -990,7 +990,7 @@ def ask_page(folder):
 
 
 def main():
-    ask = argparse.ArgumentParser(description='Recalculates the numbers of "The latency atlas".')
+    ask = argparse.ArgumentParser(description='Recalculates the numbers of "Markets in Milliseconds".')
     ask.add_argument('folder', nargs='?', default=os.environ.get('SRC') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src'),
                      help="the page's source folder (default: SRC, or ../src seen from this script)")
     ask.add_argument('--parts', default='1,2,3,4,5,6', help='for example 1,3')

@@ -1,8 +1,8 @@
-# The latency atlas
+# Markets in Milliseconds
 
 I got interested in finance and all the latencies, and I didn't find a good visualization for learning. So here is one I created.
 
-**[Open the atlas](https://claude.ai/artifact/BtikufPaDy1z92enzzDQab)**
+**[Open the map](https://marketsinmilliseconds.com)**
 
 ### A message from New York to Tokyo
 
