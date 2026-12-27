@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-The latency atlas is a static web page. It shows how fast trading data travels between 69 cities by microwave towers, shortwave radio, cables and simulated laser satellites. People use it to learn about trading. A wrong number teaches them something wrong, so accuracy comes first, then simple words, then looks.
+Markets in Milliseconds is a static web page. It shows how fast trading data travels between 69 cities by microwave towers, shortwave radio, cables and simulated laser satellites. People use it to learn about trading. A wrong number teaches them something wrong, so accuracy comes first, then simple words, then looks.
 
 `DEVELOPMENT.md` explains the folders and how to change a number.
 

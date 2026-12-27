@@ -190,5 +190,5 @@ export function linkRow(link: Link): string {
 
 /** What the list holds, in one paragraph. */
 export function linkListIntro(): string {
-  return `The map uses ${usedLinks.length} links between cities. Open one to see its path, sources and other known times. Under each bandwidth you see what it’s for, such as one customer or a whole cable. Short links and some radio links aren’t here, because our routes don’t use them.`;
+  return `The map uses ${usedLinks.length} links between cities. Open one to see its path, sources and other known times. Under a bandwidth you see what it’s for, such as one customer or a whole cable. Short links and some radio links aren’t here, because our routes don’t use them.`;
 }

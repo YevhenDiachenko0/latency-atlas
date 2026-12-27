@@ -42,7 +42,7 @@ const RADIO_LINKS: Record<WeatherId, string> = {
   both: 'Rain blocks the towers and the storm blocks shortwave. Only cable still works.',
 };
 function fastestWay(best: LinkRoute, cable: LinkRoute): string {
-  if (!best.air) return 'By cable. We know of no working radio link with a published time on this route.';
+  if (!best.air) return 'By cable. We know of no working radio link with a shorter published time on this route.';
   return `${capital(wayInWords(best))}. ${capital(leadInWords(best, cable, cable.ms - best.ms))} faster than the best cable.`;
 }
 /** One line under the weather buttons: what happens now, in words. */

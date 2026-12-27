@@ -267,10 +267,10 @@ td small {
   background: linear-gradient(90deg, #0a7d57 50%, transparent 50%);
   box-shadow: inset 0 0 0 1.5px #0a7d57;
 }
-.pf.quoted::before {
+.pf.rough::before {
   background: #c77700;
 }
-.pf.measured::before {
+.pf.ordinary::before {
   background: var(--blue);
 }
 .pf.calculated::before {

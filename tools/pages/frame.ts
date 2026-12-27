@@ -153,11 +153,12 @@ export function csv(rows: string[][]): string {
 /** The numbers of all lists, each one once. */
 export const once = (...lists: (number[] | undefined)[]): number[] => [...new Set(lists.flatMap((list) => list ?? []))];
 
-/** The remark and the sources behind the name of a note. A name that starts with link: has only sources. */
+/** The remark and the sources behind the name of a note. A name that starts with link: has only sources: for the time, the path, the bandwidth and the other times. */
 function noteFor(id: string): { remark: string; from: number[] } {
   if (id.startsWith('link:')) {
     const link = sources.links[id.slice('link:'.length)];
-    if (link) return { remark: '', from: once(link.t?.s, link.s) };
+    const otherTimes = link?.c?.map(([, , source]) => source);
+    if (link) return { remark: '', from: once(link.t?.s, link.s, link.b?.s, otherTimes) };
   } else if (sources.fact[id]) {
     const [remark, from] = sources.fact[id];
     return { remark: `${escapeHtml(remark)} `, from };

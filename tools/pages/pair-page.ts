@@ -78,7 +78,7 @@ function timeTable(pair: CityPair, clear: Trip, cable: Trip): string {
   const satellites = satelliteStats(pair.a, pair.b);
   if (satellites) {
     const oneWay = `about ${formatTime(satellites.ms)}`;
-    const how = '<a href="/#space">Simulated</a>. Nobody sells this';
+    const how = '<a href="/#space">Simulated</a>. We found no such service';
     rows.push(['Laser satellites (simulated)', oneWay, oneWay, `about ${formatTime(satellites.ms * 2)}`, how]);
   }
   const head = ['One way', `${from} to ${to}`, `${to} to ${from}`, 'There and back', 'How we know'];
@@ -126,6 +126,19 @@ function radioWords({ legs }: LinkRoute): string {
   return 'by radio and cable';
 }
 
+/** What the colors in the picture mean, only for what it shows. */
+function colorsInPicture({ a, b }: CityPair, { legs }: LinkRoute): string {
+  const uses = (medium: Medium): boolean => legs.some((leg) => leg.m === medium || (medium === 'mw' && leg.E.hy));
+  return [
+    uses('mw') ? 'Pink: microwave towers.' : '',
+    uses('hf') ? 'Orange: shortwave radio.' : '',
+    'Blue: cable.',
+    satelliteStats(a, b) ? 'Violet: laser satellites (simulated).' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 export function pairPage(pair: CityPair, all: CityPair[]): Page {
   const clear = tripOf(pair, 'clear');
   const cable = tripOf(pair, 'both');
@@ -133,11 +146,13 @@ export function pairPage(pair: CityPair, all: CityPair[]): Page {
   const byCable = `${labeledTime(cable.go)} by cable`;
   const light = lightRoute(pair.a, pair.b);
   const notes = footnotes();
+  // The notes count from the top of the page.
+  const lead = notes.mark(pair.lead);
   const text = pair.text.map((paragraph) => `<p>${notes.mark(paragraph)}</p>`).join('');
   // The first part of a city name stays on the line of the second one.
   const heading = escapeHtml(pair.name).replace(/(New|Hong) /g, '$1\u00a0');
   const picture = pair.picture
-    ? `<figure><img src="map.jpg" width="1200" height="630" alt="${escapeHtml(pair.alt)}"><figcaption>Pink: microwave towers. Orange: shortwave radio. Blue: cable. Violet: laser satellites (simulated).</figcaption></figure>`
+    ? `<figure><img src="map.jpg" width="1200" height="630" alt="${escapeHtml(pair.alt)}"><figcaption>${colorsInPicture(pair, best)}</figcaption></figure>`
     : '';
   return {
     at: pair.slug,
@@ -146,8 +161,8 @@ export function pairPage(pair: CityPair, all: CityPair[]): Page {
     crumb: pair.name,
     picture: pair.picture,
     icons: true,
-    body: `<header><div><h1>${heading} latency</h1><p class="lead">${notes.mark(pair.lead)}</p><p><a class="go" href="/#${pair.a}-${pair.b}">Open this route on the map</a></p></div>${picture}</header>
-<section><h2>Times</h2>${timeTable(pair, clear, cable)}<p class="fine">The shortest path is ${formatKm(light.len)} km long. “Under” is the operator’s upper limit. “About” means a rough figure, a time on an ordinary network, our own calculation or a sum of several links. The time an exchange needs is not included.</p></section>
+    body: `<header><div><h1>${heading} latency</h1><p class="lead">${lead}</p><p><a class="go" href="/#${pair.a}-${pair.b}">Open this route on the map</a></p></div>${picture}</header>
+<section><h2>Times</h2>${timeTable(pair, clear, cable)}<p class="fine">The shortest path is ${formatKm(light.len)} km long, from one data center to the other. Others in the same area can be closer together. “Under” is the operator’s upper limit. “About” means a rough figure, a time on an ordinary network, our own calculation or a sum of several links. The time an exchange needs is not included.</p></section>
 <section class="text"><h2>The route</h2>${text}</section>
 <section><h2>Bad weather</h2>${weatherTable(pair)}<p class="fine">Worst case: rain blocks every tower, and a solar storm blocks all shortwave.</p></section>
 <section><h2>Links and sources</h2>${linksOf(pair)}</section>

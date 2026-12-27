@@ -30,7 +30,7 @@
   "mia-lim-fib": "",
   "bue-sao-fib": "Malbec is 2,600 km long.",
   "lim-scl-fib": "The whole Mistral cable is 7,300 km long.",
-  "doh-dxb-fib": "The whole FOG cable is 1,300 km long.",
+  "doh-dxb-fib": "",
   "suz-jed-fib": "The whole SEA-ME-WE 4 cable is 18,800 km long.",
   "adn-fjr-fib": "The whole AAE-1 cable is 25,000 km long.",
   "adn-mba-fib": "The whole EASSy cable is 10,500 km long.",
@@ -40,7 +40,7 @@
   "syd-gum-fib": "JGA South is 7,081 km long.",
   "syd-tyo-fib": "The two parts of JGA are about 9,700 km long together.",
   "dal-lax-fib": "Zayo’s route is about 3,200 km long.",
-  "nyc-was-fib": "Lightpath’s route is 520 km long.",
+  "nyc-was-fib": "",
   "was-mia-fib": "The whole Beach Route network is about 2,250 km long.",
   "cmh-was-fib": "Zayo’s route is about 640 km long.",
   "han-sgn-fib": "MobiFone’s network is 1,400 km long.",
@@ -1409,7 +1409,7 @@
   ],
   "par-vie-fib": [
    "",
-   "16.44 ms there and back, the middle value of a week"
+   "16.02 ms there and back, the middle value of a week"
   ],
   "ist-vie-fib": [
    "",
@@ -1428,8 +1428,8 @@
    "6.23 + 3.57 + 5.70 = 15.50 ms there and back, our sum of three lines on RETN's map"
   ],
   "ams-waw-fib": [
-   "",
-   "18.14 ms there and back, the middle value of a week"
+   "18,15",
+   "there and back, in ms"
   ],
   "ams-dub-fib": [
    "",
@@ -1441,7 +1441,7 @@
   ],
   "hel-mow-fib": [
    "",
-   "13.06 ms there and back, the middle value of a week"
+   "2.7 + 1.64 + 7.1 = 11.44 ms there and back, our sum of three lines on RASCOM's map"
   ],
   "mow-waw-fib": [
    "17,1 мс",
@@ -1465,7 +1465,7 @@
   ],
   "mrs-bkk-fib": [
    "",
-   "155.50 ms there and back for the whole test, the middle value of a week"
+   "19.76 ms and 155.52 ms there and back, the middle values of a week"
   ],
   "mrs-sgn-fib": [
    "",
@@ -1504,8 +1504,8 @@
    "there and back, average of 24 hours on its private network"
   ],
   "fra-pek-fib": [
-   "112ms",
-   "there and back, average of 24 hours on its private network"
+   "Beijing to Frankfurt: 109ms",
+   "most likely there and back"
   ],
   "dal-tor-fib": [
    "29.11 ms",
@@ -1528,12 +1528,12 @@
    "183.29 ms there and back, the middle value of a week"
   ],
   "mil-ruh-fib": [
-   "",
-   "69.44 ms there and back, the middle value of a week"
+   "68ms",
+   "there and back, average of 24 hours on its public network"
   ],
   "ala-sto-fib": [
    "",
-   "64.99 ms there and back, the middle value of a week"
+   "66.16 ms there and back, the middle value of a week"
   ],
   "pek-szx-fib": [
    "30ms",
@@ -1937,7 +1937,8 @@
      "date": "2026-12"
     }
    }
-  ]
+  ],
+  "capof": "another company's line"
  },
  "chi-sfo-fib": {
   "noold": 1,
@@ -3387,7 +3388,8 @@
      "date": "2026-12"
     }
    }
-  ]
+  ],
+  "capof": "one possible cable, design"
  },
  "mba-nbo-fib": {
   "set": {
@@ -3401,6 +3403,26 @@
      "title": "RIPE Atlas, public traceroute measurement 170771688, probe 7369, December 2026",
      "url": "https://atlas.ripe.net/measurements/170771688/results?search=7369",
      "date": "2026-12"
+    }
+   ]
+  },
+  "cap": {
+   "value": 100,
+   "unit": "Gbit/s",
+   "of": "service on sale",
+   "text": "The carrier Liquid announced lines with this bandwidth here in 2017. In September 2024 the Kenya Pipeline Company said that an internet provider would get 1.6 Tbit/s on the company's fiber between the two cities.",
+   "src": [
+    {
+     "title": "TechCentral, Liquid Telecom upgrades East Africa fibre ring, 2017",
+     "url": "https://techcentral.co.za/liquid-telecom-upgrades-east-africa-fibre-ring/198659/",
+     "date": "2017",
+     "quote": "By upgrading to 100G"
+    },
+    {
+     "title": "Developing Telecoms on the fiber of Kenya Pipeline, September 2024",
+     "url": "https://developingtelecoms.com/telecom-technology/optical-fixed-networks/17294-kenya-pipeline-company-joins-leading-isp-to-boost-intercity-data-capacity.html",
+     "date": "2024-09",
+     "quote": "activate 1.6 terabits per second"
     }
    ]
   }
@@ -3472,5 +3494,8 @@
     }
    ]
   }
+ },
+ "fra-zrh-mw": {
+  "capof": "SIX's whole network"
  }
 }

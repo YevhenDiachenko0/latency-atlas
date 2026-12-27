@@ -93,9 +93,12 @@ export function satelliteDuel(): void {
   const delay = extraDelay();
   $('lagv').textContent = delay ? `+${delay} ms` : 'none';
   slider.style.setProperty('--v', `${(delay * 100) / LONGEST_DELAY}%`);
-  const atHome = delay === HOME_DELAY ? '' : ` With 7.5 ms of extra delay it’s ${whole(satelliteWins(HOME_DELAY))}.`;
+  const atHome =
+    delay === HOME_DELAY
+      ? ''
+      : ` With 7.5 ms of extra delay, roughly as on a Starlink home connection, it’s ${whole(satelliteWins(HOME_DELAY))}.`;
   $('won').innerHTML =
-    `<b>${whole(satelliteWins(delay))}</b> <span>of ${whole(rivals().length)} city pairs more than 1,000 km apart would be faster by satellite than on the best route we know.${atHome}</span>`;
+    `<b>${whole(satelliteWins(delay))}</b> <span>of ${whole(rivals().length)} city pairs more than 1,000 km apart would be faster by satellite in our simulation than on the best route we know.${atHome}</span>`;
   const rows = examples();
   const longest = Math.max(...rows.map((row) => row.longest));
   $('duel').innerHTML = rows.map((row) => duelRow(row, delay, longest)).join('');

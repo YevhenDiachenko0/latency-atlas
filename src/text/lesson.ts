@@ -161,7 +161,7 @@ export const STEPS: Step[] = [
     c: FUTURE_AFTER,
     n: FUND_AFTER,
     h: '7.35 ms: the news arrives by cable',
-    p: '<p>The old offers are gone, and the fund costs $500.03. A firm with only the cable is more than 3 ms late.<sup data-f="link:chi-nyc-mw link:chi-nyc-fib"></sup></p><p>So the race is between firms that use towers. They can’t get much faster than 4 ms, because light needs about 3.97 ms for the shortest path. In 2020 the calculated times of the five fastest lines differed by less than 10 microseconds.<sup data-f="tower-tight"></sup></p>',
+    p: '<p>The old offers are gone, and the fund costs $500.03. A firm with only the cable is more than 3 ms late.<sup data-f="link:chi-nyc-mw link:chi-nyc-fib"></sup></p><p>So the race is between firms that use towers. They can’t get much faster than 4 ms, because light needs about 3.97 ms for the shortest path to Secaucus in New Jersey. In 2020 the calculated times of the five fastest lines differed by less than 10 microseconds.<sup data-f="tower-tight"></sup></p>',
   },
   {
     t: 7.35,

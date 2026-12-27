@@ -5296,6 +5296,9 @@ figcaption a,
 .rule + p {
   margin-top: 10px;
 }
+.how .rule + h3 {
+  margin-top: 26px;
+}
 .rule {
   list-style: decimal;
   padding-left: 20px;

@@ -68,7 +68,7 @@ function rainChart(): void {
     return `<div><b>${frequency} GHz</b><u><i style="width:${left.toFixed(1)}%"></i></u><em>${left < 10 ? left.toFixed(1) : Math.round(left)}%<small></small></em></div>`;
   });
   $('fade').innerHTML =
-    `<p>Signal left after 1 km of very heavy rain (50 mm an hour)<sup data-f="rain-80ghz"></sup></p>${rows.join('')}`;
+    `<p>Signal left after 1 km of very heavy rain (50 mm an hour), calculated<sup data-f="rain-80ghz"></sup></p>${rows.join('')}`;
 }
 
 /** How often each kind of solar flare happens in a cycle of 11 years, in the order of the text. */

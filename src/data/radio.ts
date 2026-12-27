@@ -77,7 +77,7 @@ export const radioRows: RadioRow[] = [
     f: 'A7 N2-2',
     k: 'metro',
     name: 'Mahwah to Carteret',
-    t: '187 to 192 µs',
+    t: '186 to 192 µs',
     op: 'Anova’s link by laser and millimeter wave takes 192 µs. According to its data sheet of October 2026, this is being cut to 187. Nasdaq gave 186 in December 2023, and light needs 183 to 185.',
   },
   {
@@ -212,7 +212,7 @@ export const radioRows: RadioRow[] = [
     st: 'planned',
     k: 'mw',
     name: 'Chicago and New Jersey to Columbus by Anova',
-    op: 'Anova is building a line that’s wireless all the way to Columbus, where the prediction market Kalshi runs in Amazon’s cloud. It has sold the route since December 10, 2026, but doesn’t say how much of it is wireless today.',
+    op: 'Anova is building a line that’s wireless all the way to Columbus, where traders reach the prediction market Kalshi through Amazon’s cloud. It has sold the route since December 10, 2026, but doesn’t say how much of it is wireless today.',
   },
   {
     f: 'A24',

@@ -94,7 +94,7 @@ function comparedWithLight({ best, light, sat }: TradeResult): string {
   // An upper limit of the time is a lower limit of the speed.
   const speed =
     labelBefore(best) === 'under ' ? `over ${Math.floor(share)}` : `${labelBefore(best)}${Math.round(share)}`;
-  let text = `Light needs about ${formatTime(light.ms)} for the shortest path of ${formatKm(light.len)} km, and no signal can be faster. The message covers this distance at ${speed}% of light speed.`;
+  let text = `Light needs about ${formatTime(light.ms)} for the shortest path of ${formatKm(light.len)} km, and no signal can be faster. With all detours, the message covers this distance at ${speed}% of light speed.`;
   if (sat && sat.ms < best.ms)
     text += ` <span class="s">In <a href="#space">our simulation</a>, laser satellites need ${formatTime(sat.ms)}, without the delay of real equipment.</span>`;
   if (sat && sat.ms > light.ms * SATELLITE_DETOUR) {
@@ -173,7 +173,7 @@ function alternatives({ best, glass, sat }: TradeResult): string {
     rows.push(other(iconSvg(MEDIUM_ICON[dream.k], MEDIA[dream.k].c), dream.say, `about ${formatTime(dream.ms)}`));
   if (sat) {
     const range = `${formatTime(sat.lo)} to ${formatTime(sat.hi)}`;
-    const text = `Laser satellites (simulated), travel time only: ${range} as they move.`;
+    const text = `Laser satellites (simulated, best case), travel time only: ${range} as they move.`;
     rows.push(other(iconSvg('sat', MEDIA.sat.c), text, formatTime(sat.ms)));
   }
   rows.push(

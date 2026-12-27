@@ -9,7 +9,7 @@ import { type Connection, knownCables, withDetour } from './network.ts';
 const NO_PATH = new Set(
   `osl-lon lon-dxb syd-tlv syd-bom was-tyo lax-hkg chi-sha chi-sin chi-syd chi-hkg chi-bom lon-tyo fra-tyo sto-tyo
    nyc-tlv akl-mex syd-mex mex-tyo mad-mex mad-doh waw-tlv mad-tlv dxb-jnb bog-lim chi-lax lax-mex tor-was ala-fra
-   mrs-bkk mrs-sgn nbo-sin khi-sin fra-pek dal-tor cmh-tor mil-ruh ala-sto pek-szx fra-ruh`.split(/\s+/),
+   mrs-bkk mrs-sgn nbo-sin khi-sin dal-tor cmh-tor mil-ruh ala-sto pek-szx fra-ruh`.split(/\s+/),
 );
 const pairOf = (cable: Connection): string => cable.id.split('-').slice(0, -1).join('-');
 export const confirmedCables = knownCables.filter((cable) => !NO_PATH.has(pairOf(cable)));

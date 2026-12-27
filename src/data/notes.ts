@@ -38,11 +38,11 @@ export const notes: Record<string, Note> = {
     ['raft', 'jpny'],
   ],
   'chi-nyc': [
-    'In three weeks of March 2019 prices in New Jersey always reacted to Chicago within 4.3 ms. Cable needs longer, so at least one tower network was always working.',
+    'In market hours over three weeks of March 2019 the main reaction in New Jersey to trades in Chicago always came within 4.3 ms. Cable needs longer, so at least one tower network was always working.',
     'nsdi',
   ],
   'tyo-sin': [
-    'A website about sea cables gives about 30 ms one way, but we follow the operators, who give about 31.5 to 33 ms.',
+    'A website about sea cables gives about 30 ms one way, but we follow the operators, who give from under 31.5 to about 33 ms.',
     ['anas', 'ase', 'tel19', 'mkts'],
   ],
   'lon-dub': [

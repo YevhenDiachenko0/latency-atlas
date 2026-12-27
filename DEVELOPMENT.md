@@ -4,7 +4,7 @@ A static page. It needs no server code, loads nothing from other websites and se
 
 ## Commands
 
-You need Node.js 20 or newer, and Python 3.8 or newer for the tests. The two tools for pictures need Node.js 22, Google Chrome on a Mac and ffmpeg.
+You need Node.js 20 or newer, and Python 3.8 or newer for the tests. The two tools for pictures need Node.js 22, Google Chrome and ffmpeg.
 
 ```bash
 npm ci
@@ -48,7 +48,7 @@ Numbered notes and their sources are in `tools/extra-facts.json`, extra sources 
 | `tools/allpairs.js` | Routes for all pairs of cities in four kinds of weather. None may be faster than light, and bad weather may never make a route faster |
 | `tools/audit.js` | Missing sources, unused sources, times that don't fit their records |
 | `tools/prose.js` | Figures in the texts against the data |
-| `tools/pair.mjs --check` | Every number in `pages/pairs.json` against the data |
+| `tools/pair.mjs --check` | Every number and every source name in `pages/pairs.json` against the data |
 | `tools/slop.mjs` | Filler, clichés and British spelling in the texts |
 | `tools/private.mjs` | Words from `private-words.txt` and paths of a computer in any file |
 | `tools/recompute.py` | Calculates the sums, routes and satellite times in the texts again, without the code of the page |
@@ -75,6 +75,6 @@ The page describes three rules in words. These are their limits:
 
 `NAME="Another name"` in front of the command changes the name of the page.
 
-Cloudflare can build and publish the page after every merge. Connect the repository there as a Worker with the name `latency-atlas`, use `npm run build` as the build command, and set `SITE` and `NAME` as build variables. `wrangler.jsonc` tells Cloudflare to serve `site/`.
+GitHub publishes the page at https://marketsinmilliseconds.com after every merge (`.github/workflows/deploy.yml`): it runs the tests, builds with `SITE`, and uploads `site/` to Cloudflare as described in `wrangler.jsonc`. To publish again without a merge, open Actions on GitHub, choose "deploy" and press "Run workflow". GitHub needs two secrets for this in the environment `production`: `CLOUDFLARE_API_TOKEN`, which may edit Workers and their routes, and `CLOUDFLARE_ACCOUNT_ID`.
 
 To add a pair of cities, write its words into `pages/pairs.json`, run `node tools/stills.mjs nyc-lon` for the picture, and build again.

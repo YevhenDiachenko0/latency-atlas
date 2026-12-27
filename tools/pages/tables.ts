@@ -83,7 +83,7 @@ export function timesPage(pairs: CityPair[]): Page {
     csv: { file: 'latency-times.csv', text: timesCsv() },
     icons: true,
     body: `<header><div><h1>Latency between ${cities.length} cities</h1><p class="lead">The fastest one-way time we know for each pair, in milliseconds, in clear weather. Rows are the start, columns the end. Trading firms keep their own networks secret, and some may be faster.</p><p><a class="go" href="latency-times.csv" download>Download as CSV</a></p></div></header>
-<section class="wide"><p class="key"><span class="mw">Microwave</span><span class="hf">Shortwave</span><span class="fib">Cable</span> The color shows what covers most of the distance.</p><div class="scroll tall">${timesTable()}</div><p class="fine">The CSV file also holds the times in bad weather, the limit set by light, and the label of each time: exact, under (an operator’s limit) or about (calculated, rounded or our own sum).</p></section>
+<section class="wide"><p class="key"><span class="mw">Microwave</span><span class="hf">Shortwave</span><span class="fib">Cable</span> The color shows what carries the message for most of the time.</p><div class="scroll tall">${timesTable()}</div><p class="fine">The CSV file also holds the times in bad weather, the limit set by light, and the label of each time: exact, under (an operator’s limit) or about (calculated, rounded or our own sum).</p></section>
 <section><h2>Routes in detail</h2>${pairList(pairs)}</section>`,
   };
 }

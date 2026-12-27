@@ -160,7 +160,7 @@ test('calculated times: the sums, the lengths and the detours', (t) => {
   const sentence = method.split(/\.(?!\d)/).find((words) => /length .*of a (?:sea )?cable/.test(words)) ?? '';
   const withDelay = calculated.filter(({ data }) => data.cabms !== undefined);
   part.none(
-    'the text says that a published delay of a sea cable is used too',
+    'the text says that a published delay of a cable is used too',
     /\b(?:delay|time)\b/.test(sentence) ? [] : withDelay.map(name),
   );
 
