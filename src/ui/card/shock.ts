@@ -10,7 +10,7 @@ export function shockAnswer({ hits }: ShockResult): Answer {
   const last = hits[hits.length - 1];
   return {
     number: `${mainTime(last.r)} to all cities`,
-    sentence: `The last of ${hits.length} cities is ${escapeHtml(city[last.id].n)}. ${WORST_CASE[S.weather]}`,
+    sentence: `News from ${escapeHtml(city[S.a].n)} reaches ${escapeHtml(city[last.id].n)} last. ${WORST_CASE[S.weather]}`,
     button: 'All times',
   };
 }
@@ -23,6 +23,6 @@ export function shockCard({ hits, T }: ShockResult): string {
   );
   return `${firstLine('All times')}
   <div class="say"><p>The news reaches half of the ${hits.length} cities in ${labeledTime(half.r)}.</p>
-  <p>The white ring shows how far light has traveled. A city lights up when the news arrives: <b class="mw">by towers</b>, <b class="hf">by shortwave</b> or <b class="fib">by cable</b>.</p></div>
+  <p>The dashed ring shows how far light has traveled. A city lights up when the news arrives: <b class="mw">by towers</b>, <b class="hf">by shortwave</b> or <b class="fib">by cable</b>.</p></div>
   <ol class="rank">${rows.join('')}</ol>`;
 }

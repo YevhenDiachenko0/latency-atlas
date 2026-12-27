@@ -5,7 +5,7 @@ import type { Point } from '../types.ts';
 import { sharedSpot } from '../ui/canvas.ts';
 import { $, calm, wide } from '../ui/dom.ts';
 import { wake } from '../ui/frames.ts';
-import { live, type Region, S } from '../ui/state.ts';
+import { live, type Region, S, type ShockResult } from '../ui/state.ts';
 import { type Aim, cam, equalEarthX, equalEarthY, project } from './projection.ts';
 
 /** A point that has to be in the picture. The points of a route have this form too. */
@@ -236,6 +236,47 @@ export function target(): Aim {
   if (S.mode === 'radio') return radioGlobe();
   const { lon, lat } = city[S.a];
   return { ...wholeEarth(), lon, lat: lat * 0.5 };
+}
+
+// ---------- the turn of the globe to the cities that still wait for the news
+
+export interface Turn {
+  /** Time on the clock in ms. */
+  at: number;
+  /** Where the globe looks then. */
+  lon: number;
+  lat: number;
+}
+/** A city this far from the middle of the view, in radians, can still be seen well. It's 80 degrees. */
+const WELL_SEEN = 1.4;
+/** The far view doesn't look from farther north or south than this, in degrees. */
+const HIGHEST_VIEW = 25;
+
+/** One side of the globe can't show all cities. This finds the other view, and the moment to turn there that hides the fewest arrivals. */
+export function turnOf({ hits }: ShockResult): Turn {
+  const { lon: nearLon, lat: nearLat } = target();
+  const seenFrom = (lon: number, lat: number): boolean[] =>
+    hits.map(({ id }) => angleBetween([lon, lat], pointOf(id)) < WELL_SEEN);
+  const near = seenFrom(nearLon, nearLat);
+  // The far view looks at the middle of all cities that the near one can't show.
+  const [x, y, z] = hits
+    .filter((_, i) => !near[i])
+    .map(({ id }) => vectorOf(...pointOf(id)))
+    .reduce((sum, point) => [sum[0] + point[0], sum[1] + point[1], sum[2] + point[2]], [0, 0, 0]);
+  const lon = Math.atan2(y, x) / RAD;
+  const lat = clamp(Math.atan2(z, Math.hypot(x, y)) / RAD, -HIGHEST_VIEW, HIGHEST_VIEW);
+  const far = seenFrom(lon, lat);
+  // The list starts with the nearest city in time. Before the turn the near view shows the arrivals, after it the far one.
+  let hidden = far.filter((seen) => !seen).length;
+  let fewest = hidden;
+  let at = 0;
+  hits.forEach((_, i) => {
+    hidden += Number(!near[i]) - Number(!far[i]);
+    if (hidden > fewest) return;
+    fewest = hidden;
+    at = hits[Math.min(i + 1, hits.length - 1)].r.ms;
+  });
+  return { at, lon, lat };
 }
 
 // ---------- the flight

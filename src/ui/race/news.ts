@@ -1,5 +1,6 @@
 // The race for news: one time axis with a dot and a name for every city that the news reaches.
 
+import { DARK } from '../../map/icons.ts';
 import { city, MEDIA } from '../../model/routes.ts';
 import type { Pen } from '../canvas.ts';
 import { strokeLine } from '../canvas.ts';
@@ -38,8 +39,10 @@ export function drawNews(pen: Pen, race: Race, lane: NewsLane, hits: Hit[]): voi
   pen.lineWidth = 1;
   const rows: [from: number, to: number][][] = Array.from({ length: Math.floor((lane.h - 34) / ROW) }, () => []);
   const names: [name: string, x: number, y: number][] = [];
-  // The big hubs get their names first.
-  const bySize = [...hits].sort((p, q) => city[p.id].tier - city[q.id].tier || p.r.ms - q.r.ms);
+  // The big hubs get their names first, and with them the last city.
+  const last = hits[hits.length - 1];
+  const rank = (hit: Hit): number => (hit === last ? 1 : city[hit.id].tier);
+  const bySize = [...hits].sort((p, q) => rank(p) - rank(q) || p.r.ms - q.r.ms);
   for (const { id, r, kind } of bySize) {
     const x = xAt(race, r.ms);
     const name = city[id].n;
@@ -54,11 +57,14 @@ export function drawNews(pen: Pen, race: Race, lane: NewsLane, hits: Hit[]): voi
     pen.strokeStyle = MEDIA[kind].c;
     pen.globalAlpha = free < 0 ? 0.25 : 0.6;
     strokeLine(pen, x, y, x, y - 12 - row * ROW);
-    pen.globalAlpha = 1;
-    pen.fillStyle = MEDIA[kind].c;
+    // An empty ring waits for the news. race.ts fills it.
+    pen.globalAlpha = 0.7;
+    pen.fillStyle = DARK;
     pen.beginPath();
-    pen.arc(x, y, 3.5, 0, 7);
+    pen.arc(x, y, 3, 0, 7);
     pen.fill();
+    pen.stroke();
+    pen.globalAlpha = 1;
   }
 
   // First all dark edges, then all names, so that no edge covers a name.

@@ -72,9 +72,13 @@ export function measureMapPanels(): void {
     .filter((box) => box[2] > 12);
   const head = $('head').getBoundingClientRect();
   mapPanels.push([0, 0, head.right - stage.left + 12, head.bottom - stage.top + 8]);
-  // The line above the race that says how far the satellites have moved.
+  // The line above the race: how far the satellites have moved, or how many cities have the news.
   if (S.mode === 'trade' && live.R.mode === 'trade' && live.R.sat) {
     mapPanels.push([14, $('journey').getBoundingClientRect().top - stage.top - 46, 370, 40]);
+  }
+  if (S.mode === 'shock') {
+    const line = $('later').getBoundingClientRect();
+    mapPanels.push([line.left - stage.left - 6, line.top - stage.top - 4, 180, line.height + 8]);
   }
 }
 
@@ -172,7 +176,8 @@ const RADIO_CITIES = ['nyc', 'lon', 'chi', 'fra', 'tyo'];
 function importantCities(): { ends: string[]; must: Set<string> } {
   const R = live.R;
   if (S.mode === 'radio') return { ends: [], must: new Set(RADIO_CITIES) };
-  if (S.mode === 'shock') return { ends: [S.a], must: new Set() };
+  // The sentence above the map names the city that gets the news last.
+  if (R.mode === 'shock') return { ends: [S.a], must: new Set(R.hits.slice(-1).map((hit) => hit.id)) };
   const must = new Set<string>();
   if (R.mode === 'trade' && S.actual) {
     for (const { from, to, E } of [...R.best.legs, ...R.glass.legs]) {
@@ -202,21 +207,40 @@ function visibleCities(): Dot[] {
 /** The visitor has chosen this city or points at it. */
 const isHot = ({ city, rank }: Dot): boolean => rank === 0 || S.hover === city.id;
 
+/** The round sign of a chosen city, with a server rack in it. */
+export function drawChosen(pen: Pen, x: number, y: number): void {
+  pen.fillStyle = DARK;
+  pen.strokeStyle = '#fff';
+  pen.lineWidth = 2;
+  pen.beginPath();
+  pen.arc(x, y, 10, 0, FULL_CIRCLE);
+  pen.fill();
+  pen.stroke();
+  drawRack(pen, x, y, 10);
+}
+
+/** Color of a city that the news hasn't reached. */
+export const WAITING = '#9db4c6';
+
 function drawDot(pen: Pen, dot: Dot): void {
   const { city, x, y, rank } = dot;
   if (rank === 0) {
     glow(pen, x, y, 34, '#ffffff');
-    pen.fillStyle = DARK;
-    pen.strokeStyle = '#fff';
-    pen.lineWidth = 2;
-    pen.beginPath();
-    pen.arc(x, y, 10, 0, FULL_CIRCLE);
-    pen.fill();
-    pen.stroke();
-    drawRack(pen, x, y, 10);
+    drawChosen(pen, x, y);
     return;
   }
   const radius = city.tier === 1 ? 3.2 : 2.4;
+  if (S.mode === 'shock') {
+    // This city waits for the news: a small empty ring. news.ts lights it up.
+    pen.fillStyle = DARK;
+    pen.strokeStyle = WAITING;
+    pen.lineWidth = 1.3;
+    pen.beginPath();
+    pen.arc(x, y, isHot(dot) ? 5 : radius + 0.4, 0, FULL_CIRCLE);
+    pen.fill();
+    pen.stroke();
+    return;
+  }
   glow(pen, x, y, radius * 4, '#ffffff');
   pen.fillStyle = '#fff';
   pen.beginPath();

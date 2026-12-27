@@ -5,7 +5,7 @@ import { timesInWords } from '../text/answer.ts';
 import { joinUnits, labeledTime } from '../text/format.ts';
 import { answerOf } from './card.ts';
 import { $ } from './dom.ts';
-import { type Handover, live, S } from './state.ts';
+import { type Handover, live, S, type ShockResult } from './state.ts';
 
 /** The word for a tap on this device. */
 export const TAP = matchMedia('(pointer:coarse)').matches ? 'Tap' : 'Click';
@@ -71,11 +71,18 @@ function satelliteNews(change: Handover, now: number[] | undefined): string {
     ? `${change.s} s later the path still uses the same satellites`
     : `${change.s} s later other satellites give a shorter path`;
 }
+/** How many cities have the news. */
+function citiesReached({ hits }: ShockResult): string {
+  const waiting = hits.findIndex(({ r }) => r.ms > S.t);
+  return waiting < 0 ? `News in all ${hits.length} cities` : `News in ${waiting} of ${hits.length} cities`;
+}
 let said = '';
-/** Words above the race for the change of satellites between two messages. */
-export function showSatelliteNews(change: Handover | null): void {
+/** Words above the race: the change of satellites between two messages, or how far the news has spread. */
+export function showProgress(change: Handover | null): void {
   const { R } = live;
-  const text = change && !S.pick && R.mode === 'trade' ? satelliteNews(change, R.live?.ids) : '';
+  let text = '';
+  if (R.mode === 'shock') text = citiesReached(R);
+  else if (change && !S.pick && R.mode === 'trade') text = satelliteNews(change, R.live?.ids);
   if (text === said) return;
   said = text;
   $('later').textContent = text;
