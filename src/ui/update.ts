@@ -16,7 +16,7 @@ import {
   works,
 } from '../model/routes.ts';
 import { satellitePath, satelliteStats } from '../model/satellites.ts';
-import type { Mode, Route, WeatherId } from '../types.ts';
+import type { Mode, Route } from '../types.ts';
 import { writeAddress } from './address.ts';
 import { idealLink } from './card/ideal.ts';
 import { drawCard } from './card.ts';
@@ -28,9 +28,6 @@ import { type Hit, live, type RadioResult, S, type ShockResult, type TradeResult
 import { showCity, showHint, showStatus, showSummary } from './status.ts';
 
 // ---------- what the map has to show
-/** The weather that counts. Without the radio layer only cables are left, whatever the weather. */
-export const weatherNow = (): WeatherId => (S.radio ? S.weather : 'both');
-
 /** The direct radio link that physics would allow where none is known. */
 function wish(a: string, b: string): Route | null {
   const dream = idealLink(a, b);
@@ -44,16 +41,17 @@ export function wishBlocked(wish: Route): boolean {
 function solveTrade(): TradeResult {
   const { a, b } = S;
   const glass = route(a, b, 'both');
-  const fastest = route(a, b, weatherNow());
-  const clear = route(a, b, S.radio ? 'clear' : 'both');
+  const fastest = route(a, b, S.weather);
+  const clear = route(a, b, 'clear');
   const best = !fastest.air || Math.abs(fastest.ms - glass.ms) < 1e-9 ? glass : fastest;
-  const sat = S.satellites ? satelliteStats(a, b) : null;
-  const dream = S.radio ? wish(a, b) : null;
-  const cut = S.radio && clear.legs.some((l) => !works(l.E, WEATHERS[weatherNow()]));
+  const light = lightRoute(a, b);
+  const sat = S.theory ? satelliteStats(a, b) : null;
+  const dream = S.theory ? wish(a, b) : null;
+  const cut = clear.legs.some((l) => !works(l.E, WEATHERS[S.weather]));
   return {
     mode: 'trade',
-    T: Math.max(glass.ms, sat?.ms ?? 0, best.ms, dream?.ms ?? 0),
-    light: lightRoute(a, b),
+    T: Math.max(light.ms, sat?.ms ?? 0, dream?.ms ?? 0, S.actual ? Math.max(glass.ms, best.ms) : 0),
+    light,
     best,
     clear,
     glass,
@@ -69,7 +67,7 @@ function solveShock(): ShockResult {
   const hits = DATA.cities
     .filter((c) => c.id !== S.a)
     .map((c): Hit => {
-      const r = route(S.a, c.id, weatherNow());
+      const r = route(S.a, c.id, S.weather);
       return { id: c.id, r, kind: mainMedium(r) };
     })
     .sort((p, q) => p.r.ms - q.r.ms);
@@ -110,13 +108,9 @@ const MODES: Mode[] = ['trade', 'shock', 'radio'];
 function showButtons(): void {
   document.body.dataset.mode = S.mode;
   for (const mode of MODES) press($(`m-${mode}`), S.mode === mode);
-  press($('sats'), S.satellites);
-  press($('rad'), S.radio);
-  const tooShort = S.mode === 'trade' && !satelliteStats(S.a, S.b);
-  $('sats').classList.toggle('dim', tooShort);
-  $('sats').title = tooShort
-    ? 'We compare satellites only on routes over 1,000 km'
-    : 'Simulated, so they never count as the fastest route.';
+  press($('actual'), S.actual);
+  press($('theory'), S.theory);
+  $('short').hidden = satelliteStats(S.a, S.b) !== null;
 }
 
 /** Works out and shows everything that depends on S. */

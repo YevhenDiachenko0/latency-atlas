@@ -40,7 +40,6 @@ export const WORST_CASE: Record<WeatherId, string> = {
   storm: 'Worst case: a solar storm blocks all shortwave.',
   both: 'Worst case: rain blocks every tower, and a solar storm blocks all shortwave.',
 };
-export const RADIO_IS_OFF = 'Radio is off, so only cables are left.';
 
 const isShortwave = (leg: LinkLeg): boolean => leg.m === 'hf';
 /** A difference below this many ms counts as none. */
@@ -110,8 +109,6 @@ export function weatherReason(): string {
 export function weatherEffect(): string {
   const { R } = live;
   if (R.mode !== 'trade') return '';
-  const clear = S.weather === 'clear';
-  if (!S.radio) return clear ? RADIO_IS_OFF : `${RADIO_IS_OFF} Weather doesn’t disturb the light inside them.`;
-  if (clear) return '';
+  if (S.weather === 'clear') return '';
   return R.dead ? whyChanged(R) : whyUnchanged(R);
 }

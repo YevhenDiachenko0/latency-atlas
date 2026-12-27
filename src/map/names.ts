@@ -84,7 +84,7 @@ interface Room {
   taken: Box[];
   /** The dots of all other cities. */
   dots: Box[];
-  /** Small boxes along the routes. Those on the dotted line of light are also in `light`. */
+  /** Small boxes along the routes. Those on the dashed line of light are also in `light`. */
   routes: Box[];
   light: Set<Box>;
   /** Small boxes along the chain of satellites. */
@@ -150,7 +150,8 @@ function followRoute(route: Route, lift: number): Box[] {
 function keepOffRoutes(R: TradeResult, room: Room): void {
   const light = followRoute(R.light, 0);
   room.light = new Set(light);
-  room.routes.push(...followRoute(R.best, 1), ...followRoute(R.glass, 0), ...light);
+  room.routes.push(...light);
+  if (S.actual) room.routes.push(...followRoute(R.best, 1), ...followRoute(R.glass, 0));
   if (R.wish) room.routes.push(...followRoute(R.wish, 1));
   if (!R.live) return;
   // Only the first chain of satellites counts, so that names stay still when the satellites change.
@@ -173,7 +174,7 @@ function importantCities(): { ends: string[]; must: Set<string> } {
   if (S.mode === 'radio') return { ends: [], must: new Set(RADIO_CITIES) };
   if (S.mode === 'shock') return { ends: [S.a], must: new Set() };
   const must = new Set<string>();
-  if (R.mode === 'trade') {
+  if (R.mode === 'trade' && S.actual) {
     for (const { from, to, E } of [...R.best.legs, ...R.glass.legs]) {
       must.add(from).add(to);
       for (const stop of E.stops ?? []) if (typeof stop === 'string') must.add(stop);
@@ -388,16 +389,16 @@ function longest(legs: Leg[]): Leg | undefined {
 
 /** The longest blocked leg of each kind, shortwave that works in the rain, and the radio link that exists only in theory. */
 function weatherNotes(R: TradeResult): WeatherNote[] {
-  if (S.pick || !S.radio) return [];
+  if (S.pick) return [];
   const notes: WeatherNote[] = [];
-  if (R.dead) {
+  if (R.dead && S.actual) {
     const blocked = R.dead.legs.filter((leg) => !works(leg.E, WEATHERS[S.weather]));
     const shortwave = longest(blocked.filter((leg) => leg.m === 'hf'));
     const towers = longest(blocked.filter((leg) => leg.m === 'mw' || leg.E.hy));
     if (shortwave) notes.push({ route: R.dead, leg: shortwave, text: 'storm blocks shortwave', blocked: true });
     if (towers) notes.push({ route: R.dead, leg: towers, text: 'rain blocks the towers', blocked: true });
   }
-  if (S.weather === 'rain') {
+  if (S.weather === 'rain' && S.actual) {
     const shortwave = longest(R.best.legs.filter((leg) => leg.m === 'hf'));
     if (shortwave) notes.push({ route: R.best, leg: shortwave, text: 'shortwave passes through rain', blocked: false });
   }
@@ -470,7 +471,7 @@ function drawCross(pen: Pen, x: number, y: number, color: string): void {
   pen.stroke();
 }
 
-// ---------- what the dotted line is
+// ---------- what the white dashed line is
 
 const ALONG_LIGHT = [...ALONG_LEG, 0.18, 0.82, 0.3, 0.7, 0.22, 0.78];
 
@@ -508,9 +509,9 @@ function lightIsNearest(x: number, y: number, room: Room): boolean {
   return own < other;
 }
 
-/** Writes "light limit" beside the dotted line. There are no words when the cable or the towers lie on top of it. */
+/** Writes "light limit" beside the dashed line. There are no words when the cable or the towers lie on top of it. */
 function placeLight(pen: Pen, R: TradeResult, room: Room): void {
-  if (gapBesideLight(R) < 6) return;
+  if (S.actual && gapBesideLight(R) < 6) return;
   const text = 'light limit';
   const font = `italic 400 12.5px ${FONT}`;
   pen.font = font;

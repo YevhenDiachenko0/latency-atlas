@@ -3,6 +3,7 @@
 
 import { relief } from '../../map/earth.ts';
 import { drawMast, drawRack, drawSatellite, drawTower } from '../../map/icons.ts';
+import { IN_THEORY, NO_DASH } from '../../map/lines.ts';
 import { MEDIA, positionAt, WEATHERS } from '../../model/routes.ts';
 import { capital, formatTime, labelBefore, printedMs, valueAndUnit } from '../../text/format.ts';
 import { mixedInWords } from '../../text/links.ts';
@@ -129,7 +130,9 @@ function drawLight(pen: Pen, race: Race, lane: LightLane): void {
   pen.strokeStyle = '#fff';
   pen.lineWidth = 2;
   pen.globalAlpha = 0.9;
+  pen.setLineDash(IN_THEORY);
   strokeLine(pen, race.left, y, xAt(race, lane.r.ms), y);
+  pen.setLineDash(NO_DASH);
   pen.globalAlpha = 1;
   title(pen, text, race.left, y - 8);
   drawTime(pen, race, lane, y + 7, race.left + pen.measureText(text).width + 12);
@@ -167,7 +170,9 @@ function drawSatellites(pen: Pen, race: Race, lane: SatelliteLane): void {
   pen.lineTo(xAt(race, ms * climb), top);
   pen.lineTo(xAt(race, ms * (1 - climb)), top);
   pen.lineTo(xAt(race, ms), ground);
+  pen.setLineDash(IN_THEORY);
   pen.stroke();
+  pen.setLineDash(NO_DASH);
   const n = Math.max(1, Math.round((len * (1 - 2 * climb)) / 1900));
   for (let i = 0; i <= n; i++) drawSatellite(pen, xAt(race, ms * (climb + ((1 - 2 * climb) * i) / n)), top, 12);
   drawTime(pen, race, lane, ground);
@@ -195,7 +200,7 @@ const timeOf = (legs: Leg[]): number => legs.reduce((sum, leg) => sum + leg.ms, 
 const mediumName = (leg: Leg): string => MEDIA[leg.m].n.toLowerCase();
 function radioTitle(race: Race, lane: RadioLane): string {
   const { legs, ms } = lane.r;
-  if (lane.k === 'wish') return `${laneName(race, lane)}, in theory${lane.dead ? `: ${blockedBy(lane)}` : ''}`;
+  if (lane.k === 'wish') return `${laneName(lane)}, in theory${lane.dead ? `: ${blockedBy(lane)}` : ''}`;
   if (lane.dead) return `Radio path: ${blockedBy(lane)}`;
   const cable = legs.filter((leg) => leg.m === 'fib');
   const radio = legs.filter((leg) => leg.m !== 'fib');
@@ -285,7 +290,9 @@ function drawShortwave(pen: Pen, race: Race, lane: RadioLane, leg: Leg, x0: numb
   fillFade(pen, x0, top, x1 - x0, 20, 'rgba(255,184,119,.62)', 'rgba(255,184,119,0)');
   pen.strokeStyle = MEDIA.hf.c;
   pen.lineWidth = 2;
+  if (lane.k === 'wish') pen.setLineDash(IN_THEORY);
   strokeCurve(pen, x0, x1, 1, (x) => radioY(race, lane, timeAt(x)));
+  pen.setLineDash(NO_DASH);
   drawMast(pen, x0 + 5, groundAt(race, lane, x0 + 5), 22);
   drawMast(pen, x1 - 5, groundAt(race, lane, x1 - 5), 22);
   const hop = (x1 - x0) / leg.hops;
@@ -313,18 +320,19 @@ function drawTowers(pen: Pen, race: Race, lane: RadioLane, leg: Leg, x0: number,
   pen.beginPath();
   pen.moveTo(towers[0].x, towers[0].y - 23);
   for (const { x, y } of towers.slice(1)) pen.lineTo(x, y - 23);
+  if (lane.k === 'wish') pen.setLineDash(IN_THEORY);
   pen.stroke();
+  pen.setLineDash(NO_DASH);
   for (const { x, y } of towers) drawTower(pen, x, y, 24);
 }
 function drawBuriedCable(pen: Pen, race: Race, lane: RadioLane, leg: Leg, x0: number, x1: number): void {
   pen.strokeStyle = MEDIA.fib.c;
-  pen.lineWidth = 2;
+  pen.lineWidth = leg.E.hy ? 4.4 : 2;
   strokeCurve(pen, x0, x1, 2, (x) => groundAt(race, lane, x) + 6);
   if (!leg.E.hy) return;
   pen.strokeStyle = MEDIA.mw.c;
-  pen.setLineDash([6, 12]);
+  pen.lineWidth = 1.8;
   pen.stroke();
-  pen.setLineDash([]);
 }
 
 function drawRadio(pen: Pen, race: Race, lane: RadioLane): void {

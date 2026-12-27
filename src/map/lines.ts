@@ -3,6 +3,8 @@ import { type Pen, sharedSpot } from '../ui/canvas.ts';
 import { cam } from './projection.ts';
 import { type MapLine, outOfSight, place, trackOf } from './tracks.ts';
 
+/** Dashes for everything that exists only in theory: light, simulated satellites, links that nobody is known to run. What is built has a solid line. */
+export const IN_THEORY: number[] = [4, 6];
 /** Ends a dashed line. One shared list, because setLineDash() runs in every frame. */
 export const NO_DASH: number[] = [];
 

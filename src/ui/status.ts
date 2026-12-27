@@ -44,7 +44,11 @@ export function showStatus(): void {
 function summary(): string {
   const { R } = live;
   if (R.mode === 'trade') {
-    return `${city[S.a].n} to ${city[S.b].n}: light limit ${formatTime(R.light.ms)}, fastest working route ${labeledTime(R.best)}, best cable ${labeledTime(R.glass)}, one way.`;
+    const times = [`light limit ${formatTime(R.light.ms)}`];
+    if (S.actual) times.push(`fastest working route ${labeledTime(R.best)}`, `best cable ${labeledTime(R.glass)}`);
+    if (R.wish) times.push(`direct radio link in theory ${formatTime(R.wish.ms)}`);
+    if (R.sat) times.push(`simulated satellites ${formatTime(R.sat.ms)}`);
+    return `${city[S.a].n} to ${city[S.b].n}: ${times.join(', ')}, one way.`;
   }
   if (R.mode === 'shock') {
     const [first] = R.hits;

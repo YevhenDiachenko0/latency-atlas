@@ -12,7 +12,7 @@ import { wake } from '../ui/frames.ts';
 import { type Box, type Handover, live, type RadioResult, S, type ShockResult, type TradeResult } from '../ui/state.ts';
 import { wishBlocked } from '../ui/update.ts';
 import { drawSatellite } from './icons.ts';
-import { crossesMapEdge, trace } from './lines.ts';
+import { crossesMapEdge, IN_THEORY, NO_DASH, trace } from './lines.ts';
 import { cityDots, mapLabels, mapPanels, overlap } from './names.ts';
 import { cam, project } from './projection.ts';
 import { moveSwarm, place, swarm, trackOf } from './tracks.ts';
@@ -142,7 +142,7 @@ const newHandover = (chain: SatelliteRoute): Handover => ({
 /** Moves the satellites between two messages. It draws nothing. */
 export function moveSky(): void {
   const R = live.R;
-  if (calm || !S.satellites || R.mode !== 'trade' || !R.sat || !R.live) return;
+  if (calm || R.mode !== 'trade' || !R.sat || !R.live) return;
   if (S.t < R.T * 1.1) {
     if (!live.flight) searchOn(searchFor(R.live));
     return;
@@ -196,8 +196,8 @@ function drawConstellation(pen: Pen): void {
 /** Is satellite i of a chain already drawn, when only a share of the path is there? */
 const reached = (i: number, beams: number, share: number): boolean => i < beams && i / beams <= share + 1e-6;
 
-/** A thin line from each satellite down to the ground, and the shadow of the lasers along the first `points` of the path. */
-function drawShadow(pen: Pen, chain: SatelliteRoute, points: number, strength: number, share: number): void {
+/** A thin line from each satellite down to the ground. */
+function drawHeights(pen: Pen, chain: SatelliteRoute, strength: number, share: number): void {
   const beams = chain.N.length - 1;
   pen.globalAlpha = 0.3 * strength;
   pen.lineWidth = 1;
@@ -211,23 +211,19 @@ function drawShadow(pen: Pen, chain: SatelliteRoute, points: number, strength: n
     strokeLine(pen, x, y, sharedSpot.x, sharedSpot.y);
     pen.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
   }
-  pen.globalAlpha = 0.18 * strength;
-  pen.lineWidth = 6;
-  trace(pen, chain.P, 1, points);
-  pen.stroke();
 }
-/** The path of the lasers and its satellites. `share` is how much of it is there. The old chain is dashed and has no shadow. */
+/** The path of the lasers and its satellites. `share` is how much of it is there. The path is dashed, because it's a simulation. */
 function drawChain(pen: Pen, chain: SatelliteRoute, strength: number, share: number, old = false): void {
   const beams = chain.N.length - 1;
   const points = share < 1 ? Math.ceil(share * (chain.P.length - 1)) + 1 : chain.P.length;
   pen.strokeStyle = MEDIA.sat.c;
-  if (!old) drawShadow(pen, chain, points, strength, share);
+  if (!old) drawHeights(pen, chain, strength, share);
   pen.globalAlpha = (old ? 0.55 : 0.9) * strength;
-  pen.lineWidth = 1.4;
-  if (old) pen.setLineDash([4, 6]);
+  pen.lineWidth = 1.5;
+  pen.setLineDash(IN_THEORY);
   trace(pen, chain.P, 1, points);
   pen.stroke();
-  pen.setLineDash([]);
+  pen.setLineDash(NO_DASH);
   const size = clamp(cam.k / 50, 9, 17);
   for (let i = 1; reached(i, beams, share); i++) {
     const [lon, lat, height] = chain.N[i];
@@ -445,15 +441,16 @@ function drawCableNote(pen: Pen, glass: LinkRoute): void {
 
 function drawTrade(pen: Pen, R: TradeResult, now: number): void {
   const { best, glass, wish } = R;
-  if (!WEATHERS[S.weather].mw) drawRain(pen, R.dead ?? R.clear, now);
   if (wish && !wishBlocked(wish)) drawMessage(pen, wish, S.t, MEDIA[wish.legs[0].m].c, 1, 0.6);
   drawMessage(pen, R.light, S.t, MEDIA.light.c, 0);
+  if (R.live && R.sat && S.t >= R.sat.ms && (!S.actual || R.sat.ms < best.ms))
+    drawSatelliteArrival(pen, (S.t - R.sat.ms) / (R.T * 0.12));
+  if (!S.actual) return;
+  if (!WEATHERS[S.weather].mw) drawRain(pen, R.dead ?? R.clear, now);
   drawMessage(pen, glass, S.t, MEDIA.fib.c, 0);
   if (best !== glass) drawMessage(pen, best, S.t, colorOf(best.legs[positionAt(best, S.t).li]), 1);
   if (S.arrivedAt && S.t >= best.ms) drawArrival(pen, (now - S.arrivedAt) / 1000);
   if (best !== glass && S.t >= best.ms && S.t < glass.ms) drawCableNote(pen, glass);
-  if (R.live && R.sat && R.sat.ms < best.ms && S.t >= R.sat.ms)
-    drawSatelliteArrival(pen, (S.t - R.sat.ms) / (R.T * 0.12));
 }
 
 // ---------- all radio links
@@ -574,7 +571,7 @@ export function drawEffects(now: number): void {
   pen.lineCap = 'round';
   pen.lineJoin = 'round';
   if (R.mode === 'trade') {
-    if (S.satellites) drawSatellites(pen, R);
+    if (S.theory) drawSatellites(pen, R);
     if (!S.pick) drawTrade(pen, R, now);
   } else if (R.mode === 'radio') {
     if (!calm) drawRadio(pen, R);
@@ -585,5 +582,5 @@ export function drawEffects(now: number): void {
     pen.font = label.font;
     edgedText(pen, label.n, label.x, label.y, label.col);
   }
-  if (R.mode === 'trade' && !S.pick && S.t >= R.best.ms) drawArrivalTime(pen, R.best);
+  if (R.mode === 'trade' && S.actual && !S.pick && S.t >= R.best.ms) drawArrivalTime(pen, R.best);
 }

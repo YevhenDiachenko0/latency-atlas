@@ -1177,8 +1177,26 @@ html:has([data-page="map"]) {
   color: var(--soft);
 }
 
-#sats.dim {
-  opacity: 0.55;
+/* what is built and what exists only in theory: each button shows its kind of line */
+#ways {
+  grid-column: 1 / -1;
+  gap: 2px;
+}
+
+#ways button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.line {
+  width: 22px;
+  border-top: 2px solid;
+}
+
+.line.dashed {
+  border-top-style: dashed;
 }
 
 #xtra p {
@@ -1200,8 +1218,8 @@ html:has([data-page="map"]) {
   font-size: inherit;
 }
 
-body[data-mode="shock"] :is(#swap, .tolab, #sats),
-body[data-mode="radio"] :is(#sats, #rad, #pace, #more, #xtra p:has(#clock)) {
+body[data-mode="shock"] :is(#swap, .tolab, #ways, #lines),
+body[data-mode="radio"] :is(#ways, #lines, #pace, #more, #xtra p:has(#clock)) {
   display: none;
 }
 

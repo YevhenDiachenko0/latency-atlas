@@ -80,15 +80,15 @@ const STACKED = 33;
 function leftMargin(view: RaceView): number {
   if (view.deep || view.mode === 'shock') return 10;
   if (view.stack) return 4;
-  return view.small ? 90 : 142;
+  return view.small ? 96 : 142;
 }
 /** Room on the right for the times, in pixels. */
 function rightMargin(view: RaceView): number {
   if (view.deep) return view.small ? 88 : 116;
   if (view.mode === 'shock') return 100;
   if (view.stack) return 6;
-  // Times from 100 ms have one more digit.
-  if (view.small) return view.longest >= 99.9 ? 140 : 134;
+  // Times from 100 ms have one more digit, and the word "simulated" is longer than "about".
+  if (view.small) return (S.theory ? 136 : 122) + (view.longest >= 99.9 ? 8 : 0);
   return 170;
 }
 
@@ -116,9 +116,11 @@ export function planRace(R: TradeResult | ShockResult, w: number): Race {
     lanes.push({ k: 'light', r: R.light, ...way(27) });
     if (R.sat) lanes.push({ k: 'sat', r: R.sat, ...way(41) });
     if (R.wish) lanes.push({ k: 'wish', r: R.wish, ...way(88, wishBlocked(R.wish)) });
-    if (R.dead) addRadio(R.dead, true);
-    if (R.best !== R.glass) addRadio(R.best, false);
-    lanes.push({ k: 'glass', r: R.glass, ...way(small ? 84 : 72) });
+    if (S.actual) {
+      if (R.dead) addRadio(R.dead, true);
+      if (R.best !== R.glass) addRadio(R.best, false);
+      lanes.push({ k: 'glass', r: R.glass, ...way(small ? 84 : 72) });
+    }
   } else {
     const h = !deep ? 72 : small ? 150 : 168;
     lanes.push({ k: 'hits', r: null, y, h });
@@ -148,12 +150,12 @@ const NICE_STEPS = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
 export const niceStep = (longest: number): number => NICE_STEPS.find((step) => longest / step <= 7.5) ?? 50;
 
 /** The name of a lane. */
-export function laneName(race: Race, lane: WayLane): string {
+export function laneName(lane: WayLane): string {
   switch (lane.k) {
     case 'light':
       return 'Light limit';
     case 'sat':
-      return race.small ? 'Satellites' : 'Satellites (simulated)';
+      return 'Satellites';
     case 'glass':
       return 'Cable';
     case 'wish':

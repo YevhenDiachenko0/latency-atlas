@@ -12,7 +12,6 @@ import { closest, onClick } from './input/event.ts';
 import { hideTip } from './input/tip.ts';
 import { S, type State } from './state.ts';
 import { TAP } from './status.ts';
-import { weatherNow } from './update.ts';
 
 /** The menu for the first city, for the second one, or for routes to try. Each has the name of its button. */
 type Menu = NonNullable<State['menu']>;
@@ -46,8 +45,8 @@ const colorOf = (r: LinkRoute): string => MEDIA[mainMedium(r)].c;
 /** A row of the routes to try, with its remark, or with the way that is left in this weather. */
 function routeRow(pair: string): string {
   const [a, b] = pair.split('-');
-  const r = route(a, b, weatherNow());
-  const remark = weatherNow() === 'clear' ? escapeHtml(ROUTES_TO_TRY[pair] ?? '') : capital(wayInWords(r));
+  const r = route(a, b, S.weather);
+  const remark = S.weather === 'clear' ? escapeHtml(ROUTES_TO_TRY[pair] ?? '') : capital(wayInWords(r));
   return `<button type="button" class="c" data-p="${pair}"><span>${escapeHtml(city[a].n)} to ${escapeHtml(city[b].n)}<small>${remark}</small></span><i style="--c:${colorOf(r)}">${labeledTime(r)}</i></button>`;
 }
 
@@ -81,7 +80,7 @@ function cityList(menu: CityMenu): string {
   const current = menu === 'from' ? S.a : S.b;
   const other = menu === 'from' ? S.b : S.pick || S.a;
   const way = menu === 'from' ? 'to' : 'from';
-  const routeWith = (id: string) => (menu === 'from' ? route(id, other, weatherNow()) : route(other, id, weatherNow()));
+  const routeWith = (id: string) => (menu === 'from' ? route(id, other, S.weather) : route(other, id, S.weather));
 
   const row = (c: City): string => {
     const mark = c.id === current ? 'aria-current="true"' : '';

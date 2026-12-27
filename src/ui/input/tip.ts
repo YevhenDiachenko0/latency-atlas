@@ -7,7 +7,6 @@ import { clock } from '../card/market.ts';
 import { $ } from '../dom.ts';
 import { type Box, S } from '../state.ts';
 import { TAP } from '../status.ts';
-import { weatherNow } from '../update.ts';
 
 /** Room between the pointer and the box, and between the box and the edge of the map, in pixels. */
 const GAP = 16;
@@ -22,7 +21,7 @@ function hours(id: string): string {
 /** The time from the city that the visitor has chosen before. */
 function timeFrom(start: string | null, id: string): string {
   if (!start || start === id) return '';
-  return `<span class="v">${labeledTime(route(start, id, weatherNow()))} from ${escapeHtml(city[start].n)}</span>`;
+  return `<span class="v">${labeledTime(route(start, id, S.weather))} from ${escapeHtml(city[start].n)}</span>`;
 }
 function whatTapDoes(id: string): string {
   if (S.pick) return id === S.pick ? '' : `<span>${TAP} to end the route here</span>`;

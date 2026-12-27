@@ -20,10 +20,10 @@ const HEIGHT = 630;
 const STYLE = `
   html { overflow: hidden }
   #card, #tip, #later, .skip, #credit { display: none !important }
-  #hero, #stage { width: 1560px !important; max-width: none !important }
+  #hero, #stage { width: 1690px !important; max-width: none !important }
   #head, #foot { display: block !important; visibility: hidden; position: absolute; box-sizing: border-box; padding: 0; overflow: hidden }
-  #head { height: 208px }
-  #foot { height: 210px }
+  #head { height: 222px }
+  #foot { height: 226px }
   #title { position: absolute; left: 64px; top: 58px; z-index: 9; color: #fff }
   #title b { display: block; font-size: 88px; font-weight: 300; letter-spacing: -.045em; line-height: 1 }
   #title p { font-size: 28px; line-height: 1.3; margin: 22px 0 0; color: #dcebf7; letter-spacing: -.01em }
@@ -42,7 +42,6 @@ function addTitle(): void {
     ['#ff5c8a', 'microwave towers'],
     ['#ffb877', 'shortwave radio'],
     ['#8fd3ff', 'cable'],
-    ['#a98dff', 'satellites (simulated)'],
   ];
   colors.innerHTML = meaning
     .map(([color, words]) => `<span><i style="background:${color}"></i>${words}</span>`)
@@ -72,7 +71,7 @@ await withPage(async (address, folder) => {
     await tab.run(addTitle);
     await tab.run(addStyle, STYLE);
     await tab.run(turn, 'v-globe', true);
-    await tab.run(turn, 'sats', true);
+    await tab.run(turn, 'theory', false);
     await tab.run(() => document.getElementById('stage')?.focus());
     // 0 shows the whole route, now in the room that the new style leaves.
     await tab.press('0');
