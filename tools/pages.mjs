@@ -6,8 +6,6 @@ const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), REPO
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), cap = s => s[0].toUpperCase() + s.slice(1), plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
 const TOP = [['times', 'Times'], ['data-centers', 'Data centers'], ['radio-links', 'Radio links'], ['cable-links', 'Cable links'], ['high-frequency-trading', 'High-frequency trading']];
 const pairsOf = city => JSON.parse(fs.readFileSync(path.join(here, 'pages/pairs.json'), 'utf8')).map(p => ({ ...p, slug: slug(`${city[p.a].n} ${city[p.b].n}`), name: `${city[p.a].n} to ${city[p.b].n}` }));
-// The list at the end of the main page, so that visitors and search engines find the other pages.
-export function links() { const { city } = engine(); return `<nav class="band pages" aria-label="More pages"><h2>More pages</h2><ul>${[...TOP.map(([at, n]) => [at, n]), ...pairsOf(city).map(p => [p.slug, p.name])].map(([at, n]) => `<li><a href="/${at}/">${n}</a></li>`).join('')}</ul></nav>\n`; }
 const WEATHER = { clear: 'Clear sky', rain: 'Heavy rain on the towers', storm: 'Solar storm', both: 'Rain and solar storm' };
 
 export function pages({ SITE, NAME, out, nb = s => s, src = path.join(here, 'src') }) {
