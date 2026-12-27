@@ -130,6 +130,7 @@ export interface Tab {
   /** Cuts the connection to the network. */
   goOffline(): Promise<void>;
   picture(file: string, options?: object): Promise<void>;
+  close(): Promise<void>;
   /** Everything that went wrong in the page, and all addresses that it has asked for. */
   errors: string[];
   requests: string[];
@@ -234,6 +235,9 @@ function makeTab(send: Tab['send']): Tab {
     async picture(file, options = {}) {
       const { data } = (await send('Page.captureScreenshot', { format: 'png', ...options })) as { data: string };
       fs.writeFileSync(file, Buffer.from(data, 'base64'));
+    },
+    async close() {
+      await send('Page.close');
     },
   };
   return tab;
