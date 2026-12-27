@@ -73,4 +73,8 @@ The page describes three rules in words. These are their limits:
 
 `SITE=https://example.org npm run build` writes the public address into the page and adds the extra pages: one for each pair in `pages/pairs.json`, the tables of times, data centers, radio links and cable links, and the lessons as one text. They come from the same data as the map. Then copy `site/` to any static web host. File names stay the same between versions, so use a short cache time. `404.html` is the page for wrong addresses.
 
+`NAME="Another name"` in front of the command changes the name of the page.
+
+Cloudflare can build and publish the page after every merge. Connect the repository there as a Worker with the name `latency-atlas`, use `npm run build` as the build command, and set `SITE` and `NAME` as build variables. `wrangler.jsonc` tells Cloudflare to serve `site/`.
+
 To add a pair of cities, write its words into `pages/pairs.json`, run `node tools/stills.mjs nyc-lon` for the picture, and build again.
