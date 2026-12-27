@@ -3,14 +3,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { setFacts } from '../../src/data/facts.ts';
-import { city } from '../../src/model/routes.ts';
-import type { Facts } from '../../src/types.ts';
+import { city, SCEN } from '../../src/model/routes.ts';
+import type { Facts, WeatherId } from '../../src/types.ts';
 
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string): string => fs.readFileSync(path.join(root, file), 'utf8');
 
 export const sources = JSON.parse(read('src/data/facts.json')) as Facts;
 setFacts(sources);
+
+/** The four kinds of weather, clear sky first. */
+export const WEATHER = Object.keys(SCEN) as WeatherId[];
 
 /** The main page as it stands in src/. The extra pages take the icons, the lesson and the last line from it. */
 export const mainPage = read('src/index.html');

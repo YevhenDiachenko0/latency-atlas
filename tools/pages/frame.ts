@@ -52,6 +52,14 @@ function fromMainPage(part: RegExp): string {
 const ICONS = fromMainPage(/<svg width="0" height="0"[\s\S]*?<\/svg>/);
 const CREDIT = fromMainPage(/<footer id="credit">[\s\S]*?<\/footer>/);
 
+/** HTML as plain text. */
+export const plain = (html: string): string =>
+  html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"');
+
 /** Facts about a page for search engines, in the format of schema.org. */
 export const structuredData = (data: object): string =>
   `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;

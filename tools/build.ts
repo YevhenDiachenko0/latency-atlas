@@ -21,6 +21,8 @@ export interface BuildTarget {
   site?: string;
   /** Another name for the site. */
   name?: string;
+  /** Keep the day of the last change of each page in pages/changed.json. Tests leave it out, so that they change nothing. */
+  remember?: boolean;
 }
 
 const source = (file: string): string => path.join(root, 'src', file);
@@ -93,7 +95,7 @@ function stopAtPrivateText(folder: string, offlineFile: string): void {
 }
 
 /** Writes the folder of the site and the offline file. */
-export async function buildSite({ folder, offlineFile, site, name }: BuildTarget): Promise<void> {
+export async function buildSite({ folder, offlineFile, site, name, remember = false }: BuildTarget): Promise<void> {
   const address = publicAddress(site);
   const { html, siteName } = readMainPage(name);
   const files = await bundle();
@@ -108,7 +110,7 @@ export async function buildSite({ folder, offlineFile, site, name }: BuildTarget
   if (address) {
     const about = { address, name: siteName, style: files['page.css'] };
     home = publicHome(html, about);
-    writePages(about, folder);
+    writePages(about, folder, remember);
     fs.copyFileSync(source('icon-192.png'), target('icon-192.png'));
   }
   home = home
@@ -123,7 +125,7 @@ export async function buildSite({ folder, offlineFile, site, name }: BuildTarget
 if (import.meta.main) {
   const folder = path.join(root, 'site');
   const offlineFile = path.join(root, 'latency-atlas-offline.html');
-  await buildSite({ folder, offlineFile, site: process.env.SITE, name: process.env.NAME });
+  await buildSite({ folder, offlineFile, site: process.env.SITE, name: process.env.NAME, remember: true });
   const kilobytes = (file: string): number => Math.round(fs.statSync(file).size / 1024);
   const pages = fs.readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.html'));
   console.log(`site/ is ready: ${pages.length} pages, atlas.js has ${kilobytes(path.join(folder, 'atlas.js'))} KB`);

@@ -8,10 +8,10 @@ import { FX } from '../../src/text/sources.ts';
 import { AIR_TABS, airKind, airOrder, airRow, airRows, KIND, linkRank } from '../../src/text/tables.ts';
 import type { City, Link, LinkRoute, Medium } from '../../src/types.ts';
 import { keepUnits } from '../units.ts';
-import { type CityPair, sources } from './data.ts';
-import { csv, linkArticle, once, type Page } from './frame.ts';
+import { type CityPair, sources, WEATHER } from './data.ts';
+import { csv, linkArticle, once, type Page, plain } from './frame.ts';
 import { market } from './market.ts';
-import { pairList, plain, WEATHER } from './pair.ts';
+import { pairList } from './pair-page.ts';
 
 const regions = [...new Set(DATA.cities.map((c) => c.r))];
 const citiesIn = (region: string): City[] => DATA.cities.filter((c) => c.r === region);

@@ -14,36 +14,36 @@ export interface Content {
   text: string;
 }
 
-const readLog = (): Record<string, Change> =>
-  fs.existsSync(LOG) ? (JSON.parse(fs.readFileSync(LOG, 'utf8')) as Record<string, Change>) : {};
+/** The day of the last change of each page, by its name. The main page is called start. */
+export type Changes = Map<string, Change>;
+const nameOf = ({ at }: Content): string => at || 'start';
 
-function writeLog(changes: Map<string, Change>): void {
+/** Compares each page with the last build. A page with other content gets the day of today. The address of the site doesn't count. */
+export function findChanges(pages: Content[], address: string): Changes {
+  const log = fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8') : '{}';
+  const before = JSON.parse(log) as Record<string, Change | undefined>;
+  const today = new Date().toISOString().slice(0, 10);
+  const changes: Changes = new Map();
+  for (const page of pages) {
+    const content = page.text.replaceAll(address, '');
+    const hash = crypto.createHash('sha256').update(content).digest('hex').slice(0, 16);
+    const last = before[nameOf(page)];
+    changes.set(nameOf(page), last?.[0] === hash ? last : [hash, today]);
+  }
+  return changes;
+}
+
+/** Writes pages/changed.json for the next build, in the format of Biome. */
+export function saveChanges(changes: Changes): void {
   const lines = [...changes].map(([name, [hash, day]]) => `  "${name}": ["${hash}", "${day}"]`);
   fs.writeFileSync(LOG, `{\n${lines.join(',\n')}\n}\n`);
 }
 
-/** Compares each page with the last build. A page with other content gets the day of today. The address of the site doesn't count. */
-function daysOfChange(pages: Content[], address: string): Map<string, Change> {
-  const before = readLog();
-  const today = new Date().toISOString().slice(0, 10);
-  return new Map(
-    pages.map(({ at, text }) => {
-      const name = at || 'start';
-      const hash = crypto.createHash('sha256').update(text.replaceAll(address, '')).digest('hex').slice(0, 16);
-      const last = before[name];
-      return [name, last?.[0] === hash ? last : [hash, today]];
-    }),
-  );
-}
-
-/** Returns sitemap.xml and writes the days of the last changes into pages/changed.json. */
-export function sitemap(pages: Content[], address: string): string {
-  const changes = daysOfChange(pages, address);
-  writeLog(changes);
-  const days = [...changes.values()].map(([, day]) => day);
-  const entries = pages.map(
-    ({ at }, i) => `<url><loc>${address}/${at && `${at}/`}</loc><lastmod>${days[i]}</lastmod></url>`,
-  );
+export function sitemap(pages: Content[], changes: Changes, address: string): string {
+  const entries = pages.map((page) => {
+    const url = page.at ? `${address}/${page.at}/` : `${address}/`;
+    return `<url><loc>${url}</loc><lastmod>${changes.get(nameOf(page))?.[1]}</lastmod></url>`;
+  });
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries.join('\n')}

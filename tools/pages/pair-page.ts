@@ -5,11 +5,9 @@ import { esc, fmt, kmf, MI, tm } from '../../src/text/format.ts';
 import { cityName, path, proof } from '../../src/text/links.ts';
 import { srcs } from '../../src/text/sources.ts';
 import type { Link, LinkRoute, Medium, Timed, WeatherId } from '../../src/types.ts';
-import type { CityPair } from './data.ts';
-import { footnotes, linkArticle, type Page, table } from './frame.ts';
+import { type CityPair, WEATHER } from './data.ts';
+import { footnotes, linkArticle, type Page, plain, table } from './frame.ts';
 import { market } from './market.ts';
-
-export const WEATHER = Object.keys(SCEN) as WeatherId[];
 
 /** The routes there and back in one kind of weather. */
 interface Trip {
@@ -20,14 +18,6 @@ const tripOf = ({ a, b }: CityPair, weather: WeatherId): Trip => ({
   go: route(a, b, weather),
   back: route(b, a, weather),
 });
-
-/** HTML as plain text. */
-export const plain = (html: string): string =>
-  html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"');
 
 const howWeKnow = ({ legs }: LinkRoute): string => (legs.length > 1 ? `Sum of ${legs.length} links` : proof(legs[0].E));
 
