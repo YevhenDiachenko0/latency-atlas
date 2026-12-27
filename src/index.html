@@ -43,7 +43,7 @@
 </defs></svg>
 
 <noscript><p style="padding:24px;background:#071d33;color:#fff;margin:0">The map, the tables and some lessons need JavaScript. You can read the rest without it.</p></noscript>
-<p id="burn">Made by burning <span>119 million</span> Claude Opus 5.6 tokens</p>
+<p id="burn">Made by burning <span>173 million</span> Claude Opus 5.6 tokens</p>
 <main id="hero">
   <section id="stage" tabindex="0" role="application" aria-label="World map of trading links. Arrow keys turn the Earth, plus and minus zoom, 0 shows the whole route.">
     <canvas id="gl" aria-hidden="true"></canvas><canvas id="net" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
@@ -120,7 +120,7 @@
 </section>
 
 <section class="band hubs" id="hubs">
-  <header><h2>One-way times</h2><p class="lede">Each number is the travel time of the fastest working route we know of, in milliseconds, for the weather chosen on the map. The time an exchange needs isn’t included. Private networks are secret, so some of them may be faster. The color shows what carries most of the trip. Pick a number to see its route on the map.</p></header>
+  <header><h2>One-way times</h2><p class="lede">Each number is the travel time of the fastest working route we know of, in milliseconds, for the weather chosen on the map. The time an exchange needs isn’t included. “&lt;” means under: the operator gives only an upper limit. Many other times are sums of several links, so they’re approximate. Private networks are secret, so some of them may be faster. The color shows what carries most of the trip. Pick a number to see its route on the map.</p></header>
   <div class="tabs"><div class="seg" id="wxt" role="group" aria-label="Weather for the table"></div><ul class="key"><li style="--c:#ff5c8a">Microwave</li><li style="--c:#ffb877">Shortwave</li><li style="--c:#8fd3ff">Fiber-optic cable</li><li class="pale">Includes an estimate</li></ul></div>
   <div class="scroll"><table id="grid"></table></div>
   <p class="fine">The return trip can take longer, because some radio links work in one direction only. The shortwave link from Chicago to Tokyo runs only part of the day, so at other times a message takes longer.<sup data-f="hf-availability"></sup></p>
