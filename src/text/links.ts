@@ -4,7 +4,7 @@ import { DATA } from '../data/index.ts';
 import { AIR, GLASS } from '../model/geometry.ts';
 import { city, DETOUR } from '../model/routes.ts';
 import type { CrossCheck, Link, LinkFacts, LinkLeg, LinkRoute, Medium, Timed, TimeFact } from '../types.ts';
-import { escapeHtml, exactKm, formatKm, formatTime, isApproximate, monthAndYear } from './format.ts';
+import { escapeHtml, exactKm, formatKm, formatTime, monthAndYear } from './format.ts';
 import { endSentence, factsOf, linksByName, linksByNumber } from './sources.ts';
 
 /** What carries a link. hy is part radio, part cable. */
@@ -240,17 +240,6 @@ const isPartOfTheDay = (route: LinkRoute): boolean => route.legs.some(({ E }) =>
 export const onlySometimes = (route: LinkRoute): string => (isPartOfTheDay(route) ? ', but only part of the day' : '');
 export const sayOnlySometimes = (route: LinkRoute): string =>
   isPartOfTheDay(route) ? ' The shortwave link runs only part of the day.' : '';
-
-/** How far radio is ahead of cable. "At least" only when the radio figure is an upper limit and the cable figure is exact. */
-export function leadInWords(radio: Timed, cable: Timed, ms: number): string {
-  if (isApproximate(radio) || isApproximate(cable) || cable.lim) {
-    const atMost = cable.lim && !isApproximate(cable) && !radio.lim;
-    return (atMost ? 'up to ' : 'about ') + (ms < 1 ? formatTime(ms) : `${ms.toFixed(1)} ms`);
-  }
-  if (!radio.lim) return formatTime(ms);
-  const stepsPerMs = ms < 9.995 ? 100 : 10;
-  return `at least ${formatTime(Math.floor(ms * stepsPerMs + 1e-6) / stepsPerMs)}`;
-}
 
 const NAME: Record<Medium, string> = { mw: 'microwave', hf: 'shortwave', fib: 'cable' };
 /** What carries the message, in order: "microwave, then cable". A longer chain is shortened to its kinds: "microwave, shortwave and cable". */

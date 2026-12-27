@@ -102,5 +102,5 @@ export function radioCard({ links, medium }: RadioResult): string {
   });
   return `${firstLine('List')}
   <div class="seg" id="regs" role="group" aria-label="Part of the world">${regions.join('')}</div>
-  ${lists.join('')}${medium === 'fib' ? '' : radioNote()}`;
+  ${medium === 'fib' ? '' : '<p class="rows">A row opens the fastest route between the two cities. It can use another link.</p>'}${lists.join('')}${medium === 'fib' ? '' : radioNote()}`;
 }

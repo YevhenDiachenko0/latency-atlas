@@ -3,14 +3,16 @@ import type { LinkRoute, Medium, Timed, WeatherId } from '../types.ts';
 import {
   capital,
   formatTime,
+  gapInWords,
   iconSvg,
   labelBefore,
   labeledTime,
+  NO_GAP,
   printedMs,
   valueAndUnit,
   WEATHER_ICONS,
 } from './format.ts';
-import { leadInWords, mediaInWords, onlySometimes } from './links.ts';
+import { mediaInWords, onlySometimes } from './links.ts';
 
 /** The main number is a time: "about 9.09 ms". */
 export function mainTime(time: Timed): string {
@@ -27,7 +29,9 @@ const WHOLE_NAME: Partial<Record<string, string>> = { microwave: 'microwave towe
 /** What carries the message: "Shortwave radio" or "Shortwave, then cable". The words have the colors that they have on the map. */
 export function carrierInWords(route: LinkRoute): string {
   const media = mediaInWords(route);
-  const words = capital(WHOLE_NAME[media] ?? media);
+  const [first, second] = route.legs;
+  const probably = first.E.unsure && !second ? 'probably ' : '';
+  const words = capital(probably + (WHOLE_NAME[media] ?? media));
   if (route.legs.some((leg) => leg.E.hy)) return words;
   return words.replace(
     /(microwave|shortwave|cable)( towers| radio)?/gi,
@@ -39,7 +43,8 @@ export function carrierInWords(route: LinkRoute): string {
 export function fastestInWords(best: LinkRoute, cable: LinkRoute): string {
   const way = carrierInWords(best);
   if (!best.air) return `${way} only.`;
-  return `${way}, ${leadInWords(best, cable, cable.ms - best.ms)} faster than the best cable${onlySometimes(best)}.`;
+  const lead = cable.ms - best.ms < NO_GAP ? 'hardly' : gapInWords(best, cable);
+  return `${way}, ${lead} faster than the best cable${onlySometimes(best)}.`;
 }
 
 /** The times that the map shows for a route. The visitor can hide the real links, those in theory, and all but one kind. */
@@ -75,7 +80,6 @@ export const WEATHER_NAME: Record<WeatherId, string> = {
 export const weatherButtons = (now: WeatherId): string =>
   WEATHER.map((id) => {
     const chosen = id === now;
-    const name = chosen ? `<span>${id === 'both' ? 'Both' : WEATHER_NAME[id]}</span>` : '';
-    const label = id === 'both' ? `Both: ${WEATHER_NAME[id].toLowerCase()}` : WEATHER_NAME[id];
-    return `<button type="button" data-k="${id}" aria-pressed="${chosen}" aria-label="${label}" title="${WEATHER_NAME[id]}">${iconSvg(WEATHER_ICONS[id])}${name}</button>`;
+    const name = chosen ? `<span>${id === 'both' ? 'Rain, storm' : WEATHER_NAME[id]}</span>` : '';
+    return `<button type="button" data-k="${id}" aria-pressed="${chosen}" aria-label="${WEATHER_NAME[id]}" title="${WEATHER_NAME[id]}">${iconSvg(WEATHER_ICONS[id])}${name}</button>`;
   }).join('');

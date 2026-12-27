@@ -3268,11 +3268,7 @@ figcaption a,
 }
 
 #airnote {
-  margin: 14px 0 2px !important;
-}
-
-#airnote:empty {
-  display: none;
+  margin-block: 14px 2px !important;
 }
 
 .aft {
@@ -3308,7 +3304,7 @@ figcaption a,
   }
 }
 
-.ledger .bw small {
+.ledger :is(.bw, b) small {
   display: block;
   font-size: 13px;
   font-weight: 400;

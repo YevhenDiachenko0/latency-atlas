@@ -17,6 +17,7 @@ const FIELDS: (keyof LinkData)[] = [
   'qt',
   'ord',
   'hy',
+  'unsure',
   'one',
   'sea',
   'cab',
