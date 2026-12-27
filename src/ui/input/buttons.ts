@@ -3,8 +3,9 @@ import { flyToTarget } from '../../map/camera.ts';
 import { measureMapPanels } from '../../map/names.ts';
 import { isWeather } from '../../model/routes.ts';
 import { DECK } from '../../text/pages.ts';
+import type { MediumChoice } from '../../types.ts';
 import { drawCard } from '../card.ts';
-import { setMode, setPair, setView, setWeather, toggleActual, toggleTheory } from '../choose.ts';
+import { setMedium, setMode, setPair, setView, setWeather, toggleActual, toggleTheory } from '../choose.ts';
 import { $, save, wide } from '../dom.ts';
 import { lastPart } from '../last-place.ts';
 import { nextSpeed, togglePlay } from '../playback.ts';
@@ -50,6 +51,14 @@ function weatherButtons(): void {
   });
 }
 
+const CHOICES: MediumChoice[] = ['all', 'mw', 'hf', 'fib'];
+function kindButtons(): void {
+  onClick('kind', (event) => {
+    const medium = CHOICES.find((id) => id === closest(event, 'button')?.dataset.k);
+    if (medium) setMedium(medium);
+  });
+}
+
 /** "How it works" leads back to the part that the visitor read last. */
 function wayToDeck(): void {
   if (DECK) $('howto', HTMLAnchorElement).href = DECK + lastPart();
@@ -71,6 +80,7 @@ export function buttonInput(): void {
   onClick('opt', toggleDrawer);
   onClick('more', toggleSideView);
   weatherButtons();
+  kindButtons();
   // A tap on the map closes the drawer.
   $('stage').addEventListener('pointerdown', () => openDrawer(false));
 }

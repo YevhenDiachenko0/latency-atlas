@@ -6,7 +6,7 @@ import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { setTimeout as nap } from 'node:timers/promises';
 import * as esbuild from 'esbuild';
-import { lightRoute, route } from '../src/model/routes.ts';
+import { kindsBetween, lightRoute, route } from '../src/model/routes.ts';
 import { labeledTime } from '../src/text/format.ts';
 import { STEPS } from '../src/text/lesson.ts';
 import { buildSite } from '../tools/build.ts';
@@ -116,6 +116,21 @@ describe('the built pages in Google Chrome', { skip }, () => {
     const tab = await chrome.open(DESKTOP);
     await tab.open(`${address}/`);
     await tab.until(() => document.getElementById('still')?.className === 'gone');
+  });
+
+  test('one kind of link alone shows its own time, and only the kinds between the two cities can be chosen', async () => {
+    await desktop.click('#opt');
+    const shown = await desktop.run(() =>
+      [...document.querySelectorAll<HTMLElement>('#kind [data-k]')]
+        .filter((b) => b.offsetHeight)
+        .map((b) => b.dataset.k),
+    );
+    assert.deepEqual(shown, ['all', ...kindsBetween('chi', 'nyc')]);
+    await desktop.click('#kind [data-k="fib"]');
+    await expectWords(desktop, '#time', labeledTime(route('chi', 'nyc', 'both')));
+    await desktop.click('#kind [data-k="all"]');
+    await expectWords(desktop, '#time', labeledTime(route('chi', 'nyc', 'clear')));
+    await desktop.click('#opt');
   });
 
   test('rain makes the route slower', async () => {

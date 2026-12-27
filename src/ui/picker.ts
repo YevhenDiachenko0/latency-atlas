@@ -2,7 +2,7 @@
 
 import { DATA } from '../data/index.ts';
 import { otherNames } from '../data/other-names.ts';
-import { city, MEDIA, mainMedium, route } from '../model/routes.ts';
+import { city, MEDIA, mainMedium } from '../model/routes.ts';
 import { capital, escapeHtml, labelBefore, labeledTime, printedMs, searchText, valueAndUnit } from '../text/format.ts';
 import { KIND_WORDS, wayInWords } from '../text/links.ts';
 import type { City, LinkRoute } from '../types.ts';
@@ -10,6 +10,7 @@ import { pickCity, setPair, showPair, unpick } from './choose.ts';
 import { $, find, sayLater } from './dom.ts';
 import { closest, onClick } from './input/event.ts';
 import { hideTip } from './input/tip.ts';
+import { chosenRoute, mediumFor } from './medium.ts';
 import { S, type State } from './state.ts';
 import { TAP } from './status.ts';
 
@@ -42,11 +43,12 @@ const USUAL = ['nyc', 'lon', 'chi', 'fra', 'tyo', 'sin', 'hkg', 'ams'];
 
 const colorOf = (r: LinkRoute): string => MEDIA[mainMedium(r)].c;
 
-/** A row of the routes to try, with its remark, or with the way that is left in this weather. */
+/** A row of the routes to try, with its remark, or with the way that is left in this weather or by the chosen kind of link. */
 function routeRow(pair: string): string {
   const [a, b] = pair.split('-');
-  const r = route(a, b, S.weather);
-  const remark = S.weather === 'clear' ? escapeHtml(ROUTES_TO_TRY[pair] ?? '') : capital(wayInWords(r));
+  const r = chosenRoute(a, b);
+  const isUsual = S.weather === 'clear' && mediumFor(a, b) === 'all';
+  const remark = isUsual ? escapeHtml(ROUTES_TO_TRY[pair] ?? '') : capital(wayInWords(r));
   return `<button type="button" class="c" data-p="${pair}"><span>${escapeHtml(city[a].n)} to ${escapeHtml(city[b].n)}<small>${remark}</small></span><i style="--c:${colorOf(r)}">${labeledTime(r)}</i></button>`;
 }
 
@@ -80,7 +82,7 @@ function cityList(menu: CityMenu): string {
   const current = menu === 'from' ? S.a : S.b;
   const other = menu === 'from' ? S.b : S.pick || S.a;
   const way = menu === 'from' ? 'to' : 'from';
-  const routeWith = (id: string) => (menu === 'from' ? route(id, other, S.weather) : route(other, id, S.weather));
+  const routeWith = (id: string) => (menu === 'from' ? chosenRoute(id, other) : chosenRoute(other, id));
 
   const row = (c: City): string => {
     const mark = c.id === current ? 'aria-current="true"' : '';
@@ -109,7 +111,7 @@ function cityList(menu: CityMenu): string {
     '<input type="search" id="pq" placeholder="City, country, exchange or company" aria-label="Find a city, country, exchange or company" autocomplete="off" spellcheck="false">';
   const explanation = single
     ? ''
-    : `<p class="say">Fastest working route ${way} ${escapeHtml(city[other].n)}, one way in ms. “~” means about, “&lt;” means under. You can also ${TAP.toLowerCase()} two cities on the map. ${KEY}</p>`;
+    : `<p class="say">Fastest ${S.medium === 'all' ? 'working route' : 'route with the links you chose'} ${way} ${escapeHtml(city[other].n)}, one way in ms. “~” means about, “&lt;” means under. You can also ${TAP.toLowerCase()} two cities on the map. ${KEY}</p>`;
   const buttons = single || innerWidth < 961 ? usual() : fastest();
   return `${search}${explanation}<p class="usual">${buttons}</p><div class="cols">${REGIONS.map(column).join('')}</div><p class="none" hidden>Nothing found. Try a country, such as Japan.</p>`;
 }

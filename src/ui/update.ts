@@ -6,6 +6,8 @@ import { measureMapPanels } from '../map/names.ts';
 import { angleBetween } from '../model/geometry.ts';
 import {
   allLinks,
+  isChosen,
+  kindsBetween,
   lightRoute,
   linkRoute,
   mainMedium,
@@ -16,12 +18,14 @@ import {
   works,
 } from '../model/routes.ts';
 import { satellitePath, satelliteStats } from '../model/satellites.ts';
-import type { Mode, Route } from '../types.ts';
+import type { Link, Mode, Route } from '../types.ts';
 import { writeAddress } from './address.ts';
+import { buttonsOf } from './buttons.ts';
 import { idealLink } from './card/ideal.ts';
 import { drawCard } from './card.ts';
 import { $, calm, press, wide } from './dom.ts';
 import { hideTip } from './input/tip.ts';
+import { chosenRoute, mediumFor } from './medium.ts';
 import { restartClock, showSlowness } from './playback.ts';
 import { drawRace } from './race.ts';
 import { type Hit, live, type RadioResult, S, type ShockResult, type TradeResult, type View } from './state.ts';
@@ -38,28 +42,39 @@ export function wishBlocked(wish: Route): boolean {
   return !works(wish.legs[0], WEATHERS[S.weather]);
 }
 
+const isSame = (p: Route, q: Route): boolean => Math.abs(p.ms - q.ms) < 1e-9;
+
 function solveTrade(): TradeResult {
   const { a, b } = S;
+  // Without the real links there is nothing to choose from.
+  const medium = S.actual ? mediumFor(a, b) : 'all';
   const glass = route(a, b, 'both');
-  const fastest = route(a, b, S.weather);
-  const clear = route(a, b, 'clear');
-  const best = !fastest.air || Math.abs(fastest.ms - glass.ms) < 1e-9 ? glass : fastest;
+  const chosen = chosenRoute(a, b, S.weather, medium);
+  const clear = chosenRoute(a, b, 'clear', medium);
+  const best = !chosen.air || isSame(chosen, glass) ? glass : chosen;
+  const ofAll = route(a, b, S.weather);
+  const cable = medium === 'all' || medium === 'fib' || best === glass ? glass : null;
   const light = lightRoute(a, b);
-  const sat = S.theory ? satelliteStats(a, b) : null;
+  const sat = S.theory && medium === 'all' ? satelliteStats(a, b) : null;
   const dream = S.theory ? wish(a, b) : null;
+  const wanted = medium === 'all' || dream?.legs[0].m === medium ? dream : null;
   const cut = clear.legs.some((l) => !works(l.E, WEATHERS[S.weather]));
   return {
     mode: 'trade',
-    T: Math.max(light.ms, sat?.ms ?? 0, dream?.ms ?? 0, S.actual ? Math.max(glass.ms, best.ms) : 0),
+    medium,
+    kinds: kindsBetween(a, b),
+    T: Math.max(light.ms, sat?.ms ?? 0, wanted?.ms ?? 0, S.actual ? Math.max(cable?.ms ?? 0, best.ms) : 0),
     light,
     best,
     clear,
     glass,
+    cable,
+    fastest: isSame(ofAll, best) ? best : ofAll,
     sat,
     live: sat ? satellitePath(a, b) : null,
     first: null,
     hand: null,
-    wish: dream,
+    wish: wanted,
     dead: cut ? clear : null,
   };
 }
@@ -67,16 +82,23 @@ function solveShock(): ShockResult {
   const hits = DATA.cities
     .filter((c) => c.id !== S.a)
     .map((c): Hit => {
-      const r = route(S.a, c.id, S.weather);
+      const r = chosenRoute(S.a, c.id);
       return { id: c.id, r, kind: mainMedium(r) };
     })
     .sort((p, q) => p.r.ms - q.r.ms);
-  return { mode: 'shock', T: hits[hits.length - 1].r.ms, hits };
+  return { mode: 'shock', medium: S.medium, T: hits[hits.length - 1].r.ms, hits };
 }
 const RADIO_CLOCK = 60;
+/** Only cables longer than this carry a dot, in km. A dot on each of 300 would be too much for the eye and for a phone. */
+const LONG_CABLE = 5000;
+const isCable = (link: Link): boolean => isChosen(link, 'fib');
+/** Cables carry dots only where no radio is shown. A link with stops runs over other links, which have their own. */
+const isMoving = (link: Link): boolean =>
+  isCable(link) ? S.medium === 'fib' && !link.stops && link.geo > LONG_CABLE : true;
 function solveRadio(): RadioResult {
-  const links = allLinks.filter((E) => E.m !== 'fib' || E.hy);
-  return { mode: 'radio', T: RADIO_CLOCK, air: links.map((E, i) => ({ ...linkRoute(E), o: i * 7.3 })) };
+  const links = allLinks.filter((link) => isChosen(link, S.medium));
+  const moving = links.filter(isMoving).map((E, i) => ({ ...linkRoute(E), o: i * 7.3 }));
+  return { mode: 'radio', medium: S.medium, T: RADIO_CLOCK, links, moving };
 }
 /** Works out live.R from the choice of the visitor. */
 export function solve(): void {
@@ -105,9 +127,24 @@ export function chooseView(): void {
 
 const MODES: Mode[] = ['trade', 'shock', 'radio'];
 
+/** One button for each kind of link that these two cities have. The other modes have all kinds. */
+function showKinds(): void {
+  const { R } = live;
+  if (!R.mode) return;
+  const kinds: string[] = R.mode === 'trade' ? R.kinds : ['mw', 'hf', 'fib'];
+  $('kind').hidden = !kinds.length;
+  for (const button of buttonsOf($('kind'))) {
+    const { k = '' } = button.dataset;
+    press(button, k === R.medium);
+    button.hidden = k !== 'all' && !kinds.includes(k);
+    button.disabled = S.mode === 'trade' && !S.actual;
+  }
+}
+
 function showButtons(): void {
   document.body.dataset.mode = S.mode;
   for (const mode of MODES) press($(`m-${mode}`), S.mode === mode);
+  showKinds();
   press($('actual'), S.actual);
   press($('theory'), S.theory);
   $('short').hidden = satelliteStats(S.a, S.b) !== null;

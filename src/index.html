@@ -41,7 +41,7 @@ document.documentElement.classList.toggle('waiting', !/^(#nyc-lon)?$/.test(locat
   <noscript><p>The map needs JavaScript. You can read <a href="how-it-works/">how it works</a> without it.</p></noscript>
   <div id="head">
     <div class="top" id="brand"><div class="name"><h1>Markets in Milliseconds</h1><p class="built">Built by <a href="https://www.linkedin.com/in/yevhendiachenko" target="_blank" rel="noopener">Yevhen Diachenko</a></p></div><span class="sub">How fast trading data travels between 69 cities</span><a href="how-it-works/" id="howto">How it works</a><button type="button" id="about" aria-expanded="false" aria-controls="credit">About</button></div>
-    <div id="mode"><div class="seg" role="group" aria-label="What to show"><button type="button" id="m-trade" aria-pressed="true">One message</button><button type="button" id="m-shock" aria-pressed="false">All cities</button><button type="button" id="m-radio" aria-pressed="false">Radio links</button></div><button type="button" id="famous" aria-haspopup="dialog" aria-expanded="false">Routes<span> to try</span></button></div>
+    <div id="mode"><div class="seg" role="group" aria-label="What to show"><button type="button" id="m-trade" aria-pressed="true">Two cities</button><button type="button" id="m-shock" aria-pressed="false">All cities</button><button type="button" id="m-radio" aria-pressed="false">All links</button></div><button type="button" id="famous" aria-haspopup="dialog" aria-expanded="false">Routes<span> to try</span></button></div>
     <div id="ask"><button type="button" id="from" aria-haspopup="dialog" aria-expanded="false"><span class="sr">From </span><span class="n">New York</span></button><button type="button" id="swap" aria-label="Swap the two cities"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg></button><button type="button" id="to" class="tolab" aria-haspopup="dialog" aria-expanded="false"><span class="sr">To </span><span class="n">London</span></button></div>
     <div id="answer"><p id="time" aria-live="polite"></p><button type="button" id="sources" aria-expanded="false" aria-controls="card">Sources</button></div>
     <p id="why" aria-live="polite"></p>
@@ -62,11 +62,12 @@ document.documentElement.classList.toggle('waiting', !/^(#nyc-lon)?$/.test(locat
       <button type="button" id="opt" aria-expanded="false" aria-controls="xtra">View</button>
     </div>
     <div id="xtra" hidden>
+      <div class="seg" id="kind" role="group" aria-label="Kind of link"><button type="button" data-k="all" aria-pressed="true">All</button><button type="button" data-k="mw" aria-pressed="false" title="Microwave towers">Microwave</button><button type="button" data-k="hf" aria-pressed="false" title="Shortwave radio">Shortwave</button><button type="button" data-k="fib" aria-pressed="false" title="Fiber-optic cable">Cable</button></div>
       <div class="seg" id="ways" role="group" aria-label="Links to show"><button type="button" id="actual" aria-pressed="true"><i class="line"></i>Actual</button><button type="button" id="theory" aria-pressed="false"><i class="line dashed"></i>Theoretical</button></div>
       <div class="seg" id="view" role="group" aria-label="Globe or flat map"><button type="button" id="v-globe" aria-pressed="true">Globe</button><button type="button" id="v-map" aria-pressed="false">Map</button></div><div class="seg" id="zoom"><button type="button" id="zin" aria-label="Zoom in" title="The mouse wheel also zooms">+</button><button type="button" id="zout" aria-label="Zoom out" title="The mouse wheel also zooms">−</button><button type="button" id="fit" title="Show the whole route" aria-label="Fit: show the whole route">Fit</button></div>
       <button type="button" id="pace"></button><button type="button" id="more" aria-expanded="false"></button>
       <p><span id="clock">0 ms</span><small id="slow"></small></p>
-      <p id="lines">Solid lines are built. Dashed lines exist only in theory, and the satellites are simulated.<span id="short" hidden> We compare satellites only on routes over 1,000 km.</span></p>
+      <p id="lines">Microwave and shortwave are radio. Solid lines are built. Dashed lines exist only in theory, and the satellites are simulated.<span id="short" hidden> We compare satellites only on routes over 1,000 km.</span></p>
     </div>
   </div>
   <aside id="card" aria-labelledby="part" tabindex="-1"></aside>

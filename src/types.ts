@@ -6,10 +6,12 @@ export type Vector = [x: number, y: number, z: number];
 
 /** Microwave towers, shortwave radio, fiber-optic cable. */
 export type Medium = 'mw' | 'hf' | 'fib';
+/** Which links the visitor wants to see. Towers count together with links that are part radio, part cable. */
+export type MediumChoice = 'all' | Medium;
 /** Also the simulated satellites and the straight line at the speed of light. */
 export type PathMedium = Medium | 'sat' | 'light';
 export type WeatherId = 'clear' | 'rain' | 'storm' | 'both';
-/** What the map shows: one route, news that spreads from one city, or all radio links. */
+/** What the map shows: one route, news that spreads from one city, or all links. The last one is called radio, as in its address. */
 export type Mode = 'trade' | 'shock' | 'radio';
 
 /** Opening and closing time in local time, such as 09:30. */
