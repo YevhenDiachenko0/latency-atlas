@@ -3617,11 +3617,12 @@ summary {
     padding: 12px 0;
   }
   #st-n button {
-    width: 40px;
-    height: 40px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
   }
   #st-n {
-    grid-template-columns: repeat(7, 40px);
+    grid-template-columns: repeat(7, minmax(0, 40px));
   }
   #ledq {
     height: 44px;

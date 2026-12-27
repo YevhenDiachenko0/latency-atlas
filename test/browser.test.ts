@@ -17,9 +17,6 @@ const skip = chromeProgram ? false : 'this computer has no Google Chrome. Instal
 const DESKTOP = { width: 1080, height: 480, calm: true };
 const SMALLEST_PHONE = { width: 320, height: 568, phone: true };
 
-/** The seven step buttons of the lesson need 304 pixels and have 280. Take this out when src/style.css is repaired (#st-n for touch screens). */
-const KNOWN_TO_STICK_OUT = '#st-n button';
-
 let folder: string;
 let chrome: Chrome;
 let server: esbuild.BuildContext;
@@ -78,7 +75,7 @@ describe('the built page in Google Chrome', { skip }, () => {
   });
 
   test('the page does not scroll sideways on a phone of 320 pixels', async () => {
-    const wide = await phone.run((known) => {
+    const wide = await phone.run(() => {
       const sticksOut = (element: Element | null): boolean =>
         element !== null && element.getBoundingClientRect().right > screen.width + 0.5;
       const isCutOff = (element: Element | null): boolean =>
@@ -88,13 +85,13 @@ describe('the built page in Google Chrome', { skip }, () => {
       // Of a wide element with all its contents only the element itself is named.
       return [...document.querySelectorAll('*')]
         .filter((element) => sticksOut(element) && !sticksOut(element.parentElement))
-        .filter((element) => !isCutOff(element.parentElement) && !element.matches(known))
+        .filter((element) => !isCutOff(element.parentElement))
         .map((element) => {
           const words = element.textContent.replace(/\s+/g, ' ').trim().slice(0, 40);
           const place = element.closest('[id]')?.id ?? 'page';
           return `<${element.tagName.toLowerCase()}> in #${place}, ${Math.round(element.getBoundingClientRect().right)} pixels: “${words}”`;
         });
-    }, KNOWN_TO_STICK_OUT);
+    });
     expectNone(wide, 'These parts are wider than the screen. Make them narrower in src/style.css.');
   });
 
