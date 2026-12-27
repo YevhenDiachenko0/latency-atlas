@@ -58,8 +58,8 @@ function lengthOf(data: LinkData, drawn: number): number {
 export const withDetour = (sea: number, atSea: number, onLand: number): number => sea * atSea + (1 - sea) * onLand;
 
 const isPlainCable = (data: LinkData): boolean => data.m === 'fib' && !data.stops && !data.hy;
-/** Both directions have the same name. */
-const bothWays = (a: string, b: string): string => [a, b].sort().join('-');
+/** A name for a pair of places that is the same in both directions. */
+export const bothWays = (a: string, b: string): string => [a, b].sort().join('-');
 
 /** Length of a line through points, or along other cables from stop to stop: of several cables the quickest. */
 function drawnLength(data: LinkData, quickest: Map<string, Connection>): number {

@@ -57,7 +57,8 @@ export function use(id: string, kind: 'click' | 'input', choice: { k?: string; v
   if (choice.value !== undefined) target.value = choice.value;
   const button = new FakeElement();
   if (choice.k !== undefined) button.dataset.k = choice.k;
-  const event = { target: kind === 'click' ? button : target, currentTarget: target, preventDefault: nothing };
+  // An event has functions such as preventDefault, which do nothing here, just like those of an element.
+  const event = Object.assign(new FakeElement(), { target: kind === 'click' ? button : target, currentTarget: target });
   const listeners = target.listeners.filter(([name]) => name === kind).map(([, listener]) => listener);
   const own: unknown = Reflect.get(target, `on${kind}`);
   if (typeof own === 'function') listeners.push((e) => own.call(target, e));
@@ -91,6 +92,8 @@ function pretendToBeABrowser(): void {
     devicePixelRatio: 1,
     addEventListener: nothing,
     requestAnimationFrame: nothing,
+    IntersectionObserver: FakeElement,
+    ResizeObserver: FakeElement,
   });
 }
 pretendToBeABrowser();

@@ -42,10 +42,10 @@ export const pairName = (pair: string): string => pair.split('-').map(nameOf).jo
 /** Every pair of cities once, in the order of the list. */
 export const cityPairs = cityIds.flatMap((a, i) => cityIds.slice(i + 1).map((b): [string, string] => [a, b]));
 
-/** Times there and back on ordinary networks. */
-export const ordinary = Object.entries(ordinaryTimes).map(([pair, [ms, source, farEnd]]: [string, OrdinaryTime]) => {
+/** Times on ordinary networks. The file has them there and back, so half of each is one way. */
+export const ordinary = Object.entries(ordinaryTimes).map(([pair, [ms, , farEnd]]: [string, OrdinaryTime]) => {
   const [a, b] = pair.split('-');
-  return { a, b, oneWay: ms / 2, source, farEnd };
+  return { a, b, oneWay: ms / 2, farEnd };
 });
 
 /**

@@ -1,6 +1,7 @@
 // The simulated satellites, built a second time from the text. second-calculation.test.ts explains why.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { moveSats, satRoute } from '../src/model/satellites.ts';
 import type { Point } from '../src/types.ts';
 import { cityIds, cityPairs, nameOf, pairName, pointOf, satelliteTimes } from './second-calculation/data.ts';
 import { distance, LIGHT, radians } from './second-calculation/earth.ts';
@@ -27,16 +28,15 @@ const chains = await simulateOnAllCores({
 /** The stored name of a pair. The list has each pair only once. */
 const stored = (pair: string): string => (satelliteTimes[pair] ? pair : pair.split('-').reverse().join('-'));
 
+/** Where the result has the chain of a pair at a moment. */
+const placeOf = (pair: string, aim: number, moment: number): number =>
+  (moment * pairs.length + pairs.indexOf(stored(pair))) * 2 + aim;
+
 /** The simulated times of a pair in order. Moments without a satellite above one of the two cities are left out. */
 function timesOf(pair: string, aim: number): Float64Array {
-  const place = pairs.indexOf(stored(pair)) * 2 + aim;
-  const km = MOMENTS.map((_, moment) => chains.km[moment * pairs.length * 2 + place]);
+  const km = MOMENTS.map((_, moment) => chains.km[placeOf(pair, aim, moment)]);
   return Float64Array.from(km.filter(Number.isFinite), (length) => length / LIGHT).sort();
 }
-const satellitesOn = (pair: string, aim: number): number[] => {
-  const place = pairs.indexOf(stored(pair)) * 2 + aim;
-  return MOMENTS.map((_, moment) => chains.satellites[moment * pairs.length * 2 + place]);
-};
 /** The middle value, or the mean of the two in the middle. */
 function median(sorted: ArrayLike<number>): number {
   const half = sorted.length >> 1;
@@ -76,6 +76,22 @@ test('the stored satellite times of all pairs of cities', (t) => {
   part.finish(t);
 });
 
+test('the chains of satellites that the page draws', (t) => {
+  const part = new Part();
+  for (const pair of ['nyc-lon', 'lon-jnb', 'nyc-tyo', 'chi-nyc']) {
+    const [a, b] = pair.split('-');
+    for (let moment = 0; moment < MOMENTS.length; moment += 4) {
+      const positions = moveSats(MOMENTS[moment], new Float32Array(COUNT * 3));
+      for (const aim of [BEST_CASE, GRID]) {
+        const drawn = satRoute(a, b, positions, aim === GRID);
+        const km = chains.km[placeOf(pair, aim, moment)];
+        part.compare(`${pairName(pair)}, moment ${moment}, aim ${aim}, km`, km, drawn?.km ?? Number.NaN, 0.05);
+      }
+    }
+  }
+  part.finish(t);
+});
+
 test('what the texts say about the satellites', (t) => {
   const part = new Part();
   part.digits(page, /Laser satellites \(simulated\) ([\d.]+) ms/, timeOf('nyc-lon'));
@@ -87,7 +103,7 @@ test('what the texts say about the satellites', (t) => {
   part.about(page, /a laser can point at any satellite up to about ([\d,]+) km away/, REACH, 0.01);
   const beam = /calculates ([\d,]+) km if the beam stays 80 km above the ground/;
   part.about(note('laser-range'), beam, REACH, 0.0002);
-  const isTwo = satellitesOn('nyc-lon', BEST_CASE).every((n) => n === 2);
+  const isTwo = MOMENTS.every((_, moment) => chains.satellites[placeOf('nyc-lon', BEST_CASE, moment)] === 2);
   part.holds(page, /from New York to London passes two satellites in the best case/, () => isTwo);
   part.holds(
     page,

@@ -7,7 +7,15 @@ import type { TimeFact } from '../src/types.ts';
 import { cityIds, detour, facts, nameOf, ordinary, pairName, pointOf } from './second-calculation/data.ts';
 import { confirmedCables, ratio } from './second-calculation/detours.ts';
 import { distance, LIGHT } from './second-calculation/earth.ts';
-import { type Connection, connections, routeOf, routes, WEATHERS, wordBefore } from './second-calculation/network.ts';
+import {
+  bothWays,
+  type Connection,
+  connections,
+  routeOf,
+  routes,
+  WEATHERS,
+  wordBefore,
+} from './second-calculation/network.ts';
 import { Part } from './second-calculation/part.ts';
 import { code, guide, method, page } from './second-calculation/texts.ts';
 
@@ -160,22 +168,20 @@ test('calculated times: the sums, the lengths and the detours', (t) => {
   part.check('tower lines get 3% over the straight path', says(/For towers we add 3%/));
   part.none(
     'tower lines with another detour are in the text',
-    otherTowers.filter(({ data }) => !says(new RegExp(`${percent(data.k ?? 1)}%`))).map(name),
+    otherTowers.filter(({ data }) => !method.includes(percentOver(data.k ?? 1))).map(name),
   );
   const late = confirmedCables.filter((cable) => ratio(cable, detour.sea, detour.land) > 1.5).length;
   part.check('a few known times are more than half longer than calculated', late > 0 && late < 10, `${late} are`);
   // The dashed lines: how much longer the page draws a link that exists only in theory.
   const theory = [...code.matchAll(/\* (\w+(?:\.\w+)*)\)? \/ AIR\b/g)].map(([, factor]) => detourIn(factor));
   part.compare('two detours of the dashed lines in the code', 2, theory.length, 0);
-  part.none(
-    'the detours of the dashed lines are in the text',
-    theory.filter((factor) => !says(new RegExp(`${percent(factor)}%`))).map((factor) => `${percent(factor)}%`),
-  );
+  const missing = theory.map(percentOver).filter((percent) => !method.includes(` ${percent} for `));
+  part.none('the detours of the dashed lines are in the text', missing);
   part.finish(t);
 });
 
-/** 1.044 as '4\.4', for a pattern. */
-const percent = (factor: number): string => (100 * factor - 100).toFixed(1).replace('.', '\\.');
+/** A factor such as 1.044 as the text says it: '4.4%'. */
+const percentOver = (factor: number): string => `${(100 * factor - 100).toFixed(1)}%`;
 
 /** A number in the code, or the number that a constant with this name has. */
 function detourIn(factor: string): number {
@@ -188,8 +194,8 @@ function detourIn(factor: string): number {
  * what the left side gives, and the time that is printed on the right.
  */
 function workedOut(text: string): [ours: number, shown: number] {
-  const sum = text.replaceAll(',', '').slice(text.replaceAll(',', '').lastIndexOf(': ') + 2);
-  const [left, right = ''] = sum.split('=');
+  const sum = text.split(': ').pop() ?? '';
+  const [left, right = ''] = sum.replaceAll(',', '').split('=');
   const [length, speed = ''] = left.split('÷');
   const product = (term: string) => numbersIn(term).reduce((result, n) => result * n, 1);
   const km = length.split('+').reduce((total, term) => total + product(term), 0);
@@ -218,7 +224,7 @@ test('which time counts when sources disagree', (t) => {
     (c) =>
       c.medium === 'fib' &&
       !hasPublishedLength(c) &&
-      near.some(({ a, b, oneWay }) => [a, b].sort().join() === [c.a, c.b].sort().join() && oneWay <= 1.5 * c.ms),
+      near.some(({ a, b, oneWay }) => bothWays(a, b) === bothWays(c.a, c.b) && oneWay <= 1.5 * c.ms),
   );
   part.none(
     'a network below that limit is shown, unless the length of the cable is published',
@@ -233,7 +239,17 @@ test('the rules for routes over several links', (t) => {
     const pattern = new RegExp(`\\b${limit}`);
     part.check(`the limit of ${limit} is in the text or in DEVELOPMENT.md`, says(pattern) || pattern.test(guide));
   }
-  // A route can pass a city earlier than the card of that city says, because a known time for a whole trip counts.
+  const { share, example } = mostSurprisingPass();
+  const isSlight = !says(/slightly earlier/) || share <= 0.1;
+  part.check('if the text says that a route can pass a city slightly earlier, it is at most 10%', isSlight, example);
+  part.finish(t);
+});
+
+/**
+ * A route can pass a city earlier than the card of that city says, because a known time for the whole trip replaces the
+ * chain of links to that city. This finds the largest case: how much longer the card says, as a share.
+ */
+function mostSurprisingPass(): { share: number; example: string } {
   let share = 0;
   let example = '';
   for (const weather of WEATHERS) {
@@ -242,18 +258,12 @@ test('the rules for routes over several links', (t) => {
       let ms = 0;
       for (const hop of hops.slice(0, -1)) {
         ms += hop.ms;
-        const card = cityIds.includes(hop.to) ? routeOf(`${start}-${hop.to}`, weather).ms : 0;
+        const card = routes(weather).get(`${start}-${hop.to}`)?.ms ?? 0;
         if (card / ms - 1 <= share) continue;
         share = card / ms - 1;
-        example = `${nameOf(hop.to)} is passed after ${ms} ms on the way from ${nameOf(start)}, its card says ${card} ms`;
+        example = `from ${nameOf(start)} ${nameOf(hop.to)} is passed after ${ms} ms, its card says ${card} ms`;
       }
     }
   }
-  const saysSlightly = says(/slightly earlier/);
-  part.check(
-    'a route passes a city at most slightly earlier than its card says',
-    !saysSlightly || share <= 0.1,
-    example,
-  );
-  part.finish(t);
-});
+  return { share, example };
+}

@@ -7,7 +7,7 @@ const root = path.join(import.meta.dirname, '../..');
 const read = (file: string): string => fs.readFileSync(path.join(root, file), 'utf8');
 
 /** All files with program code in a folder below src/, one after the other. */
-export function codeIn(folder: string): string {
+function codeIn(folder: string): string {
   const files = fs.readdirSync(path.join(root, 'src', folder), { recursive: true, encoding: 'utf8' });
   const code = files.filter((file) => file.endsWith('.ts')).sort();
   return code.map((file) => read(path.join('src', folder, file))).join('\n');
