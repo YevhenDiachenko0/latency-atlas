@@ -276,7 +276,7 @@ test('short links in New Jersey, London and Tokyo', async (t) => {
   const slow = /one second (?:on screen )?is about (\d+) microseconds in real life/;
   part.about(page, slow, 1000 / 16);
   const bay = (distance(spot('landing'), spot('toyosu')) / LIGHT) * 1000;
-  part.compare('light across Tokyo Bay, µs', bay, Number(element('bayus').textContent), 0.5);
+  part.about(page, /Light needs (\d+) µs from the cable landing to Toyosu/, bay, 0.002);
   part.finish(t);
 });
 

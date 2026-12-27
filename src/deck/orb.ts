@@ -8,6 +8,7 @@ import { moveSatellites, nextChain, SATELLITES, satellitePath, satelliteStats } 
 import type { PathPoint, Point, Route, SatelliteRoute } from '../types.ts';
 import { $, calm, penOf } from '../ui/dom.ts';
 import { extraDelay, laserAim } from './space.ts';
+import { isPaused } from './still.ts';
 
 const FROM = 'lon';
 const TO = 'jnb';
@@ -151,7 +152,7 @@ function stepSky(passed: number): void {
     change = null;
     clock = 0;
   }
-  if (!calm) clock += passed;
+  if (!calm && !isPaused()) clock += passed;
   if (clock > FLIGHT && chain) moveSky(chain);
 }
 

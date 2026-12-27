@@ -30,6 +30,17 @@ export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Room for the card beside the map. */
 export const wide = matchMedia('(min-width:1061px)');
 
+/** Gives screen readers a sentence once the visitor pauses, because they would read out every step of a slider or a search. */
+export function sayLater(id: string): (words: string) => void {
+  let timer = 0;
+  return (words) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      $(id).textContent = words;
+    }, 500);
+  };
+}
+
 export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
 // What the visitor has chosen stays in the browser. A browser may forbid that. Then the page starts afresh each time.

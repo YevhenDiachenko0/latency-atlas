@@ -1,6 +1,6 @@
 // The clock that everything moving on the map follows. It counts milliseconds, but runs far slower than real time.
 import { HANDOVER_MS, moveSky } from '../map/effects.ts';
-import { iconSvg } from '../text/format.ts';
+import { formatTime, iconSvg } from '../text/format.ts';
 import { $, calm } from './dom.ts';
 import { wake } from './frames.ts';
 import { type Handover, live, S, type TradeResult } from './state.ts';
@@ -28,10 +28,20 @@ function endHandover(): void {
   if (live.R.mode === 'trade') live.R.hand = null;
 }
 
+/** Tells screen readers the time on the slider. While the clock runs, they would get no rest, so it says only where it starts and stops. */
+export function sayTime(): void {
+  const { T } = live.R;
+  if (!T) return;
+  const t = Math.min(S.t, T);
+  $('jbox').setAttribute('aria-valuenow', String(Math.round((t / T) * 100)));
+  $('jbox').setAttribute('aria-valuetext', formatTime(t));
+}
+
 /** Back to the start, or to the end if the visitor wants no motion. */
 export function restartClock(): void {
   S.t = calm ? 1e9 : 0;
   live.hold = 0;
+  sayTime();
 }
 /** Keeps the time after a change of the routes. */
 export function keepClock(): void {
@@ -46,6 +56,7 @@ export function stopClockAt(t: number): void {
   live.hold = 0;
   endHandover();
   wake();
+  sayTime();
   if (!S.play) return;
   S.play = false;
   showPlayButtons();
@@ -55,6 +66,7 @@ export function togglePlay(): void {
   S.play = !S.play;
   if (S.play && S.t >= live.R.T && !handover()) S.t = 0;
   wake();
+  sayTime();
   showPlayButtons();
 }
 
