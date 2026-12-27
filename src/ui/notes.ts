@@ -192,7 +192,7 @@ $('fn').addEventListener('beforetoggle', (event) => {
 
 // ---------- words with a meaning
 
-// The first use of a trading word in each lesson becomes a button that opens its meaning, taken from the glossary.
+/** Trading words that the glossary explains. */
 const WORDS = [
   'price-time priority',
   'latency arbitrage',
@@ -225,6 +225,7 @@ function explainedIn(root: Element): Set<string> {
   return words;
 }
 
+/** Makes a button of the first use of each trading word. */
 export function gloss(root: Element): void {
   const known = explainedIn(root);
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

@@ -181,6 +181,7 @@ const coveredInWords = (covered: string): string =>
 
 // ---------- the evidence for one link
 
+/** What to say about a link that is part radio, part cable. */
 export const mixed = (link?: { hy?: number }): string =>
   (link?.hy ?? 0) > 1 ? 'Probably part radio, part cable' : 'Part radio, part cable';
 
@@ -218,6 +219,7 @@ export function prov(link: Link, fold = false): string {
 
 // ---------- names and words for a route
 
+/** Name of a city or of a place where cables meet. */
 export const cityName = (id: string): string => city[id]?.n || DATA.nodes[id][2];
 
 /** How far radio is ahead of cable. "At least" only when the radio figure is an upper limit and the cable figure is exact. */
@@ -258,8 +260,10 @@ export function path({ legs }: LinkRoute): string {
     if (last?.carrier === carrier) last.to = leg.to;
     else parts.push({ carrier, to: leg.to });
   }
-  if (parts.length > 1)
-    return `by ${parts.map((part) => `${part.carrier} to ${esc(cityName(part.to))}`).join(', then ')}`;
+  if (parts.length > 1) {
+    const steps = parts.map((part) => `${part.carrier} to ${esc(cityName(part.to))}`);
+    return `by ${steps.join(', then ')}`;
+  }
   const [{ carrier }] = parts;
   if (carrier === 'towers') return 'by microwave towers';
   if (carrier === 'shortwave') return 'by shortwave radio';

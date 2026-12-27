@@ -76,6 +76,7 @@ export interface AirRow extends Omit<RadioRow, 'f' | 'op' | 'st'> {
   one?: number;
 }
 
+/** All radio links: first those that our routes use, then the others. */
 export function airRows(): AirRow[] {
   const ours = EDGES.flatMap((link): AirRow[] => {
     const k = KIND(link);
@@ -103,6 +104,7 @@ export function airKind({ k, st }: AirRow): AirTab {
   return st === 'live' || st === 'old' ? k : 'off';
 }
 
+/** Names without a field of their own come from the two cities. */
 export function airName({ name, a, b }: AirRow): string {
   if (name) return name;
   return a && b ? `${city[a].n} to ${city[b].n}` : '';
@@ -142,9 +144,10 @@ function airState({ st, y, lab }: AirRow): string {
   if (st === 'planned') return 'Planned.';
   if (st === 'gone') return lab || 'No longer listed.';
   if (st === 'never') return 'Not found in service.';
-  if (st === 'old') return `Old time, ${y}.`;
+  if (st === 'old') return `Old time, ${esc(y)}.`;
   return y ? `${esc(y)}.` : '';
 }
+/** One row of the list as HTML. */
 export function airRow(row: AirRow): string {
   const { a, b, r, op = '' } = row;
   const name = esc(airName(row));

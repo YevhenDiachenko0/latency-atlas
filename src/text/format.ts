@@ -13,6 +13,7 @@ export function num(ms: number): [value: string, unit: string] {
   if (value < 0.995) return [Math.round(value * 1000).toString(), 'µs'];
   return [value.toFixed(value < 9.995 ? 2 : 1), 'ms'];
 }
+/** A time with its unit, such as "12.3 ms". */
 export const fmt = (ms: number): string => num(ms).join(' ');
 
 /** A length in km: one decimal below 10 km, then whole numbers. */
