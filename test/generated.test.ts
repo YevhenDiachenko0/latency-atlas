@@ -19,10 +19,10 @@ const none = (list: string[], repair: string) => assert.ok(!list.length, [repair
 
 const research = readResearch(RESEARCH);
 const links = read('links.json');
-const facts = read('facts.json');
+const merged = mergeLinks(links, research);
+const packed = packFacts(merged.links, research);
 
 test('links.json has the times and texts of research/', () => {
-  const merged = mergeLinks(links, research);
   none(merged.changes, REPAIR);
   assert.ok(asText('links.json', merged.links) === textOf('links.json'), REPAIR);
 });
@@ -33,9 +33,8 @@ test('every cable has its share at sea', () => {
 });
 
 test('facts.json has the sources of research/', () => {
-  const packed = packFacts(links, research);
   none(packed.problems, 'Something is missing in research/.');
-  none(changedFacts(facts, packed.facts), REPAIR);
+  none(changedFacts(read('facts.json'), packed.facts), REPAIR);
   assert.ok(asText('facts.json', packed.facts) === textOf('facts.json'), REPAIR);
 });
 
@@ -53,14 +52,10 @@ const NEW_PAGE = 'https://example.org/new-page';
 
 /** What changes in the two files after a change in a copy of the research. */
 function after(change: (copy: Research) => void): { links: string[]; facts: string[] } {
-  const now = mergeLinks(links, research).links;
   const copy = structuredClone(research);
   change(copy);
-  const next = mergeLinks(now, copy);
-  return {
-    links: next.changes,
-    facts: changedFacts(packFacts(now, research).facts, packFacts(next.links, copy).facts),
-  };
+  const next = mergeLinks(merged.links, copy);
+  return { links: next.changes, facts: changedFacts(packed.facts, packFacts(next.links, copy).facts) };
 }
 
 test('a new time changes one link', () => {
