@@ -1,22 +1,4 @@
 {
- "nsdi-watch": {
-  "n": "One link was watched for 72 hours. The 4.3 ms is from three weeks of futures and share prices in March 2019, during market hours.",
-  "src": [
-   {
-    "title": "Bhattacherjee et al., cISP: A Speed-of-Light Internet Service Provider, NSDI 2022",
-    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi22spring_prepub_bhattacherjee.pdf"
-   }
-  ]
- },
- "raft-hours": {
-  "n": "The operator’s own report for July 2024, close to the peak of the solar cycle, when shortwave works best on calm days.",
-  "src": [
-   {
-    "title": "Raft Technologies on the availability of its links, 2024",
-    "url": "https://raft-tech.com/bulletin/record-high-availability/"
-   }
-  ]
- },
  "hibernia": {
   "n": "Both figures are from September 2015, just before the cable opened. In 2012 the builder aimed for 59.6 ms there and back, 5.2 ms less than the fastest older cable. Today the cable is called EXA Express.",
   "src": [
@@ -185,15 +167,6 @@
    }
   ]
  },
- "fibre-pair-two": {
-  "n": "",
-  "src": [
-   {
-    "title": "SubTel Forum, How Submarine Fiber-Optic Cables Work",
-    "url": "https://subtelforum.com/how-submarine-cables-work/"
-   }
-  ]
- },
  "price-nyse-lowlat": {
   "n": "This is the faster of the exchange’s two cable links, called “Optic Low Latency Circuit” in the price list of December 18, 2026. A new connection costs $5,000 more, once.",
   "src": [
@@ -287,14 +260,6 @@
    "nsdi22spring_prepub_bhattacherjee"
   ]
  },
- "gstorm": {
-  "more": [
-   {
-    "title": "NOAA SWPC, Coronal Mass Ejections",
-    "url": "https://www.swpc.noaa.gov/phenomena/coronal-mass-ejections"
-   }
-  ]
- },
  "why-low-freq": {
   "more": [
    {
@@ -321,13 +286,6 @@
    }
   ],
   "n": "If you can see only 200 m in the fog, a laser loses 85 dB per km, and at 50 m about 340 dB. The formula is from the UN agency ITU: 17 ÷ the distance you can see, in km."
- },
- "fib-pair": {
-  "more": [],
-  "n": "Meta said in 2024 that its cable Anjana is designed for about 20 Tbit/s in each pair of fibers. Older or shorter cables can differ.",
-  "drop": [
-   "iscpc.org/news/media-enquiries"
-  ]
  },
  "queue-cboe": {
   "more": [
@@ -682,9 +640,6 @@
  "scale-g5": {
   "n": "The US agency NOAA calls the strongest storms G5. By its scale they come on about four days in an 11-year cycle, but not evenly. A NOAA news release of 2022 says 2 to 3 times."
  },
- "laser-rain": {
-  "n": "Our own calculation for 50 mm of rain an hour: a laser loses roughly 11 to 20 dB per km, depending on the size of the drops, and a radio at 80 GHz loses 18 to 19 dB."
- },
  "glass-group-index": {
   "n": "In a standard fiber from Corning a pulse of light needs 1.468 times as long as in space. Our own calculation: 299.792 km per ms in space ÷ 1.468 = 204.2.",
   "more": []
@@ -729,9 +684,6 @@
  },
  "hcf-trading-history": {
   "n": "A press report names the network operators Anova, McKay Brothers and BSO and the trading firms DRW and Jump Trading, but no routes."
- },
- "hcf-microsoft": {
-  "n": "Microsoft doesn’t say if it counts whole cables or each fiber inside them. We know of no independent check."
  },
  "hcf-not-at-sea": {
   "n": "We last searched on December 26, 2026. That month Microsoft wrote that it’s still developing this kind of fiber for sea cables."
@@ -817,20 +769,11 @@
  "trim-snapshots": {
   "n": "In 2020 the operator Quincy Data sent only the latest state of the order book by tower, not every change. It added the trades together."
  },
- "nj-full-feeds": {
-  "n": "Nasdaq sends its complete order book this way. It doesn’t repeat lost radio packets, so users should take the fiber copy too."
- },
  "price-nyse-carteret": {
   "n": "Price list of December 18, 2026. A new link also costs $10,000 once."
  },
  "two-meanings": {
   "n": "Radio engineers also use the word for the width of a channel, measured in hertz (swings a second)."
- },
- "mw-six-10": {
-  "n": "SIX runs the Swiss stock exchange. The radio itself may carry more than this."
- },
- "mw-ice-toronto": {
-  "n": "On the line to Toronto ICE rented out 1 to 10 Mbit/s in December 2026."
  },
  "mw-anova-dc": {
   "n": "In 2018 the operator Anova gave a similar figure: 150 Mbit/s in each direction, from Aurora near Chicago to Washington DC."
@@ -889,9 +832,6 @@
  "grid-choice": {
   "n": "Our own calculation for 2,250 pairs of cities: trips that run mainly north to south take 38% longer than in the best case, and trips that run mainly east to west 3% longer. These are middle values."
  },
- "lasers-v2": {
-  "n": "The type V2 Mini has three lasers, says SpaceX."
- },
  "lasers-v3": {
   "n": "Starlink’s new type V3 carries six lasers of 400 Gbit/s, reports the news site ISPreview. Only 48 of these satellites were in their working orbit on December 25, 2026.",
   "more": [
@@ -941,34 +881,6 @@
    }
   ]
  },
- "london-price-lag": {
-  "n": "Six stocks in March and August 2023, between Cboe in Slough and the London Stock Exchange, whose computers then stood in the City of London. The authors don’t name the cause of the two peaks. A radio line on almost the same way took 134 µs in 2017, and fiber from Slough to a data center nearby takes 232 µs. The London Stock Exchange itself estimated 275 µs to its own. Some of the pairs are orders that one trader sent to both places.",
-  "src": [
-   {
-    "title": "Oxera, The functioning of equity trading markets in the UK, October 2024, page 68",
-    "url": "https://oxera.com/wp-content/uploads/2024/10/Oxera-report-on-UK-equity-market-October-2024.pdf"
-   }
-  ],
-  "more": [
-   {
-    "title": "Quincy Data, table of its live lines in Europe, November 2017",
-    "url": "https://web.archive.org/web/20211103202008im_/https://www.quincy-data.com/wp-content/uploads/2014/10/QED-Latency-EMEA-Nov-v2-1024x569.jpg"
-   },
-   {
-    "title": "Zayo, routes to the London Stock Exchange",
-    "url": "https://www.zayo.com/wp-content/uploads/High-Speed-to-New-LSE-Route-Overview.pdf"
-   }
-  ]
- },
- "frankfurt-london-lag": {
-  "n": "The 100 most traded German shares that also trade on Cboe in Slough, March 2017 to August 2018. Counted are trades that came within 10 ms of a price change on Xetra in Frankfurt. The authors give 2.3 ms for the towers and about 4.2 ms for fiber, one way.",
-  "src": [
-   {
-    "title": "Rzayev, Ibikunle and Steffen, Journal of Financial Markets, 2023",
-    "url": "https://researchonline.lse.ac.uk/id/eprint/119989/1/Rzayev_market_quality_implications_published.pdf"
-   }
-  ]
- },
  "good-or-bad-race": {
   "n": "The study covers the 100 most traded German shares that also trade in London, from March 2017 to August 2018. After news the spreads became wider, but prices took in the news faster.",
   "src": [
@@ -1010,16 +922,6 @@
    {
     "title": "US Commodity Futures Trading Commission, Futures Glossary",
     "url": "https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CFTCGlossary/index.htm"
-   }
-  ]
- },
- "home-race": {
-  "n": "Our own calculation. Half of the London races were won by less than 46 µs, and 50 milliseconds are 50,000 µs. That is about 1,000 times as long.",
-  "src": [
-   {
-    "title": "Aquilina, Budish and O’Neill, FCA Occasional Paper 50, 2020",
-    "url": "https://www.fca.org.uk/publication/occasional-papers/occasional-paper-50.pdf",
-    "date": "2020-01"
    }
   ]
  }

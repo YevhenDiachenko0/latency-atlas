@@ -6,7 +6,7 @@ These files hold what the sources say about every link, city and note: the figur
 
 | File | What's in it |
 | --- | --- |
-| `links.json` | The number of every link, such as L000 for the towers from Chicago to New York |
+| `links.json` | The number of every link, such as L000 for the towers from Chicago to New York. A second link of the same kind between two cities stands after the first |
 | `atlantic.final.json`, `us-1.final.json` and the others with the name of a region or a kind of radio | The links: path, time, other times for the same link, bandwidth |
 | `topic-cities-*.final.json`, `extra-city.json` | Exchanges, data centers and firms of each city |
 | `topic-radio-list-*.final.json` | Radio links that no route uses |
