@@ -77,7 +77,7 @@
   "take": 74.31,
   "kind": "measured",
   "cap": {
-   "text": "For scale, SEA-ME-WE 5 has been designed for 39.6 Tbit/s since December 2021.",
+   "text": "SEA-ME-WE 5, one possible cable, has been designed for 39.6 Tbit/s since December 2021.",
    "src": [
     {
      "title": "Transworld, corporate profile, 2025",
@@ -227,7 +227,7 @@
    "value": 100,
    "unit": "Tbit/s",
    "of": "one possible cable, design",
-   "text": "This is all of Southern Cross NEXT. The operator says more than this. Submarine Networks gives 72 Tbit/s as the first design.",
+   "text": "The operator of Southern Cross NEXT says the whole cable can carry more than this.",
    "src": [
     {
      "title": "Southern Cross, NEXT cable page, read December 2026",
@@ -443,7 +443,7 @@
    "value": 300,
    "unit": "Gbit/s",
    "of": "another company’s line",
-   "text": "This isn't RETN's line. Türk Telekom used lines of up to this size between Turkey and Frankfurt in 2024.",
+   "text": "This was the largest line that Türk Telekom used between Turkey and Frankfurt in 2024.",
    "src": [
     {
      "title": "Converge Digest, Türk Telekom and Nokia trial, 2024",
@@ -849,7 +849,7 @@
   ],
   "mia-lim-fib": [
    "",
-   "58.40 ms there and back, the middle value for December 1 to 25"
+   "58.40 ms there and back, the middle value for the first 25 days"
   ],
   "nyc-sao-fib": [
    "100.78 ms",
@@ -1029,7 +1029,7 @@
   ],
   "sgn-hkg-fib": [
    "",
-   "25.80 ms there and back, the middle value for December 1 to 25"
+   "25.80 ms there and back, the middle value for the first 25 days"
   ],
   "mnl-sin-fib": [
    "29ms",
@@ -1329,11 +1329,11 @@
   ],
   "fra-sto-fib": [
    "",
-   "18.04 ms there and back, the middle value for December 1 to 25"
+   "18.04 ms there and back, the middle value for the first 25 days"
   ],
   "akl-lax-fib": [
    "",
-   "121.78 ms there and back, the middle value for December 1 to 25"
+   "121.78 ms there and back, the middle value for the first 25 days"
   ],
   "lon-jnb-fib": [
    "",
@@ -1549,7 +1549,7 @@
    "value": 10,
    "unit": "Tbit/s",
    "of": "one fiber pair, first design",
-   "text": "This is Hawaiki’s only fiber pair between New Zealand and Hawaii. The whole cable was quoted at 43 Tbit/s in 2018 and at 67 Tbit/s in 2019.",
+   "text": "This is Hawaiki's only fiber pair between New Zealand and Hawaii. A report of 2019 says the whole cable is designed for 67 Tbit/s.",
    "src": [
     {
      "title": "Submarine Networks, Hawaiki cable system",
@@ -1574,7 +1574,7 @@
    "value": 10,
    "unit": "Tbit/s",
    "of": "one fiber pair, first design",
-   "text": "This is Hawaiki’s only fiber pair between New Zealand and Hawaii. The whole cable was quoted at 43 Tbit/s in 2018 and at 67 Tbit/s in 2019.",
+   "text": "This is Hawaiki's only fiber pair between New Zealand and Hawaii. A report of 2019 says the whole cable is designed for 67 Tbit/s.",
    "src": [
     {
      "title": "Submarine Networks, Hawaiki cable system",
@@ -1602,7 +1602,7 @@
    "value": 10,
    "unit": "Gbit/s",
    "of": "service on sale",
-   "text": "RETN's largest standard line for one customer. It sells this service in both cities, and 100 Gbit/s on request.",
+   "text": "This is RETN's largest standard line for one customer. RETN sells this service in both cities.",
    "src": [
     {
      "title": "RETN, Ethernet and VPN service, 2026",
@@ -1622,7 +1622,7 @@
    "value": 10,
    "unit": "Gbit/s",
    "of": "service on sale",
-   "text": "RETN's largest standard line for one customer. It sells this service in both cities, and 100 Gbit/s on request.",
+   "text": "RETN's largest standard line for one customer. It sells this service in both cities.",
    "src": [
     {
      "title": "RETN, Ethernet and VPN service, 2026",
@@ -1651,7 +1651,7 @@
    "value": 167,
    "unit": "Mbit/s",
    "of": "one whole network, 2012",
-   "text": "Calculated from the licenses of 2012, so it's old. It's the middle value of 15 tower networks, with all channels of each added up. In tests of 2019 and 2020 scientists got at least 120 Mbit/s on one line. One customer gets far less: McKay Brothers sold lines of 10 Mbit/s here in 2025.",
+   "text": "This is the middle value of 15 tower networks, calculated from their licenses. In tests of 2019 and 2020 one line carried at least 120 Mbit/s. A single customer gets far less: McKay Brothers sold lines of 10 Mbit/s here in 2025.",
    "src": [
     {
      "title": "Laughlin, Aguirre and Grundfest, Chicago to New York study, 2013",
@@ -1976,7 +1976,7 @@
    "value": 400,
    "unit": "Gbit/s",
    "of": "another company’s line",
-   "text": "This is Zayo's line for one customer. In 2025 Zayo said that its whole North American network offers this size.",
+   "text": "This is Zayo's line for one customer. Zayo said in 2025 that its whole North American network can carry this.",
    "src": [
     {
      "title": "Zayo on its 400G network, July 2025",
@@ -2112,7 +2112,7 @@
    "value": 10,
    "unit": "Mbit/s",
    "of": "another company's line, 2025",
-   "text": "McKay Brothers listed this size in April 2025 for its European radio network, London to Frankfurt included. Anova, ICE and DRW NX give no figure.",
+   "text": "This is McKay Brothers' European radio network, which reaches London and Frankfurt. Anova, ICE and DRW NX publish no figure.",
    "src": [
     {
      "title": "McKay Brothers, long-haul networks, archived April 2025",
@@ -2172,7 +2172,7 @@
    "value": 10,
    "unit": "Mbit/s",
    "of": "service on sale, 2025",
-   "text": "McKay Brothers listed this size in June 2025 for its Asian network of microwave and cable, which joins these two data centers. Today it gives none.",
+   "text": "McKay Brothers listed this in June 2025 for its Asian network of microwave and cable, which includes this link. Today it publishes no figure.",
    "src": [
     {
      "title": "McKay Brothers, products, archived June 2025",
@@ -2187,7 +2187,7 @@
    "value": 10,
    "unit": "Mbit/s",
    "of": "service on sale, 2025",
-   "text": "McKay Brothers listed this size in June 2025 for its Asian network of microwave and cable, which joins these two data centers. Today it gives none.",
+   "text": "McKay Brothers listed this in June 2025 for its Asian network of microwave and cable, which includes this link. Today it publishes no figure.",
    "src": [
     {
      "title": "McKay Brothers, products, archived June 2025",
@@ -2202,7 +2202,7 @@
    "value": 10,
    "unit": "Mbit/s",
    "of": "another company’s line, 2025",
-   "text": "This is the line of McKay Brothers, by its product page of June 2025. FlareTel publishes no figure.",
+   "text": "This is McKay Brothers' line. FlareTel publishes no figure.",
    "src": [
     {
      "title": "McKay Brothers, products, archived June 2025",
@@ -2346,7 +2346,7 @@
    "value": 400,
    "unit": "Gbit/s",
    "of": "service on sale",
-   "text": "One customer’s line. RETN has sold lines of this size across its European network since 2023.",
+   "text": "RETN sells this across its European network.",
    "src": [
     {
      "title": "RETN, 400G upgrade of its European network, 2023",
@@ -2364,7 +2364,7 @@
  },
  "chi-syd-fib": {
   "cap": {
-   "text": "Avelacom sells lines of up to 100 Gbit/s, but gives no figure for this route.",
+   "text": "Avelacom sells lines of up to 100 Gbit/s, but publishes no figure for this route.",
    "src": [
     {
      "title": "Avelacom, network services page, read December 2026",
@@ -2377,7 +2377,7 @@
  },
  "was-tyo-fib": {
   "cap": {
-   "text": "Avelacom sells lines of up to 100 Gbit/s, but gives no figure for this route.",
+   "text": "Avelacom sells lines of up to 100 Gbit/s, but publishes no figure for this route.",
    "src": [
     {
      "title": "Avelacom, network services page, read December 2026",
@@ -2452,7 +2452,7 @@
    "value": 10,
    "unit": "Mbit/s",
    "of": "another company's line, 2025",
-   "text": "McKay Brothers listed this size in April 2025 for its European radio network, London to Bergamo included. Euronext sells its line in steps of 1 Mbit/s, or of 0.5 for ETF trading. Anova and DRW NX give no figure.",
+   "text": "This is McKay Brothers' European radio network, which reaches London and Bergamo. Euronext sells its line in steps of 1 Mbit/s, or of 0.5 for ETF trading. Anova and DRW NX publish no figure.",
    "src": [
     {
      "title": "McKay Brothers, long-haul networks, archived April 2025",
@@ -2678,7 +2678,7 @@
    "value": 400,
    "unit": "Gbit/s",
    "of": "service on sale",
-   "text": "A line for one customer. Tampnet sells lines from 1 Gbit/s up to this size.",
+   "text": "This is the largest line that Tampnet sells.",
    "src": [
     {
      "title": "Tampnet Carrier: wavelength service and network, 2026",
@@ -2737,7 +2737,7 @@
    "value": 400,
    "unit": "Gbit/s",
    "of": "service on sale",
-   "text": "One customer’s line. Tampnet sells lines from 1 Gbit/s up to this size.",
+   "text": "This is the largest line Tampnet sells. The smallest has 1 Gbit/s.",
    "src": [
     {
      "title": "Tampnet Carrier: wavelength service and network, 2026",
@@ -2766,7 +2766,7 @@
    "value": 5.6,
    "unit": "Tbit/s",
    "of": "one possible cable, design",
-   "text": "This is the cable IMEWE after its upgrade of 2016. Another upgrade followed in 2019. For SEA-ME-WE 4 as a whole, its supplier Ciena gives 122 Tbit/s since 2024, but not how much of it can pass between Suez and Jeddah.",
+   "text": "This is the cable IMEWE after its upgrade of 2016. Another upgrade followed in 2019. SEA-ME-WE 4 as a whole has had 122 Tbit/s since 2024, says its supplier Ciena.",
    "src": [
     {
      "title": "Submarine Networks, IMEWE cable system",
@@ -2926,7 +2926,7 @@
    "value": 640,
    "unit": "Gbit/s",
    "of": "whole cable system, design",
-   "text": "This is RJCN, the cable of Rostelecom and KDDI, with both sea cables together. In 2011 only 40 Gbit/s was in use.",
+   "text": "This is both sea cables of RJCN together. In 2011 only 40 Gbit/s was in use.",
    "src": [
     {
      "title": "KDDI on the Russia-Japan Cable Network, 2006 (copy at Submarine Networks)",
@@ -3220,7 +3220,7 @@
    "value": 7.6,
    "unit": "Tbit/s",
    "of": "one possible cable, design",
-   "text": "This is JONAH with its two fiber pairs, at the opening in 2012. We found no newer figure.",
+   "text": "This is JONAH with its two fiber pairs, at the opening in 2012.",
    "src": [
     {
      "title": "Lightwave: JONAH submarine cable turned up, 2012",

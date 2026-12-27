@@ -27,7 +27,7 @@ const LIST = [
   ['index.html', '204.2 km per millisecond', 204.2, X.GLASS, .05],
   ['index.html', 'within 56 km of each other', 56, SPOT('nj', 'm', 'c'), 1],
   ['data.js', 'Raft also lists a direct New York to Tokyo radio link at under 53 ms', 53, L('nyc-tyo-hf')?.ms ?? 53, .001],
-  ['links.js', 'Raft promises under 29 ms for the way back', 29, way('lon-nyc', 'clear'), .001],
+  ['links.js', 'Raft Technologies promises under 29 ms', 29, way('lon-nyc', 'clear'), .001],
 ];
 let bad = 0; for (const [f, words, says, is, tol] of LIST) { const there = text(f).includes(words), ok = Math.abs(says - is) <= tol; if (!there || !ok) { bad++; console.log(there ? `text says ${says}, data say ${(+is).toFixed(3)}: “${words}” (${f})` : `words not found in ${f}: “${words}”`); } }
 console.log(`${LIST.length - bad} of ${LIST.length} figures in the texts agree with the data`); process.exit(bad ? 1 : 0);

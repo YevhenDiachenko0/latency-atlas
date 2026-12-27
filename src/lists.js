@@ -24,7 +24,7 @@ const proof = E => E.est ? 'Calculated' : E.ord ? 'Ordinary network' : E.qt ? 'R
 const kmq = d => d < 1000 ? String(+d.toFixed(1)) : kmf(d); // short lengths with one decimal, so that the printed sum gives the printed time
 function sumOf(E) { // the calculation behind a time that nobody publishes
   const v = E.m === 'fib' ? GLASS : AIR, end = `÷ ${v.toFixed(1)} km per ms = ${fmt(E.ms)}`; if (E.m !== 'fib') return E.k ? `${kmq(E.geo)} km from tower to tower × ${E.k} for the small bends in between ${end}` : `${kmq(E.geo)} km straight × ${DETOUR[E.m]} ${E.m === 'mw' ? 'for the bends in the line of towers' : 'for the way up to the ionosphere and down'} ${end}`;
-  if (E.cab) return `${E.land ? '(' : ''}${kmq(E.cab)} km of ${E.sea ? 'sea ' : ''}cable, its published length${E.land ? `, + ${kmq(E.land)} km on land × ${DETOUR.land})` : ','} ${end}`; if (E.cabms) return `(${E.cabms} ms for the sea cable, as its owner publishes it, × ${v.toFixed(1)} km per ms${E.land ? ` + ${kmq(E.land)} km on land × ${DETOUR.land}` : ''}) ${end}`; if (E.k) return `${kmq(E.geo)} km along the drawn path × ${E.k} for the detour ${end}`;
+  if (E.cab) return `${E.land ? '(' : ''}${kmq(E.cab)} km of ${E.sea > .5 ? 'sea ' : ''}cable, its published length${E.land ? `, + ${kmq(E.land)} km on land × ${DETOUR.land})` : ','} ${end}`; if (E.cabms) return `(${E.cabms} ms for the sea cable, as its owner publishes it, × ${v.toFixed(1)} km per ms${E.land ? ` + ${kmq(E.land)} km on land × ${DETOUR.land}` : ''}) ${end}`; if (E.k) return `${kmq(E.geo)} km along the drawn path × ${E.k} for the detour ${end}`;
   const s = E.geo * (E.sea || 0), l = E.geo - s, part = [s > .5 && `${kmq(s)} km at sea × ${DETOUR.sea}`, l > .5 && `${kmq(l)} km on land × ${DETOUR.land}`].filter(Boolean); return `${part.length > 1 ? `(${part.join(' + ')})` : part[0]} ${end}`;
 }
 const month = d => { const m = /^(\d{4})-(\d\d)/.exec(d || ''); return m ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+m[2] - 1] + ' ' + m[1] : d || ''; };
@@ -33,7 +33,7 @@ const better = E => { const f = FX(E), t = f?.t; return !E.est && !t?.n && t?.ms
 const asPrinted = t => t.p ? `“${esc(t.p.replace(/[“”"]/g, ''))}”${t.x ? ` (${esc(t.x)})` : ''}` : esc(t.x || ''), twoWay = t => !/one.?way/i.test(t.p + (t.x || '')) && TRIP.test(t.p + (t.x || '')); // the words that the source prints, and our remark; is it a time for there and back?
 function timeOf(E) { // how the time of one link is known, with its source
   const f = FX(E), t = f?.t, say = t && (t.p || t.x) ? ` ${asPrinted(t)}${t.e ? ', ' + esc(t.e) : ''}${t.d ? ', ' + month(t.d) : ''}` : '', by = t?.s?.length ? cites(t.s) : srcs(E.src);
-  if (E.est) return `Calculated, because no operator publishes a time: ${sumOf(E)}.`;
+  if (E.est) return `Calculated, because no operator publishes an exact time: ${sumOf(E)}.`;
   const kind = { 'Ordinary network': 'Measured on an ordinary network', 'Rough figure': 'Rough figure', 'Upper limit': `The operator ${/^\d{4}/.exec(t?.d || '')?.[0] < '2025' ? 'gave' : 'gives'} only an upper limit`, Published: 'Published' }[proof(E)]; if (t?.n) return `${kind}: ${stop(esc(t.n))} ${by}`;
   const q = better(E); if (q) return `${kind}: ${stop(esc(q[1]))} That’s ${fmt(E.ms)} one way. ${cites([q[2]])}`;
   return `${kind}${say ? ':' + say : ''}.${t?.ms && twoWay(t) && fits(t.ms, E) ? ` Half of that is ${t.ms < .995 ? fmt(t.ms) : +t.ms.toFixed(3) + ' ms'} one way.` : ''} ${by}`;
@@ -51,7 +51,7 @@ function prov(E, fold) { // the four questions about one link: what carries it, 
 
 // ---------- names and words for a route
 function lead(b, g, v) { // "at least" only when the radio figure is an upper limit and the cable figure is exact
-  const d = v < 9.995 ? 100 : 10; return rough(b) || rough(g) || g.lim ? 'about ' + (v < 1 ? fmt(v) : v.toFixed(1) + ' ms') : b.lim ? 'at least ' + fmt(Math.floor(v * d + 1e-6) / d) : fmt(v);
+  const d = v < 9.995 ? 100 : 10; return rough(b) || rough(g) || g.lim ? (g.lim && !rough(g) && !b.lim ? 'up to ' : 'about ') + (v < 1 ? fmt(v) : v.toFixed(1) + ' ms') : b.lim ? 'at least ' + fmt(Math.floor(v * d + 1e-6) / d) : fmt(v);
 }
 const byWay = r => r.legs.some(l => l.E.hy) ? (r.legs.some(l => l.m !== 'fib' || l.E.hy === 1) ? '' : 'probably ') + 'part radio, part cable' : r.legs.map(l => ({ mw: 'microwave', hf: 'shortwave', fib: 'cable' })[l.m]).filter((v, i, z) => v !== z[i - 1]).join(', then ');
 const cityName = id => city[id]?.n || DATA.nodes[id][2];
@@ -63,7 +63,7 @@ function path(r) { // the way in words: cable to Seattle, then towers to New Yor
 // ---------- the table of times, the radio links, all links
 const HUB = ['nyc', 'chi', 'tor', 'sao', 'lon', 'ams', 'fra', 'zrh', 'mil', 'dxb', 'bom', 'sin', 'hkg', 'sha', 'tyo', 'syd'];
 function gridRows(sc) { // the table of times for one kind of weather
-  const v = HUB.map(a => HUB.map(b => a === b ? null : route(a, b, sc).ms)), cell = (a, b, ms) => { const k = {}; const r = route(a, b, sc); r.legs.forEach(l => k[l.m] = (k[l.m] || 0) + l.ms); const m = Object.entries(k).sort((p, q) => q[1] - p[1])[0][0]; return `<td><button type="button" class="${r.est ? 'est' : ''}" data-p="${a}-${b}" style="--c:${MED[m].c}" aria-label="${city[a].n} to ${city[b].n}, ${tm(r)}">${ms < 9.95 ? ms.toFixed(1) : Math.round(ms)}</button></td>`; };
+  const v = HUB.map(a => HUB.map(b => a === b ? null : route(a, b, sc).ms)), cell = (a, b, ms) => { const k = {}; const r = route(a, b, sc); r.legs.forEach(l => k[l.m] = (k[l.m] || 0) + l.ms); const m = Object.entries(k).sort((p, q) => q[1] - p[1])[0][0]; return `<td><button type="button" class="${r.est ? 'est' : ''}" data-p="${a}-${b}" style="--c:${MED[m].c}" aria-label="${city[a].n} to ${city[b].n}, ${tm(r)}">${r.lim && !rough(r) ? '&lt;' + (ms < 9.95 ? (Math.ceil(ms * 10 - 1e-4) / 10).toFixed(1) : Math.ceil(ms - 1e-4)) : ms < 9.95 ? ms.toFixed(1) : Math.round(ms)}</button></td>`; };
   return `<thead><tr><th class="name">From, down<br>To, across</th>${HUB.map(b => `<th scope="col"><span>${esc(city[b].n)}</span></th>`).join('')}</tr></thead><tbody>${HUB.map((a, i) => `<tr><th scope="row" class="name">${esc(city[a].n)}</th>${HUB.map((b, j) => a === b ? '<td class="no"></td>' : cell(a, b, v[i][j])).join('')}</tr>`).join('')}</tbody>`;
 }
 function airRows() {

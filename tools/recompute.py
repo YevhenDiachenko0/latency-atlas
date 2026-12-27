@@ -884,7 +884,7 @@ def part6(src, page, net, links, routes):
         wrong = [name(k) for k in links if k.name in src.proof and kind(k) != timed(k).get('k')]
         row('Published, Upper limit, Rough figure, Ordinary network, Calculated', f'other evidence for {some(wrong)}' if wrong else '', f'the evidence for {len(src.proof)} links is of the kind that the label says')
         private = [name(k) for k in links if k.ordinary and any(re.search('private (backbone|network)', src.papers[i], re.I) for i in timed(k).get('s', []))]
-        cards = {r['id'] for r in src.links if 'public network' in r.get('op', '')}
+        cards = {r['id'] for r in src.links if 'public network' in r.get('op', '') and 'private network' not in r.get('op', '')}
         public = [where for where, wrong in (('the label', says('Measured [^.]*public network')), ('the cards (app.js)', 'Measured on an ordinary public network' in src.app),
                                              ('the note on “about” (app.js)', 'measured on a public network' in src.app), ('the note at the table of cities', 'measured on a public network' in src.text),
                                              ('links.js', any(k.name in cards for k in links if name(k) in private))) if wrong]
