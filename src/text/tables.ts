@@ -162,8 +162,9 @@ export function airRow(row: AirRow): string {
 
 // ---------- the list of all links
 
-/** The kind of a link: hy is part radio, part cable. */
-export const KIND = (link: Link): Medium | 'hy' => (link.hy ? 'hy' : link.m);
+/** hy is part radio, part cable. */
+export type LinkKind = Medium | 'hy';
+export const KIND = (link: Link): LinkKind => (link.hy ? 'hy' : link.m);
 
 const tier = (id: string): number => city[id]?.tier || 3;
 /** The orders of the list: main cities first, by name, the fastest first, the highest bandwidth first. */
@@ -176,7 +177,7 @@ export const linkRank = {
 };
 
 // This list stands on white, so its pictures are darker than those on the map.
-const LINK_PICTURE: Record<Medium | 'hy', string> = {
+const LINK_PICTURE: Record<LinkKind, string> = {
   mw: ico('tower', '#b3154a'),
   hf: ico('wave', '#8f3c05'),
   fib: ico('cable', '#0a5c93'),
